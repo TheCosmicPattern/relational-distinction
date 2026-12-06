@@ -1,46 +1,122 @@
-# Residual Continuation, Residual Homotopy, and Constructive Obstruction
+# Relational Distinction
 
-> **Scope & Non-Claims:** This repository does **not** claim a proof of the Riemann Hypothesis or the Collatz conjecture. It develops an unconditional four-law residual homotopy and self-homologous operator calculus (**Theorem 2A**) together with constructive finite-order spectral detectors, equivalence circuits, and explicit scale-native reductions — keeping every proved theorem, equivalence, and open analytic coupling target (`OPEN_STATEMENTS.md`, `§7`) strictly separated.
-
-**Four sharpest unconditional headline results:**
-1. **Universal fixed-tile Hankel cavitation & monotone tile order** (`Theorems 4, A, A+`, `Cor. A.3`, `§5.1`): every finite Euler, square-free, or mixed prime tile fails positivity at a finite order $N_{\mathrm{jump}}(S) < \infty$ (`8..128` proved on positive carrier, `92/91` Arb-enclosed), with monotone tile order $N_{\mathrm{jump}}(S) \le N_{\mathrm{jump}}(T)$ and $\mathrm{RH} \iff \lim_{m_{\min}(S)\to\infty} N_{\mathrm{jump}}(S) = \infty$.
-2. **Period-completed Báez-Duarte $m^3$ confinement & exact $0$-vs.-$\infty$ head-cost dichotomy** (`Theorem D3-T`, `§5.2A`): Jordan-totient period completion cuts finite-table scope to $m^3$ ($\lvert d_m^2 - j_{m,K}\rvert \le \frac{2m^5}{(K+1)(K+2)} \implies \mathrm{RH} \iff j_{m,m^3} \to 0$), Theorem 2A(4)'s Hilbert displacement law forces $\mathrm{RH} \iff C_N = 0\ \forall N \iff \sup_N C_N < \infty$ (with blowup rate $\ge 2\beta_{\ast} - 1$ under $\lnot\mathrm{RH}$), and doubling Schur gains obey $\mathrm{RH} \iff \sum_{j\ge 0}\theta_j = \infty$.
-3. **Scale-native prime-pair, pure-rational/pure-integer Mertens, & smooth seked Möbius confinement** (`Lemma D0`, `Theorems D3-L, D3-0+, D3-M`, `§5.2A`): zero-`log` multiplicative-scale RH equivalences via unsigned prime-pair channels ($\mathcal{O}_{\mathrm{in}}(U) \le \mathcal{O}_{\mathrm{out}}(U)$), pure-rational $\mathcal{A}_\epsilon(Y)^k \le Y$ and pure-integer $K_\epsilon(Y)^k \le Y^{4k+1}$ / $(1 + S_\epsilon(m,k))^{2k} \le m^{k(3k+4)}$, and smooth seked Möbius energy $\mathcal{E}_\mu(Y)^k \le Y$ for all $m \ge 2$.
-4. **Quantitative reflection-defect bound & open-arity rival exclusion** (`Theorem 8A`, `Corollary 8A.1`, `§8.1`): $N_{\mathrm{off}}(T, \delta) \le \frac{(1+T^2)^2}{\delta^2}\mathfrak{D}$, independent exclusion of all four non-gauge rival classes ($f_{\mathrm{DH}}/F_5/\Xi_\lambda$, $M_S$, $F_{\tau<0}$, $D_\delta$), and the unconditional $7$-way RH equivalence.
-
-**Verified `python3 verify.py --full` counts & toolchains:** `72` zero-`sorry` Lean 4 theorems (`leanprover/lean4:v4.36.0`), `19` stdlib Python suites (`21` `-O` refusal guards; `46/46` OC, `21/21` PF, `5/5` RA), `21/21` Arb ball enclosures (`python-flint>=0.6.0`), `21/21` Z3 SMT checks (`z3-solver`), `8/8` PARI/GP checks (`gp` 2.19+), and `14/14` adversarial consistency gates (Python `3.9+`, `mpmath==1.3.0`).
-
-**10-Second Quick Start:**
-```bash
-python3 verify.py          # core Python suites + exact audit + consistency & boundary gate
-python3 verify.py --full   # also runs Lean 4, Arb, Z3, and PARI/GP when installed
-```
-
-**Where to Start Reading (Direct Domain Entry Points):**
-- **Seven standalone LaTeX companion papers (`shipping_pack/`):** [`obstruction_calculus_and_finite_witnesses.tex`](shipping_pack/obstruction_calculus_and_finite_witnesses.tex), [`honda_valuation_and_fixed_tile_exclusion.tex`](shipping_pack/honda_valuation_and_fixed_tile_exclusion.tex), [`theta_cell_flux_and_euler_mellin.tex`](shipping_pack/theta_cell_flux_and_euler_mellin.tex), [`stieltjes_jacobi_chain_identities.tex`](shipping_pack/stieltjes_jacobi_chain_identities.tex), [`heat_plane_folds_and_column_tables.tex`](shipping_pack/heat_plane_folds_and_column_tables.tex), [`obstruction_persistence_and_gram_phase.tex`](shipping_pack/obstruction_persistence_and_gram_phase.tex), and [`collatz_continuation_duality_and_order.tex`](shipping_pack/collatz_continuation_duality_and_order.tex).
-- **Unified flagship overview ([`RH_UNIFIED_MANUSCRIPT.md`](RH_UNIFIED_MANUSCRIPT.md)):** sections `§§1–8.1` + Appendix A + inline References. Build the PDF locally via `python3 bin/build_tex.py && tectonic -o build build/RH_UNIFIED_MANUSCRIPT.tex`.
-- **Single-source companion registers:** per-theorem verification inventory and exact suite counts live in [`VERIFICATION_LEDGER.md`](VERIFICATION_LEDGER.md) (and Appendix A of the manuscript); provenance, external standing, and historical comparators live in [`PROVENANCE_AND_STANDING.md`](PROVENANCE_AND_STANDING.md); open analytic frontier items live in [`OPEN_STATEMENTS.md`](OPEN_STATEMENTS.md); recorded defects live in [`ERRATA.md`](ERRATA.md).
+*What a measurement leaves out is not noise — it is a structured residual carried by the whole scene.*
 
 ---
 
-## Architecture Overview (`v7.3.74`)
+## What This Is (in Plain English)
 
-### 1. Four-Law Residual Homotopy & Self-Homologous Operator Calculus (`§2`, `Theorem 2A(1)–(4)`)
-When two co-present actions on one object are paired (summed, reflected, commuted, conjugated, or taken in quotient), their shared bulk cancels identically and their residual difference precipitates out as the exact invariant that neither action isolates alone. Across transitions $X \xrightarrow{(\pi, r)} Y$, **the three continuity laws** — residual `(2.4)`, scene `(2.5)`, and base `(2.5b)` (`§2`) — organize **Theorem 2A(1)–(4)**: **(1)** set/relational fiber-pair packing $E_\Pi = \bigcap_i E_{\pi_i}$ and disjoint omitted-target composition $Z \setminus (gf)(X) = (Z\setminus g(Y)) \sqcup (g(Y)\setminus g(f(X)))$ (with linear $\ker/\operatorname{coker}/\dim$ and the 6-term sequence as a vector-space corollary), congruence descent, block contraction, and invertible modulation conjugation $E'_a = U_X E_a^X U_X^{-1}$; **(2)** rectangular-square transport $\delta_{GF} = \delta_G F + G'\delta_F$ and graded differential $\delta^2 = 0$ (specializing to unipotent section-change conjugation $\mathcal{T}'_f = U(h_Y)\mathcal{T}_f U(h_X)^{-1}$, parallel-morphism torsors, and operator intertwiner Leibniz); **(3)** $G$-invariant dynamic-base splitting $\mathcal{P}_{\mathbf{d}}$ and multiplicative character convolution $P_\eta(xy) = \sum_{\chi\psi=\eta} x_\chi y_\psi$; and **(4)** two-stage ambiguity boundaries $B(R\circ p, H)$, the Hilbert displacement law `(2.7d)`, quantitative obstruction transport, and compositional Schur elimination $S_y(S_x(M)) = S_{x,y}(M)$.
+This work starts from one everyday observation: **whenever you describe something by one of its features, you also leave something out — and what you leave out is not noise.**
 
-| domain | paired actions | what cancels identically | surviving precipitate |
+Read an integer by its size and you lose its divisors; read it by its divisors and you lose its size. What gets dropped does not vanish. It stays attached to the object, moves along exact rules when you change perspectives, and becomes measurable as soon as you compare enough readings together.
+
+Three familiar examples show what this means — and each corrects a common misunderstanding:
+
+- **A drum** *(Kac, 1966; Gordon, Webb, & Wolpert, 1992).* Two differently shaped drumheads can produce the exact same set of tones. A single reading can agree on two genuinely different objects; what it misses is a real fact about the object, not measurement error (`Theorem 8`, `§6B`).
+- **A map** *(Gauss, 1827).* No flat map of the Earth preserves every distance, and the distortion is not the map-maker's fault: the curvature of the sphere is *exactly* what every flat chart must drop, and you can measure it from inside the surface. What is left out obeys its own exact law (`Theorem 2A`, `§2`).
+- **A scan** *(Radon, 1917).* One X-ray shadow of a body reveals almost nothing about its interior, yet shadows from all directions determine the interior completely. Readings that are each insufficient on their own can become decisive together, with none of them privileged (`Theorem 8A`, `§8.1`).
+
+Throughout this repository, three plain words carry those exact meanings:
+
+- A **reading** is a shadow (a projection, coordinate view, or test).
+- A **residual** is what that shadow drops (the hidden fiber or discrepancy carried along by the object).
+- A **scene** is the whole body together with all its shadows — the surrounding context in which any single reading lives.
+
+We keep these plain words because the exact same relationship shows up across every subject here — zeta zeros, Collatz trajectories, error-correcting codes, $p$-adic formal groups, orthogonal-polynomial chains, heat flow, and loop holonomy — even though each field gives it a different technical name. (Every plain word is mapped 1-to-1 to its standard mathematical notation in [`NOTATION.md`](NOTATION.md).)
+
+> **Scope & Standing:** This repository does **not** claim a proof of the Riemann Hypothesis or the Collatz conjecture. It uses both — alongside six companion domains — as concrete working vignettes for an unconditional calculus of readings, residuals, and scenes (`Theorem 2A`), paired with constructive finite-order obstruction detectors, equivalence circuits, and explicit scale-native reductions. Every unconditional theorem, equivalence, and open analytic target is kept strictly separated ([`OPEN_STATEMENTS.md`](OPEN_STATEMENTS.md), `§7`).
+
+---
+
+## Three Guiding Rules & Four Small Calculations
+
+Three plain rules hold across every transition in this work (`§2`):
+
+1. **Never throw the dropped part away (*residual continuity*, `(2.4)`).** Changing your coordinate choice or scale does not erase what a reading left out; it shifts the residual by an exact amount so the whole object is preserved, and the leftover of one step becomes the input to the next.
+2. **Keep the whole context together (*scene continuity*, `(2.5)`).** Hold the object and all its readings together as one scene. Adding a new reading only sharpens what is ruled out — it never quietly resets earlier constraints — and moving to a different setting requires an explicit bridge that carries incompatibilities across faithfully.
+3. **Never mistake a chosen ruler for the object (*base continuity*, `(2.5b)`).** Changing bases or scales separates what belonged only to the coordinate system from what belongs to the object itself. And when two co-present actions on the same object are paired (reflected, commuted, summed, or compared), their shared background cancels identically so their **relational distinction** precipitates out cleanly.
+
+Four two-line calculations show why the formal calculus (`Theorem 2A`) has the exact four-law shape it does:
+
+1. **Cancellation without disappearance (Genesis):**
+
+   $$
+   (b - a) + (c - b) \;=\; c - a, \qquad \Delta_u \Delta_v F(x) \;=\; F(x + u + v) - F(x + u) - F(x + v) + F(x).
+   $$
+
+   Three points carry only two independent steps: the middle point $b$ cancels from the total without disappearing from the geometry, while two commuting shifts produce the four-corner contrast.
+
+2. **Pairwise valid, globally impossible (Collective conflict):**
+
+   $$
+   G \;=\; \begin{pmatrix} 1 & -3/4 & -3/4 \\ -3/4 & 1 & -3/4 \\ -3/4 & -3/4 & 1 \end{pmatrix}
+   $$
+
+   Every $1 \times 1$ minor ($1$) and every $2 \times 2$ minor ($\frac{7}{16}$) is strictly positive, yet $\det G = -\frac{49}{32} < 0$ (eigenvalues $\frac{7}{4}, \frac{7}{4}, -\frac{1}{2}$). Nothing fails between any two coordinates; the conflict exists only when all three occupy the same scene (`§6B`).
+
+3. **Exactness is not enough (The stability wall):**
+
+   $$
+   M_\varepsilon \;=\; \begin{pmatrix} 1 & 1 + \varepsilon \\ 1 + \varepsilon & 1 \end{pmatrix}
+   $$
+
+   has eigenvalues $2 + \varepsilon$ and $-\varepsilon$. An arbitrarily small nudge crosses positivity, which is why exact algebraic identities must be paired with explicit stability margins (`Corollary A.3`) and tail bounds (`Theorem D3-T`).
+
+4. **Turning the action back onto the test (Eversion):**
+
+   $$
+   (GF)^{\ast} Q (GF) \;=\; F^{\ast}(G^{\ast} Q G)F.
+   $$
+
+   Instead of chasing hidden spectral points directly, you can fold an operation backward onto the measurement form $Q$ itself — turning global questions into finite-order matrix witnesses and direct arithmetic bounds (`Theorem T`, `Theorem D3-T(7)`).
+
+---
+
+## One Calculus (`Theorem 2A`), Eight Working Vignettes
+
+In `§2`, those four anchors are formalized as **Theorem 2A**:
+
+- **Law 1 (Packing & Composition):** On arbitrary sets — without assuming linearity or dimension — joint readings $\Pi: X \to \prod_i S_i$ track both which inputs look alike ($E_\Pi = \bigcap_i E_{\pi_i}$) and which target combinations never occur ($O_\Pi = \prod_i S_i \setminus \Pi(X)$). Under composition $X \xrightarrow{f} Y \xrightarrow{g} Z$, omitted targets split cleanly without overlap:
+
+  $$
+  Z \setminus (gf)(X) \;=\; \bigl(Z \setminus g(Y)\bigr) \;\sqcup\; \bigl(g(Y) \setminus g(f(X))\bigr),
+  $$
+
+  recovering linear $\ker$, $\operatorname{coker}$, dimension formulas, and the 6-term exact sequence as a special case.
+- **Law 2 (Rectangular Comparison):** When you compare two pathways around a diagram, their mismatches compose by an exact product rule ($\delta_{GF} = \delta_G F + G'\delta_F$, with graded differential $\delta^2 = 0$), yielding section-change conjugation $\mathcal{T}'_f = U(h_Y)\mathcal{T}_f U(h_X)^{-1}$ and operator intertwiner bounds as one-line consequences.
+- **Law 3 (Dynamic-Base Splitting):** Commuting finite-order symmetries of any bases $\mathbf{d} = (d_1, \dots, d_k)$ split an object into mutually orthogonal channels under the averaged inner product, and multiplication convolves channels identically: $P_\eta(xy) = \sum_{\chi\psi=\eta} x_\chi y_\psi$.
+- **Law 4 (Eversion, Displacement, & Elimination):** Compositional Schur elimination $S_y(S_x(M)) = S_{x,y}(M)$, quantitative obstruction transport, and the **Hilbert displacement law** `(2.7d)` — showing that if a subspace cannot reach a target globally ($h \in W^\perp$, $\langle f, h\rangle \ne 0$), forcing it to match on a finite head $P_N$ drives the remaining tail error up by at least $\lvert\langle f, h\rangle\rvert / \lVert(I - P_N)h\rVert_{\mathcal{H}}$.
+
+The same pairing-and-cancellation mechanism recurs across all eight vignettes in this repository:
+
+| Vignette | Paired actions | What cancels identically | Surviving relational distinction |
 |---|---|---|---|
-| **Zeta / idele norm** (`§1`, `(1.2)`) | $\Phi(s) + s(s-1)F(s)$ | $\zeta'/\zeta$ (prime bulk) | $G_\infty(s) = \tfrac1s - 1 + (1+\gamma)s + \tfrac12\psi(\tfrac s2) - \tfrac12\log\pi$ |
-| **Critical strip ($V_4$)** (`§1`, `§8.1`, Thm 8A) | $C(\rho)=\bar\rho$, $V(\rho)=1-\bar\rho$ ($R=CV$) | ambient coordinates of $\rho = a+ib$ | projectors $P_{\epsilon,\delta} = \tfrac14(I+\epsilon C)(I+\delta V)$: $\tfrac12$, $a-\tfrac12$, $ib$, $-2b(a-\tfrac12)$; $J_{\mathrm{pair}} = 16y_1^2y_2^2$ |
-| **Euler tiles vs. full product** (`§5.1`, Thms A, A+, Cor. A.3) | native $A_Z$ vs. tile $A_{M_S}$ | shared native positive spectrum | missing-prime progression $\{1+nQ\}$ forcing finite cavitation $N_{\mathrm{jump}}(S) < \infty$; restoring all primes removes dial aliases via $p^a\ne q^b$, with $N_{\mathrm{jump}}(S)\to\infty$ RH-equivalent |
-| **Heat flow / fold horizon** (`§5.5`) | $\tau_{\ast}+D$ vs. $\tau_{\ast}-D$ (and $g\to 0$) | external zero rest $-4gR$; offset $D$ | one-way seam $dg/d\tau = 2$; $\cos(\pi\rho s)\cosh(\pi\rho\varepsilon) = 1$ |
-| **Collatz duality & scene law** (`§6`, Thm 5, Prop. 5A) | $T_{a,q}+\overline{T}_{a,q}$; $B_{uv}-B_{vu}$; $\Delta+\overline{\Delta}$ | parity branching (iff $2q=a-1$); prefix/suffix bulk; start $u$ | $(q-\tfrac{a-1}{2})((x\bmod 2)-\tfrac12)$ (homogeneous uniquely at $(3,1)$); $\mu_u\mu_v(\alpha_v-\alpha_u)$; $\mu = 2^L - 3^k$ |
-| **Minimal packing & rerouting** (`§6A`, Prop. 6A.1) | offset-pinned syndromes $s_a - s_b$ (arbitrary ring/base $R$) | message moment $m$ | base-free balance $(b - a)p$; barycentric $\sum c_i s_{a_i} = m$; $\mathrm{Ham}(r,q)$ & $[n,n-r,r+1]_q$ |
-| **Holonomy / $n$-reader loop** (`§6B`) | $n$ local unitary gauges around a cycle | all $(n-1)$-path phases | loop holonomy $\theta$ in $\det G = 2r^n[T_n(\tfrac1{2r}) - (-1)^n\cos\theta]$, threshold $r=\tfrac12$ |
-| **Honda formal group** (`§4`, Lemma 2) | Frobenius shift $F(X^{p^h})/p$ vs. series | lower-height $p$-adic carries | exact valuation $m\frac{p^h-p}{p-1}$ and leading digit $(-1)^{m(h+1)}$ |
+| **Riemann zeta / idele norm** (`§1`, `(1.2)`) | $\Phi(s) + s(s-1)F(s)$ | prime bulk $\zeta'/\zeta$ | archimedean core $G_\infty(s) = \tfrac1s - 1 + (1+\gamma)s + \tfrac12\psi(\tfrac s2) - \tfrac12\log\pi$ |
+| **Critical strip ($V_4$)** (`§1`, `§8.1`, Thm 8A) | conjugation $C(\rho)=\bar\rho$ & reflection $V(\rho)=1-\bar\rho$ | raw coordinates of $\rho = a+ib$ | four orthogonal parts: centre $\tfrac12$, drift $a-\tfrac12$, height $ib$, product $-2b(a-\tfrac12)$ |
+| **Finite prime tiles vs. full product** (`§5.1`, Thms A, A+, Cor. A.3) | full zeta $A_Z$ vs. truncated prime tile $A_{M_S}$ | shared positive spectrum | missing-prime progression $\{1+nQ\}$ forcing finite cavitation $N_{\mathrm{jump}}(S) < \infty$; all primes remove dial aliases via $p^a \ne q^b$ |
+| **Heat flow / fold horizon** (`§5.5`) | $\tau_{\ast}+D$ vs. $\tau_{\ast}-D$ (and $g\to 0$) | exterior zero rest $-4gR$; offset $D$ | one-way collision seam $dg/d\tau = 2$; $\cos(\pi\rho s)\cosh(\pi\rho\varepsilon) = 1$ |
+| **Collatz duality & scene law** (`§6`, Thm 5, Prop. 5A) | $T_{a,q}+\overline{T}_{a,q}$; $B_{uv}-B_{vu}$; $\Delta+\overline{\Delta}$ | parity branching (iff $2q=a-1$); shared prefix/suffix; start $u$ | $(q-\tfrac{a-1}{2})((x\bmod 2)-\tfrac12)$ (homogeneous uniquely at $(3,1)$); $\mu_u\mu_v(\alpha_v-\alpha_u)$; $\mu = 2^L - 3^k$ |
+| **Minimal packing & rerouting** (`§6A`, Prop. 6A.1) | offset-pinned syndromes $s_a - s_b$ (any ring/base $R$) | message moment $m$ | base-free balance $(b - a)p$; barycentric $\sum c_i s_{a_i} = m$; $\mathrm{Ham}(r,q)$ & $[n,n-r,r+1]_q$ |
+| **$n$-reader loop holonomy** (`§6B`) | $n$ local phase choices around a closed cycle | all $(n-1)$-step path phases | loop holonomy $\theta$ in $\det G = 2r^n[T_n(\tfrac1{2r}) - (-1)^n\cos\theta]$, threshold $r=\tfrac12$ |
+| **$p$-adic Honda formal groups** (`§4`, Lemma 2) | Frobenius shift $F(X^{p^h})/p$ vs. series | lower-height $p$-adic carries | exact valuation $m\frac{p^h-p}{p-1}$ and leading digit $(-1)^{m(h+1)}$ |
 
-### 2. Five-Stage Open-Arity Compatibility, Scale-Native Confinement Ladder, and Equivalence Architecture (`§5.2A`, `§8.1`)
-On the ambient class $\mathcal{A}$ over the idele-class norm $C_F \twoheadrightarrow \mathbb{R}_{>0}$, the manuscript organizes its results across five stages (**Compatibility $\to$ Detection $\to$ Transfer $\to$ Closure $\to$ Reconstruction**) governed by $\text{Compatibility} \ne \text{Positivity}$, $\text{Detection} \ne \text{Exclusion}$, and $\text{Exclusion of named rivals} \ne \text{Exclusion of every obstruction}$. The four-predicate realization `(F1)–(F4)` of the open-arity Global Compatibility Potential $\mathcal{C}$ independently excludes all four named rival classes ($f_{\mathrm{DH}}/F_5/\Xi_\lambda$, $M_S$, $F_{\tau<0}$, $D_\delta$), establishes unconditionally the $7$-way RH equivalence, quantitative reflection-defect bound (**Corollary 8A.1**), and finite-witness characterization, and compresses prime, Möbius, and Báez-Duarte confinement into **one shared pole-exclusion lemma (`Lemma D0`)** and **four scale-native theorems** (`§5.2A`, zero `log`-chart premise): width-free $L(t)$, pure-rational $\mathcal{A}_\epsilon(Y)$ & pure-integer $K_\epsilon(Y), S_\epsilon(m,k)$ (Rung 0) and 2-interval tent $D_r$ / 1-cell $\mathcal{A}_{1,\epsilon}(Y)$ (Rung 1, **Theorem D3-L**), reference-free prime-pair balance $\mathcal{O}_{\mathrm{in}}(U) \le \mathcal{O}_{\mathrm{out}}(U)$ (Rung 2A, **Theorem D3-0+**), smooth seked Möbius $\mathcal{E}_\mu(Y)^k \le Y$ for all $m \ge 2$ (Rung 2B, **Theorem D3-M**), and tessellating floor-difference cocycle, $J_2$ period-completed $j_{m,m^3} \to 0$, $0$-vs.-$\infty$ head-cost dichotomy $C_N$, and cumulative Schur gains $\sum\theta_j = \infty$ (Rung 2C, **Theorem D3-T**) (full dependency graph in [`ORIGINAL_RESULTS.md`](ORIGINAL_RESULTS.md)).
+---
+
+## Flagship Vignette: How the Pieces Fit on the Riemann Zeta Function
+
+Like the X-ray scan above, no single partial view of $\zeta(s)$ tells the whole story — and every known family of impostor functions breaks a specific structural constraint:
+
+- **(F1) Multiplicative factorization (Euler product)** rules out non-Euler combinations ($f_{\mathrm{DH}}, F_5, \Xi_\lambda$);
+- **(F2) All-primes completeness** rules out every finite prime truncation ($M_S$);
+- **(F3) Reflection symmetry & nonnegative heat parameter ($\tau \ge 0$)** rules out backward heat-evolved deformations ($F_{\tau < 0}$);
+- **(F4) Local size ceiling ($\lvert\alpha_p\rvert \le 1$)** rules out shifted copies ($D_\delta(s) = \zeta(s-\delta)\zeta(s+\delta)$).
+
+On that scene (`§§1, 3–5, 8.1`), the repository keeps three distinctions strictly apart — **Compatibility $\ne$ Positivity**, **Detection $\ne$ Exclusion**, and **Excluding named impostors $\ne$ Excluding every obstruction** — and proves four sharp unconditional theorem families:
+
+1. **Every finite prime truncation eventually fails positivity** (`Theorems 4, A, A+`, `Cor. A.3`, `§5.1`): every fixed finite Euler, square-free, or mixed prime tile $S$ hits an indefinite Hankel matrix at a finite order $N_{\mathrm{jump}}(S) < \infty$ (`8..128` bounded explicitly on the positive carrier; `92/91` interval-certified in Arb), with monotone tile order $N_{\mathrm{jump}}(S) \le N_{\mathrm{jump}}(T)$ and $\mathrm{RH} \iff \lim_{m_{\min}(S)\to\infty} N_{\mathrm{jump}}(S) = \infty$.
+2. **Finite-table Báez-Duarte confinement & the $0$-vs.-$\infty$ head-cost dichotomy** (`Theorem D3-T`, `§5.2A`): exact period completion via the Jordan totient $J_2$ cuts finite-table scope from $m^4$ down to $m^3$ ($\lvert d_m^2 - j_{m,K}\rvert \le \frac{2m^5}{(K+1)(K+2)} \implies \mathrm{RH} \iff j_{m,m^3} \to 0$). By the Hilbert displacement law, matching the target on a finite head either costs $0$ everywhere or blows up to $\infty$ ($\mathrm{RH} \iff C_N = 0\ \forall N \iff \sup_N C_N < \infty$, growing at rate $\ge 2\beta_{\ast} - 1$ if RH fails), and doubling Schur gains obey $\mathrm{RH} \iff \sum_{j\ge 0}\theta_j = \infty$.
+3. **Zero-`log`, scale-native prime and Möbius confinement** (`Lemma D0`, `Theorems D3-L, D3-0+, D3-M`, `§5.2A`): one shared pole-exclusion lemma gives scale-native RH equivalences with no logarithmic chart premise — unsigned in-phase vs. counter-phase prime pairs ($\mathcal{O}_{\mathrm{in}}(U) \le \mathcal{O}_{\mathrm{out}}(U)$), pure-rational $\mathcal{A}_\epsilon(Y)^k \le Y$ and denominator-free pure-integer $K_\epsilon(Y)^k \le Y^{4k+1}$ / $(1 + S_\epsilon(m,k))^{2k} \le m^{k(3k+4)}$, and smooth Möbius energy $\mathcal{E}_\mu(Y)^k \le Y$ for every $m \ge 2$.
+4. **Quantitative off-line defect bound & unconditional $7$-way equivalence** (`Theorem 8A`, `Corollary 8A.1`, `§8.1`): $N_{\mathrm{off}}(T, \delta) \le \frac{(1+T^2)^2}{\delta^2}\mathfrak{D}$, mutually independent exclusion of all four impostor classes, and an unconditional $7$-way equivalence linking matrix positivity, tile cavitation, Toeplitz forms, heat flow, and the scale-native confinement ladder.
 
 ```
   [Open] Scale-native confinement ladder (§5.2A, shared Lemma D0):
@@ -57,33 +133,55 @@ On the ambient class $\mathcal{A}$ over the idele-class norm $C_F \twoheadrighta
 
 ---
 
-## Quick Start & Verification
+## Where to Start Reading
 
-Environment specification: [`requirements.txt`](requirements.txt) (Python 3.9+ standard library suffices for all pure-Python verification suites; `mpmath==1.3.0` is pinned for high-precision checks). Authoritative per-suite counts, evidence classes, and standalone commands are maintained in [`VERIFICATION_LEDGER.md`](VERIFICATION_LEDGER.md) and Appendix A of [`RH_UNIFIED_MANUSCRIPT.md`](RH_UNIFIED_MANUSCRIPT.md).
-
-| command | covers |
+| If you are... | Start here |
 |---|---|
-| `python3 verify.py` | unified core runner (`verify_all.py`, `scripts/run_exact_audit.py`, `scripts/audit_consistency.py`) |
-| `python3 verify.py --full` | unified core plus all installed independent toolchains (Lean 4 `lean/`, Arb `verify_arb_certified.py`, Z3 `verify_z3_adversarial.py`, PARI/GP `verify_pari_arithmetic.gp`) |
-| `python3 verify_all.py --strict` | §1–§6 core checks (B1–B15, failing if `mpmath` checks are skipped) |
-| `python3 scripts/run_exact_audit.py` | theorem-indexed audit of all stdlib verification suites and `-O` refusal guards (`witnesses/exact_verifiers_report.json`) |
-| `python3 scripts/audit_consistency.py` | consistency, three-boundary & provenance-sink gate, plus manual-read checklist |
-| `python3 -B verify_review.py` | extended high-precision review suite (§2(3), §5.4–§5.5 staircase and flux law, §6A; ~20 min) |
+| **New to the ideas** | This README, then [`OPEN_STATEMENTS.md`](OPEN_STATEMENTS.md) (one-page map of every proved piece and every open target) |
+| **Looking for the full overview** | Download the compiled 37-page [`RH_UNIFIED_MANUSCRIPT.pdf`](https://github.com/TheCosmicPattern/relational-distinction/releases/latest) from Releases, or read [`RH_UNIFIED_MANUSCRIPT.md`](RH_UNIFIED_MANUSCRIPT.md) (build locally: `python3 bin/build_tex.py && tectonic -o build build/RH_UNIFIED_MANUSCRIPT.tex`) |
+| **A specialist looking for one self-contained paper** | Pick a 5–10 page LaTeX paper from `shipping_pack/` below, with [`ORIGINAL_RESULTS.md`](ORIGINAL_RESULTS.md) and [`NOTATION.md`](NOTATION.md) |
+| **Reviewing or reproducing checks** | [`FOR_REVIEWERS.md`](FOR_REVIEWERS.md) and [`VERIFICATION_LEDGER.md`](VERIFICATION_LEDGER.md) (the exact command for every theorem, and what no script can check) |
+| **Checking provenance, citations, or errata** | [`PROVENANCE_AND_STANDING.md`](PROVENANCE_AND_STANDING.md), [`REFERENCES.md`](REFERENCES.md), [`ERRATA.md`](ERRATA.md), [`CHANGELOG.md`](CHANGELOG.md), [`AI_USE.md`](AI_USE.md), [`OUTSIDE_REPORTS.md`](OUTSIDE_REPORTS.md), [`CONTRIBUTING.md`](CONTRIBUTING.md) |
 
-Each standalone verifier exits nonzero on failure, pairs identities with failing twins, and refuses to run under `python3 -O`. Reports written to `witnesses/` are untracked; cached heat-plane and chain JSONs in `scripts/` are reproducible from scratch via `scripts/heat_plane_generate.py` and `scripts/chain_cache_generate.py`.
+### Seven Self-Contained LaTeX Companion Papers (`shipping_pack/`)
+
+| Topic | Standalone paper | Core results |
+|---|---|---|
+| **Residual homotopy & obstruction calculus** | [`obstruction_calculus_and_finite_witnesses.tex`](shipping_pack/obstruction_calculus_and_finite_witnesses.tex) | 4-law Theorem 2A, Theorem 8A, $V_4$ syzygies, five-stage obstruction architecture |
+| **Analytic number theory & $p$-adic formal groups** | [`honda_valuation_and_fixed_tile_exclusion.tex`](shipping_pack/honda_valuation_and_fixed_tile_exclusion.tex) | Height-$h$ Honda valuations (Lemma 2), CM arithmetic core, Theorems A, A+, T, R, C, N |
+| **Theta functions & Euler–Mellin transforms** | [`theta_cell_flux_and_euler_mellin.tex`](shipping_pack/theta_cell_flux_and_euler_mellin.tex) | Theorems P1, P2, P2+ & Remark P2.1: radix Euler–Mellin, $S_3$ Frobenius, all-$r$ $\chi_3^2$ theta-cell flux |
+| **Orthogonal polynomials & Jacobi chains** | [`stieltjes_jacobi_chain_identities.tex`](shipping_pack/stieltjes_jacobi_chain_identities.tex) | Bond-flux identities, Sturm count, parity-tower step, site-cut self-energy |
+| **Heat flow & certified interval enclosures** | [`heat_plane_folds_and_column_tables.tex`](shipping_pack/heat_plane_folds_and_column_tables.tex) | Heat-plane pairwise ODE, $m$-fold Hermite unfolding, error-propagation bounds, Arb tables |
+| **Operator theory & loop holonomy** | [`obstruction_persistence_and_gram_phase.tex`](shipping_pack/obstruction_persistence_and_gram_phase.tex) | Persistence trichotomy, $n$-reader Gram threshold $r \le \tfrac12$, Theorem 8 |
+| **Collatz dynamics & discrete duality** | [`collatz_continuation_duality_and_order.tex`](shipping_pack/collatz_continuation_duality_and_order.tex) | Theorem 5, Proposition 5A, scene law, affine exchange triangle, necklace cycle reduction |
 
 ---
 
-## Repository Layout
+## Independent Verification & Quick Start
 
-- **Mathematics:** [`RH_UNIFIED_MANUSCRIPT.md`](RH_UNIFIED_MANUSCRIPT.md), [`NOTATION.md`](NOTATION.md), and seven self-contained LaTeX companion papers in `shipping_pack/`:
-  - [`obstruction_calculus_and_finite_witnesses.tex`](shipping_pack/obstruction_calculus_and_finite_witnesses.tex) (4-law Theorem 2A, Theorem 8A, $V_4$ syzygies, five-stage spectral obstruction architecture)
-  - [`honda_valuation_and_fixed_tile_exclusion.tex`](shipping_pack/honda_valuation_and_fixed_tile_exclusion.tex) (Lemma 2, CM arithmetic core, Theorems A & A+, Theorems T/R/C/N)
-  - [`theta_cell_flux_and_euler_mellin.tex`](shipping_pack/theta_cell_flux_and_euler_mellin.tex) (Theorems P1, P2, P2+ & Remark P2.1: radix Euler–Mellin, $S_3$ Frobenius, all-$r$ $\chi_3^2$ theta-cell flux)
-  - [`stieltjes_jacobi_chain_identities.tex`](shipping_pack/stieltjes_jacobi_chain_identities.tex) (bond-flux identities, Sturm count, parity-tower step, site-cut self-energy)
-  - [`heat_plane_folds_and_column_tables.tex`](shipping_pack/heat_plane_folds_and_column_tables.tex) (heat-plane pairwise ODE, $m$-fold Hermite unfolding, error-propagation bounds, certified Arb fold/column tables)
-  - [`obstruction_persistence_and_gram_phase.tex`](shipping_pack/obstruction_persistence_and_gram_phase.tex) (persistence trichotomy, $n$-reader Gram threshold $r \le \tfrac12$, Theorem 8)
-  - [`collatz_continuation_duality_and_order.tex`](shipping_pack/collatz_continuation_duality_and_order.tex) (Theorem 5, Proposition 5A, scene law, affine exchange triangle, necklace cycle reduction)
-- **Verification inventory:** [`VERIFICATION_LEDGER.md`](VERIFICATION_LEDGER.md), `verify.py`, `scripts/`, `lean/`.
-- **Provenance & standing sink:** [`PROVENANCE_AND_STANDING.md`](PROVENANCE_AND_STANDING.md), [`AI_USE.md`](AI_USE.md), [`ERRATA.md`](ERRATA.md), [`CHANGELOG.md`](CHANGELOG.md), [`REFERENCES.md`](REFERENCES.md).
-- **Reader & contribution guides:** [`FOR_REVIEWERS.md`](FOR_REVIEWERS.md), [`OPEN_STATEMENTS.md`](OPEN_STATEMENTS.md), [`ORIGINAL_RESULTS.md`](ORIGINAL_RESULTS.md), [`OUTSIDE_REPORTS.md`](OUTSIDE_REPORTS.md), [`CONTRIBUTING.md`](CONTRIBUTING.md).
+All pure-Python suites run with **zero third-party packages** on Python `3.9+` ([`requirements.txt`](requirements.txt) pins `mpmath==1.3.0` for high-precision checks). Every verifier exits nonzero on failure, pairs identities with failing twins (checks that must reject broken statements), and refuses to run under `python3 -O`.
+
+```bash
+python3 verify.py          # core Python suites + exact audit + consistency & boundary gates
+python3 verify.py --full   # also runs Lean 4, Arb, Z3, and PARI/GP when installed
+```
+
+| Toolchain / Suite | Verified count | What it checks |
+|---|---|---|
+| **Lean 4** (`leanprover/lean4:v4.36.0`, zero Mathlib) | **`72` zero-`sorry` theorems** | Formal kernel for Theorem 2A, Theorem 8A, Theorem E, Theorem T, Theorem 5, Prop. 5A, Theorem 8 (`lean/`) |
+| **Stdlib Python exact verifiers** | **`19` suites (`21` `-O` guards)** | Exact integer / `Fraction` checks with failing twins (`46/46` OC, `21/21` PF, `5/5` RA; `scripts/run_exact_audit.py`) |
+| **Arb ball arithmetic** (`python-flint>=0.6.0`) | **`21/21` certified enclosures** | Interval-certified tile cavitation (`92/91`), Krawczyk heat-plane folds, $\Xi_\lambda$ enclosures (`scripts/verify_arb_certified.py`) |
+| **Z3 SMT adversarial referee** (`z3-solver`) | **`21/21` `unsat`/`sat` checks** | Universal algebraic identities and countermodel separation (`scripts/verify_z3_adversarial.py`) |
+| **PARI/GP** (`gp` 2.19+) | **`8/8` arithmetic checks** | Independent prime, Honda valuation, and Dirichlet cross-checks (`scripts/verify_pari_arithmetic.gp`) |
+| **Consistency & boundary gates** | **`14/14` (`7/7` failing twins)** | Three-boundary hygiene, sign/base/scene/terminology audits, and TeX parity (`scripts/audit_consistency.py`) |
+
+| Command | Covers |
+|---|---|
+| `python3 verify.py` | unified core runner (`verify_all.py`, `scripts/run_exact_audit.py`, `scripts/audit_consistency.py`) |
+| `python3 verify.py --full` | unified core plus all installed independent toolchains (Lean 4, Arb, Z3, PARI/GP) |
+| `python3 verify_all.py --strict` | `§1–§6` core checks (`B1–B15`, failing if `mpmath` checks are skipped) |
+| `python3 scripts/run_exact_audit.py` | theorem-indexed audit of all stdlib verification suites and `-O` refusal guards |
+| `python3 scripts/audit_consistency.py` | consistency, three-boundary & provenance-sink gate, plus manual-read checklist |
+| `python3 -B verify_review.py` | extended high-precision review suite (`§2(3)`, `§5.4–§5.5` staircase and flux law, `§6A`; ~20 min) |
+
+Reports written to `witnesses/` are untracked; cached heat-plane and chain JSON files in `scripts/` are reproducible from scratch via `scripts/heat_plane_generate.py` and `scripts/chain_cache_generate.py`.
