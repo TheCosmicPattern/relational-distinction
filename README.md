@@ -1,8 +1,9 @@
 # Relational Distinction
 
-*What a measurement leaves out is not noise — it is a structured residual carried by the whole scene.*
+* A measurement's remainder (normally left out) is not noise — it is the usable encoding of the relative scene, situation, and scope.*
 
-> **Draft Working Release (`v7.3.74`, `2026-12-06`) · Apache-2.0:** Active mathematical research repository. Every theorem carries its standing (`unconditional`, `conditional`, or `measured`) directly in its statement line. **Non-claim:** this repository does **not** claim a proof of the Riemann Hypothesis or the Collatz conjecture; it uses both — alongside six companion domains — as concrete working vignettes for one unconditional four-law calculus (**Theorem 2A**).
+> **Draft Working Release (`v7.3.74`, `2026-12-06`):** Active mathematical research repository. Theorems include  standing (`unconditional`, `conditional`, or `measured`) directly in their statement lines. 
+> **Non-claim:** this repository does **not** claim a proof of the Riemann Hypothesis or the Collatz conjecture; it uses both — alongside six companion domains — as concrete working vignettes for one unconditional four-law calculus (**Theorem 2A**).
 
 ## Draft Products Available for Whole Assessment
 
@@ -17,26 +18,21 @@ Everything needed to assess, verify, or cite any part of this repository is avai
 | **Standing, Open Frontier, & Audit** | Proved vs. open register, dependency graph, reviewer map, errata, provenance | [`OPEN_STATEMENTS.md`](OPEN_STATEMENTS.md) · [`ORIGINAL_RESULTS.md`](ORIGINAL_RESULTS.md) · [`FOR_REVIEWERS.md`](FOR_REVIEWERS.md) · [`ERRATA.md`](ERRATA.md) · [`PROVENANCE_AND_STANDING.md`](PROVENANCE_AND_STANDING.md) |
 
 ---
+This work follows from an everyday observation: **whenever people describe something by one of its features, we (by necessity) exclude information in order to give more "clear" definition — the "remainder" we leave out is not noise.**
 
-## What This Is (in Plain English)
+Read an integer by its size and you lose its residual **divisors**; read it by its divisors and you lose its residual **size**. What gets dropped does not vanish; it is the distinction edge to the object vs scene; it moves along exact rules when you change perspectives; it becomes measurable as soon as you empower it with its scene.
 
-This work starts from one everyday observation: **whenever you describe something by one of its features, you also leave something out — and what you leave out is not noise.**
-
-Read an integer by its size and you lose its divisors; read it by its divisors and you lose its size. What gets dropped does not vanish. It stays attached to the object, moves along exact rules when you change perspectives, and becomes measurable as soon as you compare enough readings together.
-
-Three familiar examples show what this means — and each corrects a common misunderstanding:
-
-- **A drum** *(Kac, 1966; Gordon, Webb, & Wolpert, 1992).* Two differently shaped drumheads can produce the exact same set of tones. A single reading can agree on two genuinely different objects; what it misses is a real fact about the object, not measurement error (`Theorem 8`, `§6B`).
+Three academic examples; each corrects a common misunderstanding:
+- **A drum** *(Kac, 1966; Gordon, Webb, & Wolpert, 1992).* Two differently shaped drumheads can produce the exact same set of tones. A single reading can agree on two genuinely different objects; what it misses is a real fact about the **object**, not measurement error (`Theorem 8`, `§6B`).
 - **A map** *(Gauss, 1827).* No flat map of the Earth preserves every distance, and the distortion is not the map-maker's fault: the curvature of the sphere is *exactly* what every flat chart must drop, and you can measure it from inside the surface. What is left out obeys its own exact law (`Theorem 2A`, `§2`).
 - **A scan** *(Radon, 1917).* One X-ray shadow of a body reveals almost nothing about its interior, yet shadows from all directions determine the interior completely. Readings that are each insufficient on their own can become decisive together, with none of them privileged (`Theorem 8A`, `§8.1`).
 
-Throughout this repository, three plain words carry those exact meanings:
+Throughout this repository, three primary words carry these meanings:
+- A **reading** is a non-distinct remainder space, or "**shadow**" (a projection, coordinate view, or test/observation).
+- A **residual** is what revealed within that shadow (the "experienced" reading by the scene).
+- A **scene** is the whole together with all its shadows — the surrounding context in which any single reading lives, including even its descriptive form.
 
-- A **reading** is a shadow (a projection, coordinate view, or test).
-- A **residual** is what that shadow drops (the hidden fiber or discrepancy carried along by the object).
-- A **scene** is the whole body together with all its shadows — the surrounding context in which any single reading lives.
-
-We keep these plain words because the exact same relationship recurs across every vignette below — even when each field gives it a different technical name (mapped 1-to-1 to standard mathematical notation in [`NOTATION.md`](NOTATION.md)).
+We focus these words because their same interplay recurs across every vignette below — even when each field gives it a different technical name (mapped 1-to-1 to standard mathematical notation in [`NOTATION.md`](NOTATION.md)).
 
 ---
 
@@ -61,8 +57,8 @@ Pick the vignette closest to your field — each pairs a self-contained paper or
 
 Three plain rules hold across every transition in this work (`§2`):
 
-1. **Never throw the dropped part away (*residual continuity*, `(2.4)`).** Changing your coordinate choice or scale does not erase what a reading left out; it shifts the residual by an exact amount so the whole object is preserved, and the leftover of one step becomes the input to the next.
-2. **Keep the whole context together (*scene continuity*, `(2.5)`).** Hold the object and all its readings together as one scene. Adding a new reading only sharpens what is ruled out — it never quietly resets earlier constraints — and moving to a different setting requires an explicit bridge that carries incompatibilities across faithfully.
+1. **Never throw the "dropped" part away (*residual continuity*, `(2.4)`).** Changing your coordinate choice or scale does *not* erase that which a reading's distinction excluded; it shifts the residual by an exact amount so the whole object is preserved, and the leftover of one step becomes the input to the next.
+2. **Keep the whole context together (*scene continuity*, `(2.5)`).** Hold the object and all its readings together as one scene **through the transitional planes**. Adding a new reading only sharpens what is ruled out — it never quietly resets earlier constraints — and moving to a different setting requires an explicit bridge that carries incompatibilities across faithfully.
 3. **Never mistake a chosen ruler for the object (*base continuity*, `(2.5b)`).** Changing bases or scales separates what belonged only to the coordinate system from what belongs to the object itself. And when two co-present actions on the same object are paired (reflected, commuted, summed, or compared), their shared background cancels identically so their **relational distinction** precipitates out cleanly.
 
 Four two-line calculations show why the formal calculus (`Theorem 2A`) has the exact four-law shape it does:
