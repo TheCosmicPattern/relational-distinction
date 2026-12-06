@@ -82,7 +82,7 @@ In `§2`, those four anchors are formalized as **Theorem 2A**:
   Z \setminus (gf)(X) \;=\; \bigl(Z \setminus g(Y)\bigr) \;\sqcup\; \bigl(g(Y) \setminus g(f(X))\bigr),
   $$
 
-  recovering linear $\ker$, $\operatorname{coker}$, dimension formulas, and the 6-term exact sequence as a special case.
+  recovering linear $\ker$, $\mathrm{coker}$, dimension formulas, and the 6-term exact sequence as a special case.
 - **Law 2 (Rectangular Comparison):** When you compare two pathways around a diagram, their mismatches compose by an exact product rule ($\delta_{GF} = \delta_G F + G'\delta_F$, with graded differential $\delta^2 = 0$), yielding section-change conjugation $\mathcal{T}'_f = U(h_Y)\mathcal{T}_f U(h_X)^{-1}$ and operator intertwiner bounds as one-line consequences.
 - **Law 3 (Dynamic-Base Splitting):** Commuting finite-order symmetries of any bases $\mathbf{d} = (d_1, \dots, d_k)$ split an object into mutually orthogonal channels under the averaged inner product, and multiplication convolves channels identically: $P_\eta(xy) = \sum_{\chi\psi=\eta} x_\chi y_\psi$.
 - **Law 4 (Eversion, Displacement, & Elimination):** Compositional Schur elimination $S_y(S_x(M)) = S_{x,y}(M)$, quantitative obstruction transport, and the **Hilbert displacement law** `(2.7d)` — showing that if a subspace cannot reach a target globally ($h \in W^\perp$, $\langle f, h\rangle \ne 0$), forcing it to match on a finite head $P_N$ drives the remaining tail error up by at least $\lvert\langle f, h\rangle\rvert / \lVert(I - P_N)h\rVert_{\mathcal{H}}$.
