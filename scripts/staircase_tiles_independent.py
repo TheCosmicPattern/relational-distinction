@@ -16,8 +16,8 @@ import sys
 import time
 import mpmath as mp
 
-DPS = int(sys.argv[1]) if len(sys.argv) > 1 else 1000
-NMAX = int(sys.argv[2]) if len(sys.argv) > 2 else 64
+DPS = int(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1].isdigit() else 1000
+NMAX = int(sys.argv[2]) if len(sys.argv) > 2 and sys.argv[2].isdigit() else 64
 mp.mp.dps = DPS
 KMAX = 2 * NMAX + 3  # highest moment order needed is 2*NMAX + 1
 

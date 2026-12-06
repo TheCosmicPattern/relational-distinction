@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Prime-side relational arithmetic verifier (`RA1`–`RA5`, zero zeros used).
 
-Python 3 standard library only (`math`, `cmath`, `sys`). Refuses to run under `python -O`.
+Python 3 standard library only (`math`, `sys`). Refuses to run under `python -O`.
 Evaluates the fused arithmetic-to-spectral difference decomposition of Theorem E(d):
 
     D_2 S_c(t) = D_2 R_c(t) - D_2 A_c(t) - D_2 P_c^{chain}(t) - D_2 P_c^{non-chain}(t)
@@ -26,7 +26,6 @@ Checks:
        |E(+L)|/|E(-L)| grows at rate 2*0.30, and carrying the exponent into the test
        recovers L(s, chi_5) term-by-term to < 1e-13.
 """
-import cmath
 import math
 import sys
 
@@ -43,9 +42,6 @@ def check(tag, cond, msg):
     print(f"[{'PASS' if cond else 'FAIL'}] {tag}: {msg}")
     if not cond:
         FAILS.append(tag)
-
-
-EG = 0.57721566490153286060651209008240243104215933593992
 
 
 def digamma(z):

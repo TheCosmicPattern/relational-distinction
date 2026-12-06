@@ -1,9 +1,10 @@
 namespace ResidualObstruction
 
 /-!
-# Theorem 5 `(6.1)`, Proposition 5A(a) & (d), and Universal Affine Commutator
+# Theorem 5, Proposition 5A(a) & (d), Variable-Word Triangular Transport, and Universal Affine Commutator
 
 Self-contained Lean 4 core formalization (no Mathlib, zero `sorry`).
+(See also `EulerCocycle.lean` for the exponent-free two-face step identities.)
 -/
 
 def sumRangeC (n : Nat) (f : Nat -> Int) : Int :=
@@ -47,7 +48,8 @@ def Taq (a q x : Int) : Int :=
 
 /-- General Proposition 5A(a) for odd `a = 2*m + 1` and odd `q = 2*k + 1`:
     parity branching cancels in `Taq a q x + V_inv (Taq a q (V_inv x))` iff `2*q = a - 1`
-    (yielding `(m + 1) * x + k`), and is homogeneous (`(m + 1) * x`) uniquely at `(a, q) = (3, 1)`. -/
+    (yielding `(m + 1) * x + k`, which is homogeneous with `k = 0` uniquely at `(a, q) = (3, 1)`
+    as confirmed below by `involution_duality_iff_q_eq_1`). -/
 theorem general_involution_duality_parity_cancel (m k : Int) :
     let a := 2 * m + 1
     let q := 2 * k + 1
@@ -158,11 +160,10 @@ theorem geomSum_mul (W M : Int) (r : Nat) :
       rw [Int.mul_comm (W ^ k) W, Int.mul_comm (M ^ k) M]
       omega
 
-/-- Theorem 5 `(6.1)`: Scope factorization `Delta_r = t_r * geomSum W M r`. -/
-theorem theorem5_scope_factorization (W M mu u_r qC t_r Delta_r : Int) (r : Nat)
+/-- Theorem 5 (§6): Scope factorization `Delta_r = t_r * geomSum W M r`. -/
+theorem theorem5_scope_factorization (W M mu t_r Delta_r : Int) (r : Nat)
     (hmu : mu = W - M)
     (hmu_pos : mu ≠ 0)
-    (_ht : mu * u_r - qC = W ^ r * t_r)
     (hD : mu * Delta_r = (W ^ r - M ^ r) * t_r) :
     Delta_r = t_r * geomSum W M r := by
   have hg := geomSum_mul W M r
@@ -234,13 +235,26 @@ theorem collatz_variable_word_triangular (Mu Bu Wu Mv Bv Wv x y z : Int)
   omega
 
 /-- §6 Unipotent fixed-point diagonalization of `T_w = [[M_w, B_w], [0, W_w]]`:
-    in cleared-denominator integer form (`mu = W_w - M_w`), conjugating by
-    `[[mu, -B_w], [0, mu]]` and `[[mu, B_w], [0, mu]]` annihilates the off-diagonal
-    entry identically: `M_w * B_w + mu * B_w - W_w * B_w = 0`. -/
+    in cleared-denominator integer form (`mu = W_w - M_w`), conjugating `T_w` by the
+    upper-triangular unipotent shears `[[mu, -B_w], [0, mu]]` and `[[mu, B_w], [0, mu]]`
+    produces `[[mu^2 * M_w, 0], [0, mu^2 * W_w]]` identically. -/
 theorem collatz_unipotent_diagonalization (M_w B_w W_w mu : Int)
     (hmu : mu = W_w - M_w) :
-    M_w * B_w + mu * B_w - W_w * B_w = 0 := by
-  rw [hmu, Int.sub_mul]
-  omega
+    let c11 := mu * (M_w * mu)
+    let c12 := mu * (M_w * B_w + B_w * mu) - B_w * (W_w * mu)
+    let c22 := mu * (W_w * mu)
+    c11 = mu * mu * M_w ∧ c12 = 0 ∧ c22 = mu * mu * W_w := by
+  dsimp only
+  refine ⟨by ac_rfl, ?_, by ac_rfl⟩
+  have h1 : mu * (M_w * B_w + B_w * mu) - B_w * (W_w * mu) =
+      mu * (M_w * B_w + mu * B_w - W_w * B_w) := by
+    simp only [Int.mul_add, Int.mul_sub]
+    have t1 : mu * (B_w * mu) = mu * (mu * B_w) := by ac_rfl
+    have t2 : B_w * (W_w * mu) = mu * (W_w * B_w) := by ac_rfl
+    omega
+  have hsub : M_w * B_w + mu * B_w - W_w * B_w = 0 := by
+    rw [hmu, Int.sub_mul]
+    omega
+  rw [h1, hsub, Int.mul_zero]
 
 end ResidualObstruction

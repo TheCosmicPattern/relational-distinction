@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
-"""Join checks: the manuscript's relations taken together with the classical results and the two cited 2026 developments.
+"""Join checks: the manuscript's relations taken together with classical results and companion realizations (sections 2, 4A, 5, 6A).
 
 Each block states one join, checks it, and carries a control that can fail.
-Run:  python3 (with mpmath) -B verify_rh_joins.py      (prints only; writes nothing; about ten minutes)
+Run:  python3 -B scripts/verify_rh_joins.py      (needs mpmath; prints only; writes nothing)
 """
 import itertools
 import math
+import sys
 from fractions import Fraction
+
+if not __debug__:
+    raise SystemExit("verify_rh_joins.py: refusing to run under python -O")
 
 import mpmath as mp
 
@@ -81,7 +85,7 @@ at3 = abs(mp.zeta(s3pt) - eta_series(2, s3pt) / (1 - mp.power(2, 1 - s3pt)))
 lib_off = min(lib_dev) > 1e-8
 lib_exact = max(lib_dev) < 1e-20
 ok("J1g", agree_h < 1e-25 and generic < 1e-25 and at3 < 1e-25 and (lib_off or lib_exact),
-   f"MEASUREMENT (mpmath {mp.__version__}): at 1 + 2 pi i k/log 2 the 3-reader value matches an independent Hurwitz route to {mp.nstr(agree_h, 3)}; "
+   f"Observed (mpmath {mp.__version__}): at 1 + 2 pi i k/log 2 the 3-reader value matches an independent Hurwitz route to {mp.nstr(agree_h, 3)}; "
    + (("the library's zeta, which continues through the alternating series (the 2-reader only), is off by "
        + ", ".join(mp.nstr(d, 3) for d in lib_dev) + f" at those three points and exact elsewhere (generic point {mp.nstr(generic, 3)}, "
        f"3-dial point {mp.nstr(at3, 3)}): one reader is blind on its own lattice") if lib_off else
@@ -232,7 +236,7 @@ ok("J4d", abs(head + tail - C_BURNOL) < 2e-6,
 ok("J4-control", abs(head - C_BURNOL) > 1e-3, "without the tail the 160-zero sum misses the constant by more than 1e-3 (the check can fail)")
 
 # ----------------------------------------------------------------------------------------------------------
-# J5. The first solution's (1 + chi_q)(1 - chi_d) is a two-bit syndrome projector; worked pair (q,d) = (3,23).
+# J5. Section 4A's (1 + chi_q)(1 - chi_d) is a two-bit syndrome projector; worked pair (q,d) = (3,23).
 # ----------------------------------------------------------------------------------------------------------
 def legendre(a, p):
     a %= p
@@ -534,7 +538,7 @@ D2 = tuple((2 * r) % 7 for r in range(7))
 ok("J9-control", len(generated([T, D2])) == 21, "with r -> 2r (the doubling that fixes each of the two length-7 codes) the group has 21 elements, not 42")
 
 # ----------------------------------------------------------------------------------------------------------
-# J10. L4e alias groups: commensurable dials (function field) alias the zeros; incommensurable dials do not.
+# J10. Alias groups: commensurable dials (function field) alias the zeros; incommensurable dials do not.
 # ----------------------------------------------------------------------------------------------------------
 u1 = mp.mpc(1, 2) / 5
 ok("J10a", abs(1 - 2 * u1 + 5 * u1 * u1) < 1e-25 and abs(abs(u1) - mp.mpf(5) ** mp.mpf("-0.5")) < 1e-25,
@@ -585,7 +589,7 @@ ok("J11-control", all(k <= 1 + mp.mpf(10) ** (-30) for k in ks_atom),
 mp.mp.dps = 30
 
 # ----------------------------------------------------------------------------------------------------------
-# J12. L9 on a declared carrier: which readers jointly fix where the zeros lie.
+# J12. Joint scope on a declared carrier: which readers jointly fix where the zeros lie.
 # ----------------------------------------------------------------------------------------------------------
 chi5 = [0, 1, 1j, -1j, -1]
 kap = (mp.sqrt(10 - 2 * mp.sqrt(5)) - 2) / (mp.sqrt(5) - 1)
@@ -612,7 +616,7 @@ CARRIER = {
 # against zeros computed for all five carriers.  L(s, chi_-23) is computed by the Hurwitz route L = 23^-s sum_a chi(a) zeta(s, a/23)
 # (chi = the Legendre symbol mod 23).  Its character is gated in integers, not through the transcendental carrier L(1, chi) = 3 pi/sqrt 23:
 # the class number h(-23) = 3 counted from reduced forms (class_number, J8), read again off the digits of 1/23 -- the alternating digit
-# sum is -(10 + 1) h(-23) = -33 (Girstmair; J8c) -- the integer section 4.4 uses.
+# sum is -(10 + 1) h(-23) = -33 (Girstmair; J8c) -- the integer section 4A uses.
 zr = mp.findroot(mp.zeta, mp.mpc("0.6", "14.1"))                     # zeta: a zero found from a start off the line
 CHI23 = [0] + [legendre(n, 23) for n in range(1, 23)]
 def L23(s):
@@ -644,7 +648,7 @@ ok("J12-control", [set(c) for c in itertools.combinations(READERS, 1) if all(set
    "every single reader fails as a determining scope (typing readers one at a time cannot return this table)")
 
 # ----------------------------------------------------------------------------------------------------------
-# J13. Dyadic channels (L5f-g) = sectors by 2-power order; the first solution's column group is cyclic of 2-power order.
+# J13. Dyadic channels = sectors by 2-power order; Section 4A's column group is cyclic of 2-power order.
 # ----------------------------------------------------------------------------------------------------------
 walsh_ok = True
 for d in (3, 4):
@@ -679,7 +683,7 @@ ok("J13-control", len({pow(3, e, 32) for e in range(8)} | {32 - pow(3, e, 32) fo
    "3 generates the quotient; 7 does not (7^2 = 17, order 4): the cyclic structure is a property of the generator's class, checked")
 
 # ----------------------------------------------------------------------------------------------------------
-# J14. Parity lies outside every proper marginal (L6h); Liouville and Moebius sums to 10^6 (measurement).
+# J14. Parity lies outside every proper marginal; Liouville and Moebius sums to 10^6 (observed).
 # ----------------------------------------------------------------------------------------------------------
 NMAX = 10 ** 6
 lam = [1] * (NMAX + 1)
@@ -757,10 +761,10 @@ ok("J15a", all(syn(w) == syn(w ^ 127) for w in range(128)), "every 7-bit word ha
 keys_no_par = {(syn(w), syn(Dact(w))) for w in range(128)}
 keys_par = {(syn(w), syn(Dact(w)), bin(w).count("1") % 2) for w in range(128)}
 ok("J15b", len(keys_par) == 128 and len(keys_no_par) == 64,
-   "two consecutive decimal-address syndromes AND whole-word parity determine all 128 words; without parity exactly the pairs {w, NOT w} collide (64 values)")
+   "two consecutive decimal-address syndromes AND whole-word parity determine all 128 words; without parity exactly the complement pairs {w, ~w} collide (64 values)")
 
 # ----------------------------------------------------------------------------------------------------------
-# J16. The first solution's G(x) is three residuals of the floor map.
+# J16. Section 4A's G(x) is three residuals of the floor map.
 # ----------------------------------------------------------------------------------------------------------
 XMAX = 100000
 lamv = [0.0] * (XMAX + 1)
@@ -772,7 +776,7 @@ for p in primes_upto(XMAX):
         q *= p
 # Differencing math.lgamma against the float log-sums loses ~1e-9, so the gate is not a float tolerance.
 # Instead: log floor(x)! = sum_r Lambda(r) floor(x/r) (von Mangoldt), the same base-p
-# carry as the (4.1) Legendre identity. With floor(x/r) = floor(floor(x)/r) exactly (since
+# carry as the section 4A Legendre identity. With floor(x/r) = floor(floor(x)/r) exactly (since
 # x - floor(x) < 1), the identity S = log floor(x)! - psi + sum Lambda(r){x/r} -- and its
 # G(x) three-residual form, whose residual reduces to the same thing -- holds
 # coefficient-by-coefficient in log p: the coefficient of each log p is the integer

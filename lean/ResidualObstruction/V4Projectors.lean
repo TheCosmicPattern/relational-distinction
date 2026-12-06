@@ -16,10 +16,10 @@ def opPM (v : V4Tuple) : V4Tuple :=
   let (a, b, c, d) := v; let s := a - b + c - d; (s, -s, s, -s)
 
 def opMP (v : V4Tuple) : V4Tuple :=
-  let (a, b, c, d) := v; let s := a + b - c - d; (s, s, -s, -s)
+  let (a, b, c, d) := v; let s := a - b - c + d; (s, -s, -s, s)
 
 def opMM (v : V4Tuple) : V4Tuple :=
-  let (a, b, c, d) := v; let s := a - b - c + d; (s, -s, -s, s)
+  let (a, b, c, d) := v; let s := a + b - c - d; (s, s, -s, -s)
 
 def scale4 (v : V4Tuple) : V4Tuple :=
   let (a, b, c, d) := v; (4 * a, 4 * b, 4 * c, 4 * d)
@@ -55,10 +55,10 @@ theorem v4_orth_PP_MM (v : V4Tuple) : opPP (opMM v) = (0, 0, 0, 0) := by
   rcases v with ⟨a, b, c, d⟩; simp [opPP, opMM]; omega
 
 theorem v4_orth_PM_MP (v : V4Tuple) : opPM (opMP v) = (0, 0, 0, 0) := by
-  rcases v with ⟨a, b, c, d⟩; simp [opPM, opMP]
+  rcases v with ⟨a, b, c, d⟩; simp [opPM, opMP]; omega
 
 theorem v4_orth_PM_MM (v : V4Tuple) : opPM (opMM v) = (0, 0, 0, 0) := by
-  rcases v with ⟨a, b, c, d⟩; simp [opPM, opMM]; omega
+  rcases v with ⟨a, b, c, d⟩; simp [opPM, opMM]
 
 theorem v4_orth_MP_MM (v : V4Tuple) : opMP (opMM v) = (0, 0, 0, 0) := by
   rcases v with ⟨a, b, c, d⟩; simp [opMP, opMM]; omega
@@ -68,7 +68,8 @@ def cmul (z w : Int × Int) : Int × Int :=
   (z.1 * w.1 - z.2 * w.2, z.1 * w.2 + z.2 * w.1)
 
 /-- Theorem 8A(a): Quadratic syzygy `P_{-,-}(t) = -2 P_{+,-}(rho) P_{-,+}(rho)`
-    in doubled coordinates `u = 2a - 1`, `v = 2b` (so `4 * P_{-,-}(4t) = (0, -32 u v)`). -/
+    in doubled coordinates `u = 2a - 1`, `v = 2b`, with explicit non-vacuity checks
+    confirming `pPM_rho = (4*u, 0)`, `pMP_rho = (0, 4*v)`, and `pMM_tIm = -8*u*v`. -/
 theorem v4_quadratic_syzygy (u v : Int) :
     let rhoRe : V4Tuple := (1 + u, 1 - u, 1 + u, 1 - u)   -- 2 * Re on V4 orbit
     let rhoIm : V4Tuple := (v, -v, -v, v)                 -- 2 * Im on V4 orbit
@@ -76,17 +77,60 @@ theorem v4_quadratic_syzygy (u v : Int) :
     let pPM_rho := ((opPM rhoRe).1, (opPM rhoIm).1)       -- 8 * P_{+,-}(rho)
     let pMP_rho := ((opMP rhoRe).1, (opMP rhoIm).1)       -- 8 * P_{-,+}(rho)
     let pMM_tIm := (opMM tIm).1                           -- 16 * Im(P_{-,-}(t))
+    pPM_rho = (4 * u, 0) ∧
+    pMP_rho = (0, 4 * v) ∧
+    pMM_tIm = -8 * u * v ∧
     (0, 4 * pMM_tIm) = cmul (-2, 0) (cmul pPM_rho pMP_rho) := by
-  simp [opPM, opMP, opMM, cmul]
-  constructor
-  · omega
-  · have h1 : (1 + u - (1 - u) + (1 + u) - (1 - u)) = 4 * u := by omega
-    have h2 : (v - -v - -v + v) = 4 * v := by omega
-    -- RHS.2 = (-2) * (4*u * 4*v) = -32 * u * v; LHS.2 = 4 * (-8 * u * v) = -32 * u * v
-    omega
+  dsimp only [opPM, opMP, opMM, cmul]
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · refine Prod.ext (by omega) (by omega)
+  · refine Prod.ext (by omega) (by omega)
+  · grind
+  · have hpmRe : 1 + u - (1 - u) + (1 + u) - (1 - u) = 4 * u := by omega
+    have hpmIm : v - -v + -v - v = 0 := by omega
+    have hmpRe : 1 + u - (1 - u) - (1 + u) + (1 - u) = 0 := by omega
+    have hmpIm : v - -v - -v + v = 4 * v := by omega
+    have hmmIm : -2 * u * v + -2 * u * v - 2 * u * v - 2 * u * v = -8 * u * v := by grind
+    rw [hpmRe, hpmIm, hmpRe, hmpIm, hmmIm]
+    refine Prod.ext (by simp) ?_
+    simp only [Int.mul_zero, Int.zero_mul, Int.sub_zero, Int.add_zero]
+    have h1 : 4 * u * (4 * v) = 16 * (u * v) := by ac_rfl
+    have h2 : (-2 : Int) * (16 * (u * v)) = -32 * (u * v) := by
+      rw [← Int.mul_assoc]; rfl
+    have h3 : 4 * (-8 * u * v) = -32 * (u * v) := by
+      have ha : -8 * u * v = (-8) * (u * v) := Int.mul_assoc (-8) u v
+      rw [ha, ← Int.mul_assoc]; rfl
+    rw [h1, h2, h3]
 
-/-- Theorem 8A(b): `J_amb` and `J_pair` vanishing characterization (`u = 2a - 1`, `v = 2b`). -/
-theorem j_amb_vanishing_iff (u v : Int) :
+/-- Theorem 8A(b): Ambient compatibility functional `J_amb(y) = (2*y4 - 1)^2 + (y3 + 2*y1*y2)^2`
+    (cleared of the `1/2` denominator) vanishes iff `2*y4 = 1 ∧ y3 = -2*y1*y2`. -/
+theorem j_amb_vanishing_iff (y1 y2 y3 y4 : Int) :
+    (2 * y4 - 1) * (2 * y4 - 1) + (y3 + 2 * y1 * y2) * (y3 + 2 * y1 * y2) = 0 ↔
+    (2 * y4 = 1 ∧ y3 = -(2 * y1 * y2)) := by
+  constructor
+  · intro h
+    have hsq1 : 0 ≤ (2 * y4 - 1) * (2 * y4 - 1) := by
+      rcases Int.le_total 0 (2 * y4 - 1) with h1 | h1
+      · exact Int.mul_nonneg h1 h1
+      · exact Int.mul_nonneg_of_nonpos_of_nonpos h1 h1
+    have hsq2 : 0 ≤ (y3 + 2 * y1 * y2) * (y3 + 2 * y1 * y2) := by
+      rcases Int.le_total 0 (y3 + 2 * y1 * y2) with h2 | h2
+      · exact Int.mul_nonneg h2 h2
+      · exact Int.mul_nonneg_of_nonpos_of_nonpos h2 h2
+    have h1z : (2 * y4 - 1) * (2 * y4 - 1) = 0 := by omega
+    have h2z : (y3 + 2 * y1 * y2) * (y3 + 2 * y1 * y2) = 0 := by omega
+    have ha : 2 * y4 - 1 = 0 := by rcases Int.mul_eq_zero.mp h1z with h' | h' <;> exact h'
+    have hb : y3 + 2 * y1 * y2 = 0 := by rcases Int.mul_eq_zero.mp h2z with h' | h' <;> exact h'
+    exact ⟨by omega, by omega⟩
+  · rintro ⟨h4, h3⟩
+    have ha : 2 * y4 - 1 = 0 := by omega
+    have hb : y3 + 2 * y1 * y2 = 0 := by omega
+    rw [ha, hb]
+    simp
+
+/-- Theorem 8A(b): Conjugate-pair obstruction functional `-J_pair = -(4*u*v)^2`
+    vanishes iff `u = 0 ∨ v = 0` (`u = 2a - 1`, `v = 2b`). -/
+theorem j_pair_vanishing_iff (u v : Int) :
     -(4 * u * v) * (4 * u * v) = 0 ↔ (u = 0 ∨ v = 0) := by
   constructor
   · intro h
@@ -107,7 +151,7 @@ theorem j_amb_vanishing_iff (u v : Int) :
 
 theorem j_pair_separates_real_axis (u v : Int) (hv : v ≠ 0) :
     (-(4 * u * v) * (4 * u * v) = 0) ↔ u = 0 := by
-  rw [j_amb_vanishing_iff]
+  rw [j_pair_vanishing_iff]
   constructor
   · intro h; rcases h with hu | hv0; exact hu; exact False.elim (hv hv0)
   · intro hu; exact Or.inl hu

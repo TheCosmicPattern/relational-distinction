@@ -73,4 +73,6 @@ for name, new, digits in (("whole_chain_1300_70.json", low, 120), ("whole_chain_
     if WRITE:
         json.dump(new, open(path, "w")); print(f"   written: {name}")
 print(f"{sum(res)} of {len(res)} lines pass; time {time.time() - t0:.0f}s")
-raise SystemExit(0 if all(res) or WRITE else 1)
+if not WRITE and not res:
+    raise SystemExit("chain_cache_generate.py: no stored cache files found to compare (pass --write to generate)")
+raise SystemExit(0 if (all(res) and bool(res)) or WRITE else 1)

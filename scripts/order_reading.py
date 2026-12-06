@@ -21,7 +21,7 @@ rho = [mp.mpf("0.5")+1j*g for g in gam] + [mp.mpf("0.5")-1j*g for g in gam]
 a0, b0 = mp.mpf(1), mp.mpf(0)      # unit double pole at 0 (the part of F not from the zeros)
 def Areal(sig, j, P=rho):          # (-1)^j F^(j)/j! read at real sigma: the ladder rung j
     z = sum((1/(sig-r)**(j+1)).real for r in P)
-    return z + a0*mp.binomial(j+1, j+1)*(j+1)/sig**(j+2) + b0/sig**(j+1)
+    return z + a0*(j+1)/sig**(j+2) + b0/sig**(j+1)
 def Asup(sig, j, P=rho):           # max over the zero heights t = gamma_k of |A_j(sigma+it)|
     best = mp.mpf(0)
     for g in gam:

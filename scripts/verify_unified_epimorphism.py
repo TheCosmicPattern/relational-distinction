@@ -9,7 +9,7 @@ Verifies the one repeating structure of section 2 of the manuscript:
 across ALL FIVE settings without similes:
   1. Exact disk epimorphism laws: D_s, T_h coboundary invariance, (NW) nesting, the conservation identity of (2.3)
   2. Base-p nested (NW) -> Legendre digit-sum carry & height-2 formal-group inert gain
-  3. Alpoge-Claude coboundary cancellation (character zero-sum over H_col, linear carry, 2/3 fork)
+  3. CM character-excess coboundary cancellation (character zero-sum over H_col, linear carry, 2/3 fork)
   4. The nested-void cavitation test of section 5 (smallest void m_min = 4 vs 5 vs 7 at 320 dps)
   5. Collatz nested (NW) scope m=1 -> m=2 Midy digit & floor-free dial sawtooth
 
@@ -58,6 +58,9 @@ def verify_instance_1_disk_epimorphism() -> dict:
                 kappa = s1 + s2 - s12
                 assert w == r1 + r2 + kappa
                 coboundary_checks += 1
+    # Failing twin: swapped-factor offset (n*k in place of m*k) breaks (NW)
+    assert any(phi_section(6, u, h + 3 * k) != phi_section(3, phi_section(2, u, h), k)
+               for u in (1, 27) for h in range(2) for k in range(3))
     return {"nw_checks": nw_checks, "ma_checks": ma_checks, "coboundary_checks": coboundary_checks}
 
 
@@ -76,10 +79,16 @@ def verify_instance_2_base_p_carry() -> dict:
             assert acc * (p - 1) == n - sp
             assert Fraction(1, p - 1) - Fraction(1, p * p - 1) == Fraction(p, p * p - 1)
             checked += 1
+    # Failing twin: using the digit sum of n + 1 instead of n violates Legendre's identity at p = 2, n = 100
+    q, acc100 = 2, 0
+    while q <= 100:
+        acc100 += phi_section(q, 100, 0)
+        q *= 2
+    assert acc100 != 100 - bin(101).count("1")
     return {"base_p_checks": checked}
 
 
-def verify_instance_3_alpoge_coboundaries() -> dict:
+def verify_instance_3_cm_coboundaries() -> dict:
     # (a) Orbit averaging / character zero-sum over translates holds in ANY finite group H_col
     group_checks = {}
     for N in (16, 64, 12, 20, 21, 45, 105):
@@ -226,6 +235,10 @@ def verify_instance_4_surgical_cavitation() -> dict:
             pivs.append(lp)
         assert tuple(got) == expected, f"{name}: got {tuple(got)} != {expected}"
         out[name] = {"m_min": m_min, "N_jump_s0_s1": got, "pivots": pivs}
+    # Failing twin: native zeta tower (no primes removed) stays strictly positive through N = 40
+    for s in (0, 1):
+        nat_bad, _ = first_nonpos_pivot([scale_moments[m + s] * mp.zeta(2 * (m + s + 1)) for m in range(2 * MAX_N)], MAX_N)
+        assert nat_bad is None
     return out
 
 
@@ -236,7 +249,7 @@ def main() -> None:
     results = {
         "instance_1_disk_epimorphism": verify_instance_1_disk_epimorphism(),
         "instance_2_base_p_carry": verify_instance_2_base_p_carry(),
-        "instance_3_alpoge_coboundaries": verify_instance_3_alpoge_coboundaries(),
+        "instance_3_cm_coboundaries": verify_instance_3_cm_coboundaries(),
         "instance_4_surgical_cavitation": verify_instance_4_surgical_cavitation(),
         "instance_5_collatz_nw_scope": verify_instance_5_collatz_nw_scope(),
     }

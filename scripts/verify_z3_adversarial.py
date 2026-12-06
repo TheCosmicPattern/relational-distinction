@@ -12,10 +12,14 @@ and auto-synthesizes minimal counterexamples (`sat`) for failing twins:
   5. Z3-5: Proposition 5A(a) involution duality T_{3,q} + V T_{3,q} V = 2I (q = 1) and
            q != 1 counterexample synthesis + affine conservation gamma + gamma_- = Gamma.
   6. Z3-6: E-34 fixed-X vacuous converse counterexample synthesis.
-  7. Z3-7: Theorem 2A(c)(4) adjoint 3-cell partition completeness & disjointness.
+  7. Z3-7:  Theorem 2A(4) adjoint 3-cell partition completeness & disjointness.
+  8. Z3-8:  Theorem E(b) order-2 & order-3 mixture cumulants + equal-weight twin.
+  9. Z3-9:  Theorem E(d) exact 3-point reconstruction + dropped-D2 twin.
+ 10. Z3-10: Theorem E(d) symmetric M2=0 unit-modulus lock + skewed h:k=1:2 twin.
+ 11. Z3-11: Theorem E(d) reflection-pair 2x2 Toeplitz minor < 0 off-line.
 
 Usage:
-  /usr/bin/python3 scripts/verify_z3_adversarial.py [--strict]
+  python3 scripts/verify_z3_adversarial.py [--strict]
 """
 import sys
 
@@ -144,7 +148,6 @@ def main():
     V = lambda z: -1 - z
     # Even/odd cases encoded via mod 2
     def T3q_z3(q_val, z):
-        from z3 import If
         return If(z % 2 == 0, z / 2, (3 * z + q_val) / 2)
 
     prove_unsat(
@@ -168,7 +171,6 @@ def main():
     ox0, ox1 = Bool("ox0"), Bool("ox1")
     oy0, oy1 = Bool("oy0"), Bool("oy1")
     f0, f1 = Bool("f0"), Bool("f1")  # false=0, true=1
-    from z3 import If
     oy_at_f0 = If(f0, oy1, oy0)
     oy_at_f1 = If(f1, oy1, oy0)
     vacuous_converse = Implies(And(Not(oy_at_f0), Not(oy_at_f1)), And(Not(ox0), Not(ox1)))
@@ -179,7 +181,7 @@ def main():
         "E-34: synthesized finite model where fixed-X contrapositive holds vacuously while preservation fails",
     )
 
-    # Z3-7: Theorem 2A(c)(4) adjoint 3-cell partition completeness & disjointness on 3-element X -> Y={0,1}
+    # Z3-7: Theorem 2A(4) adjoint 3-cell partition completeness & disjointness on 3-element X -> Y={0,1}
     fx0, fx1, fx2 = Ints("fx0 fx1 fx2")
     ox_0, ox_1, ox_2 = Bool("ox_0"), Bool("ox_1"), Bool("ox_2")
     y = Int("y")
@@ -197,7 +199,7 @@ def main():
     prove_unsat(
         "Z3-7",
         Implies(in_im, exactly_one),
-        "Theorem 2A(c)(4) every image point falls into exactly one of {clean, mixed, pure-obstructed}",
+        "Theorem 2A(4) every image point falls into exactly one of {clean, mixed, pure-obstructed}",
     )
 
     # Z3-8: Theorem E(b) order-2 & order-3 mixture cumulants over unbounded R

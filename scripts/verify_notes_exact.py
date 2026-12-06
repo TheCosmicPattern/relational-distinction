@@ -11,12 +11,13 @@ Rational arithmetic only (fractions.Fraction; Gaussian rationals for phases).
 Each but G6 has a failing twin.
 """
 from fractions import Fraction as Fr
+import os
 import sys
 
 if not __debug__:
     raise SystemExit("verify_notes_exact.py: refusing to run under python -O")
 
-sys.path.insert(0, __file__.rsplit("/", 1)[0])
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from verify_obstruction_transfer_exact import G, inertia, charpoly, matmul, transpose, ident, add  # noqa: E402
 
 FAILS, LINES = [], 0

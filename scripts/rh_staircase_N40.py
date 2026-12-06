@@ -2,7 +2,7 @@
 """320-digit staircase test through N = 40: a computation at stated precision, not an interval enclosure.
 
 Requires: mpmath >= 1.3.
-Settles the NOT-atom jump heuristic N_jump(m_min) ~ 2*N_zeta(m_min*gamma_1) + O(1)
+Checks the missing-atom jump scaling N_jump(m_min) ~ 2*N_zeta(m_min*gamma_1) + O(1)
 across both square-free tiles (1 + p^{-2m}) and full Euler factors (1 - p^{-2m})^{-1}:
   - S = {}       (m_min = 2, K =  3): N_jump =  7 (s=0,1)
   - S = {2}      (m_min = 3, K =  7): N_jump = 16 (Euler s=0,1), 16/15 (sqfree s=0/1)

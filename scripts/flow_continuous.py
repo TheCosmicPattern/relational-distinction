@@ -1,12 +1,12 @@
-"""Continuity and scene. The sign is a CONTINUOUS conserved invariant of one flow, read across all
+"""Continuity and scene (section 5.5). The abscissa beta_* = sup_rho Re rho is a continuous conserved invariant of one flow, read across all
 coordinates at once (z order, tau heat, x position), the whole zero set moving together (all-from-all). Zero fit.
 
-Three readings of ONE continuous flow of F:
+Three readings of one continuous flow of F:
   z  (order)  : radius of F(s-z) along Re s = sigma = sigma - sup_rho Re rho   -- continuous and affine in sigma;
   tau (heat)  : an off-axis pair at offset eps is the far side of a fold at tau* = ln cosh(pi rho eps)/(pi rho)^2,
                 continuous in eps, tau*(0)=0  -- on-axis <=> no fold at tau>=0;
-  x  (position): the zeros flow by dx_j/dtau = 2 sum_{k!=j} 1/(x_j - x_k), every zero moved by ALL the others.
-The sign sup_rho Re rho is the conserved intercept of the z-reading, equal to the heat reading's on-axis condition,
+  x  (position): the zeros flow by dx_j/dtau = 2 sum_{k!=j} 1/(x_j - x_k), every zero moved by all the others.
+The abscissa beta_* = sup_rho Re rho is the conserved intercept of the z-reading, equal to the heat reading's on-axis condition,
 carried continuously; the x-flow moves the whole set together without collision while it holds.
 A and D are MODEL checks (the ten lowest zeros placed on the line, or a pair moved off it, plus a unit pole at 0), read at
 41 grid points of sigma in [2, 12] at order 149.  C1 is a second route on the actual zeros: the all-from-all velocity summed over

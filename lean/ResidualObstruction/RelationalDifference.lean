@@ -6,12 +6,11 @@ namespace ResidualObstruction
 Self-contained Lean 4 core formalization (no Mathlib, zero `sorry`).
 Cleared-denominator integer algebraic core of the relational difference reading on the
 translated explicit-formula sum `S(t)` (`Theorem E(d)`):
-1. `diff012_reconstruct_lo` / `diff012_reconstruct_hi`: exact 3-point reconstruction from `(D0, D1, D2)`.
+1. `diff012_reconstruct_lo` / `diff012_reconstruct_hi`: exact 3-point reconstruction from `(D0, D1, D2)` (`D0 = B`).
 2. `even_multiplier_unit_modulus`: `cosh(hw) = 1` forces `e^{hw} = 1` and `|e^{hw}|^2 = 1` (`Re w = 0`),
    so `M_2(w) = 2(cosh(hw) - 1)/h^2` has no off-line frequency in its kernel.
-3. `skew_joint_null_unit`: for skew offsets `h + k ≠ 0`, `M_1 = M_2 = 0` forces unit modulus.
-4. `toeplitz_2x2_pair_minor`: exact `2x2` reflection-pair minor identity
-   `e_pair(0)^2 - |e_pair(delta)|^2 = -4 m^2 |P|^2 sinh^2(x*delta)`.
+3. `skew_joint_null_unit`, `skew_m2_cubic_factorization`, `skew_m2_off_unit_witness`: for skew offsets `h + k ≠ 0`, `M_1 = M_2 = 0` forces unit modulus while `h : k = 1 : 2` exhibits off-unit `u = -2`.
+4. `diff2_constant_annihilated`, `diff2_additive`, `toeplitz_2x2_pair_minor`, `toeplitz_online_2x2_psd`, and `chain_nonchain_split_exact`: conductor annihilation, decomposition linearity, exact `2x2` reflection-pair minor, on-line PSD counterpart, and multiplicative non-chain vanishing (cf. `EulerCocycle.lean`).
 -/
 
 /-- Cleared-denominator 3-point reconstruction (lower flank):

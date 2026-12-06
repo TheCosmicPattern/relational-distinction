@@ -1,16 +1,22 @@
 namespace ResidualObstruction
 
 /-!
-# Theorem 2A & Corollary 2A.1: Residual Obstruction Calculus
+# Theorem 2A(1)–(4), Corollary 2A.1 `(2.8)`, & Proposition 6A.1: Residual Homotopy & Obstruction Calculus
 
 Self-contained Lean 4 core formalization (no Mathlib, zero `sorry`) of:
-- `(2.5a)` two-step comparative transport & upper-triangular 2x2 block multiplication
-- Remainder telescoping `x_0 = sum_{j < N} (x_j - x_{j+1}) + x_N`
-- `(2.6)` composition cocycle and `(2.7)` section-change coboundary
-- Theorem 2A(b) Differential Cancellation Law on affine maps
-- Theorem 2A(c)(1)–(3) subset-quantified preservation/reflection & `E-34` counterexample
-- Theorem 2A(c)(4) adjoint saturation triple (`exists_f -| f* -| forall_f`) & 3-cell partition
-- Corollary 2A.1 `(2.8)` homological bridge & target-section cancellation
+- Law 1 (`Theorem 2A(1)`): Set/relational fiber-pair packing & unsigned omitted-target composition,
+  arbitrary-arity modulation conjugation, and unsigned channel conservation (`D3-0+`, `D3-M`)
+- Law 2 (`Theorem 2A(2)`): Rectangular-square transport `(2.5a)`, graded cochain differential (`δ² = 0`),
+  functorial upper-triangular composition `(2.6)` & unipotent conjugation `(2.7)`, parallel-morphism torsor,
+  and Corollary 2A.1 `(2.8)` 2-cocycle coboundary bridge
+- Law 3 (`Theorem 2A(3)`): Differential cancellation, $G$-averaged inner-product orthogonality,
+  base-refinement rank split, adjacent-base duality, base-reversal involution, $V_4$ character convolution,
+  and Proposition 6A.1(2) base-free offset rerouting & barycentric moment isolation
+- Law 4 (`Theorem 2A(4)`): Subset-quantified preservation/reflection & `E-34` counterexample,
+  adjoint saturation triple & two-stage Composed Ambiguity Boundary `(2.7a)`,
+  sharp joint Hilbert displacement `(2.7d)` (Cauchy–Schwarz, 2-witness Gram/Schur increment,
+  nested Pythagorean conservation, and unitary-involution reflection defect),
+  Level-3 quantitative obstruction transport, and compositional Schur elimination `(2.7b)`
 -/
 
 /-- Recursive integer sum over `[0, n)` (since `Nat.sum` is not in Lean 4 core). -/
@@ -19,7 +25,7 @@ def sumRange (n : Nat) (f : Nat -> Int) : Int :=
   | 0 => 0
   | k + 1 => sumRange k f + f k
 
-/-- `(2.5a)` Two-step comparative transport: `F (g (g x)) - F x` splits into consecutive steps. -/
+/-- Theorem 2A(2) corollary (i): Two-step comparative transport splits `F (g (g x)) - F x` into consecutive steps. -/
 theorem two_step_comparative_transport {X : Type} (F : X -> Int) (g : X -> X) (x : X) :
     F (g (g x)) - F x = (F (g (g x)) - F (g x)) + (F (g x) - F x) := by
   omega
@@ -63,7 +69,7 @@ theorem section_change_coboundary {X Y : Type}
     (f x - (s (pi x) + h (pi x))) = (f x - s (pi x)) - h (pi x) := by
   omega
 
-/-- Theorem 2A(b): Differential Cancellation Law on any affine map `f(x) = a * x + b`. -/
+/-- Theorem 2A(3): Differential Cancellation Law on any affine map `f(x) = a * x + b`. -/
 theorem differential_cancellation_linear (a b c x : Int) :
     (a * (x + c) + b) - (a * x + b) = a * c := by
   rw [Int.mul_add]
@@ -76,7 +82,7 @@ theorem second_diff_vanishes (a b c1 c2 x : Int) :
   rw [differential_cancellation_linear a b c2 x]
   omega
 
-/-- Theorem 2A(c)(1): Obstruction preservation is equivalent to subset-quantified contrapositive. -/
+/-- Theorem 2A(4) Level 2: Obstruction preservation is equivalent to subset-quantified contrapositive. -/
 theorem preservation_iff_subset_contrapositive {X Y : Type}
     (f : X -> Y) (O_X : X -> Prop) (O_Y : Y -> Prop) :
     (∀ x, O_X x -> O_Y (f x)) ↔
@@ -97,7 +103,7 @@ theorem preservation_iff_subset_contrapositive {X Y : Type}
       · rfl
       · exact hOx
 
-/-- Theorem 2A(c)(2): Obstruction reflection is equivalent to subset-quantified forward clean transport. -/
+/-- Theorem 2A(4) Level 2: Obstruction reflection is equivalent to subset-quantified forward clean transport. -/
 theorem reflection_iff_subset_forward {X Y : Type}
     (f : X -> Y) (O_X : X -> Prop) (O_Y : Y -> Prop) :
     (∀ x, O_Y (f x) -> O_X x) ↔
@@ -128,7 +134,7 @@ theorem fixed_X_converse_false_E34 :
     have hfalse : false = true := hpres false trivial
     cases hfalse
 
-/-- Theorem 2A(c)(4): Adjoint saturation triple `exists_f -| f* -| forall_f`. -/
+/-- Theorem 2A(4) Level 2: Adjoint saturation triple `exists_f -| f* -| forall_f`. -/
 def existsImg {X Y : Type} (f : X -> Y) (A : X -> Prop) : Y -> Prop :=
   fun y => ∃ x, f x = y ∧ A x
 
@@ -189,21 +195,31 @@ theorem three_cell_disjoint_pure_mixed {X Y : Type} (f : X -> Y) (O_X : X -> Pro
   rintro ⟨hpure, ⟨x, hfx, hnOx⟩⟩
   exact hnOx (hpure x hfx)
 
-/-- Corollary 2A.1 `(2.8)`: Homological bridge and target-section cancellation for additive `f`. -/
-theorem homological_bridge_cor2A1 (f : Int -> Int)
-    (f_add : ∀ u v : Int, f (u + v) = f u + f v)
-    (x r : Int) :
-    f (x + r) - f x = f r := by
-  rw [f_add]
+/-- Corollary 2A.1 `(2.8)`: Homological bridge — the pushforward of `kappa_{sX}` and pullback of
+    `kappa_{sY}` differ identically by the exact coboundary `(delta tau_f)(u, v) = tau_f u + tau_f v - tau_f (u + v)`. -/
+theorem homological_bridge_cor2A1 {SX SY : Type}
+    (addX : SX -> SX -> SX) (addY : SY -> SY -> SY)
+    (f : Int -> Int) (fbar : SX -> SY)
+    (sX : SX -> Int) (sY : SY -> Int)
+    (f_add : ∀ a b : Int, f (a + b) = f a + f b)
+    (f_sub : ∀ a b : Int, f (a - b) = f a - f b)
+    (fbar_add : ∀ u v : SX, fbar (addX u v) = addY (fbar u) (fbar v))
+    (u v : SX) :
+    let kappaX := fun a b => sX a + sX b - sX (addX a b)
+    let kappaY := fun a b => sY a + sY b - sY (addY a b)
+    let tau_f  := fun a => f (sX a) - sY (fbar a)
+    f (kappaX u v) - kappaY (fbar u) (fbar v) = tau_f u + tau_f v - tau_f (addX u v) := by
+  dsimp only
+  rw [f_sub, f_add, fbar_add]
   omega
 
-/-- Theorem 2A(b)(3): Base-refinement orthogonal rank split `d * m - 1 = m * (d - 1) + (m - 1)`. -/
+/-- Theorem 2A(3): Base-refinement orthogonal rank split `d * m - 1 = m * (d - 1) + (m - 1)`. -/
 theorem base_refinement_rank_split (d m : Int) :
     d * m - 1 = m * (d - 1) + (m - 1) := by
   rw [Int.mul_sub, Int.mul_one, Int.mul_comm d m]
   omega
 
-/-- §2 Base incidental: Adjacent-base `(n - 1, n)` Bezout coprimality and alternating-sign square identity. -/
+/-- §2 Base registration: Adjacent-base `(n - 1, n)` Bezout coprimality and alternating-sign square identity. -/
 theorem adjacent_base_duality (n : Int) :
     1 * n - 1 * (n - 1) = 1 ∧ (n - 1) + 1 = n ∧ (n - 1) * (n - 1) - 1 = n * (n - 2) := by
   refine ⟨by omega, by omega, ?_⟩
@@ -216,14 +232,14 @@ theorem adjacent_base_duality (n : Int) :
     omega
   omega
 
-/-- §2 Base incidental: Base-reversal involution `V_b(r) = (b - 1) - r` has a fixed center iff `b` is odd. -/
+/-- §2 Base registration: Base-reversal involution `V_b(r) = (b - 1) - r` has a fixed center iff `b` is odd. -/
 theorem base_reversal_involution (b r : Int) :
     (b - 1) - ((b - 1) - r) = r ∧ ((b - 1) - r = r ↔ 2 * r = b - 1) := by
   constructor
   · omega
   · omega
 
-/-- Theorem 2A(b)(2) invariant inner product (`G`-averaging): for ANY involution `T` on `Z^2`
+/-- Theorem 2A(3) invariant inner product (`G`-averaging): for ANY involution `T` on `Z^2`
     (`T (T v) = v`, including non-unitary `T = [[1,1],[0,-1]]`), the `G`-averaged inner product
     `<u, v>_G = <u, v> + <T u, T v>` makes `I + T` and `I - T` strictly orthogonal:
     `<u + T u, v - T v>_G = 0`. -/
@@ -265,7 +281,7 @@ theorem invariant_inner_product_ortho
     rw [hz, Int.mul_zero]
   omega
 
-/-- Theorem 2A(d) Level 3 — Quantitative Obstruction Transport composition:
+/-- Theorem 2A(4) Level 3 — Quantitative Obstruction Transport composition:
     if `c_f * d_X(x) <= d_Y(f x) <= C_f * d_X(x)` and `c_g * d_Y(y) <= d_Z(g y) <= C_g * d_Y(y)`
     with nonnegative constants, then `(c_g * c_f) * d_X(x) <= d_Z(g (f x)) <= (C_g * C_f) * d_X(x)`. -/
 theorem quantitative_obstruction_compose {X Y Z : Type}
@@ -299,7 +315,7 @@ def unipShear {S : Type} (h : S -> Int) (p : Int × S) : Int × S :=
 def unipShearInv {S : Type} (h : S -> Int) (p : Int × S) : Int × S :=
   (p.1 + h p.2, p.2)
 
-/-- Theorem 2A(a): Functorial upper-triangular composition `T_g o T_f = T_{g o f}` AND
+/-- Theorem 2A(2) corollary (iii): Functorial upper-triangular composition `T_g o T_f = T_{g o f}` AND
     unipotent residual-homotopy conjugation `U(h_Y) o T_f o U(h_X)^{-1}` reproducing `(2.6)`–`(2.7)`. -/
 theorem residual_homotopy_conjugation {SX SY SZ : Type}
     (f g : Int -> Int)
@@ -321,7 +337,7 @@ theorem residual_homotopy_conjugation {SX SY SZ : Type}
     have h2 : f r + f (hX u) + tau_f u - hY (fbar u) = f r + (tau_f u + f (hX u) - hY (fbar u)) := by omega
     rw [h2]
 
-/-- Theorem 2A(a)(3): Parallel-morphism torsor — if `f0, f1` share quotient map `fbar` and
+/-- Theorem 2A(2) corollary (iii): Parallel-morphism torsor — if `f0, f1` share quotient map `fbar` and
     agree on every kernel residual `x - sX(piX x)`, then `(f1 - f0)(x) = (tau_{f1} - tau_{f0})(piX x)`
     independently of the target section `sY`. -/
 theorem parallel_morphism_torsor {SX SY : Type}
@@ -351,7 +367,7 @@ theorem parallel_morphism_torsor {SX SY : Type}
 def ambBoundary {X Y : Type} (f : X -> Y) (H : X -> Prop) : Y -> Prop :=
   fun y => existsImg f H y ∧ existsImg f (fun x => ¬ H x) y
 
-/-- Theorem 2A(c)(4) `(2.7a)`: Exact two-stage Composed Ambiguity Boundary law
+/-- Theorem 2A(4) Level 2 `(2.7a)`: Exact two-stage Composed Ambiguity Boundary law
     for surjective `p : X ->> Y`:
     `B(R o p, H) = exists_R(B(p, H)) ∪ (exists_R(forall_p H) ∩ exists_R(forall_p (¬ H)))`. -/
 theorem composed_ambiguity_boundary {X Y Z : Type}
@@ -383,7 +399,7 @@ theorem composed_ambiguity_boundary {X Y Z : Type}
       · dsimp only; rw [hx1, hy1]
       · dsimp only; rw [hx2, hy2]
 
-/-- Theorem 2A(a): Arbitrary-arity modulation conjugation `E'_a = U ∘ E_a ∘ U⁻¹` on a conserved
+/-- Theorem 2A(1): Arbitrary-arity modulation conjugation `E'_a = U ∘ E_a ∘ U⁻¹` on a conserved
     whole preserves idempotence (`E_a ∘ E_a = E_a`), pairwise disjointness (`E_a ∘ E_b = 0`),
     and exact similarity of operator actions, unifying directed triangular, symmetric two-way,
     and open-arity dynamic-base splittings with no fixed binary parent. -/
@@ -397,15 +413,26 @@ theorem modulation_conjugation_preserves_partition {X Omega : Type}
     let E' := fun a x => U (E a (Uinv x))
     (∀ a x, E' a (E' a x) = E' a x) ∧
     (∀ a b, a ≠ b -> ∀ x, E' a (E' b x) = zero) ∧
-    (∀ x, U (Uinv x) = x) := by
+    (∀ a x, Uinv (E' a (U x)) = E a x) ∧
+    (∀ a x, E' a x = x ↔ E a (Uinv x) = Uinv x) := by
   intro E'
-  refine ⟨?_, ?_, hUUinv⟩
+  refine ⟨?_, ?_, ?_, ?_⟩
   · intro a x
     simp only [E', hUinvU, hidem]
   · intro a b hab x
     simp only [E', hUinvU, hdisj a b hab, hU0]
+  · intro a x
+    simp only [E', hUinvU]
+  · intro a x
+    constructor
+    · intro h
+      have h' := congrArg Uinv h
+      simpa only [E', hUinvU] using h'
+    · intro h
+      dsimp only [E']
+      rw [h, hUUinv]
 
-/-- Theorems D3-0+(3)(d) & D3-M(1),(3): Sign-free unsigned channel conservation over `Nat`
+/-- Theorems D3-0+(3) & D3-M(1)–(2): Sign-free unsigned channel conservation over `Nat`
     (zero negative numbers in the type): whenever `E + C_cross = D + C_same`,
     `E <= D <-> C_same <= C_cross` and `E < D <-> C_same < C_cross` identically
     (cancelling `D` with zero signed differences). -/
@@ -414,7 +441,7 @@ theorem unsigned_channel_conservation (E D C_same C_cross : Nat)
     (E ≤ D ↔ C_same ≤ C_cross) ∧ (E < D ↔ C_same < C_cross) := by
   constructor <;> constructor <;> intro h <;> omega
 
-/-- §2 Sign-Free Continuum & Theorem 2A(b)(1): Unsigned Grothendieck-pair bulk cancellation
+/-- §2 Sign-Free Continuum & Theorem 2A(3): Unsigned Grothendieck-pair bulk cancellation
     and order transitivity over `Nat` (zero negative numbers in the type): adding any shared
     nonnegative bulk `C` preserves both order and equality of unsigned channel pairs `(A, B)`,
     and channel order composes transitively without subtraction. -/
@@ -450,7 +477,7 @@ theorem minimal_packing_pin_rerouting
     rw [hbary, Int.zero_mul] at hp
     omega
 
-/-- Theorem 2A(a0)(1): Rectangular-square interoperation transport.
+/-- Theorem 2A(2) `(2.5a)`: Rectangular-square interoperation transport.
     For arbitrary maps `F : X -> Y`, `G : Y -> Z`, `S : X -> X'`, `T : Y -> Y'`,
     `U : Z -> Int`, `F' : X' -> Y'`, `G' : Y' -> Int` with defects
     `δ_F := T ∘ F - F' ∘ S` and `δ_G := U ∘ G - G' ∘ T`:
@@ -498,7 +525,7 @@ private theorem gradSgn_add (l k : Int) : gradSgn (l + k) = gradSgn l * gradSgn 
   · have hlk : (l + k) % 2 = 0 := by omega
     simp [hl, hk, hlk]
 
-/-- Theorem 2A(a0)(2): Graded cochain differential on maps (`δ^2 = 0` and graded Leibniz law).
+/-- Theorem 2A(2): Graded cochain differential on maps (`δ^2 = 0` and graded Leibniz law).
     For additive differentials `dX, dY, dZ` with `d^2 = 0` and additive maps `F, G`:
     (1) `δ_{k+1} (δ_k F) = 0` (nilpotence across all integer degrees `k`);
     (2) `δ_{l+k} (G ∘ F) x = (δ_l G)(F x) + (-1)^l * G((δ_k F) x)`. -/
@@ -526,7 +553,7 @@ theorem graded_cochain_leibniz
     rw [Int.mul_sub, Int.mul_assoc]
     omega
 
-/-- Theorem 2A(b)(3) & Theorem 8A(a): Multiplicative character convolution law on `V_4`.
+/-- Theorem 2A(3) `(2.7c)` & Theorem 8A(a): Multiplicative character convolution law on `V_4`.
     For any two functions `f, g : Bool -> Bool -> Int` with scaled `V_4` character projections
     `P_pp, P_pm, P_mp, P_mm` (`4 * P_χ`), pointwise multiplication convolves character channels:
     `4 * P_mm(fg) = P_pp(f)P_mm(g) + P_mm(f)P_pp(g) + P_pm(f)P_mp(g) + P_mp(f)P_pm(g)` and
@@ -547,7 +574,7 @@ theorem character_convolution_v4 (f00 f01 f10 f11 g00 g01 g10 g11 : Int) :
   dsimp only
   constructor <;> (simp only [Int.add_mul, Int.sub_mul, Int.mul_add, Int.mul_sub]; omega)
 
-/-- Theorem 2A(d)(2): Compositional Schur elimination on the space of quadratic forms.
+/-- Theorem 2A(4) `(2.7b)`: Compositional Schur elimination on the space of quadratic forms.
     For a 3-variable symmetric form `Q(x, y, z) = a x^2 + 2 b x y + 2 c x z + d y^2 + 2 e y z + f z^2`,
     with `Δ = a * d - b^2` and `det3 = a * d * f + 2 * b * c * e - a * e^2 - d * c^2 - f * b^2`:
     eliminating `x` then `y` equals joint `(x, y)` elimination identically:
@@ -597,5 +624,64 @@ theorem rel_composition_omission_partition
       · exact hngf
   · intro ⟨hng, hg, _⟩
     exact hng hg
+
+private theorem int_sq_nonneg (x : Int) : 0 ≤ x * x := by
+  rcases Int.le_total 0 x with h | h
+  · exact Int.mul_nonneg h h
+  · exact Int.mul_nonneg_of_nonpos_of_nonpos h h
+
+/-- Theorem 2A(4) `(2.7d)`: Cleared-denominator Hilbert displacement lower bound
+    (Lagrange/Cauchy–Schwarz on `Z^3`): for any residual `e = (e1, e2, e3)` and tail
+    annihilator `u = Q h = (u1, u2, u3)`, `‖e‖² · ‖u‖² - ⟨e, u⟩²` is an explicit sum of
+    three squares, hence `⟨e, u⟩² ≤ ‖e‖² · ‖u‖²`. -/
+theorem hilbert_displacement_cauchy_schwarz (e1 e2 e3 u1 u2 u3 : Int) :
+    let normE := e1 * e1 + e2 * e2 + e3 * e3
+    let normU := u1 * u1 + u2 * u2 + u3 * u3
+    let ip := e1 * u1 + e2 * u2 + e3 * u3
+    normE * normU - ip * ip =
+      (e1 * u2 - e2 * u1) * (e1 * u2 - e2 * u1) +
+      (e1 * u3 - e3 * u1) * (e1 * u3 - e3 * u1) +
+      (e2 * u3 - e3 * u2) * (e2 * u3 - e3 * u2) ∧
+    ip * ip ≤ normE * normU := by
+  dsimp only
+  have hid :
+      (e1 * e1 + e2 * e2 + e3 * e3) * (u1 * u1 + u2 * u2 + u3 * u3) -
+      (e1 * u1 + e2 * u2 + e3 * u3) * (e1 * u1 + e2 * u2 + e3 * u3) =
+      (e1 * u2 - e2 * u1) * (e1 * u2 - e2 * u1) +
+      (e1 * u3 - e3 * u1) * (e1 * u3 - e3 * u1) +
+      (e2 * u3 - e3 * u2) * (e2 * u3 - e3 * u2) := by
+    grind
+  have h1 := int_sq_nonneg (e1 * u2 - e2 * u1)
+  have h2 := int_sq_nonneg (e1 * u3 - e3 * u1)
+  have h3 := int_sq_nonneg (e2 * u3 - e3 * u2)
+  exact ⟨hid, by omega⟩
+
+/-- Theorem 2A(4) `(2.7d)` & Theorem D3-T(6): Exact 2-witness joint Gram/Schur incremental law.
+    For a `2x2` tail Gram matrix `G = [[a, g], [g, d]]` (`Δ = a*d - g^2`) and charge vector
+    `(b1, b2)`, clearing denominators gives the exact Schur increment:
+    `a * (d*b1^2 - 2*g*b1*b2 + a*b2^2) - (a*d - g^2)*b1^2 = (a*b2 - g*b1)^2 ≥ 0`,
+    strictly positive whenever `a*b2 ≠ g*b1` (joint reading strictly improves on single witness). -/
+theorem joint_gram_schur_increment_nonneg (a g d b1 b2 : Int) :
+    a * (d * b1 * b1 - 2 * g * b1 * b2 + a * b2 * b2) - (a * d - g * g) * (b1 * b1) =
+      (a * b2 - g * b1) * (a * b2 - g * b1) ∧
+    0 ≤ (a * b2 - g * b1) * (a * b2 - g * b1) := by
+  refine ⟨by grind, int_sq_nonneg (a * b2 - g * b1)⟩
+
+/-- Theorem 2A(4) `(2.7d)` & Theorem D3-T(6): Nested-scope Pythagorean displacement conservation.
+    When optimal residuals `e_i, e_j` satisfy orthogonality `⟨e_j - e_i, e_i⟩ = 0`,
+    `‖e_j‖² - ‖e_i‖² = ‖e_j - e_i‖²` identically (no earlier constraint is reset). -/
+theorem nested_scope_pythagorean_conservation (a1 a2 a3 b1 b2 b3 : Int)
+    (hortho : (b1 - a1) * a1 + (b2 - a2) * a2 + (b3 - a3) * a3 = 0) :
+    (b1 * b1 + b2 * b2 + b3 * b3) - (a1 * a1 + a2 * a2 + a3 * a3) =
+      (b1 - a1) * (b1 - a1) + (b2 - a2) * (b2 - a2) + (b3 - a3) * (b3 - a3) := by
+  grind
+
+/-- Theorem 2A(4) & Corollary 8A.1: Unitary-involution reflection-defect identity on `Z^3`.
+    When `‖Vu‖² = ‖u‖²`, `2 * (‖u‖² - ⟨u, Vu⟩) = ‖u - Vu‖²` identically. -/
+theorem unitary_involution_reflection_defect (u1 u2 u3 v1 v2 v3 : Int)
+    (hunit : v1 * v1 + v2 * v2 + v3 * v3 = u1 * u1 + u2 * u2 + u3 * u3) :
+    2 * ((u1 * u1 + u2 * u2 + u3 * u3) - (u1 * v1 + u2 * v2 + u3 * v3)) =
+      (u1 - v1) * (u1 - v1) + (u2 - v2) * (u2 - v2) + (u3 - v3) * (u3 - v3) := by
+  grind
 
 end ResidualObstruction

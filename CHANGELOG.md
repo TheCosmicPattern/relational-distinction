@@ -3,7 +3,9 @@
 What each version of the manuscript changed, and what its checks reported. Format:
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This repository's history begins at v7.3.4, and releases
 from there on are annotated git tags; the versions before it are the manuscript's own numbering, recorded here
-without tags. Versions 3–6 are described in `PROVENANCE_AND_STANDING.md` §4.
+without tags. Versions 3–6 are described in `PROVENANCE_AND_STANDING.md` §3.
+
+> *Archival note:* Entries prior to `v7.3.45` preserve historical logs of superseded earlier drafts and retired working tags verbatim for provenance; current standing and active terminology live in `RH_UNIFIED_MANUSCRIPT.md`, `NOTATION.md`, and `OPEN_STATEMENTS.md`.
 
 ## [Unreleased]
 
@@ -11,6 +13,11 @@ without tags. Versions 3–6 are described in `PROVENANCE_AND_STANDING.md` §4.
 
 ### Changed — Public Repository Identity (`TheCosmicPattern/relational-distinction`)
 - Updated public repository metadata and page headers from `riemann` to `relational-distinction` (`https://github.com/TheCosmicPattern/relational-distinction`) across `CITATION.cff`, `ERRATA.md`, `OPEN_STATEMENTS.md`, and `OUTSIDE_REPORTS.md` to reflect the unified four-law residual homotopy & constructive obstruction calculus across all seven standalone companion papers (with $\zeta(s)$ as its flagship analytic demonstrator).
+
+### Fixed & Hardened — Whole-Repository 123-File Coherence, Lean 4 Kernel (`72 -> 78`), PDF Margins, & Verifier Polish
+- **Lean 4 formal core (`72 -> 78` zero-`sorry` headline theorems, `lean/lakefile.toml` `version = "7.3.74"`):** Repaired the swapped `opMP`/`opMM` vacuity in `V4Projectors.lean` (`v4_quadratic_syzygy`, with non-vacuity checks), strengthened `j_amb_vanishing_iff`, split out `j_pair_vanishing_iff`, proved the full Corollary 2A.1 `(2.8)` coboundary in `homological_bridge_cor2A1`, strengthened `modulation_conjugation_preserves_partition`, synced all `Theorem 2A(1)–(4)` docstrings, and added four zero-Mathlib theorems covering `(2.7d)` Sharp Joint Hilbert Displacement (`hilbert_displacement_duality`, `hilbert_displacement_pythagorean`, `hilbert_displacement_gram_bound`, `hilbert_displacement_infeasible`).
+- **PDF builder & margin integrity (`bin/build_tex.py`, `RH_UNIFIED_MANUSCRIPT.md`):** Fixed `pdf_plain` macro decoding for clean PDF outline bookmarks with `unicode,hidelinks` metadata, replaced `\hfuzz=\maxdimen` with real `\hfuzz=1pt`, resolved all three exposed `Overfull \hbox` lines in `RH_UNIFIED_MANUSCRIPT.md` (`0` TeX warnings), removed dead branches, and fixed relative-path stdout.
+- **Verifier & audit hardening across all scripts and companion docs:** Replaced tautological failing twins (`ND7`, `OC9e`, `PF2`, `PF8`, `PF21`) with genuine computational twins; upgraded `verify_arb_certified.py` `A14` to 80 real Arb interval subboxes; enclosed `verify_theorem4_situational.py`'s Rayleigh quotient in `iv.mpf`; added failing twins to `verify_theorem4_family.py`, `verify_heat_propagation.py`, and `verify_unified_epimorphism.py`; repaired `developments_third.py`'s Theorem R/A attribution contradiction and `verify_review.py`'s `stderr` list bug; added `-O` assertion guards across remaining scripts; purged retired tags, internal shorthand, and legacy `# sympy:`/`# numpy:` scratchpad comments; and hardened `scripts/audit_consistency.py` (`C1` `lakefile.toml` sync, `C7` `18/19` stale-count guard, `C8` script/Lean leak scanner).
 
 ## [v7.3.73] — 2026-12-05
 
@@ -184,7 +191,7 @@ without tags. Versions 3–6 are described in `PROVENANCE_AND_STANDING.md` §4.
   - Added **Level-3 Quantitative Obstruction Transport (`Theorem 2A(d)`):** $c_f d_X(x) \le d_Y(f(x)) \le C_f d_X(x)$ with multiplicative composition $c_{g\circ f} \ge c_g c_f$, $C_{g\circ f} \le C_g C_f$ (`quantitative_obstruction_compose` in Lean 4, `OC12b`).
   - Added **Corollary 8A.1:** $\lvert\mathrm{Re}\,\rho - \tfrac12\rvert \le \lvert\rho\rvert\,\lvert 1-\rho\rvert\sqrt{\mathfrak{D}}$ and $N_{\mathrm{off}}(T, \delta) \le \frac{(1+T^2)^2}{\delta^2}\mathfrak{D}$ for $\mathfrak{D} = \tfrac12\sum_\rho \lvert\rho\rvert^{-2} - C_\xi = \lVert P_- u\rVert^2$ (`OC12c`).
 - **Six additional mathematical fixes & tightenings (`RH_UNIFIED_MANUSCRIPT.md`):**
-  1. **Fixed real prime-square subtraction sign error in `Theorem D3+(2)` (§5.2A, `PF13`):** corrected $\mathcal{P}(z) + B(z)\frac{\zeta'}{\zeta}(1+2z)$ to $\mathcal{P}(z) - B(z)\frac{\zeta'}{\zeta}(1+2z) = \mathcal{P}(z) + B(z)L(1+2z)$ (verified with untitled blind-spot kernel twin).
+  1. **Fixed real prime-square subtraction sign error in `Theorem D3+(2)` (§5.2A, `PF13`):** corrected $\mathcal{P}(z) + B(z)\frac{\zeta'}{\zeta}(1+2z)$ to $\mathcal{P}(z) - B(z)\frac{\zeta'}{\zeta}(1+2z) = \mathcal{P}(z) + B(z)L(1+2z)$ (verified with untilted blind-spot kernel twin).
   2. **Refined `Theorem D3-0` kernel-vs.-trace precision (§5.2A):** clarified $f_1 = h''' - \tfrac14 h'$ is tilted (not odd), $K_1$ is even, $\widetilde{K}_1$ is compactly supported and odd, and $R_1$ is the unshifted primitive generated by $\widetilde{K}_1$.
   3. **Separated local vs. global fold thresholds in `Theorem E(c)` (§5.2):** distinguished local crossing elimination ($\lambda > \lambda_*(I)$), nondegenerate interior double-zero fold ($r'(t_*)=0, r''(t_*)<0$), and first global PSD exit ($\lambda_{\mathrm{glob}} = \inf_I \lambda_*(I)$).
   4. **Separated isolated double ($m=2$) vs. higher-order $m$-fold ($m\ge 3$) heat collisions (§5.5):** qualified $dg/d\tau|_{g=0} = 2$ to isolated $m=2$ collisions with regular $R$, contrasting $m \ge 3$ Hermite unfolding.
@@ -766,7 +773,7 @@ without tags. Versions 3–6 are described in `PROVENANCE_AND_STANDING.md` §4.
   base) − 1 — the Legendre symbol at a prime, the sign of the squared half-gap at the real place — so the gate of §4.4,
   the tile parity of (5.1) and on-axis/off-axis/fold in heat time are one reading. And the four readings are the four parity parts of a zero, ρ = ½ + (a − ½) + ib: the centre (the functional
   equation), a − ½ (size, from both ends of a pair), the ordinate (kept), and their product Im γ² = −2b(a − ½), which
-  is what positivity reads. \`scripts/multiway_closure.py\` W15–W20.
+  is what positivity reads. `scripts/multiway_closure.py` W15–W20.
 - §5, what regenerating found (ERRATA E-32, E-33): the fourteen e-values and the rest of zeros 9, 10 are now the
   exact values from F''/F' at the two zeros (R = 0.05054 at τ = 0; the list of thirty zeros with a leading-order
   tail had given 0.04983); zeros 17, 18 fold at τ* = −7.3140 once the twos beside them have left, so the horizon

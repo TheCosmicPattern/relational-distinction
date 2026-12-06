@@ -2,12 +2,12 @@
 """Theorem 4, situational form (section 5): a certified failure order from the extremal witness of the whole tile.
 
 Theorem 4's Chebyshev witness bounds every atom below a cut by one uniform envelope, so its degree is an upper
-estimate (9, 19, 31, 39, 66 against the observed 7, 16, 26, 34, 56).  Here nothing is treated uniformly that can be
+estimate (8, 18, 30, 38, 64 against the observed 7, 16, 26, 34, 56).  Here nothing is treated uniformly that can be
 read in its own place.  The tile's form is the signed measure
 
     nu_S = sum_k c_S(k) sum_j (2 X_j / k^2) delta_{X_j / k^2},      X_j = 4 pi^2 / gamma_j^2,
 
-every atom carrying its own sign c_S(k) (the generator parity of (5.1): ON, NOT, NOT-NOT, OFF).  The witness is
+every atom carrying its own sign c_S(k) (the generator-parity weights of (5.1)).  The witness is
 
     P = X^l * Q,    Q = the most negative direction of the form  Q -> integral (X^l Q)^2 d nu_S  over the explicit atoms,
 
@@ -132,6 +132,15 @@ def certify(m, gens, N, l):
     i = min(range(nq), key=lambda t: E[t])
     vec = [V[r, i] for r in range(nq)]
 
+    # Interval-enclosed Rayleigh quotient vec^T form vec / vec^T vec (upper endpoint bounds lambda_min rigorously)
+    num_iv = iv.mpf(0)
+    for a in range(nq):
+        va = iv.mpf(vec[a])
+        for b in range(nq):
+            num_iv += va * iv.mpf(form[a, b]) * iv.mpf(vec[b])
+    den_iv = sum((iv.mpf(c) ** 2 for c in vec), iv.mpf(0))
+    lam_upper = mp.mpf((num_iv / den_iv).b)
+
     # sup of Q^2 on [0, FLOOR], enclosed by interval arithmetic on 100 pieces; P^2 <= (FLOOR/sc)^(2l) * Q^2 there.
     sup = mp.mpf(0)
     for t in range(100):
@@ -141,7 +150,7 @@ def certify(m, gens, N, l):
             vals, before = vals + [((xv - iv.mpf(A[n])) * vals[-1] - iv.mpf(B[n]) * before) / iv.mpf(B[n + 1])], vals[-1]
         q = sum((u * iv.mpf(c) for u, c in zip(vals, vec)), iv.mpf(0))
         sup = max(sup, mp.mpf(abs(q).b) ** 2)
-    return E[i], omitted * sup * (FLOOR / sc) ** (2 * l)
+    return lam_upper, omitted * sup * (FLOOR / sc) ** (2 * l)
 
 
 ok = []

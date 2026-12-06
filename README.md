@@ -13,7 +13,7 @@ Everything needed to assess, verify, or cite any part of this repository is avai
 |---|---|---|
 | **Unified Overview Manuscript** | 37-page complete overview (`§§1–8.1` + Appendix A + References) | [Compiled PDF (`v7.3.74`)](https://github.com/TheCosmicPattern/relational-distinction/releases/latest) · [`RH_UNIFIED_MANUSCRIPT.md`](RH_UNIFIED_MANUSCRIPT.md) |
 | **Seven Standalone LaTeX Papers** | Focused 5–10 page self-contained papers ready for `tectonic` | [`shipping_pack/`](shipping_pack/) (indexed by vignette right below) |
-| **Formal Lean 4 Kernel** | `72` zero-`sorry`, zero-Mathlib headline theorems (`v4.36.0`) | [`lean/Main.lean`](lean/Main.lean) · [`lean/ResidualObstruction/`](lean/ResidualObstruction/) |
+| **Formal Lean 4 Kernel** | `78` zero-`sorry`, zero-Mathlib headline theorems (`v4.36.0`) | [`lean/Main.lean`](lean/Main.lean) · [`lean/ResidualObstruction/`](lean/ResidualObstruction/) |
 | **Five-Toolchain Verification** | `python3 verify.py` (`--full` adds Lean 4, Arb `21/21`, Z3 `21/21`, PARI/GP `8/8`) | [`verify.py`](verify.py) · [`VERIFICATION_LEDGER.md`](VERIFICATION_LEDGER.md) |
 | **Standing, Open Frontier, & Audit** | Proved vs. open register, dependency graph, reviewer map, errata, provenance | [`OPEN_STATEMENTS.md`](OPEN_STATEMENTS.md) · [`ORIGINAL_RESULTS.md`](ORIGINAL_RESULTS.md) · [`FOR_REVIEWERS.md`](FOR_REVIEWERS.md) · [`ERRATA.md`](ERRATA.md) · [`PROVENANCE_AND_STANDING.md`](PROVENANCE_AND_STANDING.md) |
 
@@ -176,7 +176,7 @@ python3 verify.py --full   # also runs Lean 4, Arb, Z3, and PARI/GP when install
 
 | Toolchain / Suite | Verified count | What it checks |
 |---|---|---|
-| **Lean 4** (`leanprover/lean4:v4.36.0`, zero Mathlib) | **`72` zero-`sorry` theorems** | Formal kernel for Theorem 2A, Theorem 8A, Theorem E, Theorem T, Theorem 5, Prop. 5A, Theorem 8 (`lean/`) |
+| **Lean 4** (`leanprover/lean4:v4.36.0`, zero Mathlib) | **`78` zero-`sorry` theorems** | Formal kernel for Theorem 2A, Theorem 8A, Theorem E, Theorem T, Theorem 5, Prop. 5A, Theorem 8 (`lean/`) |
 | **Stdlib Python exact verifiers** | **`20` suites (`22` `-O` guards)** | Exact integer / `Fraction` checks with failing twins (`46/46` OC, `11/11` sharp displacement, `21/21` PF, `5/5` RA; `scripts/run_exact_audit.py`) |
 | **Arb ball arithmetic** (`python-flint>=0.6.0`) | **`21/21` certified enclosures** | Interval-certified tile cavitation (`92/91`), Krawczyk heat-plane folds, $\Xi_\lambda$ enclosures (`scripts/verify_arb_certified.py`) |
 | **Z3 SMT adversarial referee** (`z3-solver`) | **`21/21` `unsat`/`sat` checks** | Universal algebraic identities and countermodel separation (`scripts/verify_z3_adversarial.py`) |

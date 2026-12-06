@@ -1,6 +1,6 @@
 # What Is Proved, and What Is Open — Relational Distinction
 
-> **Draft Products for Whole Assessment (`v7.3.74`, `2026-12-06`):** [`README.md`](README.md) · [`RH_UNIFIED_MANUSCRIPT.md`](RH_UNIFIED_MANUSCRIPT.md) ([PDF](https://github.com/TheCosmicPattern/relational-distinction/releases/latest)) · [`shipping_pack/`](shipping_pack/) (`7` standalone `.tex` papers) · [`lean/`](lean/) (`72` zero-`sorry` Lean 4 theorems) · [`VERIFICATION_LEDGER.md`](VERIFICATION_LEDGER.md) (`python3 verify.py`) · [`FOR_REVIEWERS.md`](FOR_REVIEWERS.md) · [`ERRATA.md`](ERRATA.md)
+> **Draft Products for Whole Assessment (`v7.3.74`, `2026-12-06`):** [`README.md`](README.md) · [`RH_UNIFIED_MANUSCRIPT.md`](RH_UNIFIED_MANUSCRIPT.md) ([PDF](https://github.com/TheCosmicPattern/relational-distinction/releases/latest)) · [`shipping_pack/`](shipping_pack/) (`7` standalone `.tex` papers) · [`lean/`](lean/) (`78` zero-`sorry` Lean 4 theorems) · [`VERIFICATION_LEDGER.md`](VERIFICATION_LEDGER.md) (`python3 verify.py`) · [`FOR_REVIEWERS.md`](FOR_REVIEWERS.md) · [`ERRATA.md`](ERRATA.md)
 
 **Every result in this repository carries its mathematical standing directly in its own statement line.** You should never have to work out whether something is proved unconditionally, proved conditionally as a reduction to an explicit open statement, or measured on finite inputs. This page is the index of those standings.
 

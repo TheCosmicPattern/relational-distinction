@@ -20,7 +20,7 @@ zeta zeros and replace $\zeta$ in them by any fixed finite Euler, square-free or
 \emph{tile}): the Hankel tower so obtained has a strictly negative direction at some finite order. The proof uses
 no hypothesis on the zeros and no external input: the nonvanishing along a vertical arithmetic
 progression that it needs follows directly from the limit of the mean of $\zeta$ along the progression (Lemma~\ref{prog}).
-Each statement carries its footing in its statement line.
+Each statement carries its standing in its statement line.
 \end{abstract}
 \maketitle
 
@@ -232,7 +232,9 @@ Exact rational arithmetic, no floating point: \path{scripts/honda_height_h_exact
 \path{scripts/verify_obstruction_transfer_exact.py} and \path{scripts/verify_transfer_direction_exact.py}
 (the indicator of Lemma~\ref{dS} for $k\le3000$ on four tiles; Theorems~\ref{T},~\ref{CN} on model instances, with failing twins),
 \path{scripts/verify_matrix_inverse_continuation_exact.py} (step (i) of Theorem~\ref{A}),
-\path{scripts/verify_sharpenings_exact.py} (the leading digit, and the constant $\kappa$ on the test divisor), and
+\path{scripts/verify_sharpenings_exact.py} (the leading digit, and the constant $\kappa$ on the test divisor),
+\path{scripts/verify_arb_certified.py} (Section~5 Arb-certified tile enclosures including $92/91$),
+\path{scripts/verify_pari_arithmetic.gp} (independent PARI/GP Honda valuation check), and
 \path{scripts/verify_progression_mean.py} (Lemma~\ref{prog} measured at $N=400$, in floating point).
 Theorem~\ref{Rz} is a one-line contrapositive of Theorem~\ref{CN}; Lemma~\ref{prog} and steps (ii)--(iii) are analytic and are checked by reading.
 \end{document}

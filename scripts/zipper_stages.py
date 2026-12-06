@@ -13,7 +13,7 @@ What Z5 actually tests: written out, the zipper is algebra once both stages comp
 the true flow tracked in one run equals the staged run re-read at the restart (two independent tracking routes), and the frozen law
 with R carried is a semigroup.  The edge's predicted miss is likewise S_v S_u X - S'_(u>>v) X given those two facts."""
 
-import mpmath as mp, sys
+import mpmath as mp
 mp.mp.dps = 150
 L = mp.mpf("2.2"); h = mp.mpf(1)/128; nodes = []
 k = -int(6.6/h)

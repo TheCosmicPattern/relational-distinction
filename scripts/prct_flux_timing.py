@@ -21,7 +21,6 @@ Run:  python3 (with mpmath) -B prct_flux_timing.py        (about one minute; pri
 """
 import json
 import os
-import sys
 import time
 
 import mpmath as mp

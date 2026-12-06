@@ -7,7 +7,7 @@ Checks, pure Python (exact Fraction where the claim is exact; float only for the
       [0,L] has PSD Hankel forms at every order  <=>  every NET weight (after combining coincident atoms)
       is >= 0; and any strictly net-negative atom Y>0 has a finite-degree witness P with int P^2 dnu < 0.
  (D2) Collective finite-rank criterion:  H_+ - V V^T  PSD  <=>  V^T H_+^{-1} V  <=  I  (Loewner).
- (D3) Chebyshev threshold inversion: with b=2Y_-/a-1>1, D, C as in (5.3), int P_M^2 dnu<0 once
+ (D3) Chebyshev threshold inversion: with b=2Y_-/a-1>1, D, C as in Theorem 4 (§5.1), int P_M^2 dnu<0 once
       M > arcosh(sqrt(C/D))/arcosh(b); and already at M=0 if C<D.
  (D4) Evolving-residual heat law:  g(tau)=e^{-A}[g0+2∫e^A],  A=4∫R,  solves g'+4R g=2 exactly;
       collision g(0)+2∫_0^{tau*} e^A = 0 at g(tau*)=0.
@@ -19,8 +19,8 @@ import math
 def hankel(moments, n):
     return [[moments[i + j] for j in range(n)] for i in range(n)]
 
-def chol_psd(A):
-    """Return True iff symmetric A (list of lists of Fraction) is positive definite via leading minors > 0."""
+def chol_pd(A):
+    """Return True iff symmetric A (list of lists of Fraction) is strictly positive definite via leading minors > 0."""
     n = len(A)
     M = [row[:] for row in A]
     for k in range(n):
@@ -39,16 +39,18 @@ def moments_of(atoms):
     return [sum(w * x ** m for (x, w) in atoms) for m in range(N)]
 
 def D1():
-    # all net weights >= 0 -> PSD at every tested order
-    pos = [(Fr(1), Fr(2)), (Fr(1, 2), Fr(1)), (Fr(1, 3), Fr(3)), (Fr(1, 5), Fr(1))]
+    # all net weights >= 0 (including coincident atoms at x = 1/2 with net weight 3 - 1 = +2 > 0) -> PD
+    pos = [(Fr(1), Fr(2)), (Fr(1, 2), Fr(3)), (Fr(1, 2), Fr(-1)), (Fr(1, 3), Fr(3)), (Fr(1, 5), Fr(1))]
     mom = moments_of(pos)
-    ok_pos = all(chol_psd(hankel(mom, n)) for n in range(1, 5))
-    # one net-negative atom -> fails PSD at some finite order (and a witness gives a negative form)
+    ok_pos = all(chol_pd(hankel(mom, n)) for n in range(1, 5))
+    # one net-negative atom -> fails PD at some finite order (and a witness gives a negative form)
     neg = [(Fr(1), Fr(2)), (Fr(1, 2), Fr(1)), (Fr(1, 3), Fr(3)), (Fr(1, 5), Fr(-1))]  # net-negative at 1/5
     momn = moments_of(neg)
-    fails = any(not chol_psd(hankel(momn, n)) for n in range(1, 7))
-    # explicit witness: annihilate the positive atoms above a=1/4, expose Y=1/5? here Y=1/5 is the lone neg.
-    # P(x) = (x - other positive atoms above a) ; evaluate quadratic form int P^2 dnu
+    fails = any(not chol_pd(hankel(momn, n)) for n in range(1, 7))
+    # coincident atoms with net-negative weight (1 - 3 = -2 at x = 1/2) also fail PD
+    neg_coinc = [(Fr(1), Fr(2)), (Fr(1, 2), Fr(1)), (Fr(1, 2), Fr(-3)), (Fr(1, 3), Fr(3))]
+    fails_coinc = any(not chol_pd(hankel(moments_of(neg_coinc), n)) for n in range(1, 6))
+    # explicit witness: annihilate the positive atoms above a=1/4, exposing Y=1/5
     a = Fr(1, 4)
     pos_above = [x for (x, w) in neg if w > 0 and x > a]
     def P(x):
@@ -57,10 +59,10 @@ def D1():
             r *= (x - xi)
         return r
     form = sum(w * P(x) ** 2 for (x, w) in neg)   # degree-|pos_above| witness, Chebyshev factor M=0 suffices here
-    assert ok_pos, "net-nonneg should be PSD"
-    assert fails, "net-negative should fail PSD at finite order"
-    print(f"(D1) net-nonneg PSD through order 4: {ok_pos}; net-negative fails PSD by order 6: {fails}; "
-          f"witness form at Y=1/5: {float(form):.5f} (<0 => detected): {form < 0}")
+    assert ok_pos, "net-nonneg should be PD"
+    assert fails and fails_coinc, "net-negative (standalone or coincident) should fail PD at finite order"
+    print(f"(D1) net-nonneg (incl. coincident +3-1=+2) PD through order 4: {ok_pos}; net-negative fails PD: {fails}; "
+          f"coincident net-negative fails PD: {fails_coinc}; witness form at Y=1/5: {float(form):.5f} (<0 => detected): {form < 0}")
     assert form < 0
 
 def D2():
@@ -72,7 +74,7 @@ def D2():
     def test(v):  # v a 2-vector (column), rank-1 VV^T
         # H_+ - v v^T PSD ?
         A = [[Hp[i][j] - v[i] * v[j] for j in range(2)] for i in range(2)]
-        psd = chol_psd(A) or (A[0][0] >= 0 and A[1][1] >= 0 and (A[0][0]*A[1][1]-A[0][1]*A[1][0]) >= 0)
+        psd = chol_pd(A) or (A[0][0] >= 0 and A[1][1] >= 0 and (A[0][0]*A[1][1]-A[0][1]*A[1][0]) >= 0)
         # v^T H^{-1} v <= 1 ?
         q = sum(v[i] * Hinv[i][j] * v[j] for i in range(2) for j in range(2))
         return psd, q <= 1, float(q)

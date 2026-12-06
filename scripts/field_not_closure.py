@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""The field form of the NOT (section 5, "the one way"; section 8): conjugation on t = x^2, and what the Hankel
+"""Field complement closure (sections 5.3 and 8.1): conjugation on t = x^2, and what the Hankel
 form's signature counts.  Needs mpmath (40-digit floating arithmetic; the counts are integers with wide margins).
 
-On t = x^2 the carrier-relative complement is conjugation, NOT(t) = conj(t): an involution whose fixed set is the
+On t = x^2 the carrier-relative involution is complex conjugation, t -> conj(t): an involution whose fixed set is the
 real axis.  A real atom is a fixed point; a conjugate pair {t, conj(t)} is an orbit of size 2 off the axis.  For a
 conjugation-closed atomic measure the Hankel form of its moments has negative index
 
@@ -17,6 +17,9 @@ This script checks that count on four small measures.  It checks the form of the
 measure has n_- = 0 is the manuscript's section 8.1, not anything computed here.
 """
 import sys
+
+if not __debug__:
+    raise SystemExit("field_not_closure.py: refusing to run under python -O")
 
 try:
     import mpmath as mp

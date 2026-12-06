@@ -12,11 +12,12 @@ at the extremum are sums over the 79 stored zeros plus the Riemann-von Mangoldt 
 one_point.py, which it reproduces to about 3e-4.
 The symbolic lines V1-V4 are scoped: each states its domain and is checked at its edge (direction of the heat flow, |u| = 1,
 a shift other than the half period, a point that is not an extremum).  They are exact and need only the standard library
-(a small Laurent-polynomial ring with the two derivations, below); the sympy line each replaces is kept beside it."""
+(a small Laurent-polynomial ring with the two derivations, below)."""
 import os as _os; _HERE = _os.path.dirname(_os.path.abspath(__file__))
 import mpmath as mp, json
 from fractions import Fraction as Fr
-# import sympy as sp                                   # only the commented "# sympy:" lines below use it
+if not __debug__:
+    raise SystemExit("level_form.py: refusing to run under python -O")
 res = []
 def ok(tag, c, msg): print(f"[{'PASS' if c else 'FAIL'}] {tag}: {msg}"); res.append(c)
 # ---------------------------------------------------------------------------------------------------------------------
@@ -110,29 +111,24 @@ Dt = lambda p: p.partial("E")*(k*E)                                    # d/dtau
 Dx = lambda p: p.partial("C")*(-w*S) + p.partial("S")*(w*C)            # d/dx
 AT = {"E": 1, "C": 1, "S": 0, "H": 1, "w": 1, "c": 1}                  # tau = 0, x = 0, rho = 1/pi, c = 1: an attained point
 
-F = E*C - c                                                            # sympy: F = sp.exp(k*t)*sp.cos(sp.pi*rho*x) - c
-Ffwd = Einv*C - c                                                      # sympy: Ffwd = sp.exp(-k*t)*sp.cos(sp.pi*rho*x) - c
-# sympy:  sp.simplify(sp.diff(F, t) + sp.diff(F, x, 2)) == 0 and sp.simplify(sp.diff(Ffwd, t) + sp.diff(Ffwd, x, 2)) != 0
+F = E*C - c
+Ffwd = Einv*C - c
 fwd = Dt(Ffwd) + Dx(Dx(Ffwd))                                          # = -2 kappa exp(-kappa tau) cos(pi rho x)
 ok("V1", (Dt(F) + Dx(Dx(F))).is_zero() and fwd.at(AT) != 0,
    "domain: exp(kappa tau) cos(pi rho x) - c solves the backward equation F_tau = -F_xx for all x, tau (symbolic); "
    "edge/direction: the forward-decaying row exp(-kappa tau) cos(pi rho x) - c does not -- the law runs one way in heat time")
-u = c*Einv                                                             # sympy: u = c*sp.exp(-k*t)
+u = c*Einv
 # zeros on the axis: at x = acos(u)/(pi rho) the atom C = cos(acos u) is u.
-# sympy:  sp.simplify(sp.diff(u, t) + k*u) == 0 and sp.simplify(F.subs(x, sp.acos(u)/(sp.pi*rho))) == 0
 on_axis = (Dt(u) + k*u).is_zero() and F.subs({"C": u}).is_zero()
 # edge |u| > 1: no real crossing; at x = i eps the atom C is cos(pi rho i eps) = cosh(pi rho eps) = H, and c = H exp(kappa tau)
-# sympy:  off_axis = sp.simplify((sp.exp(k*t)*sp.cos(sp.pi*rho*sp.I*eps) - c).subs(c, uu*sp.exp(k*t))) == 0
 off_axis = F.subs({"C": H}).subs({"c": H*E}).is_zero()
 mp.mp.dps = 25
 ok("V2", on_axis and off_axis and all(abs(mp.cos(mp.pi*xx) - mp.mpf("1.2")) > mp.mpf("0.19") for xx in mp.linspace(0, 2, 401)),
    "domain |u| <= 1: the zeros are cos(pi rho x) = u with du/dtau = -kappa u (symbolic); edge |u| > 1: no real x solves it (u = 1.2: cos stays >= 0.2 "
    "away on a fine grid of a full period) and the zero moves to x = i eps with cosh(pi rho eps) = |u| (symbolic)")
 # x -> x + 1/rho turns the angle pi rho x by pi: (C, S) -> (-C, -S);  x -> x + 1/(2 rho) by pi/2: (C, S) -> (-S, C).
-# sympy:  quarter = sp.simplify(F.subs(x, x + 1/(2*rho)) + F.subs(c, -c)) == 0
 qdiff = F.subs({"C": -S, "S": C}) + F.subs({"c": -c})                  # = exp(kappa tau) (cos - sin)(pi rho x), 1 at AT
 quarter = qdiff.at(AT) == 0
-# sympy:  sp.simplify(F.subs(x, x + 1/rho) + F.subs(c, -c)) == 0
 ok("V3", (F.subs({"C": -C, "S": -S}) + F.subs({"c": -c})).is_zero() and not quarter,
    "domain: u -> -u is the same row shifted by half a period, F(x + 1/rho; c) = -F(x; -c) (symbolic); edge: a quarter-period shift x + 1/(2 rho) does not give it")
 # V4: G = -2F/F_xx, Q = F_xxxx/F_xx.  Clearing the denominator F_xx^2 (nonzero wherever it is used, shown below):
@@ -140,14 +136,10 @@ ok("V3", (F.subs({"C": -C, "S": -S}) + F.subs({"c": -c})).is_zero() and not quar
 F2, F4 = Dx(Dx(F)), Dx(Dx(Dx(Dx(F))))
 r_eq, r_q = F2*F2 - F*F4 - u*F2*F2, F4 + k*F2
 crest = {"C": 1, "S": 0}                                               # the crest x = 0
-# sympy:  G = sp.simplify((-2*F/sp.diff(F, x, 2)).subs(x, 0)); Q = sp.simplify((sp.diff(F, x, 4)/sp.diff(F, x, 2)).subs(x, 0))
-# sympy:  sp.simplify(1 + G*Q/2 - u) == 0 and sp.simplify(Q + k) == 0
 crest_ok = F2.at(AT) != 0 and r_eq.subs(crest).is_zero() and r_q.subs(crest).is_zero()
 # Edge x0 = 1/(8 rho): C = cos(pi/8).  r_eq and F_xx involve only E, C, w, c; at the attained E = w = c = 1 each is a polynomial in
 # C.  cos(pi/8) is a root of 8C^4 - 8C^2 + 1 (cos 4t = 8 cos^4 t - 8 cos^2 t + 1, and cos(pi/2) = 0); a polynomial is nonzero at
 # cos(pi/8) when it shares no root with that one, i.e. when their gcd over Q is a constant (Euclid's algorithm, exact).
-# sympy:  Go = sp.simplify((-2*F/sp.diff(F, x, 2)).subs(x, xo)); Qo = sp.simplify((sp.diff(F, x, 4)/sp.diff(F, x, 2)).subs(x, xo))
-# sympy:  off_ok = sp.simplify(1 + Go*Qo/2 - u) != 0
 
 
 def _in_C(p):

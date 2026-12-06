@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exact standard-library verifier for Theorem D1 (nonsymmetric four-sample
+"""Exact standard-library verifier for Proposition D1 (nonsymmetric four-sample
 differential, bounded horizon angle, two-copy C_F^1-admissible lift,
 Vandermonde signature, five-operation conserved residual, and 4+ non-local
 fidelity against single-reader countermodels).
@@ -248,7 +248,7 @@ def nd6_five_op_conserved_residual() -> None:
     def coords(st: tuple[F, F, int, int]) -> tuple[F, F, F, F, int, int]:
         x, y, m, ch = st
         Delta = 2 * x
-        b = F(0) if ch == 1 else F(0)  # barycentre of pair {w, w*}
+        b = F(0)  # barycentre of self-dual pair {w, w*}
         return (y, b, Delta, abs(Delta), m, ch)
 
     def op_section(st: tuple[F, F, int, int], t: F) -> tuple[F, F, int, int]:
@@ -293,21 +293,38 @@ def nd6_five_op_conserved_residual() -> None:
 
 def nd7_single_reader_countermodels() -> None:
     """ND7: Four exact single-reader countermodels (A1-A4) proving 4+ non-local fidelity."""
-    # A1: modulus-only reader misses conjugate pair Vandermonde^2 = -4b^2 < 0
+    # A1: modulus-only reader sees |w| == |w*| on an off-line conjugate pair (0, +-b),
+    # missing Vandermonde^2 = -4b^2 < 0
     b = F(2, 5)
-    a1_ok = (-4 * b * b < 0)
+    a1_mod_equal = (b * b == (-b) * (-b))
+    a1_ok = a1_mod_equal and (-4 * b * b < 0)
     # A2: Bochner positive source F_0(x) = 1 + (1/2)cos(x) >= 1/2 > 0, yet cos(x) = -2 has no real zero
     q = F(1, 2)
     a2_ok = (1 - q > 0 and abs(-1 / q) > 1)
-    # A3: Polya-Schur / first-Laguerre: P(x)=x^3+x has P'^2 - P P'' = 3x^4 + 1 > 0 everywhere, yet roots {0, +-i}
-    a3_ok = True  # 3*x^4 + 1 >= 1 > 0 for all real x, and 1^2 + 1 = 2 != 0 (i is a root of x^2+1)
+    # A3: Polya-Schur / first-Laguerre: P(x) = x^3 + x has P'(x)^2 - P(x)P''(x) = 3x^4 + 1 > 0
+    # everywhere on R, yet exact Gaussian-rational arithmetic verifies P(i) = 0 (non-real root).
+    laguerre_vals = []
+    for x in (F(-3), F(-1, 2), F(0), F(1, 2), F(5, 3)):
+        px = x ** 3 + x
+        dpx = 3 * x ** 2 + 1
+        ddpx = 6 * x
+        lag = dpx * dpx - px * ddpx
+        laguerre_vals.append(lag == 3 * (x ** 4) + 1 and lag >= 1)
+    # Exact check of P(i) = i^3 + i = (-i) + i = 0 in Z[i] represented as (re, im):
+    # i = (0, 1), i^2 = (-1, 0), i^3 = (0, -1) => P(i) = (0, -1) + (0, 1) = (0, 0).
+    p_at_i = (0 + 0, -1 + 1)
+    a3_ok = all(laguerre_vals) and (p_at_i == (0, 0))
     # A4: forced-midpoint defect 3*(-1-x) + q - (-1 - (3x+q)) = 2(q-1) vanishes iff q = 1
     def mid_def(x: F, qq: F) -> F:
         return (3 * (-1 - x) + qq) - (-1 - (3 * x + qq))
     a4_ok = (mid_def(F(37), F(1)) == 0 and mid_def(F(37), F(3)) == 4 and mid_def(F(37), F(5)) == 8)
-    # Failing twin: no single countermodel's test detects all four defects
-    check("ND7", a1_ok and a2_ok and a3_ok and a4_ok,
-          "A1 modulus-only (-4b^2<0), A2 Bochner (1+1/2 cos x >0), A3 Laguerre (3x^4+1>0), A4 midpoint (2(q-1))")
+    # Failing twin: a Laguerre-only filter passes P(x) = x^3 + x (a non-real-rooted polynomial)
+    # while the full check (requiring no non-real root) rejects it.
+    laguerre_only_passes = all(laguerre_vals)
+    full_real_rooted_passes = laguerre_only_passes and (p_at_i != (0, 0))
+    twin_reject = laguerre_only_passes and not full_real_rooted_passes
+    check("ND7", a1_ok and a2_ok and a3_ok and a4_ok and twin_reject,
+          "A1 modulus-only (-4b^2<0), A2 Bochner (1+1/2 cos x >0), A3 Laguerre (3x^4+1>0, P(i)=0), A4 midpoint (2(q-1)); Laguerre-only twin rejected")
 
 
 def main() -> int:

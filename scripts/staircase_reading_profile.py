@@ -191,7 +191,7 @@ for K in range(3, 31):
     lows.append(ZEROS[J - 1] / T)
     highs.append(ZEROS[J] / T)
 ok("S6", min(lows) > mp.mpf("1.3") and max(highs) < mp.mpf("1.7"),
-   f"MEASUREMENT: in heights the mid-gap step reaches ordinates between {mp.nstr(min(lows), 4)} and {mp.nstr(max(highs), 4)} times the removed atom's height for every K = 3..30 (band recorded from this run); mean of the interval centres {mp.nstr(mp.fsum((a + b) / 2 for a, b in zip(lows, highs)) / len(lows), 4)}")
+   f"Observed: in heights the mid-gap step reaches ordinates between {mp.nstr(min(lows), 4)} and {mp.nstr(max(highs), 4)} times the removed atom's height for every K = 3..30 (band recorded from this run); mean of the interval centres {mp.nstr(mp.fsum((a + b) / 2 for a, b in zip(lows, highs)) / len(lows), 4)}")
 ok("S6-control", max(mp.mpf(profile[K][5]) / K for K in (3, 4)) > 4.3 and max(mp.mpf(profile[K][5]) / K for K in (28, 29, 30)) < 3.7,
    "the same steps divided by the count K fall from above 4.3 (K = 3, 4) to below 3.7 (K = 28..30): the drift belongs to the count, which is curved in height")
 # approach to an ordinate: Y = X_12 (1 - 10^-d), i.e. the removed atom just below the 12th ordinate's atom

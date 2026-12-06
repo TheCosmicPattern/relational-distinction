@@ -1,4 +1,4 @@
-"""The one-sided window criterion (manuscript Theorem 1; sources/zeta_paper.txt l.2026-2093) for any window [Y, Y^(1+lam)].
+"""The one-sided window criterion (manuscript Section 3, Theorem 1' and Corollary 1.1) for any window [Y, Y^(1+lam)].
 The kernel K_j(u) = u^j e^{-s u}/j! is the density of a sum of j+1 equal exponentials. With v = s u/j the mass is (v e^{1-v})^j:
 rate I(v) = v - 1 - ln v.  A window [a, (1+lam) a] in v has equal rates at both ends exactly when  a = ln(1+lam)/lam,
 and then the mass outside is e^{-c j} with  c(lam) = a - 1 - ln a.  The criterion holds for sigma with (sigma-theta)/(sigma-1) < e^c
@@ -8,9 +8,12 @@ c(lam) > 0 certified by interval arithmetic on lam in [1e-4, 1e3] (a(lam) = ln(1
 (0,1), so c >= I(a(lam_k)) on [lam_k, lam_(k+1)]); below 1e-4 the series c = lam^2/8 - lam^3/8 + 65 lam^4/576 - ... (exact rational power-series arithmetic,
 standard library) is checked against the direct value.  The edge of the criterion is an unbalanced window whose lower end sits at the mean (a = 1):
 there the outside mass no longer decays exponentially (W5-twin)."""
+import sys
 import mpmath as mp
 from fractions import Fraction as Fr
-# import sympy as sp                 # only the commented "# sympy:" line in W5b uses it
+
+if not __debug__:
+    raise SystemExit("window_criterion.py: refusing to run under python -O")
 mp.mp.dps = 40
 res = []
 def ok(tag, c, msg): print(f"[{'PASS' if c else 'FAIL'}] {tag}: {msg}"); res.append(c)
@@ -26,9 +29,9 @@ ok("W1", dev < mp.mpf(10)**-30, f"balanced placement by root-finding I(v) = I((1
 rates = [-mp.log(outside(j, a, (1+lam)*a))/j for j in (500, 2000, 8000, 32000)]
 ok("W2", abs(rates[-1]-c) < 3e-4 and all(rates[i] > rates[i+1] for i in range(3)), "measured -ln(mass outside)/j at j = 500, 2000, 8000, 32000: " + ", ".join(mp.nstr(x,6) for x in rates) + f" -> c = {mp.nstr(c,6)} (last gap {mp.nstr(rates[-1]-c,3)})")
 src = [-mp.log(outside(j, mp.mpf(4)/5, mp.mpf(6)/5))/j for j in (500, 2000, 8000, 32000)]
-ok("W3", abs(src[-1]-I(mp.mpf(6)/5)) < 3e-4 and src[-1] < rates[-1], f"control - the placement 5/4 (ends 4/5, 6/5) has rates {mp.nstr(I(mp.mpf(4)/5),6)} and {mp.nstr(I(mp.mpf(6)/5),6)}; measured {mp.nstr(src[-1],6)} at j = 32000, below the balanced {mp.nstr(c,6)}; the source's constant is 0.008")
+ok("W3", abs(src[-1]-I(mp.mpf(6)/5)) < 3e-4 and src[-1] < rates[-1], f"control - the placement 5/4 (ends 4/5, 6/5) has rates {mp.nstr(I(mp.mpf(4)/5),6)} and {mp.nstr(I(mp.mpf(6)/5),6)}; measured {mp.nstr(src[-1],6)} at j = 32000, below the balanced {mp.nstr(c,6)}; Corollary 1.1's constant is 0.008")
 sig = lambda c, th, g: (g*mp.exp(c)-th)/(mp.exp(c)-1)      # least sigma with (sigma-theta)/(sigma-g) = e^c
-print(f"[RECORD] W4: sigma for every theta in (0,1): source constants (c = 0.008, growth e^(2u)) {mp.nstr(sig(mp.mpf('0.008'),0,2),5)}; balanced with growth e^(u+): "
+print(f"[RECORD] W4: sigma for every theta in (0,1): Corollary 1.1 constants (c = 0.008, growth e^(2u)) {mp.nstr(sig(mp.mpf('0.008'),0,2),5)}; balanced with growth e^(u+): "
       f"{mp.nstr(sig(c,0,1),4)}; at theta = 1/2: {mp.nstr(sig(c,mp.mpf(1)/2,1),4)} -- not a check: values of the formula for sigma, compared with constants")
 print("   lam       a          c(lam)       lam^2/8     sigma (theta -> 0)")
 for L in ("2", "1", "0.5", "0.25", "0.1", "0.01"):
@@ -47,9 +50,7 @@ ok("W5", badcells == 0, f"c(lam) > 0 for every lam in [1e-4, 1e3]: interval lowe
 # W5b: small-lam law against the series (second route: symbolic series vs direct high-precision value), remainder below the next term
 # The Taylor coefficients of c(lam) = a - 1 - ln a, a = ln(1+lam)/lam, through lam^5, in exact rational arithmetic:
 #   a = sum_n (-1)^n lam^n/(n+1);  with b = a - 1 = O(lam),  ln a = sum_{m=1..5} (-1)^(m+1) b^m/m  (b^6 = O(lam^6) drops out),
-# so every coefficient up to lam^5 is a finite rational sum -- the same numbers a symbolic series gives.
-# sympy:  ls = sp.symbols("l", positive=True); ser = sp.series(sp.log(1+ls)/ls-1-sp.log(sp.log(1+ls)/ls), ls, 0, 6).removeO()
-# sympy:  coef = [sp.Rational(ser.coeff(ls, k)) for k in range(2, 6)]
+# so every coefficient up to lam^5 is a finite rational sum.
 _D = 6                                                      # truncation: power series are coefficient lists mod lam^6
 _mul = lambda p, q: [sum(p[i]*q[k-i] for i in range(k+1)) for k in range(_D)]
 _b = [Fr(0)] + [Fr((-1)**n, n+1) for n in range(1, _D)]    # b = a - 1

@@ -4,7 +4,7 @@ namespace ResidualObstruction
 # Theorem E: Zero-`gcd`, Zero-Exponent Divisor-Poset Resolvent & Schur Completion
 
 Self-contained Lean 4 core formalization (no Mathlib, zero `sorry`).
-Atoms are minimal elements above `1` (the one-null divisor aperture); single-place chains
+Atoms are minimal elements above `1`; single-place chains
 are totally ordered intervals `[1, n]`, while non-chains have at least two distinct atoms.
 Both `gcd` and standalone exponents (`exp`, `log`, `p^k`, `n^{-s}`, `a^k/2^L`) dissolve into
 the single algebraic resolvent `(delta_1 + lam * W)^{-1}` and the exponent-free whole-orbit

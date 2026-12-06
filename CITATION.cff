@@ -5,13 +5,16 @@ title: "Residual Continuation, Residual Homotopy, and Constructive Obstruction: 
 authors:
   - name: "TheCosmicPattern"
 abstract: >-
-  Reading an object through a quotient exposes some distinctions and drops
-  others; the dropped part is a residual carried by the object's own fibers and
-  continuations, and under enough refined readings it becomes measurable. This
-  manuscript develops that framework and draws from it constructive
-  consequences: explicit finite-order obstructions to spectral positivity, exact
-  continuation laws for arithmetic words, and collective balance identities for
-  zero-motion dynamics. Every result carries its footing in its statement line.
+  Reading an object through a quotient exposes some distinctions and leaves a
+  remainder; that remainder is carried as a residual by the object's own fibers
+  and continuations, and across enough refined readings within one scene it
+  becomes measurable. This manuscript develops that framework and draws from it
+  constructive consequences: explicit finite-order obstructions to spectral
+  positivity, exact continuation laws for arithmetic words, and collective
+  balance identities for zero-motion dynamics. Every result carries its standing
+  in its statement line, and the core algebraic layer is machine-checked across
+  78 zero-sorry Lean 4 headline theorems alongside exact rational, Arb interval,
+  Z3 SMT, and PARI/GP verifiers.
   Proved unconditionally: a balanced-window criterion giving a zero-free
   half-plane; a constructive Chebyshev cavitation bound at an explicit finite
   order (from the native positive carrier, which section 8.1 closes, with an adaptive finite certificate needing neither hypothesis); the unconditional exclusion of every fixed Euler, square-free or mixed
@@ -36,8 +39,9 @@ abstract: >-
   (including set/relational fiber-pair packing and unsigned omitted-target
   composition, rectangular-square transport, graded cochain Leibniz, G-averaged
   inner-product orthogonality and multiplicative character convolution for
-  dynamic-base splitting, Level-3 quantitative obstruction transport, and
-  compositional Schur elimination), Lemma D0, Prop. D1, and Theorems A+, E,
+  dynamic-base splitting, Level-3 quantitative obstruction transport,
+  compositional Schur elimination, and sharp joint Hilbert displacement
+  (2.7d)), Lemma D0, Prop. D1, and Theorems A+, E,
   D3-L, D3-0+, D3-M, D3-T, P1, P2, P2+, and N+; and organizes prime/Mobius analytic
   closure into a scale-native confinement ladder from the width-free prime
   primitive L(t), Prime-Mobius differential bridge, and one-sided pure-rational

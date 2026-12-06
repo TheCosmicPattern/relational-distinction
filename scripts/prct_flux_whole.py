@@ -28,7 +28,6 @@ import time
 
 import mpmath as mp
 
-FULL = len(sys.argv) > 1 and sys.argv[1] == "full"
 HERE = os.path.dirname(os.path.abspath(__file__))
 t0 = time.time()
 out = []

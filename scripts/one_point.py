@@ -7,7 +7,7 @@ Angle forms beside the ratio forms: theta = arctan(C/S) for the one-sided transf
 phase psi = arg(F + iF_x), d psi = -L dx/(F^2 + F_x^2), L = F_x^2 - F F_xx; L < 0 only in a tongue below a fold."""
 import os as _os; _HERE = _os.path.dirname(_os.path.abspath(__file__))
 
-import mpmath as mp, sys
+import mpmath as mp
 mp.mp.dps = 150
 L = mp.mpf("2.2"); h = mp.mpf(1)/128; nodes = []
 k = -int(6.6/h)

@@ -17,14 +17,11 @@ conjugate pairs, Theorem N) changes across three kinds of boundary.
       so its extension class is zero and a native defect can only be of signature type -- which D2 counts.
 
 Every group has a failing twin.  Everything is exact rational arithmetic (fractions.Fraction); nothing needs
-to be installed.  How each exact step works, and the one-line sympy call it replaces, is written beside it
-(the sympy lines are commented out: they give the same answers and are there for a reader who prefers them).
+to be installed.
 """
 import sys
 from fractions import Fraction as Fr
 from math import factorial
-
-# import sympy as sp                                   # optional: the commented sympy lines below use it
 
 FAILS, LINES = [], 0
 
@@ -78,7 +75,6 @@ def heat(m, tau):
     """exp(-tau d^2) x^m, exact: sum over k of (-tau)^k / k! times the 2k-th derivative of x^m.
 
     The series stops at k = floor(m/2) because higher derivatives of x^m vanish.
-    # sympy:  sp.Poly(sum((-tau)**k / sp.factorial(k) * sp.diff(x**m, x, 2*k) for k in range(m//2 + 1)), x)
     """
     p = [Fr(0)] * (m + 1)
     for k in range(m // 2 + 1):
@@ -92,7 +88,6 @@ def count_real_roots(p):
 
     The Sturm chain p, p', -rem(p, p'), ... ; the number of real roots is V(-inf) - V(+inf), where V counts sign
     changes of the chain's leading behaviour at each end.  (The heat polynomials here have simple roots.)
-    # sympy:  sp.Poly(p, x).count_roots()
     """
     chain = [trim(p), derivative(p)]
     while len(chain[-1]) > 1 or chain[-1][0] != 0:
@@ -132,7 +127,6 @@ def char_poly(M):
     """Characteristic polynomial det(lam I - M), exact, by the Faddeev-LeVerrier recursion.
 
     M_0 = 0, c_n = 1;  M_k = M M_{k-1} + c_{n-k+1} I,  c_{n-k} = -tr(M M_k) / k.  Returns [c_0, ..., c_n].
-    # sympy:  sp.Matrix(M).charpoly(lam)
     """
     n = len(M)
     c = [Fr(0)] * (n + 1)

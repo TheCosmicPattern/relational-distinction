@@ -1,6 +1,6 @@
 # Original Contributions and Dependency Graph
 
-> **Draft Products for Whole Assessment (`v7.3.74`, `2026-12-06`):** [`README.md`](README.md) · [`RH_UNIFIED_MANUSCRIPT.md`](RH_UNIFIED_MANUSCRIPT.md) ([PDF](https://github.com/TheCosmicPattern/relational-distinction/releases/latest)) · [`shipping_pack/`](shipping_pack/) (`7` standalone `.tex` papers) · [`lean/`](lean/) (`72` zero-`sorry` Lean 4 theorems) · [`VERIFICATION_LEDGER.md`](VERIFICATION_LEDGER.md) (`python3 verify.py`) · [`OPEN_STATEMENTS.md`](OPEN_STATEMENTS.md) · [`ERRATA.md`](ERRATA.md)
+> **Draft Products for Whole Assessment (`v7.3.74`, `2026-12-06`):** [`README.md`](README.md) · [`RH_UNIFIED_MANUSCRIPT.md`](RH_UNIFIED_MANUSCRIPT.md) ([PDF](https://github.com/TheCosmicPattern/relational-distinction/releases/latest)) · [`shipping_pack/`](shipping_pack/) (`7` standalone `.tex` papers) · [`lean/`](lean/) (`78` zero-`sorry` Lean 4 theorems) · [`VERIFICATION_LEDGER.md`](VERIFICATION_LEDGER.md) (`python3 verify.py`) · [`OPEN_STATEMENTS.md`](OPEN_STATEMENTS.md) · [`ERRATA.md`](ERRATA.md)
 
 A specialist's entry point: each result in `RH_UNIFIED_MANUSCRIPT.md` with its one-line statement, section location, companion verifier, and mathematical standing, followed by the typed dependency graph and classical-comparator register. Live per-suite check counts and commands are maintained in [`VERIFICATION_LEDGER.md`](VERIFICATION_LEDGER.md); historical external comparators live in [`PROVENANCE_AND_STANDING.md`](PROVENANCE_AND_STANDING.md).
 

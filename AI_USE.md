@@ -4,7 +4,7 @@ There is one author, who is solely responsible for all content, including any er
 
 No claim in this repository rests on a model's assertion.
 
-- Every **computational** result ships with a program a reader can run. Every check in `verify_all.py` (except `B6` worked example and `B7` proof by evaluation, noted in `VERIFICATION_LEDGER.md`) and every exact verifier has a failing twin: a deliberately wrong companion that the check must reject, so that a check which cannot fail is not counted as evidence.
+- Every **computational** result ships with a program a reader can run (`python3 verify.py` / `python3 verify.py --full`, `verify_all.py`, 20 exact rational/integer suites, and independent verification layers in Lean 4 (`lean/`, 78 zero-sorry headline theorems), Arb ball arithmetic (`scripts/verify_arb_certified.py`), Z3 SMT (`scripts/verify_z3_adversarial.py`), and PARI/GP (`scripts/verify_pari_arithmetic.gp`)). Every check in `verify_all.py` (except `B6` worked example and `B7` proof by evaluation, noted in `VERIFICATION_LEDGER.md`) and every exact verifier has a failing twin: a deliberately wrong companion that the check must reject, so that a check which cannot fail is not counted as evidence.
 - The **analytical** arguments are proved in the text and are checked by reading; `VERIFICATION_LEDGER.md` lists
   them and says plainly what no program here can check.
 - **Cited** results are checked against their own sources (`REFERENCES.md`), with what was read and when.

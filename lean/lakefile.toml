@@ -1,5 +1,5 @@
 name = "residual_obstruction"
-version = "7.3.36"
+version = "7.3.74"
 defaultTargets = ["ResidualObstruction", "check"]
 
 [[lean_lib]]

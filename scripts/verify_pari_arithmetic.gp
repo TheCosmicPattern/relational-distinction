@@ -1,7 +1,7 @@
 \\ PARI/GP Independent Arithmetic Cross-Check (`scripts/verify_pari_arithmetic.gp`)
-\\ Run with: /opt/homebrew/bin/gp -q scripts/verify_pari_arithmetic.gp
+\\ Run with: gp -q scripts/verify_pari_arithmetic.gp
 \\ Verifies:
-\\   P1: Section 4.4 worked example L'(1,chi)/L(1,chi) for q=3, d=23 & class number formula
+\\   P1: Section 4A worked example L'(1,chi)/L(1,chi) for q=3, d=23 & class number formula
 \\   P2: Section 6A quadratic class numbers via qfbclassno vs analytic L(1, chi_{-d})
 \\   P3: Section 6C Dirichlet L-function zeros (L(1/2, chi) != 0) & Lemma A.0_chi means
 \\   P4: Lemma 2 exact height-h Honda valuation, support, and leading p-adic digit via serreverse
@@ -59,7 +59,7 @@ inv_vec(f, N) = {
 };
 
 {
-\\ ---- P1: Section 4.4 worked example L'(1,chi)/L(1,chi) ----
+\\ ---- P1: Section 4A worked example L'(1,chi)/L(1,chi) ----
 L3 = lfuncreate(-3);
 L23 = lfuncreate(-23);
 c3 = real(lfun(L3, 1, 1) / lfun(L3, 1));

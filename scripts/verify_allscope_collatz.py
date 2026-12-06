@@ -13,9 +13,10 @@ with structural offset C (so the 3x+q class offset is q*C and the affine word ma
   - CLAIM C (descent): once W^r > qC,  t_r >= 0, hence Delta_r >= 0; Delta_r = 0 iff mu u_r = qC (integer cycle)
   - CLAIM D (reality): u_r actually runs the word w^r under the genuine map x->(3x+q)/2 (odd), x/2 (even),
                        and lands on v_r = T_w^r(u_r) with Delta_r = u_r - v_r.
-Zero floats: all exact integers / Fraction. Prints a summary and asserts every claim.
+  - CLAIM E (recurrence): with u_{r+1} = u_r + W^r d_r, t_{r+1} = (t_r + mu d_r)/W and d_r == -t_r/mu (mod W).
+  - CLAIM F (permutation): once W^r > qC, 0 <= t_r < mu and t_{r+1} == W^{-1} t_r (mod mu) with period ord_{mu/gcd}(W).
+Zero floats: all exact integers. Prints a summary and asserts every claim.
 """
-from fractions import Fraction
 
 def first_crossing_words(Lmax):
     """Yield (L, k, word_parities) for every first-crossing word: least start's parity hits 2^L>3^k first at L."""

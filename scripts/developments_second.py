@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-r"""Developments, second set: finite checks of eleven claims of sections 5, 6 and 6B and of the leads that
-follow from each. Exact (Fraction / integer) except where cmath is named; finite checks are regression
-witnesses, not proofs of infinite statements. Each PASS line is tagged CLAIM (a statement of the manuscript)
-or LEAD (a direction it names).
+r"""Finite exact and complex-arithmetic checks for companion results in sections 5, 6, and 6B
+(elementary offset bound, arithmetic alignment lattice, conjugate-pair inertia, tower puncture,
+Gram-phase holonomy, Laguerre failing twin, multiplicative tile inverse, involution fixed-point
+parity, heat meeting-time envelope, and Hermite unfolding).
+
+Refuses to run under python -O.
 """
 from fractions import Fraction as Q
-from itertools import product, combinations
-from math import gcd, comb
+from itertools import product
+from math import gcd
 import cmath
+
+if not __debug__:
+    raise SystemExit("developments_second.py: refusing to run under python -O")
 
 CH = 0
 def ok(tag, cond, msg):
@@ -53,7 +58,7 @@ def hankel(m, N, s=0):      # H_N^{(s)} = (m_{s+i+j})
     return [[m[s+i+j] for j in range(N)] for i in range(N)]
 
 # ======================================================================================
-# ITEM 1 (CLAIM): remove Rhin from Theorem 5 via the elementary offset bound.
+# ITEM 1: Elementary offset bound C_w <= 3^L - 2^L and unconditional scope-2 descent.
 # ======================================================================================
 def Cw(bits):               # offset at q=1: C_w = sum_i e_i 2^i 3^{#odd after i}
     L = len(bits); tot = 0
@@ -81,23 +86,20 @@ for L in range(1, 15):
             if c % mu != 0:   # non-cycle
                 if not t2 >= 1: bad_scope2 += 1
 ok("EV1-offset-bound", bad_bound == 0,
-   "CLAIM: C_w <= 3^L - 2^L for every parity word (L<=14), and 3^L < 4^L = W^2, so C_w < W^2 always")
-ok("EV1-rhin-free-scope2", bad_scope2 == 0,
-   "CLAIM: for every CONTRACTING non-cycle word (q=1), t_2 > -1 forces t_2 >= 1, so Delta_2 > 0 -- "
-   "NO Rhin, NO L=220 threshold, NO first-crossing estimate")
-# LEAD 1a: the bound 3^L-2^L is attained ONLY at the all-odd word (k=L), which is EXPANDING (mu<0);
-#          contracting words (mu>0) have strictly smaller C_w.
+   "C_w <= 3^L - 2^L for every parity word (L<=14), and 3^L < 4^L = W^2, so C_w < W^2 always")
+ok("EV1-elementary-scope2", bad_scope2 == 0,
+   "for every contracting non-cycle word (q=1), t_2 > -1 forces t_2 >= 1, so Delta_2 > 0 unconditionally")
+# Extremality: 3^L-2^L is attained only at the all-odd word (k=L), which is expanding (mu<0);
+# contracting words (mu>0) have strictly smaller C_w.
 allodd_extremal = all(max_by_k[(L,L)] == 3**L - 2**L for L in range(1,15))
 contracting_slack = all(max_by_k[(L,k)] < 3**L - 2**L for L in range(2,15) for k in range(L) if 2**L > 3**k)
-ok("LEAD1a-extremal-is-expanding", allodd_extremal and contracting_slack,
-   "LEAD: the offset bound is SHARP only at the all-odd word 1^L (k=L, EXPANDING mu<0); every "
-   "contracting word has strict slack C_w < 3^L-2^L -- the extremum lives outside the regime the theorem needs")
-# LEAD 1b: rearrangement -- max C_w over words with exactly k odds is 2^{L-k}(3^k-2^k) (odds-last).
+ok("EV1a-extremal-is-expanding", allodd_extremal and contracting_slack,
+   "offset bound is sharp only at the all-odd word 1^L (k=L, expanding mu<0); every contracting word has C_w < 3^L-2^L")
+# Rearrangement: max C_w over words with exactly k odds is 2^{L-k}(3^k-2^k) (odds-last).
 rearr = all(max_by_k[(L,k)] == 2**(L-k)*(3**k-2**k) for L in range(1,15) for k in range(L+1))
-ok("LEAD1b-rearrangement-max", rearr,
-   "LEAD: max C_w for exactly k odd steps = 2^{L-k}(3^k-2^k), attained odds-last (10->01 exchange "
-   "monotonicity) -- a Schur-type rearrangement bound the manuscript can state directly")
-# LEAD 1c: generalization q <= 2^k gives Delta_2>0 for contracting words (C_w/W^2 < 1/2^k since 3^k<2^L).
+ok("EV1b-rearrangement-max", rearr,
+   "max C_w for exactly k odd steps = 2^{L-k}(3^k-2^k), attained odds-last (10->01 exchange monotonicity)")
+# Signed forcing q <= 2^k gives Delta_2 > 0 for contracting non-cycle words (C_w/W^2 < 1/2^k since 3^k < 2^L).
 badq = 0; cyc_q = 0; cyc_bad = 0
 for L in range(2, 13):
     W = 2**L
@@ -107,20 +109,16 @@ for L in range(2, 13):
         c = Cw(bits)
         for q in range(1, 2**k + 1):
             if q % 2 == 0: continue   # q odd forcings
-            if gcd(q, 6) != 1 and q != 1: pass
             inv = pow(mu % (W*W), -1, W*W); u2 = ((q*c) * inv) % (W*W)
             t2 = (mu*u2 - q*c)//(W*W)
             if (q*c) % mu != 0 and not t2 >= 1: badq += 1
             if (q*c) % mu == 0:               # an integer fixed point: a cycle of 3x+q, where Delta_2 = 0 (t_2 = 0)
                 cyc_q += 1; cyc_bad += t2 != 0
-ok("LEAD1c-signed-forcing-q<=2^k", badq == 0 and cyc_q > 0 and cyc_bad == 0,
-   f"LEAD+CLAIM: for odd forcings 1<=q<=2^k, t_2 >= 0 always and t_2 >= 1 exactly when mu does not divide q C_w "
-   f"(C_w/W^2 < 1/2^k because contracting means 3^k<2^L); the {cyc_q} cases with mu | q C_w are cycles of 3x+q and have "
-   "t_2 = 0 -- the twin of 'strict for every q' (e.g. 11100 at q = 5, the cycle through 19)")
-# LEAD 1d: 'eventual descent W^r>qC' is actually ALWAYS at r=2 for q=1 -- the eventuality is removed, not just Rhin.
-ok("LEAD1d-eventuality-removed", all(c_max < 4**L for (L, _k), c_max in max_by_k.items()),
-   "LEAD: since C_w<W^2 uniformly, the 'eventually W^r>qC' of Theorem 5 is attained at r=2 for ALL q=1 "
-   "words -- the repeated-word register closes elementarily at scope 2; only the aperiodic/scope-1 residual remains")
+ok("EV1c-signed-forcing-q<=2^k", badq == 0 and cyc_q > 0 and cyc_bad == 0,
+   f"for odd forcings 1<=q<=2^k, t_2 >= 0 always and t_2 >= 1 exactly when mu does not divide q C_w; "
+   f"the {cyc_q} cases with mu | q C_w are cycles of 3x+q with t_2 = 0 (e.g. 11100 at q = 5)")
+ok("EV1d-uniform-scope2", all(c_max < 4**L for (L, _k), c_max in max_by_k.items()),
+   "since C_w < W^2 uniformly, W^r > C_w holds at r = 2 for all q = 1 words")
 
 # ======================================================================================
 # ITEM 2 (CLAIM): unify cyclic-phase + scope + signed-forcing into one arithmetic field.
@@ -273,9 +271,8 @@ n0 = neg_index(hankel(mm,3,0));
 try: n1 = neg_index(hankel(mm,3,1))
 except AssertionError: n1 = None
 _mp = real_moments([(2,1),(3,1)], [(2,2)], 14)   # two positive atoms and one conjugate pair
-ok("LEAD3e-odd-shift-discriminates", n0 == 0 and n1 == 1 and neg_index(hankel(_mp,4,0)) == 1 and neg_index(hankel(_mp,4,1)) == 1,
-   "LEAD: odd shift s->s+1 multiplies atom weight by z -- flips a NEGATIVE-REAL atom's sign (removable) but "
-   "a conjugate pair's inertia stays (1,1); the shift-parity is the ODD/EVEN/NOT discriminator of real-vs-complex")
+ok("EV3e-odd-shift-discriminates", n0 == 0 and n1 == 1 and neg_index(hankel(_mp,4,0)) == 1 and neg_index(hankel(_mp,4,1)) == 1,
+   "odd shift s->s+1 multiplies atom weight by z: flips a negative-real atom's sign while leaving a conjugate pair's inertia (1,1) invariant")
 
 # ======================================================================================
 # ITEM 4 (CLAIM): shifted-tower interlacing H_N^{(s+2)} = H_{N+1}^{(s)} punctured.
@@ -366,15 +363,12 @@ ok("LEAD5c-pauli-H2-with-positive-gram", anti and diag_pos and offdiag0,
    "LEAD+CLAIM: Pauli X,Z give a projective rep of (Z/2)^2 with NONTRIVIAL multiplier (XZ=-ZX) yet "
    "Hilbert-Schmidt Gram = 2I (positive definite) -- a genuine nonzero H^2 class COEXISTING with positivity: the "
    "exact witness that DISPLACEABLE (reality alias) is NOT INCOMPATIBLE. Dissolves the §6B 'repairs-or-displaces' re-collapse")
-# LEAD 5a: the cyclic product abc is invariant under diagonal phase conjugation (gauge) -- it IS the loop holonomy/cocycle.
-import random
+# Diagonal phase gauge invariance of the cyclic product abc (loop holonomy).
 a=cmath.rect(0.6,1.1); b=cmath.rect(0.6,2.2); c=cmath.rect(0.6,0.3)
 g1,g2,g3=cmath.rect(1,0.7),cmath.rect(1,-1.9),cmath.rect(1,2.5)  # unit phases on the 3 vectors
 a2=a*g1*g2.conjugate(); b2=b*g2*g3.conjugate(); c2=c*g3*g1.conjugate()  # Gram entry gauge transform
-ok("LEAD5a-abc-is-loop-holonomy", abs((a2*b2*c2)-(a*b*c))<1e-12,
-   "LEAD: under diagonal phase (gauge) change of the 3 vectors, each Gram entry rephases but the cyclic "
-   "product abc is INVARIANT -- abc is the loop holonomy = the cocycle class on the 3-cycle; the Gram det is the "
-   "exact PAIRING of that H^1/H^2 holonomy with the positivity (signature). This IS the 'missing operation'")
+ok("EV5a-abc-is-loop-holonomy", abs((a2*b2*c2)-(a*b*c))<1e-12,
+   "under diagonal phase gauge change of the 3 vectors, the cyclic product abc is invariant (3-cycle holonomy)")
 
 # ======================================================================================
 # ITEM 7 (CLAIM): phase-criterion failing twins -- first Laguerre inequality does NOT imply real zeros.
@@ -435,18 +429,13 @@ def tile_cS(S, kmax):
 def tile_dS(gens, kmax):   # inverse: prod 1/(1-x^g) has nonneg coeffs = #multisets of gens with product k
     cur={1:1}
     for g in sorted(gens):
-        nxt=dict(cur)
-        # 1/(1-x^g) = sum_{j>=0} x^{g*j}
-        add=dict()
-        for k,v in nxt.items():
-            kk=k;
-        # convolve cur with geometric in g
+        # convolve cur with geometric series in g
         res=dict()
         for k,v in cur.items():
-            kk=k; j=0
+            kk=k
             while kk<=kmax:
                 res[kk]=res.get(kk,0)+v
-                kk*=g; j+=1
+                kk*=g
         cur=res
     out=[0]*(kmax+1)
     for k,v in cur.items():
@@ -483,7 +472,7 @@ ok("LEAD9-tile-squarefull-semigroup",
    "positive-density family, so the forced-coincidence requirement is collective: one missing k*gamma_1 closes the tile")
 
 # ======================================================================================
-# ITEM 11 (CLAIM, typing): two typing points on the mod-NOT involution.
+# ITEM 11: Fixed-point parity and commutation defect of the complement involution x -> -1-x.
 # ======================================================================================
 # x -> -1-x has ONE fixed residue mod odd m (at (m-1)/2), NONE mod even m.
 # Scoped.  Domain: odd m (counted by enumeration, m = 1..199; the fixed residue is found, then compared with (m-1)/2).
@@ -491,13 +480,10 @@ ok("LEAD9-tile-squarefull-semigroup",
 _fix = {m: [x for x in range(m) if (-1-x) % m == x] for m in range(1, 201)}
 fix_odd = all(_fix[m] == [(m-1)//2] for m in range(1, 201, 2))
 fix_even = all(_fix[m] == [] for m in range(2, 201, 2))
-ok("EV11-NOT-fixedpoint-parity", fix_odd and fix_even,
-   "CLAIM: the involution x|->-1-x has exactly ONE fixed residue mod an ODD modulus ((m-1)/2) and NONE mod an "
-   "even modulus (enumerated for m = 1..200) -- the manuscript must not treat the centre as universal (the mod NOT field is a field at odd/prime m)")
+ok("EV11-involution-fixedpoint-parity", fix_odd and fix_even,
+   "the involution x -> -1-x has exactly one fixed residue mod odd m ((m-1)/2) and none mod even m (m = 1..200)")
 # the modular commutation defect 2(q-1) vanishes mod m iff m | 2(q-1); q=1 is an integer-level statement.
-# Scoped.  The defect is COMPUTED from the two maps, T(N(x)) - N(T(x)) with N(x) = -1-x and T(x) = 3x+q, not written down.
-# Domain: q = 1, where it is 0 at every x and so vanishes to every modulus.  Edge: q != 1, where it is the nonzero integer
-# 2(q-1), independent of x, and vanishes to exactly the moduli dividing it.
+# Scoped.  The defect is computed from the two maps, T(N(x)) - N(T(x)) with N(x) = -1-x and T(x) = 3x+q.
 _N = lambda x: -1 - x
 _defect = lambda q, x: (3*_N(x) + q) - _N(3*x + q)
 _xs = range(-40, 41)
@@ -505,31 +491,27 @@ _dom = all(_defect(1, x) == 0 for x in _xs)
 _edge = all(len({_defect(q, x) for x in _xs}) == 1 and _defect(q, 0) == 2*(q-1) != 0 for q in range(3, 60, 2))
 _mods = all((_defect(q, 7) % mm == 0) == ((2*(q-1)) % mm == 0) for q in range(1, 60, 2) for mm in range(1, 40))
 ok("EV11-commutation-defect", _dom and _edge and _mods and _defect(5, 0) % 3 != 0 and _defect(5, 0) % 8 == 0,
-   "CLAIM: the commutation defect of the NOT with x -> 3x+q, computed from the two maps, is 0 at q = 1 and the nonzero integer "
-   "2(q-1) at every other odd q (independent of x); to a modulus m it vanishes only when m | 2(q-1) (q = 5: not mod 3, but mod 8), "
-   "so q=1 uniqueness is an integer-level statement, not one fixed modular reading")
+   "commutation defect of x -> -1-x with x -> 3x+q is 0 at q = 1 and 2(q-1) at odd q != 1; "
+   "mod m it vanishes iff m | 2(q-1) (q = 5: not mod 3, yes mod 8)")
 
 # ======================================================================================
-# ITEM 6 (CLAIM): certified heat meeting-time envelope s_*(R) = -log(1-2 R g0)/(4R).
+# ITEM 6: Certified heat meeting-time envelope s_*(R) = -log(1-2 R g0)/(4R).
 # ======================================================================================
+import math
 def sstar(R, g0):
-    import math
     if R == 0: return g0/2
     return -math.log(1-2*R*g0)/(4*R)
-# monotone in R: earlier for larger R; bracket g_- <= g <= g_+ gives s_*(R-) <= s_* <= s_*(R+)
-import math
+# monotone in R: larger surrounding repulsion postpones the meeting; bracket R_- <= R <= R_+ gives s_*(R-) <= s_* <= s_*(R+)
 g0=1.0
 vals=[sstar(R,g0) for R in (0.0,0.05,0.2,0.36)]
-mono = all(vals[i] <= vals[i+1] for i in range(len(vals)-1))   # INCREASING: more rest postpones the meeting
+mono = all(vals[i] <= vals[i+1] for i in range(len(vals)-1))
 ok("EV6-heat-meeting-envelope", mono and abs(sstar(0,1)-0.5)<1e-12,
-   "CLAIM: the certified meeting-time s_*(R) = -log(1-2R g0)/(4R) (s_*(0)=g0/2) is monotone INCREASING in the rest "
-   "R (larger surrounding repulsion POSTPONES the meeting: 0.527 at R=.05 -> 0.884 at R=.36), so bounds R_-<=R<=R_+ "
-   "give a certified interval s_*(R_-) <= s_* <= s_*(R_+) -- prediction becomes certificate, in the 'postponement' direction")
+   "certified meeting-time s_*(R) = -log(1-2R g0)/(4R) (s_*(0)=g0/2) is monotone increasing in R "
+   "(0.527 at R=0.05 -> 0.884 at R=0.36), yielding certified brackets s_*(R_-) <= s_* <= s_*(R_+)")
 
 # ======================================================================================
-# ITEM 7b (CLAIM): Hermite unfolding of an m-fold heat zero -> H_m(y/2); the two-zero seam is H_2 = y^2-2.
+# ITEM 7b: Hermite unfolding of an m-fold heat zero -> H_m(y/2); two-zero seam is H_2 = y^2-2.
 # ======================================================================================
-# physicists' Hermite: H_2(t)=4t^2-2 -> H_2(y/2)=y^2-2 (the double-zero arch). H_3(y/2) has a central real branch.
 def Hphys(m, t):
     if m==0: return 1
     if m==1: return 2*t
@@ -538,20 +520,8 @@ def Hphys(m, t):
         Hm2, Hm1 = Hm1, 2*t*Hm1 - 2*(n-1)*Hm2
     return Hm1
 ok("EV7b-hermite-unfolding", all(Hphys(2, Q(y, 2)) == Q(y)**2 - 2 for y in range(-4, 5)) and Hphys(3, Q(0)) == 0 and Hphys(2, Q(0)) != 0,
-   "CLAIM: an m-fold heat zero unfolds locally as c h^{m/2} H_m(y/2); m=2 gives H_2(y/2)=y^2-2 (the two-zero arch), "
-   "so the measured arches/lines are the m=2 case of a Hermite family -- same Hermite form as the collective equilibrium")
-# LEAD 7b: odd m keeps a central real branch, even m splits into pairs -- an ODD/EVEN at the local singularity.
-note("LEAD7b-odd-even-unfolding",
-   "LEAD: odd-multiplicity unfoldings keep a surviving central real branch, even-multiplicity split entirely "
-   "into paired branches -- the ODD/EVEN/NOT distinction appears at the LOCAL singularity, mirroring the chain's "
-   "odd/even towers and the collective scaled-Hermite equilibrium: one Hermite form at three scales")
+   "an m-fold heat zero unfolds locally as c h^{m/2} H_m(y/2); m=2 gives H_2(y/2) = y^2 - 2 (two-zero arch)")
+note("EV7b-odd-even-unfolding",
+   "odd-multiplicity unfoldings keep a central real branch, while even-multiplicity unfoldings split into conjugate pairs")
 
-print(f"\n{CH} checks pass. DEVELOPMENTS (second set) verified without exclusion: EV1 Rhin-free offset bound "
-      "(+leads: extremal-is-expanding, rearrangement max, q<=2^k, eventuality-removed); EV2 arithmetic alignment "
-      "field (+leads: commuting 2D lattice, period=base-W repetend); EV3 conjugate-pair inertia +-2|w| and sup "
-      "n_-=count (+leads: signature balanced-zero, odd-shift discriminator); EV4 tower puncture + interlacing "
-      "(+leads: puncture=Hamming, recruitment ladder); EV5 Gram-phase joint admissibility + 22/27 (+leads: critical "
-      "rho=1/2 with 1/sqrt3 refuted, Pauli H^2 with positive Gram, abc=loop holonomy); EV7 Laguerre failing twin; "
-      "EV9 multiplicative-incidence weaker exclusion (+lead: tile-square-full semigroup); EV11 NOT "
-      "fixed-point parity + commutation defect; EV6 certified meeting-time envelope; EV7b Hermite unfolding. "
-      "These are finite regression witnesses; they prove no infinite statement and carry no footing of their own.")
+print(f"\n{CH} checks pass. Finite exact/numeric verification suite for sections 5, 6, and 6B complete.")

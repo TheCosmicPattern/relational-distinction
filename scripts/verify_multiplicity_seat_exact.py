@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Where a zero's multiplicity lives on the chain: exact checks (section 5, item 7).
+"""Where a zero's multiplicity lives on the chain: exact checks (section 5.4).
 
 A scalar Jacobi chain has simple spectrum, so its operator lists each ordinate once.
 The multiplicity m_j of an ordinate is the mass w_j = m_j x_j^2 / 2 that the first
@@ -114,7 +114,7 @@ def run(atoms, label):
     check(f"S3 [{label}] q at each atom, full order, both towers = 1 / m_j", ok)
     # S4
     a = Fr(7, 3)
-    hprev, tot = None, Fr(0)
+    tot = Fr(0)
     for k in range(1, 2 * N + 1):
         if k < 2 * N:
             fk = a * pval(pis[k], a) * pval(pis[k - 1], a) / h[k - 1]
@@ -154,7 +154,6 @@ if __name__ == "__main__":
     check("twin: with simple atoms the defect is 0 and the two readings agree", d_s == 0 and w_s == u_s)
     check("twin: with a multiple atom the defect is positive and the readings differ", d_m > 0 and w_m != u_m)
     # twin for S3: a non-integer weight ratio is read off as a non-integer 'multiplicity'
-    h, b, pis, mu, tower = chain([(Fr(1, 2), 1), (Fr(1, 3), 1)])
     odd = [(Fr(1, 2), Fr(3, 2)), (Fr(1, 3), 1)]
     h2, b2, pis2, mu2, tower2 = chain(odd)
     Y = Fr(1, 4)

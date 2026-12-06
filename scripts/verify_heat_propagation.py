@@ -14,6 +14,9 @@ Needs mpmath.  A computation at stated precision, not an interval enclosure.
 import sys
 import mpmath as mp
 
+if not __debug__:
+    raise SystemExit("verify_heat_propagation.py: refusing to run under python -O")
+
 mp.mp.dps = 30
 FAILS, LINES = [], 0
 
@@ -70,6 +73,14 @@ t, g1, g2, bound = rows[0]
 check("H2 where the bound is below |g_2|, g_1 has the sign of g_2: a certified sign from a computed one",
       bound < abs(g2) and (g1 > 0) == (g2 > 0),
       f"t = -1: |g_2| = {mp.nstr(abs(g2), 5)}, bound = {mp.nstr(bound, 5)}")
+# Failing twin for H2: matching initial value e(0) = 0 with delta_bad = 0 omits the rest-difference term 4 delta |J|
+# and violates the bound at t = -1, -2, -3 since e_same(t) = -4 exp(-A1(t)) I(t) != 0.
+g1_s, g2_s, A1_s, I_s, J_s = bwd(mp.mpf(2))
+e_same = abs(-4 * mp.e ** (-A1_s) * I_s)
+bound_bad = mp.e ** (-A1_s) * (4 * mp.mpf("0.0002") * abs(J_s))
+check("H2 twin: underestimating delta (< sup|R_1 - R_2|) breaks the error bound at e(0) = 0",
+      e_same > bound_bad,
+      f"t = -2: |e_same| = {mp.nstr(e_same, 4)} > bound(delta=0.0002) = {mp.nstr(bound_bad, 4)}")
 
 print(f"\n{LINES - len(FAILS)}/{LINES} checks passed")
 if FAILS:

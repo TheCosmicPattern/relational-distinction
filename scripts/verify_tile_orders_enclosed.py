@@ -36,6 +36,9 @@ from fractions import Fraction
 import mpmath as mp
 from mpmath import iv
 
+if not __debug__:
+    raise SystemExit("verify_tile_orders_enclosed.py: refusing to run under python -O")
+
 ALL = "--all" in sys.argv
 DPS, HINV, NMAX = (1600, 1300, 68) if ALL else (700, 600, 40)
 iv.dps = DPS

@@ -35,8 +35,12 @@ own partner?"; several faces compared jointly can.  Exact, standard library only
   W17 A reading of finite support odd about two centres is zero.
   W18 The three states of a two (+1, -1, 0) are where the residual of its symmetric part lives: in the base, outside it,
       or zero; the number is (roots in the base) - 1: the Legendre symbol at an odd prime, the sign of g at the real place.
-  W19 On a tile's generators the coefficient is the parity of the number of NOTs, and 0 at a repeat.
+  W19 On a tile's generators the coefficient is the parity of the number of missing generators, and 0 at a repeat.
   W20 The four parity parts of a zero: centre, a - 1/2, ordinate, and (for t = gamma^2) the product -2 b (a - 1/2).
+  W21 Three reflections, three readers, and nested form-compression monotonicity.
+  W22 Endpoints, midpoint parity, and telescoping sum on a finite chain of N places.
+  W23 Reciprocal Reflection Identity 1/2 sum |rho|^-2 - sum Re(1/rho) = ||P_- u||^2 on V_4 orbits.
+  W24 Scale-normalized angular obstruction J_hat = (Im X)^2/|X|^2 and adjoint ambiguity boundary B(H) = B(H^c).
 """
 from fractions import Fraction as Fr
 
@@ -253,14 +257,14 @@ for vals in _prod(range(3), repeat=9):
     one += o0; both += o0 and o1
 check("W17", both == 1 and one == 81, f"an asymmetry is of its centre: of the 19,683 readings on nine places over F_3, {one} are odd about the "
       f"centre 0 and {both} is odd about 0 and about 1/2 as well -- the zero reading")
-# ---------------------------------------------------------------- W18-W19: ODD / EVEN / NOT / OFF are that split read at a place
+# ---------------------------------------------------------------- W18-W19: three-state split (split / inert / ramified) read at a place
 # W18  A two is the pair of roots of z^2 - S z + P: centre c = S/2 (the symmetric part, always in the base) and residual
 #      +-sqrt(g), g = c^2 - P (the asymmetric part).  The three states are where the residual lives:
-#        +1  it is in the base      -- two distinct readings (split;   EVEN)
-#        -1  it is not in the base  -- one conjugate pair    (inert;   ODD)
-#         0  it is zero             -- the two coincide      (ramified; OFF, the balanced zero)
+#        +1  it is in the base      -- two distinct readings (split)
+#        -1  it is not in the base  -- one conjugate pair    (inert)
+#         0  it is zero             -- the two coincide      (ramified, the balanced zero)
 #      and that state is (number of roots in the base) - 1.  At an odd prime it is the Legendre symbol of 4g; at the real
-#      place it is the sign of g.  NOT is the exchange of the two roots; NOT-NOT is the identity.
+#      place it is the sign of g.  Conjugation exchanges the two roots; applying it twice is the identity.
 def legendre(a, pr):
     a %= pr
     return 0 if a == 0 else (1 if pow(a, (pr - 1) // 2, pr) == 1 else -1)
@@ -288,8 +292,8 @@ check("W18", ok and real and seen == {-1, 0, 1},
       f"the three states of a two are where its residual lives: (roots in the base) - 1 is +1, -1 or 0 as the residual sqrt(g) is in the "
       f"base, outside it, or zero; at an odd prime that number is the Legendre symbol of the discriminant ({n18} quadratics, eight primes), "
       "at the real place the sign of g (400 exact cases); the centre is in the base in every state")
-# W19  The same three states on the generators of a tile: c_S(k) of (5.1) is +1 or -1 by the parity of the number of NOTs
-#      (distinct missing generators) composing k, and 0 where a generator would repeat -- a coincidence, as at a ramified place.
+# W19  The same three states on the generators of a tile: c_S(k) of (5.1) is +1 or -1 by the parity of the number of
+#      distinct missing generators composing k, and 0 where a generator would repeat -- a coincidence, as at a ramified place.
 def c_tile(gens, K):
     c = {1: 1}
     for g_ in gens:
@@ -305,8 +309,8 @@ for k in range(1, K + 1):
         e.append(cnt)
     want = 0 if (m != 1 or max(e) > 1) else (-1) ** sum(e)
     ok &= c.get(k, 0) == want
-check("W19", ok, "on the missing generators of a tile the coefficient is (-1)^(number of NOTs): +1 for an even number (NOT-NOT, a return), "
-      "-1 for an odd number, and 0 where a generator repeats or does not divide (k <= 2000, generators 4, 9, 5, 7, 11, 13)")
+check("W19", ok, "on the missing generators of a tile the coefficient is (-1)^(number of missing generators): +1 for an even count, "
+      "-1 for an odd count, and 0 where a generator repeats or does not divide (k <= 2000, generators 4, 9, 5, 7, 11, 13)")
 # ---------------------------------------------------------------- W20: the four readings are the four parity parts of a zero
 # rho = a + ib under V (a -> 1 - a) and C (b -> -b), R = VC.  Its four parts: (+,+) the centre 1/2; (-,+) a - 1/2;
 # (+,-) the ordinate ib; (-,-) nothing linear.  With gamma = (rho - 1/2)/i = b - i(a - 1/2), t = gamma^2 is unchanged by R,
@@ -356,7 +360,7 @@ for k in range(60):
 check("W21", ok and comp, "three reflections, three readers: a - 1/2 is unchanged by conjugation, the ordinate by rho -> 1 - conj rho, the product by "
       "rho -> 1 - rho, and each is reversed by the other two, so only the identity is unseen by all three; a form read on a larger window never "
       "has a larger least value (60 exact forms, nested test grids), and a term at the centre moves every value by the same constant")
-# W22  END, TOP, MID on a chain of N places under v -> N-1-v: the ends are exchanged; a fixed place exists exactly for odd N and
+# W22  Endpoints and midpoint on a chain of N places under v -> N-1-v: the ends are exchanged; a fixed place exists exactly for odd N and
 #      is the mean of the ends; each end is the mean plus or minus half the length; a telescoping sum returns last - first.
 ok = True
 for N in range(1, 60):
@@ -381,7 +385,7 @@ for a_, b_ in pts:
     ok &= (lhs == rhs) and ((lhs == 0) == (a_ == Fr(1, 2))) and (lhs >= 0)
 check("W23", ok, f"Reciprocal Reflection Identity 1/2 sum |rho|^-2 - sum Re(1/rho) = sum (Re rho - 1/2)^2 / (|rho|^2 |1-rho|^2) = ||P_- u||^2 exact on all {len(pts)} V_4 orbits (=0 iff Re rho=1/2)")
 # W24  Scale-normalized Theorem 8A angular obstruction J_hat(rho) = 4 b^2 d^2 / (b^2 + d^2)^2 = (Im X)^2 / |X|^2 in [0, 1]
-#      AND adjoint betwixt invariance B(H) = B(X \ H) with 1_{exists_f H} - 1_{forall_f H} = 1_{B(H)}.
+#      AND adjoint ambiguity-boundary invariance B(H) = B(X \ H) with 1_{exists_f H} - 1_{forall_f H} = 1_{B(H)}.
 ok = True
 for a_, b_ in pts:
     d_ = a_ - Fr(1, 2)
@@ -399,6 +403,6 @@ for mask in range(1 << 8):
     ex_Hc = {f_surj[x] for x in Hc}; fa_Hc = {y for y in Y_surj if all(x in Hc for x in range(8) if f_surj[x] == y)}
     B_H, B_Hc = ex_H - fa_H, ex_Hc - fa_Hc
     ok &= (B_H == B_Hc) and all((int(y in ex_H) - int(y in fa_H)) == int(y in B_H) for y in Y_surj)
-check("W24", ok, "Theorem 8A scale-normalized J_hat = (Im X)^2/|X|^2 in [0,1] exact on all orbits & adjoint betwixt B(H) = B(H^c) exact on all 256 subsets")
+check("W24", ok, "Theorem 8A scale-normalized J_hat = (Im X)^2/|X|^2 in [0,1] exact on all orbits & adjoint ambiguity boundary B(H) = B(H^c) exact on all 256 subsets")
 print(f"{sum(res)} of {len(res)} lines pass")
 raise SystemExit(0 if all(res) else 1)

@@ -9,14 +9,12 @@ meetings and n_- is the number of off-axis pairs.  The edge of the law is a coin
 loses a direction; a conjugate pair landing on the axis as a double atom loses its negative square.
 All arithmetic is exact and needs only the standard library (fractions.Fraction; Gaussian rationals as Fraction pairs):
 det by Bareiss elimination and by the product formula (two routes); inertia from the exact characteristic polynomial
-(Faddeev-LeVerrier), which is real-rooted (H symmetric), by Descartes' rule with equality.  The sympy call each step
-replaces is kept beside it as a comment."""
+(Faddeev-LeVerrier), which is real-rooted (H symmetric), by Descartes' rule with equality."""
 import math
 from decimal import Decimal
 from fractions import Fraction as Fr
 
-# import sympy as sp                                   # only the commented "# sympy:" lines below use it
-R = Fr                                                 # sympy: R = sp.Rational
+R = Fr
 res = []
 def ok(tag, c, msg): print(f"[{'PASS' if c else 'FAIL'}] {tag}: {msg}"); res.append(bool(c))
 
@@ -48,18 +46,16 @@ class G:
             out = out*self
         return out
 
-    def conj(self):                                     # sympy: sp.conjugate(t)
+    def conj(self):
         return G(self.re, -self.im)
 
 
-def sign(v):                                            # sympy: sp.sign(v)   (v an exact rational)
+def sign(v):
     return (v > 0) - (v < 0)
 
 
 def nfmt(x, dps):
-    """f"{sp.N(x, dps)}" for an exact rational x: dps significant digits in mpmath's layout (fixed point when the leading
-    digit's position lies strictly between min(-(dps//3), -5) and dps), passed through Decimal as sympy's Float.__format__
-    does (hence "E-7").  Display only: every check works on the exact value."""
+    """Format an exact rational x to dps significant digits for display only."""
     if x == 0:
         return "0"
     s, a = ("-" if x < 0 else ""), abs(Fr(x))
@@ -82,9 +78,7 @@ def nfmt(x, dps):
 
 
 def bareiss_det(M):
-    """Exact determinant by Bareiss fraction-free elimination: each update divides exactly by the previous pivot.
-    # sympy:  H.det(method="bareiss")
-    """
+    """Exact determinant by Bareiss fraction-free elimination: each update divides exactly by the previous pivot."""
     A = [row[:] for row in M]
     n, sg, prev = len(A), 1, Fr(1)
     for k in range(n - 1):
@@ -104,7 +98,6 @@ def bareiss_det(M):
 def char_poly(M):
     """det(x I - M) by the Faddeev-LeVerrier recursion, exact; returns [c_0, ..., c_n] (lowest degree first).
     M_0 = 0, c_n = 1;  M_k = M M_{k-1} + c_{n-k+1} I,  c_{n-k} = -tr(M M_k) / k.
-    # sympy:  sp.Poly(H.charpoly(x).as_expr(), x).all_coeffs()      (that list is leading first)
     """
     n = len(M)
     c = [Fr(0)]*(n + 1)
@@ -139,15 +132,13 @@ def scene(real, pairs):
     for t, w in pairs:
         atoms += [t, t.conj()]; wts += [w, w.conj()]
     n = len(atoms)
-    # sympy:  c = [sp.expand(sum(wj*tj**k for wj, tj in zip(wts, atoms))) for k in range(2*n)]
     cz = [sum((wj*tj**k for wj, tj in zip(wts, atoms)), G(0)) for k in range(2*n)]
-    if any(v.im != 0 for v in cz):                      # sympy: any(sp.im(v) != 0 for v in c)
+    if any(v.im != 0 for v in cz):
         raise SystemExit("a moment is not real: the conjugate weights were not paired")
     c = [v.re for v in cz]
-    H = [[c[i+j] for j in range(n)] for i in range(n)]  # sympy: sp.Matrix(n, n, lambda i, j: c[i+j])
+    H = [[c[i+j] for j in range(n)] for i in range(n)]
     det = bareiss_det(H)
     # second route, the Cauchy-Binet product, computed in Q(i): it must come out real and equal to det
-    # sympy:  rhs = sp.expand(sp.prod(wts)*sp.prod([(atoms[i]-atoms[j])**2 for i in range(n) for j in range(i+1, n)]))
     rz = G(1)
     for w in wts:
         rz = rz*w
@@ -173,7 +164,7 @@ def rr(g, lo=-6, hi=6, den=7):
 
 
 # D1-D3: the even-site tower (weights w_j = t_j) on the scenes of the manuscript
-c1 = G(R(1, 3), R(1, 7)); c2 = G(R(1, 6), R(1, 11))   # sympy: c1 = R(1, 3)+sp.I/7; c2 = R(1, 6)+sp.I/11
+c1 = G(R(1, 3), R(1, 7)); c2 = G(R(1, 6), R(1, 11))
 for tag, real, prs in (("D1", [R(1), R(1, 2), R(1, 3), R(1, 5)], []),
                        ("D2", [R(1), R(1, 2)], [c1]),
                        ("D3", [R(1)], [c1, c2])):
@@ -181,7 +172,7 @@ for tag, real, prs in (("D1", [R(1), R(1, 2), R(1, 3), R(1, 5)], []),
     npl, n0, nmi = inertia(H)
     good = det == rhs and n0 == 0 and nmi == len(prs) and sign(det) == (-1)**len(prs)
     ok(tag, good, f"{len(real)} atoms on the axis, {len(prs)} pair(s) off it: det by elimination = product formula = {nfmt(det, 6)} (exact); "
-                  f"exact inertia (n+, n0, n-) = ({npl}, {n0}, {nmi})")       # sympy: {sp.N(det, 6)}
+                  f"exact inertia (n+, n0, n-) = ({npl}, {n0}, {nmi})")
 
 # D5: random scenes with weights of either sign, rational and Gaussian-rational atoms (predeclared: seed 20261201, 60 draws)
 g = lcg(20261201)
@@ -193,12 +184,11 @@ for _ in range(60):
     real = [(rr(g), rr(g)) for _ in range(nr)]
     if len({t for t, _ in real}) < nr:                      # distinct atoms only: a coincidence is the edge (D4)
         continue
-    # sympy:  prs = [(rr(g) + rr(g, 1, 6)*sp.I, rr(g) + rr(g)*sp.I) for _ in range(npair)]    (same draws, same order)
     prs = [(G(rr(g), rr(g, 1, 6)), G(rr(g), rr(g))) for _ in range(npair)]
     H, det, rhs = scene(real, prs)
     npl, n0, nmi = inertia(H)
     negw = sum(1 for _, w in real if w < 0)
-    sgn_w = sign(math.prod(w for _, w in real)) if real else 1      # sympy: sp.sign(sp.prod([w for _, w in real]))
+    sgn_w = sign(math.prod(w for _, w in real)) if real else 1
     tested += 1; with_negw += negw > 0
     law_det += det == rhs
     law_sign += sign(det) == (-1)**npair*sgn_w
@@ -217,7 +207,7 @@ ok("D5-twin", tw_sign < tested and tw_neg < tested and with_negw > 0,
 #   (iii) a near-meeting (atoms 10^-6 apart) is still inside the domain: no zero direction.
 Hm, dm, _ = scene([(R(1), R(1)), (R(1, 2), R(1, 2)), (R(1, 2), R(1, 2))], [])
 im_ = inertia(Hm)
-Hp, dp_, _ = scene([(R(1), R(1))], [(G(R(1, 3), R(1, 7)), G(R(1, 3)))])     # sympy: [(R(1, 3) + sp.I/7, R(1, 3))]
+Hp, dp_, _ = scene([(R(1), R(1))], [(G(R(1, 3), R(1, 7)), G(R(1, 3)))])
 Hq, dq, _ = scene([(R(1), R(1)), (R(1, 3), R(1, 3)), (R(1, 3), R(1, 3))], [])
 ip_, iq_ = inertia(Hp), inertia(Hq)
 inear = inertia(scene([(R(1), R(1)), (R(1, 2), R(1, 2)), (R(1, 2)+R(1, 10**6), R(1, 2))], [])[0])

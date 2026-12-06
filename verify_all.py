@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Single-entry-point verifier for this repository (B1..B15).
+"""Core verification suite (B1..B15; invoked by verify.py).
 
 Runs B1..B9 and B13..B15 on the Python 3 standard library alone.  When mpmath >= 1.3 is importable it also
 runs B10..B12: the 320-digit staircase for N = 2..40, the surgical tiles, and Theorem 4's Chebyshev bounds
@@ -176,7 +176,7 @@ def check_B3(PR: list[int]) -> dict:
 
 
 # ---------------------------------------------------------------------------
-# B4: Pure-Python 6-decimal verification of worked Alpoge table (q=3, d=23, N=16)
+# B4: Pure-Python 6-decimal verification of worked CM character-excess table (q=3, d=23, N=16)
 # ---------------------------------------------------------------------------
 def check_B4(PR: list[int]) -> dict:
     def legendre(a: int, P: int) -> int:
@@ -268,7 +268,7 @@ def check_B4(PR: list[int]) -> dict:
 
 
 # ---------------------------------------------------------------------------
-# B5: Finite-group orbit averaging (II.22) across 7 moduli (cyclic & non-cyclic)
+# B5: Finite-group orbit averaging across 7 moduli (cyclic & non-cyclic)
 # ---------------------------------------------------------------------------
 def check_B5() -> dict:
     res = {}
@@ -439,17 +439,17 @@ def check_B9() -> dict:
 
 
 # ---------------------------------------------------------------------------
-# B13: Non-dual ODD/EVEN/OFF(NOT), NOT-NOT generator parity & H=base() checks
+# B13: Three-state splitting, generator-parity tile factors & Collatz base balance
 # ---------------------------------------------------------------------------
 def check_B13() -> dict:
-    # 1. RH base_p ODD-ON (0.1010..._p) + EVEN-OFF (0.0101..._p) = Legendre (0.111..._p)
+    # 1. Base-p alternating valuation split: p/(p^2-1) + 1/(p^2-1) = 1/(p-1)
     ps = primes_upto(100)
     for p in ps:
         assert Fraction(p, p * p - 1) + Fraction(1, p * p - 1) == Fraction(1, p - 1)
 
-    # 2. RH Theorem 4 ON / NOT (odd gens) / NOT-NOT (even gens) / OFF (0) factorization
+    # 2. Theorem 4 missing-generator parity factorization (first odd-parity negative & even-parity positive indices)
     tiles_info = {}
-    for name, full_s, sq_s, exp_not, exp_notnot in (
+    for name, full_s, sq_s, exp_neg, exp_pos in (
         ("empty", set(), set(), 2, 6),
         ("Eu2", {2}, set(), 3, 15),
         ("sq235", set(), {2, 3, 5}, 4, 28),
@@ -466,13 +466,13 @@ def check_B13() -> dict:
                 if k * g <= 120:
                     nxt[k * g] = nxt.get(k * g, 0) - v
             c = {k: v for k, v in nxt.items() if v != 0}
-        first_not = min(k for k in c if k >= 2)
-        first_notnot = min(k for k, v in c.items() if k >= 2 and v > 0)
-        assert c[first_not] == -1 and first_not == exp_not and first_notnot == exp_notnot
+        first_neg = min(k for k in c if k >= 2)
+        first_pos = min(k for k, v in c.items() if k >= 2 and v > 0)
+        assert c[first_neg] == -1 and first_neg == exp_neg and first_pos == exp_pos
         assert all(v in (-1, 1) for v in c.values())
-        tiles_info[name] = [first_not, first_notnot]
+        tiles_info[name] = [first_neg, first_pos]
 
-    # 3. RH 3-state (EVEN=split, ODD=inert, OFF=ramified) quadratic filter at (q, d) = (3, 23)
+    # 3. Three-state (split = +1, inert = -1, ramified = 0) quadratic filter at (q, d) = (3, 23)
     def chi_neg_d(d: int, p: int) -> int:
         if p == 2:
             return 1 if d % 8 == 7 else -1
@@ -487,17 +487,17 @@ def check_B13() -> dict:
         proj, idem4 = (1 + c3) * (1 - c23), (c3 * c3 + c3) * (c23 * c23 - c23)
         assert (proj == 4) == (c3 == 1 and c23 == -1) and (proj in (0, 4)) and idem4 == 4 * int(c3 == 1 and c23 == -1)
         sel_3_23 += (proj == 4)
-    # The OFF state matters: at (q, d) = (3, 7) the naive product is 2 at the ramified prime 3,
-    # where the exact idempotent of section 4.4 is 0 (failing twin for "naive product = filter").
+    # The ramified state matters: at (q, d) = (3, 7) the naive product is 2 at the ramified prime 3,
+    # where the exact idempotent of section 4A is 0 (failing twin for "naive product = filter").
     c3r, c7r = chi_neg_d(3, 3), chi_neg_d(7, 3)
     assert c3r == 0 and c7r == -1 and (1 + c3r) * (1 - c7r) == 2 and (c3r * c3r + c3r) * (c7r * c7r - c7r) == 0
 
-    # 4. Collatz ODD/EVEN/OFF(NOT) + base_2/base_3 H-tophat + ODD>EVEN (mu=-139, x=-17)
+    # 4. Collatz involution-complement odd step (~x = -1 - x) & negative cycle witness (mu = -139, x = -17)
     for x in range(-1024, 1025):
-        t_not = (x >> 1) if (x & 1) == 0 else (x - ((~x) >> 1))
+        t_comp = (x >> 1) if (x & 1) == 0 else (x - ((~x) >> 1))
         t_std = (3 * x + 1) // 2 if (x & 1) else x // 2
-        assert t_not == t_std
-    # ODD > EVEN exact q=1 cycle witness at prime |mu| = 139 (x = -17)
+        assert t_comp == t_std
+    # Expanding word (3^k > 2^L) exact q=1 negative cycle witness at prime |mu| = 139 (x = -17)
     x = -17
     W = M = 1
     C = 0
@@ -509,7 +509,7 @@ def check_B13() -> dict:
         W *= 2
         x = (3 * x + 1) // 2 if r else x // 2
     assert x == -17 and W - M == -139 and C == 17 * 139
-    return {"base_p_primes": len(ps), "tiles_not_notnot": tiles_info, "sel_3_23_primes_lt500": sel_3_23, "odd_gt_even_mu": -139}
+    return {"base_p_primes": len(ps), "tiles_first_neg_pos": tiles_info, "sel_3_23_primes_lt500": sel_3_23, "negative_cycle_mu": -139}
 
 
 # ---------------------------------------------------------------------------
@@ -689,13 +689,13 @@ def main() -> None:
         "B1_theorem1_constants": check_B1(),
         "B2_lemma2_exact_rationals": check_B2(),
         "B3_base_p_digit_carry": check_B3(PR),
-        "B4_worked_alpoge_table": check_B4(PR),
+        "B4_worked_cm_model_table": check_B4(PR),
         "B5_finite_group_orbit_control": check_B5(),
         "B6_mu_max_and_2_3_fork": check_B6(),
         "B7_dictionary_identity": check_B7(),
         "B8_disk_epimorphism_laws": check_B8(),
         "B9_collatz_scope2_theorem5": check_B9(),
-        "B13_nondual_odd_even_off_and_H_field": check_B13(),
+        "B13_three_state_split_and_base_balance": check_B13(),
         "B14_detection_scene_theorem6": check_B14(),
         "B15_allscope_collatz_theorem5": check_B15(),
     }

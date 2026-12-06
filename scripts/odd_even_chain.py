@@ -5,7 +5,8 @@ qd quantities q_k, e_k are exact rationals and their signs are decided without r
 """
 from fractions import Fraction as Fr
 
-# import sympy as sp                                   # the replaced sympy calls are kept as comments beside each step
+if not __debug__:
+    raise SystemExit("odd_even_chain.py: refusing to run under python -O")
 
 
 def gmul(a, b):
@@ -21,9 +22,7 @@ def gpow(z, k):
 
 
 def det(M):
-    """Exact determinant of a rational matrix by Bareiss fraction-free elimination (every division is exact).
-    # sympy:  sp.Matrix(M).det()
-    """
+    """Exact determinant of a rational matrix by Bareiss fraction-free elimination (every division is exact)."""
     A = [row[:] for row in M]
     n, sign, prev = len(A), 1, Fr(1)
     for k in range(n - 1):
@@ -42,7 +41,6 @@ def det(M):
 
 def qd(atoms):
     n = len(atoms)
-    # sympy:  c = [sp.simplify(sp.expand(sum(t**(k+1) for t in atoms))) for k in range(2*n+1)]
     c = []
     for k in range(2*n + 1):
         re = im = Fr(0)
@@ -51,7 +49,6 @@ def qd(atoms):
             re += v[0]; im += v[1]
         assert im == 0, "a conjugation-closed set of atoms has real moments"
         c.append(re)
-    # sympy:  H = lambda s, m: sp.Integer(1) if m == 0 else sp.Matrix(m, m, lambda i, j: c[i+j+s]).det()
     H = lambda s, m: Fr(1) if m == 0 else det([[c[i + j + s] for j in range(m)] for i in range(m)])
     q = [H(1, k)*H(0, k-1)/(H(0, k)*H(1, k-1)) for k in range(1, n+1)]
     e = [H(0, k+1)*H(1, k-1)/(H(0, k)*H(1, k)) for k in range(1, n)]
@@ -60,14 +57,13 @@ def qd(atoms):
 
 def read(atoms):
     q, e = qd(atoms)
-    obj = [q[k]*e[k] for k in range(len(e))]                   # tower with weights t     (sympy: sp.sign(q[k]*e[k]))
-    rel = [e[k]*q[k+1] for k in range(len(e))]                 # tower with weights t^2   (sympy: sp.sign(e[k]*q[k+1]))
+    obj = [q[k]*e[k] for k in range(len(e))]                   # tower with weights t
+    rel = [e[k]*q[k+1] for k in range(len(e))]                 # tower with weights t^2
     return q, e, all(s > 0 for s in obj), all(s > 0 for s in rel)
 
 
 def nstr(x, dps):
-    """x to dps significant digits, laid out like sympy's str(sp.N(x, dps)) (mpmath's to_str: fixed point when the
-    leading digit's position lies strictly between min(-(dps//3), -5) and dps, trailing zeros kept).  Display only."""
+    """Format exact rational x to dps significant digits for display."""
     if x == 0:
         return "0"
     sign, a = ("-" if x < 0 else ""), abs(Fr(x))
@@ -88,7 +84,7 @@ def nstr(x, dps):
 
 
 R = Fr
-I7 = (Fr(1, 3), Fr(1, 7))                                     # 1/3 + i/7     (sympy: R(1, 3)+sp.I/7)
+I7 = (Fr(1, 3), Fr(1, 7))                                     # 1/3 + i/7
 cases = [("all t > 0 (x real)", [R(1), R(1, 2), R(1, 3), R(1, 5)], True, True),
          ("one t < 0 (x imaginary)", [R(1), R(1, 2), R(1, 3), -R(1, 5)], False, True),
          ("a conjugate pair in t", [R(1), R(1, 2), I7, (I7[0], -I7[1])], False, False)]
@@ -97,6 +93,6 @@ for name, atoms, wo, wr in cases:
     q, e, o, r = read([t if isinstance(t, tuple) else (t, Fr(0)) for t in atoms])
     good = (o == wo) and (r == wr); n += good
     print(f"[{'PASS' if good else 'FAIL'}] {name}: object chain q_k e_k > 0: {o}; relation chain e_k q_(k+1) > 0: {r}")
-    print("      q =", [nstr(x, 5) for x in q], " e =", [nstr(x, 5) for x in e])     # sympy: str(sp.N(x, 5))
+    print("      q =", [nstr(x, 5) for x in q], " e =", [nstr(x, 5) for x in e])
 print(f"{n} of {len(cases)} lines pass")
 raise SystemExit(0 if n == len(cases) else 1)    # nonzero exit when any FAIL line was printed

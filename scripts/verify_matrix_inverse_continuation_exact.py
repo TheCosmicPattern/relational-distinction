@@ -161,7 +161,7 @@ def run_all():
     check("without injection the native form is PSD at every order tested (the converse direction is NOT claimed)",
           all(n_minus(a, NN) == 0 for NN in range(1, N + 1)))
 
-    print("\n=== E4. TEETH: inject conjugate pair z=2/5 +- i/4 -> native goes INDEFINITE at an exact order ===")
+    print("\n=== E4. Indefinite injection: conjugate pair z=2/5 +- i/4 -> native goes INDEFINITE at an exact order ===")
     first_bad = None
     for NN in range(2, N + 1):
         lmNN = leading_minors(hankel(a2, NN))
@@ -189,5 +189,4 @@ def run_all():
 
 
 if __name__ == "__main__":
-    import sys
     sys.exit(0 if run_all() else 1)

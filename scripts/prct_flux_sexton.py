@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PRCT flux-sexton reading of the zero-ordinate staircase: one chain for the whole, the bond flux, every reader.
+"""Bond-flux reading of the zero-ordinate staircase (section 5.4): one chain for the whole, the bond flux, every reader.
 
 Footing: every ordinate gamma_j is real.  Put x_j = 2 pi / gamma_j and
 
@@ -499,7 +499,7 @@ print(f"   rotation count minus (theta(T)/pi + 1/2) lies between {mp.nstr(min(di
 
 # ------------------------------------------------------------------ G. the complete division record of a step
 print("\nG. One step under every index form (c = 2 .. 7); u + h = m*c_h + rho_h kept whole")
-print("    c   K   order n*  degree n*-1  towers (N_1, N_0) = Phi_2(n*+1)  reversals before/after  rank + NOT = n*")
+print("    c   K   order n*  degree n*-1  towers (N_1, N_0) = Phi_2(n*+1)  reversals before/after  rank + rev = n*")
 for c in sorted(intrec):
     a, K, P, f, q, rev, nstar = intrec[c]
     if nstar is None:

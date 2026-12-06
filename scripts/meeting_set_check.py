@@ -6,7 +6,8 @@ Newton in two unknowns (x, tau) on (F, F_x) with F_tau = -F_xx; at a solution th
 Controls: the four meetings followed one two at a time must be among the points found."""
 import os as _os; _HERE = _os.path.dirname(_os.path.abspath(__file__))
 
-import mpmath as mp, sys
+import json
+import mpmath as mp
 mp.mp.dps = 150
 L = mp.mpf("2.2"); h = mp.mpf(1)/128; nodes = []
 k = -int(6.6/h)
@@ -19,30 +20,12 @@ def cs(u, ns):
     return sum((2*mp.pi**2*n**4*mp.e**(9*u) - 3*mp.pi*n*n*mp.e**(5*u))*mp.e**(-mp.pi*n*n*e4) for n in ns)
 ALL = [(u, w*cs(u, range(1, 12))) for u, w in nodes]
 
-import json, sys
 def jets(tau, x):
     f0 = f1 = f2 = f3 = mp.mpf(0)
     for u, a in ALL:
         w = a*mp.e**(tau*u*u); c = mp.cos(x*u); s_ = mp.sin(x*u)
         f0 += w*c; f1 -= w*u*s_; f2 -= w*u*u*c; f3 += w*u**3*s_
     return 2*f0, 2*f1, 2*f2, 2*f3
-def solve(x, tau):
-    for _ in range(40):
-        f0, f1, f2, f3 = jets(tau, x)
-        # unknown step (dx, dt): f0 + f1 dx - f2 dt = 0 ; f1 + f2 dx - f3 dt = 0
-        det = -f1*f3 + f2*f2
-        if det == 0: return None
-        dx = (f0*f3 - f2*f1)/det
-        dt = (f0*f2 - f1*f1)/det * (1)
-        # solve [[f1, -f2],[f2, -f3]] [dx, dt]^T = [-f0, -f1]^T
-        D = f1*(-f3) - (-f2)*f2
-        dx = ((-f0)*(-f3) - (-f2)*(-f1))/D
-        dt = (f1*(-f1) - f2*(-f0))/D
-        sc = min(1, mp.mpf(3)/max(abs(dx), abs(dt), mp.mpf("1e-99")))
-        x += sc*dx; tau += sc*dt
-        if not (16 < x < 126 and -80 < tau < 2): return None
-        if max(abs(dx), abs(dt)) < mp.mpf(10)**-30: return (x, tau)
-    return None
 
 pts = json.load(open(_os.path.join(_HERE, 'meeting_set.json')))
 res = []

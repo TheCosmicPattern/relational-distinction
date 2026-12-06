@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Theorem 4, the two-parameter family of test polynomials (section 5), checked at 40 digits.
+"""Theorem 4, the two-parameter family of test polynomials and shifted [b, a_r] Chebyshev upgrade (section 5.1), checked at 50 digits.
 
 P_{K,r,l,M}(X) = X^l * T_M(2X/a_r - 1) * prod_{i<=K+r} (X - X_i),   a_r = max(X_{K+r+1}, X_1/k_+^2) < Y_- = X_1/m^2,
 
@@ -70,13 +70,13 @@ base = {2: 10, 3: 29, 4: 39, 5: 63, 6: 77, 7: 99}
 got = {m: certify(m, 0, 0)[1] for m in base}
 check("T4-base", got == base, f"r=l=0 returns {got} (the 2,3,4,5,7 entries are verify_all.py B12's)")
 
-# the family: (m, r, l) -> bound, with the observed first failure
+# the family: (m, r, l) -> bound, with the observed first failure (col 0)
 ROWS = [(2, 0, 1, 9, 7), (3, 1, 1, 19, 16), (4, 2, 2, 31, 26), (5, 1, 6, 39, 34),
-        (6, 3, 8, 54, 47), (7, 4, 11, 66, 56), (11, 1, 49, 134, None)]
+        (6, 3, 8, 54, 47), (7, 4, 11, 66, 56), (11, 1, 49, 134, 92)]
 for m, r, l, want, obs in ROWS:
     K, N, M, margin = certify(m, r, l)
-    good = N == want and (obs is None or obs <= N) and margin > 1
-    check(f"T4-m{m}", good, f"m_min={m}: K={K}, r={r}, l={l}, M*={M}, N_jump <= {N} (observed {obs if obs else '> 68'}); "
+    good = N == want and obs <= N and margin > 1
+    check(f"T4-m{m}", good, f"m_min={m}: K={K}, r={r}, l={l}, M*={M}, N_jump <= {N} (observed {obs}); "
           f"margin {mp.nstr(margin, 4)}; baseline {base.get(m, 306 if m == 11 else '-')}")
 
 # twins: (a) one order fewer is NOT certified at any row (M* is tight for its (r, l));
@@ -161,6 +161,10 @@ for m, r, l, M, bf, want, obs in SHIFTED_ROWS:
     s_ok = s_ok and (N == want and obs <= N and mg > 1)
     s_summary.append(f"{m}:{N}")
 check("T4-shifted", s_ok, "shifted [b, a_r] Chebyshev tightens bounds to " + ", ".join(s_summary) + " (50 dps)")
+# Failing twin for shifted [b, a_r]: one degree fewer (M - 1) fails at m_min = 11
+_, _, mg_shift_below = certify_shifted(11, 1, 51, 19, "0.4")
+check("T4-shifted-twin", mg_shift_below <= 1,
+      f"shifted [b, a_r] twin at m_min=11 with M-1=19 fails inequality (margin {mp.nstr(mg_shift_below, 4)} <= 1)")
 
 print(f"\n{sum(ok)} of {len(ok)} checks pass.")
 sys.exit(0 if all(ok) else 1)

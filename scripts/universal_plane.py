@@ -14,8 +14,7 @@ D = _os.path.join(_HERE, "")
 Z = json.load(open(D+"zeros_v_tau0.json")); G = [mp.mpf(q["gamma"]) for q in Z]
 th = [mp.siegeltheta(g)/mp.pi for g in G]
 delta = [th[j+1]-th[j] for j in range(78)]
-kap = lambda j: (mp.log((G[j]+G[j+1])/(4*mp.pi)*1)/4)**2            # (pi rho)^2 at the two's centre, x = 2 gamma: ln(x/4pi)/4 = ln(gamma/2pi)/4
-kap = lambda j: (mp.log((G[j]+G[j+1])/2/(2*mp.pi))/4)**2
+kap = lambda j: (mp.log((G[j]+G[j+1])/2/(2*mp.pi))/4)**2            # (pi rho)^2 at the two's centre, x = 2 gamma: ln(x/4pi)/4 = ln(gamma/2pi)/4
 folds = {a: mp.mpf(t) for a, t in zip((13, 9, 4, 7, 2), [p[1] for p in json.load(open(D+"meeting_set.json"))])}
 folds.update({int(a): mp.mpf(t) for a, h, t in json.load(open(D+"folds_60_100.json"))})   # stored labels: the two zeros that meet there, followed from tau = 0 (heat_plane_generate.py B1-B3; horizon_rule_check.py K5 compares them with the predicted twos)
 res = []

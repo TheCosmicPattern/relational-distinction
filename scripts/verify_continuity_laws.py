@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exact checks (standard library only) of the two continuity laws of Section 2 item 6, each with a failing twin.
+"""Exact checks (standard library only) of the two continuity laws of Section 2, each with a failing twin.
 
 RESIDUAL CONTINUITY -- a residual is carried, never dropped or set to zero.
   R1  Section change.  For pi: Z -> Z/m and two sections s, s' (eta = s' - s):  r' - r = -eta(pi(x)) lies in the

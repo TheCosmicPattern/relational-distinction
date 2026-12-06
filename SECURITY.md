@@ -7,8 +7,8 @@ There is no service, no network listener and no deployed artifact.
 
 ## Execution & threat model
 
-- **Dependencies.** Core `verify.py`, `verify_all.py`, `scripts/run_exact_audit.py`, `scripts/audit_consistency.py`, and all 19 standard-library verification suites run on the Python standard library alone.
-  `verify_review.py`, the `B10`–`B12` checks, and the high-precision interval/heat-plane scripts additionally need `mpmath >= 1.3`. Optional independent verification scripts import `python-flint` (`scripts/verify_arb_certified.py`) or `z3-solver` (`scripts/verify_z3_adversarial.py`), skipping cleanly when absent unless `--strict` is passed.
+- **Dependencies.** Core `verify.py`, `verify_all.py`, `scripts/run_exact_audit.py`, `scripts/audit_consistency.py`, and all 20 standard-library verification suites run on the Python standard library alone.
+  `verify_review.py`, the `B10`–`B12` checks, and the high-precision interval/heat-plane scripts additionally need `mpmath >= 1.3`. Optional independent verification layers use `python-flint` (`scripts/verify_arb_certified.py`), `z3-solver` (`scripts/verify_z3_adversarial.py`), `gp` (`scripts/verify_pari_arithmetic.gp`), and Lean 4 (`lean/`), skipping cleanly when absent unless `--strict` is passed.
 - **Deterministic local computation.** Every script performs numeric and
   symbolic computation in memory. No script opens a socket, interpolates a
   shell command, calls `eval` or `exec` on untrusted input, or unpickles data.
@@ -40,3 +40,7 @@ tags archived in `PROVENANCE_AND_STANDING.md`). If you find a result whose footi
 is stated more strongly than its proof supports, that is the highest-value bug
 report this repository can receive, and it will be recorded with your
 attribution.
+
+---
+
+*Draft working release · `v7.3.74` · Last updated: `2026-12-06` · Canonical repository: [`TheCosmicPattern/relational-distinction`](https://github.com/TheCosmicPattern/relational-distinction)*

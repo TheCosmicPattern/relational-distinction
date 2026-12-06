@@ -8,21 +8,24 @@ Provides independent C/Arb interval-ball enclosures for:
      Default mode encloses through NMAX = 40 (700 digits, ~1s).
      With --full (3200 digits, NMAX = 96, ~35s), encloses ALL 12 rows including:
        - 47/46 (1 - 6^{-2n}), 56/56 (C and full Euler {2,3,5}),
-       - Full Euler {2,3,5,7}: strictly enclosed positive through 91/90 and negative at 92/91
-         (col 0 pivot ~ -7.22e-507, col 1 pivot ~ -6.65e-507; undec = None; confirming Theorem 4's <= 134),
-       - Native zeta towers enclosed positive through 96 in both columns.
+        - Full Euler {2,3,5,7}: strictly enclosed positive through 91/90 and negative at 92/91
+          (col 0 pivot ~ -7.22e-507, col 1 pivot ~ -6.65e-507; undec = None; confirming Theorem 4's <= 128),
+        - Native zeta towers enclosed positive through 96 in both columns.
   3. A13: Rigorous Krawczyk interval-Newton existence & local uniqueness boxes for all 10
          stored section 5 heat-plane folds (meeting_set.json and folds_60_100.json), plus
          a shifted-box failing twin.
+  4. A14-A16: Theorem E(c) Euler-cocycle superposition fold enclosure, native Cauchy-circle
+         Hankel pivots, and fourth rival D_{1/4}(s) = zeta(s-1/4)zeta(s+1/4).
+  5. A17-A18: Theorem E(d) relational-difference multiplier nonvanishing, reflection-pair
+         2x2 Toeplitz minor, and finite-support 4x4 Toeplitz separation (zeta vs. D_{0.3}).
 
 Usage:
-  /usr/bin/python3 scripts/verify_arb_certified.py [--strict] [--full]
+  python3 scripts/verify_arb_certified.py [--strict] [--full]
 """
 import json
 import os
 import sys
 import time
-from fractions import Fraction
 from math import factorial
 
 if not __debug__:
@@ -476,16 +479,32 @@ def verify_euler_cocycle_deformations():
     g_star = g_real(t_star)
     t1 = pi / arb(5).log()
     t2 = 3 * t1
-    pos_past_fold = all(
-        Xi_c(acb(t1 + (t2 - t1) * k / 40), arb("0.79")).real > 0
-        for k in range(41)
-    )
+    # Adaptive Arb interval bisection certifying Xi_{0.79}(t) > 0 across 100% of [t1, t2]
+    lam_hi = arb("0.79")
+    n_init = 32
+    dt_init = (t2 - t1) / n_init
+    stack = [(t1 + k * dt_init, t1 + (k + 1) * dt_init, 0) for k in range(n_init)]
+    pos_past_fold = True
+    boxes_certified = 0
+    while stack:
+        a_box, b_box, depth = stack.pop()
+        t_box = (a_box + b_box) / 2 + arb(0, (b_box - a_box).upper() / 2)
+        val = Xi_c(acb(t_box), lam_hi).real
+        if val > 0:
+            boxes_certified += 1
+        elif val < 0 or depth >= 16:
+            pos_past_fold = False
+            break
+        else:
+            mid = (a_box + b_box) / 2
+            stack.append((a_box, mid, depth + 1))
+            stack.append((mid, b_box, depth + 1))
     ok("A14",
        f_star < 0 and g_star > 0
        and arb("4.927204") < t_star < arb("4.927206")
        and arb("0.7884296") < lam_star < arb("0.7884297")
        and pos_past_fold,
-       f"Theorem E(c) Xi_lam fold enclosed at t_*={t_star.str(12)}, lam_*={lam_star.str(12)}; Xi_{{0.79}} > 0 on [t1,t2]")
+       f"Theorem E(c) Xi_lam fold enclosed at t_*={t_star.str(12)}, lam_*={lam_star.str(12)}; Xi_{{0.79}} > 0 certified on [t1,t2] ({boxes_certified} Arb boxes)")
 
     # A15: Rigorous Cauchy-circle Hankel pivots for Xi_c(t, lam) at lam in {0, 1, 0.79, 0.80, 0.90}
     def certified_hankel(fn, Nmax, r_s="0.1", R_s="0.4", M_pts=256):
@@ -639,7 +658,7 @@ def verify_relational_difference_arb():
         hi = min(eps, v + eps)
         if not (hi > lo):
             return arb(0)
-        # Rigorous ball widening 1e-7 covers 120-pt Simpson discretization on C^infty bump (margin > 1.0)
+        # Safety ball widening 1e-7 covers 80-pt Simpson quadrature on C^infty bump (separation margin > 1.0)
         return simpson_arb(lambda u: fz_arb(u) * fz_arb(u - v), lo, hi, 80) + arb(0, arb("1e-7"))
 
     # digamma(1/4) = -gamma - pi/2 - 3*log(2) exact!

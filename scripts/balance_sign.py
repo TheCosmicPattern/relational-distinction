@@ -1,7 +1,7 @@
-"""The one sign the equipoise reads: the fold read-off is max_rho Re rho, a sign-definite functional of the scene.
-  unfolded   A_j(sigma)/A_{j+1}(sigma)              -> sigma - (nearest pole to the point) : BLIND to where the zeros sit
-  folded     max_k|A_j(sigma+i gamma_k)|/max_k|A_{j+1}(sigma+i gamma_k)| -> sigma - max_rho Re rho  : reports it
-So link 5 is one number. RH is max_rho Re rho = 1/2. Plant an off-axis quadruple rho = (1/2 +- eps) +- i gamma:
+"""The abscissa beta_* = max_rho Re rho read from the folded ladder (section 5.5):
+  unfolded   A_j(sigma)/A_{j+1}(sigma)              -> sigma - (nearest pole to the point) : blind to where the zeros sit
+  folded     max_k|A_j(sigma+i gamma_k)|/max_k|A_{j+1}(sigma+i gamma_k)| -> sigma - max_rho Re rho  : reports beta_*
+RH is beta_* = max_rho Re rho = 1/2. Plant an off-axis quadruple rho = (1/2 +- eps) +- i gamma:
 the folded read-off returns 1/2 + eps (it sees the pair); the unfolded read-off does not move (stays at the pole at 0).
 Equivalently every normalised gap delta_j is real and positive (zeros real in t=x^2 and on the line); max Re rho = 1/2 is that.
 MODEL check: the scene is the ten lowest ordinates with the zeros PLACED by hand (on the line, or moved off it); the line is read
@@ -40,13 +40,13 @@ for eps, tag in [(mp.mpf(0),"S1"), (mp.mpf("0.1"),"S2"), (mp.mpf("0.2"),"S3")]:
 P0,_=poles(mp.mpf(0)); P2,m2=poles(mp.mpf("0.2"))
 u0 = sig - A(sig,j,P0,False)/A(sig,j+1,P0,False); u2 = sig - A(sig,j,P2,False)/A(sig,j+1,P2,False)
 ok("S4", abs(u0-u2) < mp.mpf("0.01") and abs(u0-sig*(1-(j+1)/(j+2))) < mp.mpf("0.02"),
-   f"control (failing twin) - the UNFOLDED read-off is blind to the off-axis pair: {mp.nstr(u0,5)} at eps=0 and {mp.nstr(u2,5)} at eps=0.2 both sit at the pole at 0 ({mp.nstr(sig/(j+2),5)}), moving by {mp.nstr(abs(u0-u2),2)}; only the fold sees the sign")
+   f"control (failing twin) - the unfolded read-off is blind to the off-axis pair: {mp.nstr(u0,5)} at eps=0 and {mp.nstr(u2,5)} at eps=0.2 both sit at the pole at 0 ({mp.nstr(sig/(j+2),5)}), moving by {mp.nstr(abs(u0-u2),2)}; only the fold sees beta_*")
 rows=[]
 for eps in ("0","0.05","0.1","0.15","0.2"):
     e=mp.mpf(eps); P,mx=poles(e); f=sig-A(sig,j,P,True)/A(sig,j+1,P,True); rows.append((e,mx,f))
 dmax = max(abs(f-mx) for _,mx,f in rows)
 ok("S5", dmax < mp.mpf("0.02") and all(rows[k][2]<rows[k+1][2] for k in range(4)),
-   "the one number tracks the sign monotonically (deviation up to " + mp.nstr(dmax,3) + " at order 110): " + ", ".join(f"eps {mp.nstr(e,3)}->{mp.nstr(f,5)}" for e,_,f in rows))
+   "the folded read-off tracks beta_* monotonically (deviation up to " + mp.nstr(dmax,3) + " at order 110): " + ", ".join(f"eps {mp.nstr(e,3)}->{mp.nstr(f,5)}" for e,_,f in rows))
 # S6: failing twin -- one off-line pair at a single height among on-line zeros (planted at gamma_7) is read back
 P7, m7 = poles(mp.mpf("0.1"), only=6)
 f7 = sig - A(sig,j,P7,True)/A(sig,j+1,P7,True)

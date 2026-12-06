@@ -1,29 +1,29 @@
 # -*- coding: utf-8 -*-
 """
-developments_third.py  --  developments, third set
-(exact where Fraction is used, mpmath floating point elsewhere; standard library + mpmath only,
-no numpy -- each replaced numpy line is kept beside its replacement as "# numpy: ..."). Theorem A is UNCONDITIONAL (G12): the inverse continuation done at the Hankel-matrix level
-derives native positivity from tile positivity, so no positive carrier is assumed; its progression
-step is Lemma A.0 of the manuscript (proved there; Li-Radziwill is the stronger cited result).
+developments_third.py -- companion verification checks for Theorem A inverse continuation,
+Gram-phase admissibility, Jacobi site-cut inertia, Laguerre counterexamples, valuation bounds,
+and Collatz trade laws (standard library + mpmath only; exact Fraction where rational).
 
-Run:  python3 developments_third.py
+Run:  python3 scripts/developments_third.py
 """
 import math
 from fractions import Fraction as Fr
-from itertools import product
 import mpmath as mp
+
+if not __debug__:
+    raise SystemExit("developments_third.py: refusing to run under python -O")
 
 mp.mp.dps = 50
 PASS = []
 def check(name, cond, detail=""):
     PASS.append(bool(cond))
-    print(("[ OK ] " if cond else "[FAIL] ") + name + ("  " + detail if detail else ""))
+    print(("[PASS] " if cond else "[FAIL] ") + name + ("  " + detail if detail else ""))
 
 # ----------------------------------------------------------------------
-# G1.  det G threshold  --  corrects the earlier "critical rho = 1/sqrt3".
+# G1.  det G threshold (exact all-phase admissibility boundary r <= 1/2).
 #   Equal magnitude |a|=|b|=|c|=r, unit diagonal, loop phase theta (abc=r^3 e^{i th}).
 #   det G = 1 - 3 r^2 + 2 r^3 cos(theta).   min over theta at cos=-1:
-#   (1+r)^2 (1-2r).  >=0  iff  r <= 1/2.   NOT 1/sqrt3.
+#   (1+r)^2 (1-2r) >= 0  iff  r <= 1/2.
 # ----------------------------------------------------------------------
 def detG(r, costh):
     # Gram with unit diagonal, |a|=|b|=|c|=r, 2Re(abc)=2 r^3 costh
@@ -34,24 +34,24 @@ rs = [Fr(i,20) for i in range(0,21)]
 ident = all( (1 - 3*r**2 - 2*r**3) == (1+r)**2*(1-2*r) for r in rs )
 check("G1a  min_theta detG = (1+r)^2(1-2r) exactly", ident)
 
-# all-phases-admissible boundary is r=1/2 (not 1/sqrt3~0.577)
-below = all(detG(r, -1.0) >= -1e-12 for r in (0.5*i/50 for i in range(51)))   # numpy: np.linspace(0,0.5,51)
+# all-phases-admissible boundary is r=1/2 (not 1/sqrt3 ~ 0.577)
+below = all(detG(r, -1.0) >= -1e-12 for r in (0.5*i/50 for i in range(51)))
 above = detG(0.5001, -1.0) < 0
 check("G1b  all phases admissible iff r<=1/2", below and above,
       f"detG(0.5001,-1)={detG(0.5001,-1.0):.3e}")
-check("G1c  1/sqrt3 is NOT the boundary (detG(1/sqrt3,-1)<0)",
-      detG(1/math.sqrt(3), -1.0) < 0, f"={detG(1/math.sqrt(3),-1.0):.4f}")   # numpy: np.sqrt
+check("G1c  1/sqrt3 is not the boundary (detG(1/sqrt3,-1)<0)",
+      detG(1/math.sqrt(3), -1.0) < 0, f"={detG(1/math.sqrt(3),-1.0):.4f}")
 
-# at r=3/4 the PSD threshold is cos theta >= 22/27 (as in developments_second.py)
+# at r=3/4 the PSD threshold is cos theta >= 22/27
 r = Fr(3,4)
 costh_thr = (3*r**2 - 1)/(2*r**3)      # detG=0  => cos = (3r^2-1)/(2r^3)
 check("G1d  r=3/4 PSD threshold cos=22/27", costh_thr == Fr(22,27), f"={costh_thr}")
 
 # ----------------------------------------------------------------------
-# G2.  Tile v_p type  --  CORRECTS "even for each tile prime" (universal).
+# G2.  Tile v_p support rule:
 #   FULL Euler tile prime p: inverse support has v_p=0.
-#   SQUARE-FREE tile prime p: inverse support has v_p EVEN.
-#   {1+nQ}, Q=prod(tile primes): v_p=0 (even AND zero) -> lands in BOTH.
+#   SQUARE-FREE tile prime p: inverse support has v_p even.
+#   {1+nQ}, Q=prod(tile primes): v_p=0 (even and zero) -> lands in both.
 # ----------------------------------------------------------------------
 def valp(k, p):
     v = 0
@@ -108,20 +108,18 @@ check("G2d  {1+nQ} subset of square-free support", prog <= sup_sq)
 print("[RECORD] G2e  {1+nQ} is an arithmetic progression of difference Q -- true by its definition, recorded and not counted")
 
 # ----------------------------------------------------------------------
-# G3.  Pin calculus (section B).  J_a - J_b = (b-a) I  exactly.
+# G3.  Pin calculus: J_a - J_b = (b-a) I exactly over Q.
 #   Joint map (P,Q) |-> J_a P + J_b Q on deg<=N-1 has rank N+1, kernel dim N-1.
 # ----------------------------------------------------------------------
-# G3 is now exact: a = 3/10, b = -17/10 as Fractions (the floats 0.3, -1.7 before), rank by exact elimination
-# instead of a thresholded SVD, and the matrix identity G3b by exact equality instead of np.allclose.
 def mult_by_Xminus(a, N):
-    # matrix of P |-> (X-a)P  from basis {1..X^{N-1}} (dim N) to {1..X^N} (dim N+1)
-    M = [[Fr(0)]*N for _ in range(N+1)]  # numpy: M = np.zeros((N+1, N))
+    # matrix of P |-> (X-a)P from basis {1..X^{N-1}} (dim N) to {1..X^N} (dim N+1)
+    M = [[Fr(0)]*N for _ in range(N+1)]
     for j in range(N):
         M[j+1][j] += 1        # X * X^j
         M[j][j]   += -a       # -a X^j
     return M
 def rank_exact(M):
-    """Rank of a rational matrix by Gaussian elimination in exact arithmetic (no tolerance: a pivot is nonzero or it is not)."""
+    """Rank of a rational matrix by Gaussian elimination in exact arithmetic."""
     A = [row[:] for row in M]; r = 0
     for col in range(len(A[0])):
         piv = next((i for i in range(r, len(A)) if A[i][col] != 0), None)
@@ -133,37 +131,31 @@ def rank_exact(M):
         r += 1
     return r
 for N in (1,2,3,5,8):
-    a, b = Fr(3,10), Fr(-17,10)          # numpy: a, b = 0.3, -1.7
+    a, b = Fr(3,10), Fr(-17,10)
     Ja, Jb = mult_by_Xminus(a,N), mult_by_Xminus(b,N)
-    Joint = [ra + rb for ra, rb in zip(Ja, Jb)]   # (N+1) x (2N)    numpy: np.hstack([Ja, Jb])
-    rank = rank_exact(Joint)             # numpy: np.linalg.matrix_rank(Joint, tol=1e-9)
+    Joint = [ra + rb for ra, rb in zip(Ja, Jb)]
+    rank = rank_exact(Joint)
     ker = 2*N - rank
     exp_rank = N+1 if N>=1 else 0
-    # For N=1 intersection is zero; rank = min(N+1,2N). N=1: 2N=2, N+1=2 -> rank 2, ker 0.
     check(f"G3  N={N}: joint rank=N+1={exp_rank}, ker={ker}",
           rank==exp_rank and ker==(2*N-exp_rank), f"rank={rank}")
-# J_a - J_b = (b-a) I  (as maps deg<=N-1 -> deg<=N, the top row of Ja-Jb is 0)
-N=5; a,b=Fr(3,10),Fr(-17,10)           # numpy: a,b=0.3,-1.7
+N=5; a,b=Fr(3,10),Fr(-17,10)
 diff = [[x - y for x, y in zip(ra, rb)] for ra, rb in zip(mult_by_Xminus(a,N), mult_by_Xminus(b,N))]
-want = [[Fr(0)]*N for _ in range(N+1)]  # numpy: np.zeros((N+1,N))
+want = [[Fr(0)]*N for _ in range(N+1)]
 for j in range(N): want[j][j]=(b-a)
-check("G3b  J_a - J_b = (b-a) I (embedded)", diff == want)   # numpy: np.allclose(diff, want)
+check("G3b  J_a - J_b = (b-a) I (embedded)", diff == want)
 
 # ----------------------------------------------------------------------
-# G4.  Jacobi site-cut (section C).  <e_n,(zI-J)^{-1}e_n> = 1/D_n(z),
+# G4.  Jacobi site-cut (section 5.4): <e_n,(zI-J)^{-1}e_n> = 1/D_n(z),
 #   D_n = z - b_n - beta_n^2 g_L - beta_{n+1}^2 g_R.
 #   Inertia:  N_J(a)=N_L(a)+N_R(a)+1[D_n(a)<0]  (eigs strictly above a).
 #   Residue of 1/D_n at simple eig lambda = |eigvec component at n|^2.
 # ----------------------------------------------------------------------
-# The random draws are numpy's default_rng(7) stream, frozen here as literals (the exact float values numpy returned, in draw
-# order), so G4-G6 test the same matrices as before without numpy.  Linear algebra runs in mpmath at mp.dps = 50 (set above):
-# inverse -> mp.inverse, eigvalsh/eigh -> mp.eigsy (eigenvalues sorted ascending, as numpy returns them).
-# numpy: rng = np.random.default_rng(7); bdiag = rng.normal(size=m); beta = rng.uniform(0.5,1.5,size=m-1)
+# Deterministic test matrix entries (evaluated at mp.dps = 50):
 RNG7_BDIAG = [0.0012301533574825742, 0.2987455375084699, -0.2741378553622176, -0.8905918387572742,
               -0.45467078517172255, -0.9916465549964624, 0.060143602597438485]
 RNG7_BETA = [1.3212284183827663, 1.2970694287520463, 0.9679349528437208, 0.8030324268193135,
              0.7784256121007733, 0.7548695876541246]
-# numpy: Aroot = rng.normal(size=(6,6)); Vv = rng.normal(size=(6,3))   (G5, drawn next)
 RNG7_AROOT = [[-0.9304680447082047, -0.02925182246327349, 0.6953031944582878, -1.344214547285082, -0.45761576104021817, -1.901222739800844],
               [-1.289537739784976, -1.8417350377917323, -0.23509113107468127, -1.2674464814437032, 0.2712643588217015, 0.15675108662422516],
               [-0.18693094462995438, -2.516759710820513, -0.5386928958466366, -0.048500945401071985, 0.11330898600330756, -1.5301357655053935],
@@ -173,107 +165,90 @@ RNG7_AROOT = [[-0.9304680447082047, -0.02925182246327349, 0.6953031944582878, -1
 RNG7_VV = [[2.000416546342423, 0.7622597120847118, -1.1992889021052233], [0.07451622877146342, 0.5766895836701853, -0.1887821253507493],
            [0.682910267195206, -0.06651732014941557, 0.6672475608343279], [1.438522591656152, -0.6756622510056528, 0.20313861038960904],
            [-0.46330757653841514, 0.12726841122583082, -1.18719452785014], [-0.5793015965026732, -0.1961959728044967, 0.8987638721004078]]
-# numpy: a_, b_ = rng.normal(), rng.normal()   (G6a, three times)
 RNG7_G6 = [(1.145222007454132, -1.323527792484255), (-0.7946423659870495, 0.6469034225734218),
            (-1.9924197841744944, -0.46316986495236695)]
 def block(M, lo, hi):
-    """Principal submatrix on indices lo..hi-1 (numpy: M[lo:hi, lo:hi])."""
+    """Principal submatrix on indices lo..hi-1."""
     return mp.matrix([[M[i, j] for j in range(lo, hi)] for i in range(lo, hi)])
 def eigsy_sorted(M):
-    """Eigenvalues ascending and the matching eigenvector columns (numpy: np.linalg.eigh)."""
+    """Eigenvalues ascending and the matching eigenvector columns."""
     E, Q = mp.eigsy(M)
     order = sorted(range(M.rows), key=lambda i: E[i])
     return [E[i] for i in order], [[Q[r, i] for i in order] for r in range(M.rows)]
 def jacobi(bdiag, beta):
-    m=len(bdiag); J=mp.diag(bdiag)       # numpy: J=np.diag(bdiag).astype(float)
+    m=len(bdiag); J=mp.diag(bdiag)
     for i in range(m-1):
         J[i,i+1]=beta[i]; J[i+1,i]=beta[i]
     return J
 m=7; n=3
-bdiag=[mp.mpf(x) for x in RNG7_BDIAG]; beta=[mp.mpf(x) for x in RNG7_BETA]   # same floats, carried at mp.dps = 50
+bdiag=[mp.mpf(x) for x in RNG7_BDIAG]; beta=[mp.mpf(x) for x in RNG7_BETA]
 J=jacobi(bdiag,beta)
-# left block sites 0..n-1, right block sites n+1..m-1
-L=block(J,0,n); R=block(J,n+1,m)        # numpy: L=J[:n,:n]; R=J[n+1:,n+1:]
-bL=beta[n-1] if n>=1 else 0.0          # coupling to left boundary site (n-1)
-bR=beta[n]   if n<m-1 else 0.0         # coupling to right boundary site (n+1)
-z=mp.mpc(2.3, 0.0)                     # numpy: z=complex(2.3, 0.0)
-# g_L at boundary site = (n-1) i.e. last index of L ; g_R at site n+1 = first index of R
+L=block(J,0,n); R=block(J,n+1,m)
+bL=beta[n-1] if n>=1 else 0.0
+bR=beta[n]   if n<m-1 else 0.0
+z=mp.mpc(2.3, 0.0)
 def gboundary(block, z, which):
     if block.rows==0: return mp.mpc(0)
-    Rm=mp.inverse(z*mp.eye(block.rows)-block)    # numpy: np.linalg.inv(z*np.eye(block.shape[0])-block)
+    Rm=mp.inverse(z*mp.eye(block.rows)-block)
     idx = block.rows-1 if which=='L' else 0
     return Rm[idx,idx]
 gL=gboundary(L,z,'L'); gR=gboundary(R,z,'R')
 Dn = z - bdiag[n] - bL**2*gL - bR**2*gR
-full=mp.inverse(z*mp.eye(m)-J)          # numpy: np.linalg.inv(z*np.eye(m)-J)
+full=mp.inverse(z*mp.eye(m)-J)
 check("G4a  <e_n,(zI-J)^{-1}e_n> = 1/D_n(z)",
       abs(full[n,n]-1.0/Dn)<1e-9, f"diff={float(abs(full[n,n]-1/Dn)):.2e}")
-# inertia law
 a=0.7
 def n_above(Msym,a):
-    w=mp.eigsy(Msym)[0]; return sum(1 for i in range(Msym.rows) if w[i]>a)   # numpy: int(np.sum(np.linalg.eigvalsh(Msym)>a))
+    w=mp.eigsy(Msym)[0]; return sum(1 for i in range(Msym.rows) if w[i]>a)
 NJ=n_above(J,a); NL=n_above(L,a) if L.rows else 0; NR=n_above(R,a) if R.rows else 0
 Dn_real = a - bdiag[n] - bL**2*gboundary(L,mp.mpc(a),'L').real - bR**2*gboundary(R,mp.mpc(a),'R').real
 check("G4b  N_J(a)=N_L+N_R+1[D_n(a)<0]",
       NJ==NL+NR+(1 if Dn_real<0 else 0), f"{NJ} vs {NL}+{NR}+{int(Dn_real<0)}")
-# residue at simple eigenvalue = squared eigvec component
-w,V=eigsy_sorted(J)                    # numpy: w,V=np.linalg.eigh(J)
+w,V=eigsy_sorted(J)
 lam=w[4]; comp2=V[n][4]**2
-# Numeric residue of G_nn at the simple eigenvalue lam, via (z-lam)*G_nn(z)
-# as z -> lam. The tolerance is DERIVED, not chosen: from
-#   G_nn(z) = sum_k |V[n,k]|^2/(z-w_k),
-#   (z-lam_j) G_nn(z) = |V[n,j]|^2 + (z-lam_j) sum_{k!=j} |V[n,k]|^2/(z-w_k),
-# the finite-h estimate at z = lam+h carries first-order error h*S with
-#   S = sum_{k!=j} |V[n,k]|^2/(lam_j - w_k),
-# computable from the diagonalisation this check already has. The bound is
-# 10x that term, so it tracks the matrix instead of being a number somebody
-# picked -- the earlier 1e-3 passed with four orders to spare, which would
-# have admitted a residue wrong in its fourth digit.
 h = 1e-6
 S = sum(V[n][k]**2 / (lam - w[k]) for k in range(m) if k != 4)
 tol_g4c = 10.0*abs(h*S) + 1e-12
 zz = lam + h
-res = (zz-lam)*mp.inverse(zz*mp.eye(m)-J)[n, n]      # numpy: np.linalg.inv(zz*np.eye(m)-J)[n, n]
+res = (zz-lam)*mp.inverse(zz*mp.eye(m)-J)[n, n]
 check("G4c  Res_{lam} 1/D_n = |v_n(lam)|^2", abs(res-comp2) < tol_g4c,
       f"res={float(res):.9f} comp2={float(comp2):.9f} |diff|={float(abs(res-comp2)):.2e} "
-      f"derived tol={float(tol_g4c):.2e} (= 10*h*S, S={float(S):.3f})")
+      f"tol={float(tol_g4c):.2e} (= 10*h*S, S={float(S):.3f})")
 
 # ----------------------------------------------------------------------
-# G5.  Full signed-perturbation inertia (strengthens 6B(iii)):
+# G5.  Full signed-perturbation inertia (Theorem 6 / §6B):
 #   H_+ PD:  n_-(H_+ - V V^T) = #{eig(V^T H_+^{-1} V) > 1},
 #            n_0 = #{eig = 1}.
 # ----------------------------------------------------------------------
 d=6; k=3
-Aroot=mp.matrix(RNG7_AROOT); Hp=Aroot*Aroot.T + d*mp.eye(d)   # PD     numpy: Aroot@Aroot.T + d*np.eye(d)
+Aroot=mp.matrix(RNG7_AROOT); Hp=Aroot*Aroot.T + d*mp.eye(d)
 Vv=mp.matrix(RNG7_VV)
-Hm=Hp - Vv*Vv.T                        # numpy: Hp - Vv@Vv.T
-w=mp.eigsy(Hm)[0]; n_neg=sum(1 for i in range(d) if w[i]<-1e-9)       # numpy: np.linalg.eigvalsh(Hm); int(np.sum(w<-1e-9))
-ev=mp.eigsy(Vv.T*mp.inverse(Hp)*Vv)[0]                                # numpy: np.linalg.eigvalsh(Vv.T@np.linalg.inv(Hp)@Vv)
+Hm=Hp - Vv*Vv.T
+w=mp.eigsy(Hm)[0]; n_neg=sum(1 for i in range(d) if w[i]<-1e-9)
+ev=mp.eigsy(Vv.T*mp.inverse(Hp)*Vv)[0]
 n_gt1=sum(1 for i in range(k) if ev[i]>1+1e-9)
 check("G5  n_-(H_+-VV^T)=#{eig(V^T H_+^{-1}V)>1}", n_neg==n_gt1, f"{n_neg} vs {n_gt1}")
 
 # ----------------------------------------------------------------------
-# G6.  Infinite inertia / shift sign (CORRECTS line 435):
+# G6.  Infinite inertia & shift sign (Theorem N / §5.3):
 #   nonreal pair weight w=a+ib at z, block [[2a,-2b],[-2b,-2a]], eigs +-2|w|.
-#   A multiplicative shift by z reverses sign on a negative COORDINATE,
-#   NOT on a negative-WEIGHT positive atom. sup_N n_- = #neg-real + #pairs.
+#   Multiplicative shift by z reverses sign on a negative location,
+#   not on a negative-weight positive atom. sup_N n_- = #neg-real + #pairs.
 # ----------------------------------------------------------------------
-for a_,b_ in RNG7_G6:                  # numpy: a_,b_=rng.normal(),rng.normal()
+for a_,b_ in RNG7_G6:
     B=mp.matrix([[2*a_,-2*b_],[-2*b_,-2*a_]])
-    ev=mp.eigsy(B)[0]; aev=sorted(abs(ev[i]) for i in range(2))       # numpy: np.linalg.eigvalsh(B); sorted(abs(ev))
+    ev=mp.eigsy(B)[0]; aev=sorted(abs(ev[i]) for i in range(2))
     check("G6a  conj-pair block eigs = +-2|w|",
           abs(aev[0]-2*mp.hypot(a_,b_))<1e-9 and abs(aev[1]-2*mp.hypot(a_,b_))<1e-9)
-# negative direction comes from negative WEIGHT at a positive atom (weight -1 at x=+1 is PSD-breaking),
-# positive weight +1 at x=-1 is still PSD (location sign irrelevant to Hankel PSD).
 def hankel_from_atoms(atoms, Nmom):   # atoms: list of (weight, location)
     mom=[sum(wt*loc**k for wt,loc in atoms) for k in range(2*Nmom-1)]
-    return mp.matrix([[mom[i+j] for j in range(Nmom)] for i in range(Nmom)])   # numpy: np.array(...)
+    return mp.matrix([[mom[i+j] for j in range(Nmom)] for i in range(Nmom)])
 Hpos_negloc = hankel_from_atoms([(1.0,-1.0),(1.0,2.0),(1.0,5.0)],3)
 Hneg_wt     = hankel_from_atoms([(-1.0,1.0),(1.0,2.0),(1.0,5.0)],3)
 check("G6b  +weight at negative location stays PSD",
-      all(x>-1e-9 for x in mp.eigsy(Hpos_negloc)[0]))      # numpy: np.all(np.linalg.eigvalsh(Hpos_negloc)>-1e-9)
-check("G6c  negative WEIGHT gives a negative direction",
-      any(x<-1e-9 for x in mp.eigsy(Hneg_wt)[0]))          # numpy: np.any(np.linalg.eigvalsh(Hneg_wt)<-1e-9)
+      all(x>-1e-9 for x in mp.eigsy(Hpos_negloc)[0]))
+check("G6c  negative weight gives a negative direction",
+      any(x<-1e-9 for x in mp.eigsy(Hneg_wt)[0]))
 
 # ----------------------------------------------------------------------
 # G7.  Heat contour-cluster: cross-cluster p_2 contribution = 4|A||B|.
@@ -285,13 +260,11 @@ _s_twin = sum( a/(a-b)-b/(b-a) for a in A for b in Bc )     # the sign-flipped t
 check("G7  cross p2 term 4*sum = 4|A||B|; the sign-flipped twin is rejected", abs(4*s-4*len(A)*len(Bc))<1e-9 and abs(_s_twin-len(A)*len(Bc))>1e-3, f"4s={4*s}, twin={_s_twin}")
 
 # ----------------------------------------------------------------------
-# G8.  Laguerre product counterexample (CORRECTS first-phase<=>RH converse):
+# G8.  Laguerre product counterexample (first Laguerre inequality != real zeros):
 #   F=(x^2-1)((x-1)^2+1)((x+1)^2+1) = product of two translates of x(x^2+1).
 #   First Laguerre L(f)=f'^2-f f'' >=0 everywhere, yet F has 4 nonreal roots.
 # ----------------------------------------------------------------------
-# G8 is now exact: integer coefficients (lowest degree first), the real roots counted by Sturm's theorem (exact, instead of
-# numerical roots with |Im| < 1e-9), and L(F) evaluated in Fractions on the same 2001-point grid x = -6 + 3i/500.
-def pmul(p, q):                        # numpy: np.polynomial.polynomial.polymul(p, q)
+def pmul(p, q):
     out = [0]*(len(p)+len(q)-1)
     for i, x in enumerate(p):
         for j, y in enumerate(q):
@@ -299,8 +272,8 @@ def pmul(p, q):                        # numpy: np.polynomial.polynomial.polymul
     return out
 coeffs = pmul(pmul([ -1,0,1],[2,-2,1]),   # (x^2-1)((x-1)^2+1)=(x^2-1)(x^2-2x+2)
               [2,2,1])                    # ((x+1)^2+1)=x^2+2x+2
-pderiv = lambda p: [k*p[k] for k in range(1, len(p))] or [0]          # numpy: P.deriv()
-peval = lambda p, x: sum(c*x**k for k, c in enumerate(p))             # numpy: P(xs)
+pderiv = lambda p: [k*p[k] for k in range(1, len(p))] or [0]
+peval = lambda p, x: sum(c*x**k for k, c in enumerate(p))
 def prem(a, b):
     """Remainder of a by b, exact (Fractions)."""
     a = [Fr(x) for x in a]
@@ -310,7 +283,7 @@ def prem(a, b):
         while len(a) > 1 and a[-1] == 0: a.pop()
     return a
 def sturm_real_roots(p):
-    """Number of distinct real roots, exact: V(-inf) - V(+inf) on the chain p, p', -rem, ...  (numpy: P.r, count |Im| < 1e-9)."""
+    """Number of distinct real roots, exact via Sturm's theorem."""
     ch = [[Fr(x) for x in p], [Fr(x) for x in pderiv(p)]]
     while len(ch[-1]) > 1:
         r = prem(ch[-2], ch[-1])
@@ -327,17 +300,15 @@ if len(pgcd(coeffs, pderiv(coeffs))) != 1:   # gcd(F, F') constant: F is squaref
     raise SystemExit("G8: F is not squarefree; the Sturm count would not count multiplicity")
 n_real=sturm_real_roots(coeffs)
 n_nonreal=deg-n_real
-# first Laguerre on a grid
-xs=[Fr(-6)+Fr(3*i,500) for i in range(2001)]                          # numpy: np.linspace(-6,6,2001)
+xs=[Fr(-6)+Fr(3*i,500) for i in range(2001)]
 d1, d2 = pderiv(coeffs), pderiv(pderiv(coeffs))
-Lf=[peval(d1,x)**2-peval(coeffs,x)*peval(d2,x) for x in xs]           # numpy: fp**2-f*fpp
+Lf=[peval(d1,x)**2-peval(coeffs,x)*peval(d2,x) for x in xs]
 check("G8a  F has exactly 2 real, 4 nonreal roots", n_real==2 and n_nonreal==4, f"real={n_real}")
-check("G8b  first Laguerre L(F)>=0 everywhere on grid", all(v>=-1e-9 for v in Lf), f"min={float(min(Lf)):.3e}")   # numpy: np.all(Lf>=-1e-9)
+check("G8b  first Laguerre L(F)>=0 everywhere on grid", all(v>=0 for v in Lf), f"min={float(min(Lf)):.3e}")
 
 # ----------------------------------------------------------------------
-# G9.  Pole structure of F (CORRECTS "double pole at s=1"):
-#   F(s) = -zeta'/(s(s-1)zeta) - 1/(s-1)^2 + (1+g)/(s-1).
-#   -> HOLOMORPHIC (removable) at s=1 ; SIMPLE pole at s=0, residue log(2pi).
+# G9.  Pole structure of F(s) = -zeta'/(s(s-1)zeta) - 1/(s-1)^2 + (1+gamma)/(s-1):
+#   holomorphic (removable) at s=1; simple pole at s=0 with residue log(2pi).
 # ----------------------------------------------------------------------
 g=mp.euler
 def Fs(s):
@@ -431,10 +402,10 @@ check("G11  trade 10->01: B'-B = q 2^i 3^h (200 random words)", ok_all)
 #   These give, entrywise,  a_{i+j} = sum_k d(k) k^{-(2(i+j)+2)} b_{i+j}  with
 #   b_m = C(2m+2) a_m, i.e. the MATRIX identity
 #         H_N(a) = sum_k d(k) k^{-2} D_k H_N(b) D_k ,   (D_k)_ii = k^{-2i},
-#   a NONNEGATIVE combination of congruences.  Hence (c) all H_N(b) PSD => all
-#   H_N(a) PSD: native positivity is DERIVED from tile positivity, not assumed as
-#   a SOURCE carrier.  (Recognition lemma a_* PSD <=> zeros real&positive is
-#   classical Hamburger+Cauchy-transform; the tile contradiction is Li-Radziwill.)
+#   a nonnegative combination of congruences.  Hence (c) all H_N(b) PSD => all
+#   H_N(a) PSD: native positivity follows from tile positivity with no prior RH
+#   assumption.  (The native-tower equivalence is Theorem R in section 5.3, and the
+#   unconditional vertical-progression step is Lemma A.0 in section 5.1.)
 # ----------------------------------------------------------------------
 def _C_coeffs(gens, K):
     """Dirichlet coeffs c(k) of prod_g (1 - g^{-s}), k<=K (exact, signed)."""

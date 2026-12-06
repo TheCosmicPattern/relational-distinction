@@ -2,7 +2,7 @@
 """Stdlib-only programmatic manuscript-to-verifier consistency & boundary auditor.
 
 Checks automatically:
-  C1. CITATION.cff version matches top release heading in CHANGELOG.md.
+  C1. CITATION.cff version matches top release heading in CHANGELOG.md and lean/lakefile.toml.
   C2. bin/build_tex.py -v --check exits 0 with 0 warning(s).
   C3. shipping_pack/*.tex has 7 notes and all 7 filenames appear in README.md and FOR_REVIEWERS.md.
   C4. lean/**/*.lean contains zero `sorry` or `admit` tokens outside comments/docstrings.
@@ -12,12 +12,12 @@ Checks automatically:
       (with README.md pointing to VERIFICATION_LEDGER.md and verify.py).
   C7. Exact audit runner scripts are present in CI (.github/workflows/verify.yml) and synced in the
       authoritative inventory (RH_UNIFIED_MANUSCRIPT.md, VERIFICATION_LEDGER.md, requirements.txt),
-      with zero stale 16/17 exact-verifier counts in any companion doc.
-  C8. Unified verify.py runner present & referenced, zero residual internal jargon, zero load-bearing
-      (M)/(J) closure claims.
+      with zero stale 16/17/18/19 exact-verifier counts in any companion doc.
+  C8. Unified verify.py runner present & referenced, zero residual internal jargon or stale
+      script/Lean leaks (Alpoge, PT1/TMP4, AF16, hardcoded paths), zero load-bearing (M)/(J) claims.
   C9. Three-Boundary & Provenance-Sink Hygiene Gate:
       - Boundary 1 (Mathematics only): RH_UNIFIED_MANUSCRIPT.md body (before Appendix A), NOTATION.md,
-        and all 5 shipping_pack/*.tex are free of retired tags, external historical comparators,
+        and all 7 shipping_pack/*.tex are free of retired tags, external historical comparators,
         provenance chatter ("proved here", "Hamburger-free", "zero unproved external imports"), and
         inline verifier callouts in the manuscript body.
       - Boundary 2 (Single provenance sink): PROVENANCE_AND_STANDING.md exists, is free of stale
@@ -31,7 +31,7 @@ Checks automatically:
       - Actively scans all math files for sign-equals-complement conflations, reified negative
         objects, and uncontextualized bare signed collapses outside the Sign-Free Continuum table.
   C11. Gate 2 — Base Relativity Audit (Manuscript + shipping_pack + Verifiers):
-      - Verifies all generalized theorem families (Theorem 2A(b)(2), §2 item 4, §2 Timing mod m,
+      - Verifies all generalized theorem families (Theorem 2A(2), §2, §2 Timing mod m,
         Theorem 1', Theorem D3-0, Theorem D3-M, Proposition 5A(a), Theorem 8(a)-(b)) with active
         violation scanning for hardcoded F_2^2 / mod 2 regressions AND multi-base verifier loops
         in scripts/verify_prime_lattice_flux_exact.py, verify_exclusions_and_cycles_exact.py, and
@@ -109,7 +109,7 @@ def print_manual_read_checklist():
     print("     - Verify generalized laws eschew signs wherever co-present channels are resolved")
     print("       (keeping signs naturally in concrete in-motion examples); distinguish left of =")
     print("       (relational shift), right of = (displayed distinction), = (hidden bound/modus),")
-    print("       and structural complement (NOT != Sign).")
+    print("       and structural complement (complement != Sign).")
     print("  6. Gate 2 — Base Relativity manual audit (per new or modified variable):")
     print("     - Check every new or modified variable for hidden static bases (hardcoded 2, 3, 10,")
     print("       fixed binary d=2, fixed window exponent lambda, fixed radix/divisor).")
@@ -324,15 +324,18 @@ def run_gate_sensitivity_self_test(ms_body, not_text, tex_map, scripts_map, poin
 
 
 def main():
-    # 1. CITATION.cff vs CHANGELOG.md version
+    # 1. CITATION.cff vs CHANGELOG.md vs lean/lakefile.toml version
     cit = read_text("CITATION.cff")
     chg = read_text("CHANGELOG.md")
+    lake = read_text("lean/lakefile.toml")
     m_cit = re.search(r'^version:\s*"([^"]+)"', cit, re.MULTILINE)
     m_chg = re.search(r'^##\s+\[?v([0-9]+\.[0-9]+\.[0-9]+)\]?', chg, re.MULTILINE)
+    m_lake = re.search(r'^version\s*=\s*"([^"]+)"', lake, re.MULTILINE)
     ver_cit = m_cit.group(1) if m_cit else None
     ver_chg = m_chg.group(1) if m_chg else None
-    ok("C1", ver_cit is not None and ver_cit == ver_chg,
-       f"CITATION.cff ({ver_cit}) == CHANGELOG.md top tag (v{ver_chg})")
+    ver_lake = m_lake.group(1) if m_lake else None
+    ok("C1", ver_cit is not None and ver_cit == ver_chg == ver_lake,
+       f"CITATION.cff ({ver_cit}) == CHANGELOG.md (v{ver_chg}) == lean/lakefile.toml ({ver_lake})")
 
     # 2. bin/build_tex.py -v --check -> 0 warning(s)
     proc = subprocess.run(
@@ -439,12 +442,12 @@ def main():
     ea_inventory_docs = ["RH_UNIFIED_MANUSCRIPT.md", "VERIFICATION_LEDGER.md", "requirements.txt"]
     stale_ea = [d for d in ea_inventory_docs if not re.search(rf"\b{ea_n}\b", read_text(d))]
     all_companion_docs = [
-        "README.md", "CONTRIBUTING.md", "requirements.txt",
+        "README.md", "CONTRIBUTING.md", "requirements.txt", "SECURITY.md",
         "OPEN_STATEMENTS.md", "ORIGINAL_RESULTS.md", "VERIFICATION_LEDGER.md", "FOR_REVIEWERS.md",
     ]
     old_count_hits = [
         d for d in all_companion_docs
-        if re.search(r"\b(?:16|17)(?:\s+of\s+(?:16|17)|\s+stdlib|\s+standard-library)?\s+exact", read_text(d))
+        if re.search(r"\b(?:16|17|18|19)(?:\s+of\s+(?:16|17|18|19)|\s+stdlib|\s+standard-library)?\s+(?:exact|verification\s+suites)", read_text(d))
     ]
     ok("C7", len(ea_scripts) >= 20 and not missing_ci and not stale_ea and not old_count_hits,
        f"all {len(ea_scripts)} run_exact_audit.py scripts in CI verify.yml & synced in inventory (missing={missing_ci}, stale={stale_ea}, old_counts={old_count_hits})")
@@ -457,6 +460,15 @@ def main():
     )
     jargon_files = ["RH_UNIFIED_MANUSCRIPT.md", "README.md", "NOTATION.md", "verify_all.py"]
     jargon_hits = [f for f in jargon_files if jargon_pat.search(read_text(f))]
+    script_leak_pat = re.compile(
+        r"\b(?:Alpoge|TMP4|AF16)\b|sources/zeta_paper\.txt|/opt/homebrew/bin/gp|/usr/bin/python3"
+    )
+    script_files = [
+        os.path.join("scripts", f)
+        for f in sorted(os.listdir(os.path.join(ROOT, "scripts")))
+        if f.endswith((".py", ".gp")) and f != "audit_consistency.py"
+    ] + ["verify.py", "verify_all.py", "verify_review.py"] + [os.path.relpath(lf, ROOT) for lf in lean_files]
+    script_leaks = [f for f in script_files if script_leak_pat.search(read_text(f))]
     closure_pat = re.compile(
         r"Main Theorem \(RH, settled|settled by combination|by `\(J\)`|==> MAIN THEOREM"
     )
@@ -468,15 +480,15 @@ def main():
         "VERIFICATION_LEDGER.md",
     ]
     closure_hits = [f for f in closure_files if closure_pat.search(read_text(f))]
-    ok("C8", has_verify_py and verify_py_refs and not jargon_hits and not closure_hits,
-       f"verify.py present & documented, zero residual jargon ({jargon_hits}), zero load-bearing (M)/(J) closure ({closure_hits})")
+    ok("C8", has_verify_py and verify_py_refs and not jargon_hits and not script_leaks and not closure_hits,
+       f"verify.py present & documented, zero residual jargon ({jargon_hits}), zero script/Lean leaks ({script_leaks}), zero load-bearing (M)/(J) closure ({closure_hits})")
 
     # 9. Three-Boundary & Provenance-Sink Hygiene Gate
     ms_text = read_text("RH_UNIFIED_MANUSCRIPT.md")
     app_idx = ms_text.find("## Appendix A.")
     ms_body = ms_text[:app_idx] if app_idx != -1 else ms_text
 
-    # Boundary 1: Mathematics-only files (manuscript body before Appendix A, NOTATION.md, 5 shipping_pack/*.tex)
+    # Boundary 1: Mathematics-only files (manuscript body before Appendix A, NOTATION.md, 7 shipping_pack/*.tex)
     retired_tags = re.compile(r"\b(?:DERIVED|MEASUREMENT|SOURCE-P|SOURCE-L|LEAD)\b|`\(M\)`")
     math_prose_forbidden = re.compile(
         r"Alpöge|Masullo|Hamburger-free|proved here|zero unproved external imports|not peer-reviewed",

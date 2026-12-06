@@ -11,12 +11,13 @@ They cover what verify_obstruction_transfer_exact.py left unexercised:
 Rational arithmetic only; model instances, not proofs.  Each group has a failing twin.
 """
 from fractions import Fraction as Fr
+import os
 import sys
 
 if not __debug__:
     raise SystemExit("verify_transfer_direction_exact.py: refusing to run under python -O")
 
-sys.path.insert(0, __file__.rsplit("/", 1)[0])
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from verify_obstruction_transfer_exact import (  # noqa: E402
     hankel, ident, inertia, polymul, quad, transfer)
 

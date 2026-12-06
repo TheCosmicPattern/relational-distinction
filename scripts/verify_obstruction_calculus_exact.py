@@ -1,32 +1,31 @@
 #!/usr/bin/env python3
-"""Exact rational/integer verification of Theorems 2A and 8A (sections 2 and 8.1).
+"""Exact rational/integer verification of Theorems 2A, E, 6A.1, and 8A (sections 2, 5.2, 6A, 8.1).
 
-Theorem 2A (Obstruction-Preserving Transition Calculus & Differential Cancellation):
-  OC1  Exact residual transport: r_Y(f(x)) = f(r_X(x)) + tau_f(pi_X(x))
-       with tau_f(u) = f(s_X(u)) - s_Y(fbar(u)) in ker pi_Y (twin: dropping tau_f fails).
-  OC2  Differential Cancellation Theorem: paired readings A(x) = beta(pi(x)) + alpha(r(x)),
-       B(x) = beta(pi(x)) + gamma(r(x)) satisfy (A - B)(x) = alpha(r(x)) - gamma(r(x)),
-       identically invariant under arbitrary bulk deformations beta -> beta + d_beta;
-       plus Hamming pins s_a + s_b = (a+b)p and Collatz T_{3,1} + Tbar_1 = 2I (twin: q=3).
-  OC3  Obstruction preservation vs. reflection:
-         f(O_X) subset O_Y  <=>  (f(X) cap O_Y = empty => O_X = empty)
-         f^{-1}(O_Y) subset O_X
-       plus mixed-chain failing twin (f preserving-only, g reflecting-only => g o f neither),
-       and positive-congruence A = sum w_k T_k^T B T_k reflecting indefiniteness while
-       failing to preserve it.
+Theorem 2A (Four-Law Residual Homotopy & Self-Homologous Operator Calculus):
+  OC1–OC1e  Residual transport, section-mismatch cocycle, homotopy invariance,
+            and upper-triangular block transport (Theorem 2A(1)-(2)).
+  OC2–OC2b  Differential cancellation, Hamming pin cancellation, Collatz q=1
+            duality, and linear bulk-deformation invariance (Theorem 2A(3)).
+  OC3–OC3c  Obstruction preservation vs. reflection, mixed-chain counterexample,
+            and positive-congruence reflection (Theorem 2A(4)).
+  OC6–OC8   Homological bridge (Cor. 2A.1), compactified X(rho)=4pi^2/t(rho)
+            (Theorem 8A(c1)), and Dirichlet period-mean split (Lemma A.0_chi).
+  OC9–OC10  Zero-gcd divisor-poset resolvent, shifted Euler product rival,
+            and relational difference reading / Toeplitz minor (Theorem E(a)-(d)).
+  OC11–OC14 Dynamic-base projection, orthogonal base refinement, G-averaged inner
+            products, quantitative obstruction transport, reflection defect (Cor. 8A.1),
+            Collatz unipotent diagonalization, composed ambiguity boundary (2.7a),
+            base-free packing / AGL(1,p) (Prop. 6A.1), rectangular square / graded
+            cochain delta^2=0, character convolution, and compositional Schur elimination.
 
 Theorem 8A (V_4 Projector Resolution & Joint-Image Compatibility Functionals):
-  OC4  Commuting involutions C(rho) = conj(rho), V(rho) = 1 - conj(rho), R(rho) = 1 - rho:
-       orthogonal idempotent projectors P_{eps,delta} = (1/4)(I + eps C)(I + delta V),
-       exact action on rho (empty linear slot P_{-,-} rho = 0) and on t = -(rho - 1/2)^2
-       (quadratic syzygy P_{-,-} t = -2 (P_{+,-} rho)(P_{-,+} rho)).
-  OC5  Joint-image compatibility functionals J_amb and J_pair on Pi(rho) = (a-1/2, b, -2b(a-1/2), 1/2):
-       J_amb(y) = 0 on Pi(K) and > 0 on incompatible marginals;
-       J_pair(Pi(rho)) = -det H_2({t, tbar}; w=1) = 4 y_3^2 = 16 y_1^2 y_2^2 vanishes on b != 0
-       iff a = 1/2 (twin: real-axis point b = 0, a != 1/2 gives J_pair = 0);
-       ambient surjectivity pi_eq(K) = {<, =, >} vs. critical-line restriction {=}.
+  OC4–OC5b  Commuting involutions C, V, R; orthogonal projectors P_{eps,delta};
+            quadratic syzygy P_{-,-} t = -2 (P_{+,-} rho)(P_{-,+} rho); and
+            joint-image compatibility functionals J_amb and J_pair.
 
-Every group has a failing twin. Standard library only, zero floats.
+Every group has a failing twin. Standard library only; exact Fraction/int
+arithmetic throughout except OC10b-OC10c (complex-exponential multipliers and
+Toeplitz forms checked via cmath).
 """
 from fractions import Fraction as Fr
 import cmath
@@ -138,12 +137,12 @@ def check_oc3():
     g2 = {0: 0, 1: 0, 2: 1}  # preserves O_Y -> O_Z
     comp_pres = all(g2[f2[x]] in O_Z for x in O_X)
 
-    # Mixed chain twin: g(f(x)) with f(0)=1, f(1)=2, f(2)=0? Let's test h1(0)=1 (not in O_Y? Wait:
-    # Make f_mix preserve-only and g_mix reflect-only so g_mix o f_mix neither preserves nor reflects!)
+    # Mixed chain twin: f_mix preserves-only and g_mix reflects-only so g_mix o f_mix
+    # neither preserves nor reflects obstructions.
     # X={0,1}, O_X={0}; Y={0,1,2}, O_Y={0,1}; Z={0,1}, O_Z={0}
-    # f_mix: 0->1 (in O_Y, preserves!), 1->0 (in O_Y, fails reflection!).
-    # g_mix: 0->0 (in O_Z, 0 in O_Y), 1->1 (not in O_Z, breaks preservation!), 2->1 (not in O_Z).
-    # Then (g_mix o f_mix)(0) = 1 not in O_Z (breaks preservation!), and (g_mix o f_mix)(1) = 0 in O_Z while 1 not in O_X (breaks reflection!).
+    # f_mix: 0->1 (in O_Y, preserves), 1->0 (in O_Y, breaks reflection).
+    # g_mix: 0->0 (in O_Z, 0 in O_Y), 1->1 (not in O_Z, breaks preservation), 2->1 (not in O_Z).
+    # Then (g_mix o f_mix)(0) = 1 not in O_Z (breaks preservation), and (g_mix o f_mix)(1) = 0 in O_Z while 1 not in O_X (breaks reflection).
     Xm = {0, 1}
     O_Xm = {0}
     Ym = {0, 1, 2}
@@ -595,7 +594,7 @@ def check_oc1e_oc2b_oc3c_oc8():
 
 def check_oc9():
     # OC9a: Theorem E(a)-(b): Zero-gcd, Zero-exponent, Zero-log Divisor-Poset Resolvent Law
-    # Atoms = minimal elements > 1 (one-null aperture); single-place chains = totally ordered [1, n];
+    # Atoms = minimal elements > 1 (primes); single-place chains = totally ordered [1, n];
     # non-chains = integers whose [1, n] has >= 2 incomparable divisors.
     def divs(n):
         return [d for d in range(1, n + 1) if n % d == 0]
@@ -851,12 +850,15 @@ def check_oc9():
         c_minus.append(vm)
     c_delta = conv(c_plus, c_minus, N)
     L_delta = lam_omega(c_delta, N)
-    ok_delta_euler = all(L_delta[n] == 0 for n in non_chains)
+    nonchain_only = lambda L_arr: all(L_arr[n] == 0 for n in non_chains)
+    full_euler_ramanujan = lambda L_arr: nonchain_only(L_arr) and all(L_arr[p] <= 2 for p in primes_N)
+    ok_delta_euler = nonchain_only(L_delta)
     ok_delta_ram_viol = all(L_delta[p] > 2 for p in primes_N) and all(L0[p] == 1 for p in primes_N)
-    # Failing twin: a naive check testing only non-chain vanishing passes c_delta despite off-unit local roots
-    naive_nonchain_only = ok_delta_euler and not ok_delta_ram_viol
-    check("OC9e Fourth-rival shifted Euler product c_delta: non-chain Lambda=0 yet Lambda(p)>2 (twin: non-chain-only check passes)",
-          ok_delta_euler and ok_delta_ram_viol and not naive_nonchain_only)
+    # Failing twin: a non-chain-only filter passes c_delta despite off-unit local roots,
+    # whereas the full filter (non-chain + local bound <= 2) accepts L0 and rejects L_delta.
+    twin_nonchain_false_pos = nonchain_only(L_delta) and not full_euler_ramanujan(L_delta) and full_euler_ramanujan(L0)
+    check("OC9e Fourth-rival shifted Euler product c_delta: non-chain Lambda=0 yet Lambda(p)>2 (twin: non-chain-only filter false positive)",
+          ok_delta_euler and ok_delta_ram_viol and twin_nonchain_false_pos)
 
 
 def check_oc10():
@@ -1030,7 +1032,7 @@ def check_oc10():
 
 
 def check_oc11():
-    # OC11a-c: Dynamic-base differential splitting (Theorem 2A(b)(2)-(3)) & Base incidental (§2 item 7)
+    # OC11a-c: Dynamic-base differential splitting (Theorem 2A(3)) & Base incidental (§2)
     def mmul(A, B):
         n = len(A)
         return [[sum(A[i][k] * B[k][j] for k in range(n)) for j in range(n)] for i in range(n)]
@@ -1113,7 +1115,7 @@ def check_oc11():
         if dims == (2, 3):
             # Failing twin: dropping R_1 leaves R_0 which fails to annihilate A_1
             twin_drop_factor = (mmul(Rs[0], As[1]) != Z_mat)
-    check("OC11a Theorem 2A(b)(2): dynamic-base P_d = prod(I-A_j) idempotent, IE & rank=prod(d_j-1) (twin: drop factor)",
+    check("OC11a Theorem 2A(3): dynamic-base P_d = prod(I-A_j) idempotent, IE & rank=prod(d_j-1) (twin: drop factor)",
           ok_dyn and twin_drop_factor)
 
     # OC11b: Orthogonal base-refinement telescoping d -> dm: R_{dm} = R_d + (A_d - A_{dm}),
@@ -1143,10 +1145,10 @@ def check_oc11():
         if (d, m) == (2, 3):
             S_bad = madd(Ad, Adm)
             twin_sum_not_idem = (mmul(S_bad, S_bad) != S_bad)
-    check("OC11b Theorem 2A(b)(3): orthogonal base refinement R_{dm} = R_d + (A_d - A_{dm}), dm-1=m(d-1)+(m-1) (twin)",
+    check("OC11b Theorem 2A(3): orthogonal base refinement R_{dm} = R_d + (A_d - A_{dm}), dm-1=m(d-1)+(m-1) (twin)",
           ok_ref and twin_sum_not_idem)
 
-    # OC11c: Base incidental (§2 item 7): adjacent-base duality p = n - 1 <-> n (+1 carry vs -1 alternating,
+    # OC11c: Base incidental (§2): adjacent-base duality p = n - 1 <-> n (+1 carry vs -1 alternating,
     # automatic coprimality gcd(n-1, n) = 1), telescoping base-transition cocycle Delta_{b1->b3},
     # and base-reversal involution V_b(r) = (b - 1) - r fixed-point parity (exists iff b odd).
     ok_base = True
@@ -1183,7 +1185,7 @@ def check_oc11():
 
 
 def check_oc12():
-    # OC12a: Theorem 2A(b)(2) G-averaged invariant inner product restores orthogonality for non-unitary T^d = I
+    # OC12a: Theorem 2A(3) G-averaged invariant inner product restores orthogonality for non-unitary T^d = I
     def mvec(M, v):
         return [sum(M[i][j] * v[j] for j in range(len(v))) for i in range(len(M))]
 
@@ -1224,10 +1226,10 @@ def check_oc12():
     twin_euclid3 = any(dot(mvec(A3, u), mvec(R3, v)) != 0 for u in b3 for v in b3)
     inv_dot3 = lambda u, v: (dot(u, v) + dot(mvec(S, u), mvec(S, v)) + dot(mvec(S2, u), mvec(S2, v))) / 3
     ok_inv3 = (mmul(S2, S) == I3) and all(inv_dot3(mvec(A3, u), mvec(R3, v)) == 0 for u in b3 for v in b3)
-    check("OC12a Theorem 2A(b)(2): G-averaged inner product restores orthogonality for non-unitary T^d=I (twin: Euclidean fails)",
+    check("OC12a Theorem 2A(3): G-averaged inner product restores orthogonality for non-unitary T^d=I (twin: Euclidean fails)",
           ok_alg and twin_euclid and ok_inv2 and twin_euclid3 and ok_inv3)
 
-    # OC12b: Theorem 2A(d) Level 3 — Quantitative Obstruction Transport & multiplicative composition
+    # OC12b: Theorem 2A(4) Quantitative Obstruction Transport & multiplicative composition
     cf, Cf = Fr(1, 2), Fr(3, 2)
     cg, Cg = Fr(2, 3), Fr(5, 2)
     dX = [Fr(0), Fr(1), Fr(2), Fr(6), Fr(12)]
@@ -1238,7 +1240,7 @@ def check_oc12():
     ok_comp = all((cg * cf) * x <= z <= (Cg * Cf) * x for x, z in zip(dX, dZ))
     # Failing twin: additive lower constant (cg + cf) violates lower bound on dX=1, dZ=1/3
     twin_add = any((cg + cf) * x > z for x, z in zip(dX, dZ) if x > 0)
-    check("OC12b Theorem 2A(d) Level 3: quantitative obstruction transport composes multiplicatively (twin: additive fails)",
+    check("OC12b Theorem 2A(4): quantitative obstruction transport composes multiplicatively (twin: additive fails)",
           ok_f and ok_g and ok_comp and twin_add)
 
     # OC12c: Corollary 8A.1 — Quantitative reflection-defect bound D = 1/2 sum |rho|^{-2} - C_xi
@@ -1279,7 +1281,7 @@ def check_oc12():
     check("OC12c Corollary 8A.1: exact reflection defect D, pointwise |Re rho-1/2| & N_off(T,delta) bounds (twin: drop square)",
           ok_D_id and ok_ptwise and ok_count and twin_drop_sq)
 
-    # OC12d: §6 Variable-word Collatz triangular transport (Theorem 2A(a0) realization)
+    # OC12d: §6 Variable-word Collatz triangular transport (Theorem 2A(1)-(2) realization)
     def word_params(bits):
         M, C, W = 1, 0, 1
         for bit in bits:
@@ -1316,7 +1318,7 @@ def check_oc12():
 
 
 def check_oc13():
-    # OC13a: Theorem 2A(a) Upper-triangular block composition T_g T_f = T_{g o f}
+    # OC13a: Theorem 2A(2) Upper-triangular block composition T_g T_f = T_{g o f}
     # and unipotent shear conjugation U(h_Y) T_f U(h_X)^{-1} = T'_f over nonlinear sections
     pi_X = lambda x: x % 6
     pi_Y = lambda y: y % 3
@@ -1365,10 +1367,10 @@ def check_oc13():
 
     # Failing twin: swapped diagonal blocks (bar_g(tau_f(u)) + tau_g(bar_f(u))) breaks (2.6)
     twin_swapped = any(gbar(tau_f(u) % 3) + tau_g(fbar(u)) != tau_gf(u) for u in range(6))
-    check("OC13a Theorem 2A(a): upper-triangular T_g T_f & unipotent residual homotopy U(h_Y)T_f U(h_X)^{-1} (twin: swapped diag)",
+    check("OC13a Theorem 2A(2): upper-triangular T_g T_f & unipotent residual homotopy U(h_Y)T_f U(h_X)^{-1} (twin: swapped diag)",
           ok_comp and ok_conj and twin_swapped)
 
-    # OC13b: Theorem 2A(a)(3) parallel-morphism torsor + §6 Collatz unipotent diagonalization U(alpha) T_w U(alpha)^{-1}
+    # OC13b: Theorem 2A(2) parallel-morphism torsor + §6 Collatz unipotent diagonalization U(alpha) T_w U(alpha)^{-1}
     # X = Z x Z, pi_X(a, b) = b, ker = Z x {0}; f0(a, b) = (a + 3b, b), f1(a, b) = (a + 7b, b)
     sX_p = lambda b: (b * b, b)
     sY_1 = lambda b: (2 * b + 1, b)
@@ -1411,10 +1413,10 @@ def check_oc13():
         D_bad = mmul2(mmul2(Ub, Tw), Ub_inv)
         if D_bad[0][1] == 0:
             twin_wrong_gauge = False
-    check("OC13b Theorem 2A(a)(3) parallel-morphism torsor & §6 Collatz unipotent diagonalization U(alpha)T_w U(alpha)^{-1} (twin: wrong gauge)",
+    check("OC13b Theorem 2A(2) parallel-morphism torsor & §6 Collatz unipotent diagonalization U(alpha)T_w U(alpha)^{-1} (twin: wrong gauge)",
           ok_torsor and ok_diag and twin_wrong_gauge)
 
-    # OC13c: Theorem 2A(c)(4) (2.7a) Two-stage Composed Ambiguity Boundary B(R o p, H)
+    # OC13c: Theorem 2A(4) (2.7a) Two-stage Composed Ambiguity Boundary B(R o p, H)
     # X = {0..7}, p: X ->> Y = {0,1,2,3}, R: Y ->> Z = {0,1}; H = {0, 1, 2}
     # p-fibers: 0->{0,1} (pure H), 1->{2,3} (mixed), 2->{4,5} (pure !H), 3->{6,7} (pure !H)
     # R-fibers: 0->{0, 2} (collides pure H with pure !H!), 1->{1, 3} (inherits mixed fiber 1)
@@ -1436,10 +1438,10 @@ def check_oc13():
     ok_cab = (B_Rp == (inherited | new_collisions)) and (inherited == {1}) and (new_collisions == {0})
     # Failing twin: dropping new_collisions misses z=0 created by colliding pure fibers 0 and 2
     twin_drop_new = (inherited != B_Rp)
-    check("OC13c Theorem 2A(c)(4) (2.7a): two-stage Composed Ambiguity Boundary B(R o p, H) (twin: dropping pure-fiber collisions fails)",
+    check("OC13c Theorem 2A(4) (2.7a): two-stage Composed Ambiguity Boundary B(R o p, H) (twin: dropping pure-fiber collisions fails)",
           ok_cab and twin_drop_new)
 
-    # OC13d: Theorem 2A(a) Modulation vs. Cleave on a conserved whole:
+    # OC13d: Theorem 2A(1) Modulation vs. splitting on a conserved whole:
     # (1) 3-way (d=3) partition of unity E_0 + E_1 + E_2 = I conjugated by invertible 3x3 U preserves
     #     idempotence, pairwise disjointness, sum-to-I, and similarity U*T*U^{-1};
     # (2) 2x2 symmetric block decomposition (P_s + Q_s = I) reduces to directed upper-triangular iff P_Y f Q_X = 0
@@ -1481,7 +1483,7 @@ def check_oc13():
         mmul(mmul(P2, f_desc), Q2) == Z2
         and mmul(mmul(P2, f_mix), Q2) != Z2
     )
-    check("OC13d Theorem 2A(a): d=3 modulation conjugation E'_a = U E_a U^{-1} & symmetric vs. directed 2x2 cleave (twin: non-invariant fiber)",
+    check("OC13d Theorem 2A(1): d=3 modulation conjugation E'_a = U E_a U^{-1} & symmetric vs. directed 2x2 splitting (twin: non-invariant fiber)",
           ok_mod3 and ok_sym_dir)
 
     # OC13e: Proposition 6A.1 Base-Free Minimal Packing, Moment-Hierarchy Warding, & Offset Rerouting
@@ -1543,8 +1545,7 @@ def check_oc13():
                 for b_pin in range(min(4, base)):
                     if (s(a) - s(b_pin)) % base != ((b_pin - a) * p_tot) % base:
                         ok_pin = False
-            # Barycentric triple: a1=0, a2=1, a3=2 with c1=1, c2=-2, c3=2 => sum c=1, sum c*a=2!=0;
-            # true barycentric: a1=0, a2=1, a3=2 with c1=2, c2=-2, c3=1 => sum c=1, sum c*a=0!
+            # Barycentric triple: a=(0,1,2), c=(2,-2,1) satisfies sum c = 1 and sum c*a = 0, isolating m_tot.
             iso = (2 * s(0) - 2 * s(1) + 1 * s(2)) % base
             if iso != m_tot:
                 ok_pin = False
@@ -1574,7 +1575,7 @@ def check_oc13():
 
 
 def check_oc14():
-    """OC14a-OC14d: Self-homologous operator spine (Theorem 2A(a0),(a)(1)-(2),(b)(3),(d)(2))."""
+    """OC14a-OC14d: Self-homologous operator spine (Theorem 2A(1)-(4))."""
     def rref_rank(rows):
         if not rows:
             return 0
@@ -1674,9 +1675,9 @@ def check_oc14():
     omit_gf = Z_set - im_gf_set
     omit_g = Z_set - im_g_set
     omit_mid = im_g_set - im_gf_set
-    # Failing twin for linear ker/dim cleave: non-uniform fibers break |X| == |im f| * |f^{-1}(0)| (6 != 3 * 1)
+    # Failing twin for linear ker/dim decomposition: non-uniform fibers break |X| == |im f| * |f^{-1}(0)| (6 != 3 * 1)
     f_zero_fiber = {x for x in X_set if f_nl_map[x] == 0}
-    twin_nonuniform_ker_cleave = (len(X_set) != len(im_f_set) * len(f_zero_fiber))
+    twin_nonuniform_ker_split = (len(X_set) != len(im_f_set) * len(f_zero_fiber))
     ok_rel_root = (
         E_Pi == (E_pi1 & E_pi2)
         and len(im_Pi) + len(O_Pi) == len(S1_set) * len(S2_set)
@@ -1685,7 +1686,7 @@ def check_oc14():
         and len(omit_g & omit_mid) == 0
         and omit_g == {3}
         and omit_mid == {2}
-        and twin_nonuniform_ker_cleave
+        and twin_nonuniform_ker_split
     )
 
     # 2. Vector-space specialization (corollary): Linear Packing & 6-Term Exact Composition Sequence
@@ -1805,7 +1806,7 @@ def check_oc14():
             rhs_g = matadd(matmul(gdiff(l, dY, dZ, G3), F3), sgn_mul(sl, matmul(G3, gdiff(k, dX, dY, F3))))
             if lhs_g != rhs_g:
                 ok_coch = False
-    check("OC14b Theorem 2A(a0): rectangular square (additivity only on G'), intertwiner Leibniz, descent block, & graded cochain delta^2=0 (twin: nonlinear G')",
+    check("OC14b Theorem 2A(1)-(2): rectangular square (additivity only on G'), intertwiner Leibniz, descent block, & graded cochain delta^2=0 (twin: nonlinear G')",
           ok_rect and twin_nonlin and ok_leib and ok_desc and ok_coch)
 
     # OC14c: Multiplicative Character Convolution P_eta(xy) = sum_{chi*psi=eta} x_chi y_psi (V_4 & Z/3Z) + bilinear congruence failing twin
@@ -1863,10 +1864,10 @@ def check_oc14():
     # Bilinear operational congruence failing twin: pi(x,y)=x is additive, but (x,y)*(u,v)=(yv,0) fails descent
     prod_bil = lambda a, b: (a[1] * b[1], Fr(0))
     twin_bil = (prod_bil((Fr(1), Fr(2)), (Fr(1), Fr(3)))[0] != prod_bil((Fr(1), Fr(5)), (Fr(1), Fr(3)))[0])
-    check("OC14c Theorem 2A(b)(3) & (a)(1): character convolution P_eta(xy)=sum x_chi y_psi on V_4 & Z/3Z (twin: bilinear descent failure)",
+    check("OC14c Theorem 2A(3) & (1): character convolution P_eta(xy)=sum x_chi y_psi on V_4 & Z/3Z (twin: bilinear descent failure)",
           ok_conv_v4 and ok_conv_z3 and twin_bil)
 
-    # OC14d: Compositional Schur Elimination S_y(S_x(M)) == S_{x,y}(M) (Theorem 2A(d)(2)) on exact 3x3 & 4x4 rational forms
+    # OC14d: Compositional Schur Elimination S_y(S_x(M)) == S_{x,y}(M) (Theorem 2A(4)) on exact 3x3 & 4x4 rational forms
     def inv2(A):
         det = A[0][0] * A[1][1] - A[0][1] * A[1][0]
         return [[A[1][1] / det, -A[0][1] / det], [-A[1][0] / det, A[0][0] / det]]
@@ -1897,7 +1898,7 @@ def check_oc14():
     q_at_10 = a_bad * 100 + 2 * 10 * 1 + 1
     s_bad = Fr(1) - Fr(1) / a_bad  # = 2
     twin_neg_piv = (q_at_10 < s_bad)
-    check("OC14d Theorem 2A(d)(2): compositional Schur elimination S_y(S_x(M)) == S_{x,y}(M) preserving n_- (twin: non-PD pivot fails inf)",
+    check("OC14d Theorem 2A(4): compositional Schur elimination S_y(S_x(M)) == S_{x,y}(M) preserving n_- (twin: non-PD pivot fails inf)",
           ok_schur and twin_neg_piv)
 
 

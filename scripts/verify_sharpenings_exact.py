@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""Exact checks (standard library, Fraction only) for four sharpenings of v7.3 (S1-S4), each with a failing twin.
+"""Exact checks (standard library, Fraction only) for four exact sharpenings (S1-S4), each with a failing twin.
 
 S1  Lemma 2, the leading p-adic digit:  c_{1+mq} / p^{m(p^h-p)/(p-1)}  is a p-adic unit congruent to (-1)^{m(h+1)} mod p
     (to 1 mod 2 when p = 2), on all twelve (p, h) of honda_height_h_exact.py.  Twin: (-1)^m fails.
 S2  Theorem C, the constant kappa = (|z0| + r) E_max / (|Im z0| |E(z0)|)  (was 3|z0|): on the test divisor of
     verify_obstruction_transfer_exact.py the exact tail stays below the new bound at the new threshold M*, and the
     witness is negative there.  Twin: one order fewer is not certified by the new bound.
-S3  Section 5 item 4, the parity towers: q_{k+2} - q_k = s_{k+1} = a^2 P_{k+1}(a)^2 >= 0 (each tower nondecreasing),
+S3  Section 5.4, the parity towers: q_{k+2} - q_k = s_{k+1} = a^2 P_{k+1}(a)^2 >= 0 (each tower nondecreasing),
     hence the other tower fails at n* + 1 + 2j*, j* the least j >= 0 with q_{n*+1} + sum_{i=1..j} s_{n*+2i} >= 1;
-    and at every probe, n* <= n - 1 implies max(q_{n-1}, q_n) >= 1 (the transit-node equivalence of item 9).
+    and at every probe, n* <= n - 1 implies max(q_{n-1}, q_n) >= 1 (the transit-node equivalence of section 5.4).
     Twin: 'the other tower always fails at n* + 1' is refuted on the eight-pair chain.
+S4  Section 6B, the n-reader loop: det = 2 r^n (T_n(1/(2r)) - (-1)^n cos theta) for n = 3..8 at cos theta = +-1;
+    at r = 1/2 the worst phase makes the loop singular for every n.  Twin: the n = 3 form fails for n > 3.
 """
 import sys
 from fractions import Fraction as Fr

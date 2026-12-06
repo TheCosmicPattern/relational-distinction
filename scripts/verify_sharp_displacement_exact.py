@@ -66,12 +66,17 @@ def main():
     # At scope zero, e0 lies in span(h1,h2); independent primal minimization
     # gives equal first two coordinates with sum 1, and third coordinate -1.
     e0 = (F(1, 2), F(1, 2), -1)
+    # Failing twin: replacing the exact orthogonal increment ||e - e0||^2 = 1/2
+    # by the naive non-orthogonal unit tail step (1) mispredicts cost = 2 != 3/2 + 1.
     check('nested Pythagorean conservation; norm-addition twin',
           dot(sub(e, e0), e0) == 0
           and cost - dot(e0, e0) == dot(sub(e, e0), sub(e, e0)) == F(1, 2)
           and cost != dot(e0, e0) + 1)
     check('finite infeasibility: nonzero charge on zero tail',
           dot(tail(h1, 2), tail(h1, 2)) == 0 and b[0] == 1)
+    # Non-closed-range model on ell^2: diagonal operator D(z)_n = z_n / n and
+    # functional f_n = 1/n. On z = (1, 2, ..., k), D(z) = (1, 1, ..., 1) so
+    # <f, z> = k and ||D(z)||^2 = k, forcing the finite Rayleigh ratio k^2 / k = k -> inf.
     for k in (1, 2, 8, 32, 128):
         z = tuple(range(1, k + 1))
         diag_z = tuple(F(t, n) for n, t in enumerate(z, 1))

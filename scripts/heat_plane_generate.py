@@ -173,7 +173,6 @@ def main():
     ok("A2", len(stored) == 79 and dg < mp.mpf("1e-9") and dv < mp.mpf("1e-10"),
        f"zeros_v_tau0.json: 79 rows; largest difference from the regenerated ordinate {mp.nstr(dg, 2)}, velocity {mp.nstr(dv, 2)}")
     # the velocity by a second route: v_j = 2 sum over the other zeros (both signs) of 1/(x_j - x_k), tail from sum 1/x^2
-    xi = lambda t: (lambda s: s * (s - 1) / 2 * mp.pi ** (-s / 2) * mp.gamma(s / 2) * mp.zeta(s))(mp.mpf(1) / 2 + 1j * t).real
     with mp.workdps(30):
         X = [2 * g for g in gam]
         vsum = 2 * (mp.fsum(1 / (X[0] - xk) for xk in X[1:]) + mp.fsum(1 / (X[0] + xk) for xk in X))

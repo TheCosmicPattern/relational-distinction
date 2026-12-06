@@ -44,9 +44,6 @@ res.append(ok("W2", max(errs) < mp.mpf(10)**-8 and tpos, f"w_0(x) = int G_d(x-y)
 # Every operation is an interval operation (mpmath.iv), so the value returned on a cell encloses g'' on the whole cell; a positive
 # lower end is a proof, not a sample.  The formula itself is checked against mpmath's numerical second derivative of this file's
 # own cell() below, before it is used.
-# sympy:  _u = sp.symbols("u")
-# sympy:  def _cellx(n): return (2*sp.pi**2*n**4*sp.exp(9*_u) - 3*sp.pi*n**2*sp.exp(5*_u))*sp.exp(-sp.pi*n**2*sp.exp(4*_u))
-# sympy:  _g2 = sp.lambdify(_u, sp.diff(sp.exp(dd*_u**2)*sum(_cellx(n) for n in TAIL), _u, 2), modules=[{"exp": _iv.exp, "pi": _iv.pi, "mpf": _iv.mpf}, "mpmath"])
 _iv = mp.iv; _iv.dps = 30
 
 

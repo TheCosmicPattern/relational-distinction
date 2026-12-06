@@ -4,25 +4,22 @@ Copyright 2026 TheCosmicPattern (https://github.com/TheCosmicPattern)
 Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 Scope of the licence:
-The Apache-2.0 grant covers the software in this repository — `verify_all.py`,
-`verify_review.py`, and everything under `scripts/` and `bin/` — and the prose of the
-manuscript, its companion pages and the notes under `shipping_pack/` as a copyrightable work. It grants no claim over
+The Apache-2.0 grant covers the software in this repository — `verify.py`,
+`verify_all.py`, `verify_review.py`, `lean/`, and everything under `scripts/` and
+`bin/` — and the prose of the manuscript, its companion pages and the notes under
+`shipping_pack/` as a copyrightable work. It grants no claim over
 the mathematics itself, which is published openly as permanent public prior art
 (including for the purposes of 35 U.S.C. § 102, EPC Article 54, and
 international equivalents) so that anyone may freely implement, adapt and build
 upon it without restriction or third-party patent monopolization.
 
 Third-party sources:
-`sources/` does NOT include the externally authored primary sources. They are
-cited by statement and line number only and are not redistributed here (see
-sources/README.md). They remain the property of their own authors:
-
-  - alpo_remark.pdf, zeta_paper.pdf, zeta_paper.txt
-    (Alpoge-Claude development, announced 20-21 Nov 2026)
-
-Nothing in this repository licenses, relicenses or redistributes those works;
-they are cited by line number for checkability only. Any reader
-wanting those sources should obtain them from their authors.
+`sources/` does NOT include any externally authored primary sources. External
+works are cited in `REFERENCES.md` and `PROVENANCE_AND_STANDING.md` for
+checkability only and are not redistributed here (see `sources/README.md`).
+They remain the property of their own authors. Nothing in this repository
+licenses, relicenses or redistributes those works; any reader wanting them
+should obtain them from their authors.
 
 Standing of the mathematics:
 See the manuscript's Main Results table, OPEN_STATEMENTS.md, and

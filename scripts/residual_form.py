@@ -79,7 +79,7 @@ for tau, meas in MEAS.items():
     pred = [sum(1 for i in range(79) if lo < G[i] <= hi and i not in gone) for lo, hi in WIN]
     miss += sum(abs(p-m) for p, m in zip(pred, meas))
     print(f"   tau = {tau}: survivors predicted {pred}  counted {meas}")
-print(f"   [MEASUREMENT] nine survivor counts from mutual nearest neighbours and residual timing alone: total miss {miss} (the residual timing runs 1-3% early; the two-zero reader of meeting_times.py misses 2)")
+print(f"   [RECORD] nine survivor counts from mutual nearest neighbours and residual timing alone: total miss {miss} (the residual timing runs 1-3% early; the two-zero reader of meeting_times.py misses 2)")
 print(f"   mutual nearest-neighbour twos among 79 zeros: {len(mnn)}; zeros in none: {79-2*len(mnn)}")
 # smallest void first: order of meeting by delta
 order = sorted(FOLDS, key=lambda a: 1 + r[a] - r[a-1])

@@ -83,7 +83,7 @@ jobs:
       - name: Unified epimorphism instances (mpmath)
         run: python3 scripts/verify_unified_epimorphism.py
 
-      - name: Heat error-propagation law; Theorem 4's sharpened degrees; the field form of the NOT (mpmath)
+      - name: Heat error-propagation law; Theorem 4's sharpened degrees; field complement closure (mpmath)
         run: |
           python3 scripts/verify_heat_propagation.py
           python3 scripts/verify_theorem4_family.py --strict
@@ -112,9 +112,9 @@ jobs:
           r = json.load(open("witnesses/verify_all_report.json"))
           required = [
               "B1_theorem1_constants", "B2_lemma2_exact_rationals", "B3_base_p_digit_carry",
-              "B4_worked_alpoge_table", "B5_finite_group_orbit_control", "B6_mu_max_and_2_3_fork",
+              "B4_worked_cm_model_table", "B5_finite_group_orbit_control", "B6_mu_max_and_2_3_fork",
               "B7_dictionary_identity", "B8_disk_epimorphism_laws", "B9_collatz_scope2_theorem5",
-              "B13_nondual_odd_even_off_and_H_field", "B14_detection_scene_theorem6",
+              "B13_three_state_split_and_base_balance", "B14_detection_scene_theorem6",
               "B15_allscope_collatz_theorem5", "B10_B12_mpmath_320dps",
           ]
           missing = [k for k in required if k not in r]
@@ -139,7 +139,7 @@ jobs:
           python3 scripts/developments_third.py
       - name: Lemma A.0 measured (the mean of zeta along a vertical progression)
         run: python3 scripts/verify_progression_mean.py --strict
-      - name: Review checks (section 2 item 5, section 5 staircase and flux law, section 6A)
+      - name: Review checks (sections 2, 3, 5, and 6A)
         run: python3 -B verify_review.py
 
   independent_toolchains:
@@ -159,5 +159,5 @@ jobs:
         with:
           lake-package-directory: lean
           build: false
-      - name: Lean 4 formal kernel (72 headline theorems, zero sorry)
+      - name: Lean 4 formal kernel (78 headline theorems, zero sorry)
         run: cd lean && lake build && lake exe check

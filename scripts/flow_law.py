@@ -1,23 +1,23 @@
-"""One flowing function: the whole order-ladder is F(s-z). The sign is its singularity nearest the critical line.
+"""One flowing function (section 5.5): the whole order-ladder is F(s-z); beta_* is its singularity nearest the critical line.
 
-Law (DERIVED, Taylor): A_j(s) = (-1)^j F^(j)(s)/j!, so  sum_{j>=0} A_j(s) z^j = F(s - z)  inside the disc of convergence
-(|z| < distance from s to the nearest singularity of F) -- Taylor's theorem; outside that disc the series diverges.  The ladder
-of rungs is ONE analytic function flowing in z, and its radius of convergence in z is the distance from s to the nearest
+Taylor generating identity: A_j(s) = (-1)^j F^(j)(s)/j!, so  sum_{j>=0} A_j(s) z^j = F(s - z)  inside the disc of convergence
+(|z| < distance from s to the nearest singularity of F); outside that disc the series diverges.  The ladder
+of rungs is one analytic function flowing in z, and its radius of convergence in z is the distance from s to the nearest
 singularity of F (for the F of section 1: the pole at 0 and the zeros rho).
 
-G1 checks the ladder on an ACTUAL function rather than the model: for Lxi = xi'/xi (whose poles are exactly the zeros of zeta,
+G1 checks the ladder on an actual function rather than the model: for Lxi = xi'/xi (whose poles are exactly the zeros of zeta,
 residue = multiplicity) the Taylor coefficients of Lxi at s, computed from zeta, zeta' and digamma, must equal the pole sum
 sum_rho (s - rho)^-(j+1) over the zeros (mpmath zetazero, 50 of them) plus the Riemann-von Mangoldt tail integral.  A planted
 off-line zero is the failing twin.  (The F of section 1 has the same poles with other residues; the law is the same.)
 
-Below that, the nearest-singularity readings are verified on the pole model (the low zeros + a unit pole at 0), a MODEL check:
+Below that, the nearest-singularity readings are verified on the pole model (the low zeros + a unit pole at 0), a model check:
   - at a real point s=sigma: radius = distance to the pole at 0 (= sigma)      [the unfolded reading];
   - along the line Re s=sigma: radius = distance to the nearest zero (sigma - max_rho Re rho)  [the fold], read at every
     zero height t = gamma_k (a single height can miss an off-line zero at another height: G4b).
-Conclusive form: RH <=> the one flow's singularity nearest the critical line lies ON it, max_rho Re rho = 1/2.
+Conclusive form: RH <=> the one flow's singularity nearest the critical line lies on it, beta_* = max_rho Re rho = 1/2.
 
 Coordinate interworking: z (order/ladder), tau (heat, F_tau=-F_xx), x (position) are three coordinates of the one F;
-the sign is a property of its singularities, read identically in each."""
+beta_* is a property of its singularities, read identically in each."""
 import mpmath as mp
 mp.mp.dps = 40
 res = []

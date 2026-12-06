@@ -1,4 +1,4 @@
-"""T on the heat axis: reversal of heat time about a fold.
+"""Time-reversal symmetry on the heat axis (section 5.5): reversal of heat time about a fold.
 A two is one curve in the time t with t^2 = 2 (tau - tau*): its two zeros are x(+t) and x(-t); below the fold t is imaginary
 and the same curve gives the conjugate pair.  The even readings (centre, g) pass through the fold analytically; the odd one
 (which zero / which side) is what the reversal exchanges.
@@ -7,7 +7,7 @@ Row law on both sides:  cos(pi rho s) = exp(-kappa D)  at tau* + D,   cosh(pi rh
 the circular angle on the axis is the arctangent of the hyperbolic sine of the angle off it.  Tested on zeros 9, 10 (fold from meeting_set.json)."""
 import os as _os; _HERE = _os.path.dirname(_os.path.abspath(__file__))
 
-import mpmath as mp, sys
+import mpmath as mp
 mp.mp.dps = 150
 L = mp.mpf("2.2"); h = mp.mpf(1)/128; nodes = []
 k = -int(6.6/h)
@@ -55,8 +55,6 @@ for k in (2, 6, 10, 14, 18, 22, 26, 29):
 ok("T1", worst < mp.mpf("0.04"), f"mirror law across the fold of zeros 9, 10, out to D = {mp.nstr(N*step, 4)} (the whole way up to tau = 0): largest miss {mp.nstr(100*worst, 3)}%")
 ok("T2", loc > mp.mpf("0.15"), f"control - the local form (eps = s, the parabola alone) is off by {mp.nstr(100*loc, 3)}% at the far end")
 # even readings pass through the fold: centre is smooth, g has slope 2 on both sides
-c_series = [dn[2][1], dn[1][1], dn[0][1], up[0][1], up[1][1], up[2][1]]
-d2 = max(abs(c_series[i+1]-2*c_series[i]+c_series[i-1]) for i in (1, 2, 4))      # second differences away from and across the fold
 jump = abs((up[0][1]-dn[0][1]) - 2*(up[1][1]-up[0][1]))
 ok("T3", jump < mp.mpf("2e-3"), f"the centre passes through the fold without a kink: step across the fold {mp.nstr(up[0][1]-dn[0][1], 6)} against twice the step beside it {mp.nstr(2*(up[1][1]-up[0][1]), 6)}")
 ok("T4", abs(up[0][0]**2/(2*step)-1) < mp.mpf("0.05") and abs(dn[0][0]**2/(2*step)-1) < mp.mpf("0.05"), f"g = +2D just above and -2D just below: s^2/2D = {mp.nstr(up[0][0]**2/(2*step), 5)}, eps^2/2D = {mp.nstr(dn[0][0]**2/(2*step), 5)}")

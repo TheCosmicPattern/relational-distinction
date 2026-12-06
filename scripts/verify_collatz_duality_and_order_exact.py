@@ -5,6 +5,7 @@ Proposition 5A (Involution Duality, Universal Square Settling, and Pure-Order Un
   (a) Involution duality and conservation:
         T_{3,q}(x) + Tbar_q(x) = 2x + (q - 1)((x mod 2) - 1/2)
       holds for every integer x, so T + Tbar_1 = 2I identically iff q = 1;
+      general odd a >= 3 duality cancels parity iff 2q = a - 1 and is homogeneous iff (a, q) = (3, 1);
       gamma + gamma_- = Gamma and Delta + Delta_bar = mu, Delta_t + Delta_bar_t = A_t mu.
   (b) Universal square settling on (ax + q)/2 (odd a >= 3):
         - contracting face (mu = W - a^k > 0): t_2 >= 0 for all odd 1 <= q <= (a - 2)2^k

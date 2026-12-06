@@ -4,7 +4,7 @@ namespace ResidualObstruction
 # Nonsymmetric Differential & Prime-Lattice Flux Identities (Lean 4 Pure Core)
 
 Self-contained Lean 4 formalization over `Int` (no Mathlib, zero `sorry`)
-backing Theorems D1, P1, and P2:
+backing Proposition D1 and Theorems P1, P2, and P2+:
 1. `four_sample_distinct_split` & `four_sample_related_split`
 2. `four_sample_rank1_at_coincidence`
 3. `two_copy_baseline_conservation`
@@ -44,10 +44,17 @@ theorem two_copy_baseline_conservation (W0 S : Int) :
     (W0 + S) + (W0 - S) = 2 * W0 := by
   omega
 
-/-- Local-positivity no-go: the `2x2` principal minor of `q_{b,p}` on `{0, 1}`
-    for `L_p > 1` (`q(0) = 0`, `q(1) = q(-1) = 1`) is `-1 < 0`. -/
-theorem local_positivity_nogo_minor : (0 : Int) * 0 - 1 * 1 = -1 := by
-  decide
+/-- Local-positivity no-go (Theorem P1(2)): for any nonzero `c : Int`, the local `2x2`
+    principal minors `det [[1, c], [c, 0]] = -c^2 < 0` and `det [[0, c], [c, 0]] = -c^2 < 0`
+    are strictly negative (specializing to `-1` at `c = 1` for `Q_{b,p}^{(2)}`). -/
+theorem local_positivity_nogo_minor (c : Int) (hc : c ≠ 0) :
+    1 * 0 - c * c < 0 ∧ 0 * 0 - c * c < 0 := by
+  have hsq : 0 < c * c := by
+    rcases Int.lt_trichotomy c 0 with hlt | heq | hgt
+    · exact Int.mul_pos_of_neg_of_neg hlt hlt
+    · exact absurd heq hc
+    · exact Int.mul_pos hgt hgt
+  omega
 
 /-- Exact `2x2` Vandermonde-signature identity:
     `(w1 + w2)*(w1*t1^2 + w2*t2^2) - (w1*t1 + w2*t2)^2 = w1*w2*(t1 - t2)^2`. -/
@@ -77,7 +84,7 @@ theorem conjugate_pair_neg_square (b : Int) (hb : b ≠ 0) : -(4 * b * b) < 0 :=
   have h4 : 4 * b * b = 4 * (b * b) := by ac_rfl
   omega
 
-/-- Order-2 theta-cell alternant factorization (polynomial part of Wronskian, AF16 at `r = 2`). -/
+/-- Order-2 theta-cell alternant factorization (Theorem P2 at `r = 2`, §5.2B). -/
 theorem alternant_r2_factorization (a1 a2 X : Int) :
     (2 * a1 * X - 3) * (a2 * (5 - 2 * a2 * X))
       - (2 * a2 * X - 3) * (a1 * (5 - 2 * a1 * X))
@@ -102,7 +109,7 @@ theorem alternant_r2_factorization (a1 a2 X : Int) :
   omega
 
 /-- Concrete order-2 and order-3 alternant polynomial values at `a = (1, 4, 9)`, `X = 4`:
-    `P_2(1,4,4) = 151` and `P_3(1,4,9,4) = 10599` (plus exact `r=3` alternant check at `(1,4,9,4)`). -/
+    `P_2(1,4;4) = 151`, `P_3(1,4,9;4) = 10599`, and the exact `r = 3` alternant factorization. -/
 theorem alternant_r3_concrete_1494 :
     let a1 : Int := 1
     let a2 : Int := 4
@@ -115,13 +122,14 @@ theorem alternant_r3_concrete_1494 :
       g1 a1 * (g2 a2 * g3 a3 - g2 a3 * g3 a2)
       - g1 a2 * (g2 a1 * g3 a3 - g2 a3 * g3 a1)
       + g1 a3 * (g2 a1 * g3 a2 - g2 a2 * g3 a1)
+    let P2 := 4 * a1 * a2 * X * X - 6 * (a1 + a2) * X + 15
     let P3 := 8 * (a1 * a2 * a3) * X * X * X
       - 12 * (a1 * a2 + a1 * a3 + a2 * a3) * X * X
       + 30 * (a1 + a2 + a3) * X - 105
-    det3 = (a1 - a2) * (a1 - a3) * (a2 - a3) * P3 ∧ P3 = 10599 := by
+    P2 = 151 ∧ det3 = (a1 - a2) * (a1 - a3) * (a2 - a3) * P3 ∧ P3 = 10599 := by
   decide
 
-/-- Positivity of `P_1` and `P_2` for all integers `a1, a2 >= 1` and `X >= 4` (`> pi`):
+/-- Positivity of `P_1` and `P_2` for all integers `a1, a2 >= 1` and `X >= 4` (`> pi^2 / 4`):
     `2*a1*X - 3 > 0` and `4*a1*a2*X^2 - 6*(a1+a2)*X + 15 > 0`. -/
 theorem alternant_P1_P2_pos_int (a1 a2 X : Int)
     (h1 : 1 ≤ a1) (h2 : 1 ≤ a2) (hX : 4 ≤ X) :
@@ -166,7 +174,6 @@ theorem alternant_P1_P2_pos_int (a1 a2 X : Int)
     have m8 : a2 * (4 * X * X) = 4 * (a2 * (X * X)) := by ac_rfl
     have m9 : a1 * (6 * X) = 6 * (a1 * X) := by ac_rfl
     have m10 : a2 * (6 * X) = 6 * (a2 * X) := by ac_rfl
-    have m11 : 4 * a1 * a2 * X * X = 4 * (a1 * a2 * (X * X)) := by ac_rfl
     have m12 : 4 * a1 * X * X = 4 * (a1 * (X * X)) := by ac_rfl
     have m13 : 4 * a2 * X * X = 4 * (a2 * (X * X)) := by ac_rfl
     have m14 : 4 * (X * X) = 4 * X * X := by ac_rfl

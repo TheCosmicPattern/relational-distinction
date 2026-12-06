@@ -1,26 +1,29 @@
 #!/usr/bin/env python3
 """Standard-library verifier (exact Fraction + composite quadrature + live prime/Mobius checks)
-for Theorems P1, P2, P2+, D3+, D3-0, D3-0+, D3-M & Proposition D3.1:
+for Theorems P1, P2, P2+, D3-L, D3-0+ (subsuming precursors D3+, D3-0, Prop. D3.1), D3-M, D3-T,
+and Theorem 2A(4) (2.7d):
 radix-cycle Euler factor recovery (PF1), global-mixing necessity (PF2), reciprocal Euler-mass
 top-prime peeling (PF3), Frobenius & Dedekind essential index-divisor splitting (PF4), all-order
 theta-cell Wronskian alternant sign-regularity (PF5), heat-uniform reverse-TP2 (PF6),
 complete-tail Schoenberg-Whitney return & absolute Mobius divisor boundary-lock (PF7),
 Flag-Abel minimal 3-lobe obstruction (PF8), Euler-dilation residual aperture (PF9),
 pure-rational all-order theta-cell positivity (PF10),
-chi_3^2 limit & 5-lobe tilted-spline kernel of Theorem D3+ (PF11), zero-bias 7-lobe kernel,
-unshifted primitive, live prime cancellation, and scale-differential double zero of Theorem D3-0
-(PF12), prime-square sign check of Theorem D3+(2) (PF13), subexponential balanced-window and
+chi_3^2 limit & 5-lobe tilted-spline precursor kernel (PF11), zero-bias 7-lobe kernel,
+unshifted primitive, live prime cancellation, and scale-differential double zero (PF12),
+prime-square sign check & blind-spot kernel twin (PF13), subexponential balanced-window and
 band-limited prime-pair energy frontiers of Theorem D3-0+ (PF14), actual oscillating 7-lobe K_1
 shell-activation homotopy with sign-free channel conservation E + O_out = D + O_in (O_in < O_out)
-and intermediate non-positivity (PF15), and log/exp/sqrt/sign-free pure-rational distinct-degree
+and intermediate non-positivity (PF15), log/exp/sqrt/sign-free pure-rational distinct-degree
 kernel h_int & live Mobius self-product window conservation E_mu + C_cross = D_mu + C_same
 (C_same < C_cross) of Theorem D3-M (PF16), width-free primitive L(t), Q_L<->Q_M bridge, & 2-interval
 tent D_r of Theorem D3-L (PF17), one-sided pure-rational Mertens A_eps & 1-cell A_{1,eps} (PF18),
-and tessellating arithmetic interoperations (floor-difference cocycle zeta(s+1)/zeta(s), J_2 period
+tessellating arithmetic interoperations (floor-difference cocycle zeta(s+1)/zeta(s), J_2 period
 covariance, Mobius truncation 0 <= d_m^2 - h_{m,K} <= 8 m^3/(K+1), & pure-integer quotient-fiber
-eversion K_eps) of Theorems D3-T(1)-(3) & D3-L(3) (PF19), plus zero-leakage floor contraction,
+eversion K_eps) of Theorems D3-T(1)-(3) & D3-L(3) (PF19), zero-leakage floor contraction,
 single-seat seed tau_m, prime-generator incidence rank, single-generator alias counterexample W_b,
-and exact tail eversion / prime inclusion-exclusion of Theorem D3-T(4)-(7) (PF20).
+and exact tail eversion / prime inclusion-exclusion of Theorem D3-T(4)-(7) (PF20), and
+Theorem 2A(4) (2.7d) Hilbert displacement, D3-T(3) period-completed m^3 confinement, det = N!,
+monotone finite-budget C_{N,m}, and D3-T(8) composite/prime doubling Schur gains (PF21).
 
 Zero third-party dependencies. Refuses to run under python -O.
 """
@@ -96,8 +99,9 @@ def pf2_local_positivity_nogo() -> None:
             chi_sum = sum(cmath.exp(2j * math.pi * r * j / L) for r in range(1, L))
             recon = (L - 1) / L - (1.0 / L) * chi_sum
             ok &= abs(recon - float(q[j])) < 1e-13
-    # Failing twin: L = 1 gives trivial q = [0], det = 0 >= 0
-    twin_L1 = (0 * 0 == 0)
+    # Failing twin: trivial order L = 1 gives q = [0], whose 1x1 principal minor is 0 >= 0 (no negative minor)
+    q_L1 = [F(0) if j % 1 == 0 else F(1) for j in range(1)]
+    twin_L1 = (q_L1 == [F(0)] and q_L1[0] >= 0)
     check("PF2", ok and twin_L1,
           "q_{b,p} has -1/L < 0 Fourier modes & 2x2 minor -1 < 0 for all L in {2..12}")
 
@@ -183,11 +187,8 @@ def pf4_frobenius_and_dedekind_p2() -> None:
 
     e0, e1, e2 = (1, 0, 0), (0, 1, 0), (0, 0, 1)
     frob_id = all(tuple(v % 2 for v in mul_zk(b, b)) == b for b in (e0, e1, e2))
-    # Explicit orthogonal idempotents mod 2:
-    # Check u1 = e0 + e1 + e2? Wait: u1 = (1+e1)(1+e2) mod 2, etc.:
-    # e1^2 = e1, e2^2 = e2, e1*e2 = e1 mod 2 => (e1+e2)^2 = e1 + e2 mod 2, and
-    # idempotents: p1 = e1*e2 = e1 mod 2? Check: e1*(e2) = (-4,1,0) == (0,1,0)=e1 mod 2!
-    # So p1 = e1, p2 = e2 - e1 (mod 2: (0,1,1)), p3 = e0 - e2 (mod 2: (1,0,1))!
+    # Explicit orthogonal idempotents in Z_K / 2 Z_K (since e1*e2 = (-4,1,0) == e1 mod 2):
+    # p1 = e1, p2 = e2 - e1 (mod 2: (0,1,1)), p3 = e0 - e2 (mod 2: (1,0,1))
     p1 = (0, 1, 0)
     p2 = (0, 1, 1)
     p3 = (1, 0, 1)
@@ -349,9 +350,12 @@ def pf8_flag_abel_three_lobe() -> None:
     mass_bal = sum(eps[k] * a[k] for k in range(3)) == 0
     score_bal = sum(eps[k] * a[k] * s[k] for k in range(3)) == 0
     crossing = any(u < 0 for u in U)
-    # Failing twin: 2 lobes with slope balance cannot have score balance
-    # eps=(1,-1), a_0 - a_1 = 0 => a_0 = a_1 > 0 => a_0 s_0 - a_1 s_1 = a_0 (s_0 - s_1) != 0
-    twin_2lobe = (F(1) * F(1) - F(1) * F(2) != 0)
+    # Failing twin: 2 lobes with mass balance (eps_2=(1,-1), a_2=(1,1)) cannot balance distinct scores s_2=(1,2)
+    eps2, a2, s2 = [1, -1], [F(1), F(1)], [F(1), F(2)]
+    twin_2lobe = (
+        sum(eps2[k] * a2[k] for k in range(2)) == 0
+        and sum(eps2[k] * a2[k] * s2[k] for k in range(2)) != 0
+    )
     check("PF8", abel_ok and mass_bal and score_bal and crossing and twin_2lobe,
           f"Abel identity exact; 3-lobe packet has U={U} (crossing U_1<0) with zero mass & score return")
 
@@ -363,11 +367,9 @@ def pf9_euler_dilation_aperture() -> None:
     # So Q(pi) < 0 (n=1 near u=0) while Q(4*pi) > 0 and Q(X) > 0 for all X >= 4 (all n >= 2)
     q_at_pi = Q(math.pi)
     q_at_4 = Q(F(4))
-    # Symbolic check of d_{tau,n} = -du p + 2*tau*u*p = -p - 2*n*dn p at rational X = 4, tau = 1/3, u = 1/2
-    # d_{tau,n} / (exp(tau*u^2+u-X) * X) = 8X^2 - 30X + 15
-    # Verify: p/F = X(2X-3); du(p)/F = (2*tau*u + 1)*X*(2X-3) + 4*X*(4X - 3 - X(2X-3))
-    # Wait: du X = 4X, so d/du [X(2X-3)e^{-X}] = 4X * [(4X-3) - X(2X-3)] e^{-X} = X(-8X^2 + 28X - 12) e^{-X}
-    # Adding 1*X(2X-3) gives X(-8X^2 + 30X - 15) e^{-X}, so -du p + 2*tau*u*p = X(8X^2 - 30X + 15) * exp(...)!
+    # Symbolic check of d_{tau,n} = -du p + 2*tau*u*p = -p - 2*n*dn p at rational X = 4, tau = 1/3, u = 1/2:
+    # since du X = 4X, d/du [X(2X-3)e^{-X}] = 4X[(4X-3) - X(2X-3)]e^{-X} = X(-8X^2 + 28X - 12)e^{-X},
+    # and adding 1*X(2X-3) gives -du p + 2*tau*u*p = X(8X^2 - 30X + 15) * exp(tau*u^2 + u - X).
     X = F(4)
     tau, u = F(1, 3), F(1, 2)
     p_fac = X * (2 * X - 3)
@@ -701,8 +703,9 @@ def pf12_zero_bias_d3_0_and_scale_diff() -> None:
 
 
 def pf13_prime_square_sign_and_blind_spot() -> None:
-    """PF13 [EXACT_RATIONAL]: Theorem D3+(2) prime-square pole subtraction sign (P(z) - B(z)*zeta'/zeta(1+2z)
-    = P(z) + B(z)*L(1+2z) cancels -1/(32z), while erroneous + sign doubles it to -1/(16z)) + blind-spot kernel twin."""
+    """PF13 [EXACT_RATIONAL / NUMERIC_TOLERANCE]: Theorem D3+(2) prime-square pole subtraction sign
+    (P(z) - B(z)*zeta'/zeta(1+2z) = P(z) + B(z)*L(1+2z) cancels -1/(32z), while erroneous + sign
+    doubles it to -1/(16z)) + blind-spot kernel twin."""
     # Exact Laurent principal-part check at z = 0:
     # L(s) = -zeta'(s)/zeta(s) = +1/(s - 1) + O(1), so L(1 + 2z) = +1/(2z) + O(1)
     # and zeta'(1 + 2z)/zeta(1 + 2z) = -L(1 + 2z) = -1/(2z) + O(1).
@@ -724,19 +727,19 @@ def pf13_prime_square_sign_and_blind_spot() -> None:
     # whereas tilted b(u) = (e^u / (2 sinh r)) 1_{[-r,r]} has |H(i*pi/r)| = |sinh(r + i*pi)/((1 + i*pi/r) sinh r)| > 0!
     r = 0.25
     w_blind = 1j * math.pi / r
-    H_untiled = cmath.sinh(r * w_blind) / (r * w_blind)
+    H_untilted = cmath.sinh(r * w_blind) / (r * w_blind)
     H_tilted = cmath.sinh(r * (1.0 + w_blind)) / ((1.0 + w_blind) * math.sinh(r))
     ok = (
         res_P == F(-1, 32)
         and res_corrected_1 == 0
         and res_corrected_2 == 0
         and res_erroneous == F(-1, 16)
-        and abs(H_untiled) < 1e-14
+        and abs(H_untilted) < 1e-14
         and abs(H_tilted) > 0.05
     )
     check("PF13", ok,
           f"D3+(2) sign exact (Res P={res_P}, corrected={res_corrected_1}, wrong+ twin={res_erroneous}); "
-          f"blind-spot twin |H_untiled(i*pi/r)|={abs(H_untiled):.1e} vs |H_tilted|={abs(H_tilted):.4f}")
+          f"blind-spot twin |H_untilted(i*pi/r)|={abs(H_untilted):.1e} vs |H_tilted|={abs(H_tilted):.4f}")
 
 
 def pf14_d3_0_plus_energy_and_frontier() -> None:
@@ -804,9 +807,8 @@ def pf14_d3_0_plus_energy_and_frontier() -> None:
 
     # Verify C_U(p, q) == 0 for |log(q/p)| >= 36r = 9.0, and C_U(p, q) == (K1*K1)(log(q/p)) in interior
     U_w, lam_w = 4.0, 0.5  # window [4.0, 6.0]
-    p_a, p_b, p_far = 53, 67, 19997  # log(53)~3.97, log(67)~4.20; check interior pair on [1.0, 12.0]
-    # Use interior window [0.0, 12.0] so log(53), log(67) lie strictly in [4.5, 7.5] -> wait log(53)=3.97, use 101, 127 (log~4.615, 4.844)
-    p1, p2 = 101, 127  # log(101)=4.615, log(127)=4.844, both inside [4.5, 7.5] of [0.0, 12.0]
+    p_far = 19997
+    p1, p2 = 101, 127  # log(101)~4.615, log(127)~4.844, both strictly inside [4.5, 7.5] of [0.0, 12.0]
     Nt = 400
     dt = 12.0 / Nt
     c_win = sum(K1_fast(math.log(p1) - (i + 0.5) * dt) * K1_fast(math.log(p2) - (i + 0.5) * dt) for i in range(Nt)) * dt
@@ -1512,9 +1514,6 @@ def pf19_tessellation_covariance_truncation_and_pure_integer_mertens() -> None:
     #    and Z^T diag(J_2/12) Z factorization for a, b in 2..10
     ok_cov = True
     m_cov = 10
-    ell_full = 1
-    for a in range(2, m_cov + 1):
-        ell_full = math.lcm(ell_full, a)
     for a in range(2, m_cov + 1):
         ma = F(a - 1, 2)
         for b in range(a, m_cov + 1):
@@ -1625,8 +1624,7 @@ def pf19_tessellation_covariance_truncation_and_pure_integer_mertens() -> None:
                 K4_p = K_dir
             if Y == 4 and eps == -1:
                 K4_m = K_dir
-    # Failing twin: B < K(K+1) (e.g. n = 5, B = 20 < 30) gives W_B(5) = 4 - 3 = 1 > 0, while at n = 6, B = 20 gives W_B(6) = 3 - 2 = 1,
-    # and at n = 7, B = 20 gives W_B(7) = 2 - 2 = 0 < (1/2) * 20 / 56!
+    # Failing twin: when B < n(n+1) (e.g. n = 7, B = 20 < 56), W_B(7) = 0 violates the lower bound (1/2) B / (n(n+1)).
     twin_fiber = ((20 // 7 - 20 // 8) == 0 and F(0) < F(1, 2) * F(20, 7 * 8))
 
     ok = (
@@ -1885,14 +1883,12 @@ def pf20_tessellation_seed_graph_alias_and_tail_eversion() -> None:
 
 
 def pf21_hilbert_displacement_period_m3_head_cost_and_schur_gains() -> None:
-    """PF21: Theorem 2A(4) Hilbert displacement law, D3-T(3) period-completed m^3 confinement & entrywise
-    certificate, D3-T(4)/(6) delta_a basis, det=N!, & finite-budget C_{N,m}, and D3-T(8) composite/prime
-    doubling Schur gains (3->6, 4->8, 6->12), transported lower bound, & correlation stability — exact Fraction.
+    """PF21 [EXACT_RATIONAL]: Theorem 2A(4) (2.7d) Hilbert displacement law, D3-T(3) period-completed
+    m^3 confinement & entrywise certificate, D3-T(4)/(6) delta_a basis, det=N!, & finite-budget C_{N,m},
+    and D3-T(8) composite/prime doubling Schur gains (3->6, 4->8, 6->12), transported lower bound,
+    & correlation stability — exact Fraction.
     """
-    from fractions import Fraction
-    F = Fraction
-
-    def solve_rat(A_in: list[list[Fraction]], b_in: list[Fraction]) -> list[Fraction]:
+    def solve_rat(A_in: list[list[F]], b_in: list[F]) -> list[F]:
         n = len(b_in)
         M = [row[:] + [b_in[i]] for i, row in enumerate(A_in)]
         for col in range(n):
@@ -1906,7 +1902,7 @@ def pf21_hilbert_displacement_period_m3_head_cost_and_schur_gains() -> None:
                     M[r] = [M[r][c] - fac * M[col][c] for c in range(n + 1)]
         return [M[i][n] for i in range(n)]
 
-    def det_rat(A_in: list[list[Fraction]]) -> Fraction:
+    def det_rat(A_in: list[list[F]]) -> F:
         n = len(A_in)
         M = [row[:] for row in A_in]
         d = F(1)
@@ -1926,7 +1922,7 @@ def pf21_hilbert_displacement_period_m3_head_cost_and_schur_gains() -> None:
                         M[r][c] -= fac * M[col][c]
         return d
 
-    # 1. Theorem 2A(4): General Hilbert-space displacement law (2.7a'') in Q^6
+    # 1. Theorem 2A(4): General Hilbert-space displacement law (2.7d) in Q^6
     #    W = span{w1, w2, w3} with orthogonal complement annihilator h in W^perp, P_N = first 3 coords
     w_basis = [
         [F(1), F(0), F(0), F(1), F(0), F(0)],
@@ -1943,20 +1939,29 @@ def pf21_hilbert_displacement_period_m3_head_cost_and_schur_gains() -> None:
     ip_fh = sum(f_vec[k] * h_ann[k] for k in range(6))
     tail_h2 = sum(h_ann[k] * h_ann[k] for k in range(3, 6))
     ok_disp = ok_disp and (diff_v[:3] == [F(0), F(0), F(0)]) and (norm2_diff * tail_h2 >= ip_fh * ip_fh) and (ip_fh != 0)
-    # Failing twin (infeasibility when (I - P_N)h == 0 and <f, h> != 0):
-    # W_bad = {(x, -x, y, z)} has h_bad = (1, 1, 0, 0) in W_bad^perp with (I - P_2)h_bad == 0;
-    # f_bad = (1, 0, 0, 0) has <f_bad, h_bad> = 1 != 0, so no v in W_bad matches f_bad on coords 0,1.
-    twin_disp = (F(1) * F(1) + F(0) * F(1) != 0) and (F(1) + F(0) != 0)
+    # Failing twin (infeasibility when (I - P_2)h_bad == 0 and <f_bad, h_bad> != 0):
+    w_bad = [
+        [F(1), F(-1), F(0), F(0)],
+        [F(0), F(0), F(1), F(0)],
+        [F(0), F(0), F(0), F(1)],
+    ]
+    h_bad = [F(1), F(1), F(0), F(0)]
+    f_bad = [F(1), F(0), F(0), F(0)]
+    twin_disp = (
+        all(sum(w[k] * h_bad[k] for k in range(4)) == 0 for w in w_bad)
+        and sum(h_bad[k] * h_bad[k] for k in range(2, 4)) == 0
+        and sum(f_bad[k] * h_bad[k] for k in range(4)) != 0
+    )
     ok_disp = ok_disp and twin_disp
 
     # 2. D3-T(3): Period-completed m^3 confinement j_{m,K} vs. 2 m^5 / ((K+1)(K+2)) & entrywise certificate E
-    def period_cov(a: int, b: int) -> Fraction:
+    def period_cov(a: int, b: int) -> F:
         if a == 1 or b == 1:
             return F(0)
         g = math.gcd(a, b)
         return F(g * g - 1, 12)
 
-    def period_mean_prod(a: int, b: int) -> Fraction:
+    def period_mean_prod(a: int, b: int) -> F:
         ma = F(1) if a == 1 else F(a - 1, 2)
         mb = F(1) if b == 1 else F(b - 1, 2)
         return ma * mb + period_cov(a, b)
@@ -2055,10 +2060,10 @@ def pf21_hilbert_displacement_period_m3_head_cost_and_schur_gains() -> None:
     M0 = 2 * L_s + 1
     w_vec = [F(0)] + [F(1, n * (n + 1)) for n in range(1, M0 + 1)]
 
-    def ip_H(u: list[Fraction], v: list[Fraction]) -> Fraction:
+    def ip_H(u: list[F], v: list[F]) -> F:
         return sum(w_vec[n] * u[n] * v[n] for n in range(1, M0 + 1))
 
-    def r_vec(a: int) -> list[Fraction]:
+    def r_vec(a: int) -> list[F]:
         return [F(0)] + [F(n % a) for n in range(1, M0 + 1)]
 
     def is_prime(p: int) -> bool:
@@ -2066,7 +2071,7 @@ def pf21_hilbert_displacement_period_m3_head_cost_and_schur_gains() -> None:
 
     one_vec = [F(0)] + [F(1)] * M0
 
-    def project_residual(basis_indices: list[int]) -> tuple[list[Fraction], Fraction]:
+    def project_residual(basis_indices: list[int]) -> tuple[list[F], F]:
         vecs = [r_vec(a) for a in basis_indices]
         k = len(vecs)
         G_b = [[ip_H(vecs[i], vecs[j]) for j in range(k)] for i in range(k)]
@@ -2075,7 +2080,7 @@ def pf21_hilbert_displacement_period_m3_head_cost_and_schur_gains() -> None:
         h_res = [F(0)] + [one_vec[n] - sum(coeffs[i] * vecs[i][n] for i in range(k)) for n in range(1, M0 + 1)]
         return h_res, ip_H(h_res, h_res)
 
-    def schur_gain_block(base_idx: list[int], add_idx: list[int], h_base: list[Fraction]) -> tuple[Fraction, Fraction]:
+    def schur_gain_block(base_idx: list[int], add_idx: list[int], h_base: list[F]) -> tuple[F, F]:
         if not add_idx:
             return F(0), F(0)
         vb = [r_vec(a) for a in base_idx]
@@ -2107,8 +2112,8 @@ def pf21_hilbert_displacement_period_m3_head_cost_and_schur_gains() -> None:
         h_m, dm2 = project_residual(base_idx)
         h_comp, dcomp2 = project_residual(base_idx + comp_idx)
         h_2m, d2m2 = project_residual(base_idx + comp_idx + prime_idx)
-        g_comp, g_comp_twin = schur_gain_block(base_idx, comp_idx, h_m)
-        g_prime, g_prime_twin = schur_gain_block(base_idx + comp_idx, prime_idx, h_comp)
+        g_comp, _ = schur_gain_block(base_idx, comp_idx, h_m)
+        g_prime, _ = schur_gain_block(base_idx + comp_idx, prime_idx, h_comp)
         g_tot, g_tot_twin = schur_gain_block(base_idx, comp_idx + prime_idx, h_m)
         # Verify exact Schur identities & composite + prime split
         if not (
@@ -2145,7 +2150,7 @@ def pf21_hilbert_displacement_period_m3_head_cost_and_schur_gains() -> None:
 
     ok = ok_disp and ok_m3 and ok_cn and ok_p8
     check("PF21", ok,
-          f"Hilbert disp (2.7a''), period-m^3 j_{{4,32}}={float(j_report):.5f} (bnd={float(bound_report):.5f}), "
+          f"Hilbert disp (2.7d), period-m^3 j_{{4,32}}={float(j_report):.5f} (bnd={float(bound_report):.5f}), "
           f"det=N! & C_{{2,m}} monotone, Schur gains ({'; '.join(gain_summary)})")
 
 

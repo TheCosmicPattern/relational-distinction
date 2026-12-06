@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Section 5 flux law, items 7-9 and section 6A item 2: two weightings of one truncation, the first cell, the digits.
+"""Sections 5.4 and 6A: two weightings of one truncation, the first theta cell, and base-b lift defects.
 
 Same chain as prct_flux_sexton.py / prct_flux_whole.py (measure on +-x_j, x_j = 2 pi / gamma_j, weights x_j^2 / 2;
 t P_n = beta_(n+1) P_(n+1) + beta_n P_(n-1)), read from the 700-digit cache whole_chain_hp_1300_70.json.
@@ -10,7 +10,7 @@ M. Two readings of one truncation J_n:
    with D_n(T) = det(I - (T/2pi) J_n).  Total masses: sum 2 w_k = h_0 at every order, sum z_k^2 = sum_(k<n) beta_k^2,
    so  sum (2 w_k - z_k^2) = h_0 - sum_(k<n) beta_k^2, with h_0 = 4 pi^2 sum_j 1/gamma_j^2 = -2 pi^2 Xi''(0)/Xi(0).
    That difference is the unresolved tail sum_(k>=n) beta_k^2 plus the excess multiplicity sum_j (m_j - 1) x_j^2,
-   the second term zero exactly when every zero is simple (section 5 item 7; verify_multiplicity_seat_exact.py).
+   the second term zero exactly when every zero is simple (section 5.4; verify_multiplicity_seat_exact.py).
 N. Xi = A_1 + B_1, the first theta cell and the tail, in the notation of prct_flux_whole.py section I:
    the tail transform B_1(T) is positive at every T tested; hence A_1(gamma) < 0 at every ordinate tested, and
    sign Xi'(gamma) = - sign W_1(gamma),  W_1 = A_1 B_1' - A_1' B_1.
@@ -281,15 +281,15 @@ ok("O4", L419 % 209 == 0 and L419 in (209, 418), f"ord_419(10) = {L419}, a multi
 print("\nP. The chain's coefficients are the Stieltjes continued-fraction coefficients of Phi = F'/F, from the Taylor jet of Xi")
 mp.mp.dps = 80
 tay = mp.taylor(xi_of, mp.mpf(0), 8)                      # Xi(t) = sum tay[k] t^k near 0
-cF = [(-1) ** n * tay[2 * n] / tay[0] for n in range(5)]  # F(x) = sum c_n x^n with F(-t^2) = Xi(t)/Xi(0)   (PT1, PT7)
+cF = [(-1) ** n * tay[2 * n] / tay[0] for n in range(5)]  # F(x) = sum c_n x^n with F(-t^2) = Xi(t)/Xi(0)
 phi = []
-for n in range(4):                                        # F' = Phi F   (TMP4)
+for n in range(4):                                        # F' = Phi F
     phi.append((n + 1) * cF[n + 1] - mp.fsum(phi[k] * cF[n - k] for k in range(n)))
-mu = [(-1) ** n * phi[n] for n in range(4)]               # Phi = sum (-1)^n mu_n x^n   (PT1)
-q10, q11, q12 = mu[1] / mu[0], mu[2] / mu[1], mu[3] / mu[2]   # PT104
+mu = [(-1) ** n * phi[n] for n in range(4)]               # Phi = sum (-1)^n mu_n x^n
+q10, q11, q12 = mu[1] / mu[0], mu[2] / mu[1], mu[3] / mu[2]
 e10, e11 = q11 - q10, q12 - q11
 q20 = q11 * e11 / e10
-alpha = [None, q10, e10, q20]                             # PT107: alpha_1 = q_(1,0), alpha_2 = e_(1,0), alpha_3 = q_(2,0)
+alpha = [None, q10, e10, q20]                             # Stieltjes qd coefficients: alpha_1 = q_(1,0), alpha_2 = e_(1,0), alpha_3 = q_(2,0)
 mp.mp.dps = 60
 dev = max(abs(4 * mp.pi ** 2 * alpha[k] / bsq[k] - 1) for k in (1, 2, 3))
 ok("P1", dev < mp.mpf(10) ** (-20) and abs(4 * mp.pi ** 2 * mu[0] / h0 - 1) < mp.mpf(10) ** (-20),

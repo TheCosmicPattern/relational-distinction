@@ -32,7 +32,7 @@ EXACT_VERIFIERS = [
     ("scripts/verify_exclusions_and_cycles_exact.py", "Theorem 8 & Collatz cycle residue", "EXACT_RATIONAL"),
     ("scripts/verify_scene_relations_exact.py", "Section 6 scene law & 4-way R_4", "EXACT_RATIONAL"),
     ("scripts/verify_sharpenings_exact.py", "Leading digit, kappa, n-reader loop", "EXACT_RATIONAL"),
-    ("scripts/verify_continuity_laws.py", "Section 2 item 6 continuity laws", "EXACT_RATIONAL"),
+    ("scripts/verify_continuity_laws.py", "Section 2 continuity laws", "EXACT_RATIONAL"),
     ("scripts/multiway_closure.py", "Section 1 & 8.1 V_4 / multiway closure", "EXACT_RATIONAL"),
     ("scripts/verify_multiplicity_seat_exact.py", "Section 5 multiplicity seat & sum rule", "EXACT_RATIONAL"),
     ("scripts/verify_index_differentials_exact.py", "Section 6B three index differentials", "EXACT_RATIONAL"),
@@ -40,8 +40,8 @@ EXACT_VERIFIERS = [
     ("scripts/verify_obstruction_calculus_exact.py", "Theorems 2A, 8A, E & universal affine commutator", "EXACT_RATIONAL"),
     ("scripts/verify_sharp_displacement_exact.py", "Theorem 2A(4) (2.7d) & D3-T(6) sharp joint Hilbert displacement", "EXACT_RATIONAL"),
     ("scripts/verify_relational_arithmetic.py", "Theorem E(d) fused prime-side relational arithmetic", "LIVE_NUMERIC_DIRICHLET"),
-    ("scripts/verify_nonsymmetric_differential_exact.py", "Theorem D1 nonsymmetric 4-sample, 2-copy C_F^1 lift & 4+ fidelity", "MIXED_EXACT_NUMERIC"),
-    ("scripts/verify_prime_lattice_flux_exact.py", "Theorems P1, P2, P2+, D3+, D3-0 & Prop. D3.1", "MIXED_EXACT_NUMERIC"),
+    ("scripts/verify_nonsymmetric_differential_exact.py", "Proposition D1 nonsymmetric 4-sample, 2-copy C_F^1 lift & 4+ fidelity", "MIXED_EXACT_NUMERIC"),
+    ("scripts/verify_prime_lattice_flux_exact.py", "Theorems P1-P2+, D3-L, D3-0+, D3-M, D3-T & 2A(4)", "MIXED_EXACT_NUMERIC"),
 ]
 
 MINUS_O_GUARDS = (

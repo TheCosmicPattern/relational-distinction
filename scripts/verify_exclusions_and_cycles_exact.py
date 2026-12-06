@@ -6,6 +6,7 @@ Theorem 8: the two exclusions of a reading are independent.
   X2  incompatibility without indistinguishability   (K = diagonal of F2^2, two readers)
   X3  incompatibility invisible to every proper sub-family: K = {x in F2^n : sum x = 0},
       readers the n coordinates; every n-1 of them attain all of F2^(n-1), all n attain half
+  X3b base-b zero-sum hyperplane (b = 2..5, n = 3..4): every n-1 attain b^(n-1), all n attain 1/b of b^n
   X4  a reading is a bijection of K onto the product exactly when both exclusions are empty
 Section 6A, the arithmetic alignment field:
   C1  for a contracting word w (2^L > 3^k) with k >= 1 odd steps and odd q, a positive integer
