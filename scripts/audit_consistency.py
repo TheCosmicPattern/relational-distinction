@@ -52,10 +52,10 @@ Checks automatically:
       - Runs EVERY gate C10-C14 against a targeted synthetic corrupted twin and requires ALL FIVE
         detectors to fire non-vacuously on their corrupted twins.
 
-Always prints a [MANUAL READ REQUIRED] checklist reminding reviewers/authors of the eight manual
-inspections (boundaries, provenance, single-source inventory, visual PDF check, plus per-change
-contextual sign, base relativity, scene continuum, and terminology precision) that regex/automated
-checks cannot replace.
+Always prints a [MANUAL READ REQUIRED] checklist reminding reviewers/authors of the nine manual
+inspections (boundaries, provenance, single-source inventory, visual PDF check, per-change
+contextual sign, base relativity, scene continuum, terminology precision, and the plain-language
+Wiki return loop) that regex/automated checks cannot replace.
 
 Zero third-party dependencies. Refuses to run under python -O.
 """
@@ -122,6 +122,11 @@ def print_manual_read_checklist():
     print("       object/reading/trace/reconstruction/decoder; relation/distinction/correlation;")
     print("       modulus/modulo/mode/model/modular/module/moduli/modify/modal;")
     print("       scope/order/base/window; residual/remainder/obstruction/defect; time/timing/phase/angle).")
+    print("  9. Plain-Language Gut-Check (Wiki return loop):")
+    print("     - Try stating each new theorem, bridge, or invariant in everyday real-world words")
+    print("       for the companion Wiki (keeping canonical proofs and standing in main). Treat any")
+    print("       resistance to simple explanation as a structural lead — a missing bridge, hidden")
+    print("       carrier bias, or unstated connection — and feed what surfaces back into both.")
     print("=" * 78)
 
 
