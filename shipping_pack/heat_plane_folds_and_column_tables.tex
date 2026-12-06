@@ -1,0 +1,106 @@
+\documentclass[11pt]{amsart}
+\usepackage{amssymb,amsthm,mathtools,xurl}
+\usepackage[margin=1.15in]{geometry}
+\emergencystretch=2.5em
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Z}{\mathbb Z}\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}
+\DeclareMathOperator{\re}{Re}\DeclareMathOperator{\im}{Im}
+\title[Heat-plane differential laws, fold enclosures, and column tables]{Heat-plane differential laws, error-propagation enclosures,\\ collective Hermite unfolding, and certified fold tables}
+\begin{document}
+\begin{abstract}
+We collect the self-contained dynamical differential laws, exact error-propagation enclosures, stationary row continuation, epimorphic lap ledger, collective moment closure, Hermite unfolding, and Arb/Krawczyk-certified fold and heat-tower column tables for the de~Bruijn--Newman heat flow $\partial_\tau F=-\partial_{xx}F$ of the completed Riemann $\Xi$-function ($F(x,\tau)=\int\Phi(u)e^{\tau u^2+ixu}\,du$, $x_j=2\gamma_j$). Under this $1$-parameter homotopy on $\tau\in[0,\tau_0]$, isolated double collisions obey the one-way seam $dg/d\tau=2-4gR=2(1-e)$ ($dg/d\tau|_{g=0}=2>0$), while $m$-fold collisions unfold via $c\,h^{m/2}H_m(y/2)$ raising the Sylvester negative index by $\lfloor m/2\rfloor$. Comparing true and model rests yields an exact error-propagation inequality certifying the sign of $g_1(\tau)$ from heat-time-$0$ data. All ten primary folds below $\gamma=101$ are Krawczyk-certified strictly at $\tau_*<0$ (contraction $\le 1.24\times 10^{-15}$), and at $\tau=0$ through $-0.375$ no Hankel column fails through order $105$.
+\end{abstract}
+\maketitle
+
+\section{Pairwise gap ODE, one-way seam, and error-propagation enclosures}
+
+For two neighbouring zeros $a,b$ of $F_\tau$ evolving under $\dot x_j=2\sum_{k\ne j}(x_j-x_k)^{-1}$, put $g:=((x_b-x_a)/2)^2$ on the real axis continuing analytically as $g=-(\im x)^2$ off axis, and set the external rest $R:=\sum_{k\ne a,b}\frac{1}{(x_a-x_k)(x_b-x_k)}$.
+
+\begin{theorem}[Pairwise gap ODE, evolving-rest solution, and error propagation; unconditional]\label{thm:gap}\mbox{}
+\begin{enumerate}
+\item[(1)] \emph{One-way seam.} Along the flow,
+\[\begin{aligned}
+\frac{dg}{d\tau}\;&=\;2-4gR\;=\;2(1-e),\\
+e\;&:=\;2gR\;=\;1-\frac{x_b-x_a}{4}(v_b-v_a),\qquad v_j\;:=\;\frac{F_\tau''(x_j)}{F_\tau'(x_j)}.
+\end{aligned}\]
+At an isolated double collision ($m=2$) where all other zeros stay bounded away from the meeting point, $R$ stays regular as $g\to 0$, so $e\to 0$ and $dg/d\tau|_{g=0}=2>0$ unconditionally, forcing every isolated fold to open toward larger $\tau$. At higher-order $m$-fold collisions ($m\ge 3$), colliding neighbours enter $R$ and the local motion unfolds via the Hermite profile $c\,h^{m/2}H_m(y/2)$ of Theorem~\ref{thm:coll}.
+\item[(2)] \emph{Exact evolving-rest solution and backward-time bracket.} With integrating factor $A(\tau):=4\int_0^\tau R(\sigma)\,d\sigma$,
+\[ g(\tau)\;=\;e^{-A(\tau)}\Bigl[g(0)+2\!\int_0^\tau e^{A(\sigma)}\,d\sigma\Bigr], \]
+specializing at constant $R\equiv R_0$ to $g(\tau)=\frac{1}{2R_0}\bigl(1-(1-e)e^{-4R_0\tau}\bigr)$ and fold time $\tau_*=\frac{\ln(1-e)}{4R_0}=\frac{g}{2e}\ln(1-e)$ ($e<1$). In inverted time $s=-\tau>0$, any bracket $R_-\le R(s)\le R_+$ with $2R_+g_0<1$ encloses the exact fold time $s_*(R_-)\le s_*\le s_*(R_+)$ where $s_*(R)=-\log(1-2Rg_0)/(4R)$.
+\item[(3)] \emph{Error-propagation law and composition zipper.} Comparing true rest $R_1$ against model $R_2$ ($|R_1-R_2|\le\delta$, $\Delta g:=g_1-g_2$) obeys $\Delta g'+4R_1\Delta g=-4(R_1-R_2)g_2$, yielding
+\[ |\Delta g(\tau)|\;\le\;e^{-\re A_1(\tau)}\Bigl(|\Delta g(0)|+4\delta\Bigl|\int_0^\tau e^{\re A_1(\sigma)}|g_2(\sigma)|\,d\sigma\Bigr|\Bigr), \]
+which for real constant $R_1\equiv R_0>0$, $\Delta g(0)=0$, and $|g_2|\le g_0$ specializes to $|g_1(\tau)-g_2(\tau)|\le \delta g_0\frac{|e^{-4R_0\tau}-1|}{R_0}$ (certifying the true sign of $g_1(\tau)$ whenever strictly less than $|g_2(\tau)|$). Splitting dynamic minus static stage $R=D-S$ obeys the composition zipper $R_{u\gg v}=R_v D_u+S_v R_u$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Differentiating $g=(x_b-x_a)^2/4$ via $\dot x_b-\dot x_a=\frac{4}{x_b-x_a}+2\sum_{k\ne a,b}(\frac{1}{x_b-x_k}-\frac{1}{x_a-x_k})=\frac{4}{x_b-x_a}-2(x_b-x_a)R$ gives $dg/d\tau=2-4gR$. Evaluating $v_j=F_\tau''(x_j)/F_\tau'(x_j)=2\sum_{k\ne j}(x_j-x_k)^{-1}$ yields $e=2gR=1-\frac{x_b-x_a}{4}(v_b-v_a)$.
+(2)--(3) Integrating factors $e^{A(\tau)}$ and $e^{A_1(\tau)}$ integrate $g'+4Rg=2$ and $\Delta g'+4R_1\Delta g=-4(R_1-R_2)g_2$ directly; taking moduli gives the error-propagation bound. Expanding $D_v D_u - S_v S_u=(D_v-S_v)D_u+S_v(D_u-S_u)$ gives the composition zipper.
+\end{proof}
+
+\section{Stationary row law, lap ledger, and collective Hermite unfolding}
+
+\begin{theorem}[Stationary row law, collective closure, and Hermite unfolding; unconditional]\label{thm:coll}\mbox{}
+\begin{enumerate}
+\item[(1)] \emph{Stationary row law and mirror involution.} For a periodic row of pairs $kD\pm s$ ($\rho=2/D$, $\kappa=(\pi\rho)^2$), $F(x,\tau)=e^{\kappa\tau}\cos(\pi\rho x)-c$ linearizes to $du/d\tau=-\kappa u$ ($u=ce^{-\kappa\tau}$) with exact continuation across $\tau_*$:
+\[\begin{aligned}
+\cos(\pi\rho s) &= e^{-\kappa(\tau-\tau_*)}\quad (\tau\ge\tau_*),\qquad \cosh(\pi\rho\varepsilon)=e^{\kappa(\tau_*-\tau)}\quad (\tau\le\tau_*),\\
+\cos(\pi\rho s)&\cosh(\pi\rho\varepsilon) = 1 \iff \pi\rho s=\arctan\sinh(\pi\rho\varepsilon).
+\end{aligned}\]
+In rescaled coordinates $(\theta=\vartheta/\pi,\ \sigma=\tau(\pi\rho)^2)$, every fold sits on $\sigma_*=\ln\cos(\pi\delta/2)$; on the maximal-imaginary-height branch $y_{\max}(\tau)$, an off-axis pair above height $\gamma_0$ folds no later than $E(\gamma_0)=\ln\cosh(\pi\rho)/(\pi\rho)^2\sim 4/\ln(\gamma_0/2\pi)$ ($0.133$ at $\gamma_0=3\cdot 10^{12}$).
+\item[(2)] \emph{Epimorphic lap ledger and one-point jet.} Writing $\vartheta(\gamma_j)/\pi=(j-1)+r_j$ turns normalized gaps into the section-invariant coboundary $\delta_j=1+(r_{j+1}-r_j)$ with telescoping tally $\sum(\delta_j-1)=r_{\text{last}}-r_{\text{first}}$ ($-0.347955$ across the $79$ zeros below $200$; all $79$ residuals lie in a band of width $0.954<1$ lap). At an extremum $F_x=0$, $G:=-2F/F_{xx}$ obeys $dG/d\tau=2+GQ$ ($Q=(\log|F_{xx}|)_{xx}$), and $\psi=\arg(F+iF_x)$ has $d\psi/dx=-(F_x^2-FF_{xx})/(F^2+F_x^2)$.
+\item[(3)] \emph{Collective closure, power-sum ODE, Hermite unfolding, and Cauchy--Binet.} On any monic degree-$n$ polynomial under $\partial_\tau F=-\partial_{xx}F$, each triple $a<b<c$ contributes identically $-\tfrac34$ to $\sum_{i<j}g_{ij}R_{ij}=-\tfrac34\binom n3$, giving $\frac{d}{d\tau}\sum_{i<j}g_{ij}=\frac{n^2(n-1)}{2}$. Power sums obey the collision-regular ODE $p_k'=k\bigl[\sum_{\ell=0}^{k-2}p_\ell p_{k-2-\ell}-(k-1)p_{k-2}\bigr]$, and an $m$-fold meeting at $(x_*,\tau_*)$ unfolds via $x-x_*=\sqrt h\,y$, $\tau-\tau_*=h$ as $c\,h^{m/2}H_m(y/2)$ ($m=2$ gives $y^2-2$; crossing backward raises Sylvester $n_-$ by $\lfloor m/2\rfloor$). By Cauchy--Binet, $\det H_n^{(s)}=\sum_{|S|=n}\prod_{j\in S}t_j^{s+1}\prod_{i<j}(t_i-t_j)^2$, giving $\det H_n^{\text{with pair}}/\det H_n=|1+w_c B_n|^2-|w_c|^2A_n^2$ for a single conjugate pair $c,\bar c$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Direct verification of $\partial_\tau F=-\partial_{xx}F$ on $e^{\kappa\tau}\cos(\pi\rho x)-c$ and setting $x=s$ ($\tau\ge\tau_*$) vs.\ $x=i\varepsilon$ ($\tau\le\tau_*$).
+(2) Immediate from $\delta_j=1+r_{j+1}-r_j$ and differentiating $G=-2F/F_{xx}$ along $F_\tau=-F_{xx}$ at $F_x=0$.
+(3) For any triple $a<b<c$, $\frac{(b-a)^2}{(a-c)(b-c)}+\frac{(c-b)^2}{(b-a)(c-a)}+\frac{(c-a)^2}{(a-b)(c-b)}=-3$, so dividing by $4$ gives $-\tfrac34\binom n3$ and $\frac{d}{d\tau}\sum_{i<j}g_{ij}=2\binom n2+3\binom n3=\frac{n^2(n-1)}{2}$. Expanding $F(x_*+\sqrt h\,y,\tau_*+h)$ in Taylor series of $\partial_\tau=-\partial_{xx}$ gives the Hermite polynomial $c\,h^{m/2}H_m(y/2)$ with $m$ real roots for $h>0$ and $m\bmod 2$ real roots plus $\lfloor m/2\rfloor$ conjugate pairs for $h<0$.
+\end{proof}
+
+\section{Certified fold ledger and heat-tower columns}
+
+All ten primary folds below $\gamma=101$ are Krawczyk-certified in Arb strictly at $\tau_*<0$ (contraction $\le 1.24\times 10^{-15}$), matching both frozen-rest $\tau_*=\frac{g}{2e}\ln(1-e)$ (within $1.2\%$, $4.4\%$ for $2,3$) and $\ln\cos(\pi\delta/2)$ (within $4.8\%$); second-generation $17,18$ folds at $\tau_*=-7.3140$ after $15,16$ and $19,20$ leave:
+
+\begin{center}
+\small
+\begin{tabular}{lrrrrrr}
+\hline
+Zeros & Height $\gamma_*$ & $\delta$ & Pred.\ $\tau_*$ ($R_0$) & Arb $\tau_*$ & $\sigma_*=\tau_*(\pi\rho)^2$ & $\ln\cos(\pi\delta/2)$ \\
+\hline
+27, 28 & 95.540 & 0.528 & $-0.8798$ & $-0.8811$ & $-0.407$ & $-0.392$ \\
+24, 25 & 88.466 & 0.582 & $-1.1465$ & $-1.1439$ & $-0.499$ & $-0.493$ \\
+19, 20 & 77.027 & 0.573 & $-1.2706$ & $-1.2755$ & $-0.498$ & $-0.475$ \\
+13, 14 & 60.491 & 0.534 & $-1.2860$ & $-1.2853$ & $-0.410$ & $-0.402$ \\
+9, 10 & 49.664 & 0.578 & $-1.8802$ & $-1.8779$ & $-0.494$ & $-0.485$ \\
+22, 23 & 84.875 & 0.753 & $-2.3516$ & $-2.3241$ & $-0.975$ & $-0.970$ \\
+15, 16 & 67.406 & 0.737 & $-2.7532$ & $-2.7590$ & $-0.955$ & $-0.912$ \\
+4, 5 & 33.099 & 0.646 & $-3.9782$ & $-3.9548$ & $-0.647$ & $-0.639$ \\
+7, 8 & 43.403 & 0.729 & $-4.0512$ & $-4.0338$ & $-0.913$ & $-0.885$ \\
+2, 3 & 27.321 & 0.823 & $-13.04$ & $-12.4945$ & $-1.316$ & $-1.295$ \\
+\hline
+\end{tabular}
+\end{center}
+
+First failing Hankel order by column (800/1600/2600 digits from the theta jet, zero zeros used):
+\begin{center}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrrrrrrrrr}
+\hline
+$\tau$ & $0$ & $-0.375$ & $-0.5$ & $-1$ & $-1.25$ & $-1.5$ & $-2$ & $-3$ & $-4$ & $-6$ & $-8$ & $-12$ \\
+\hline
+First failing $n$ ($s=0$) & $>105$ & $>105$ & 63 & 51 & 45 & 25 & 19 & 18 & 11 & 9 & 8 & 8 \\
+Range $s=0\dots 6$ (or $20$) & $>105$ & $>105$ & 63..60 & 51..48 & 45..42 & 25..18 & 19..13 & 18..12 & 11..6 & 9..5 & 8..5 & 8..4 \\
+\hline
+\end{tabular}
+\end{center}
+
+\section*{Verification}
+Verified by \path{scripts/verify_heat_propagation.py} (4/4), \path{scripts/heat_plane_generate.py} (15/15), \path{scripts/heat_tower_columns.py} (8/8), \path{scripts/verify_index_differentials_exact.py} (8/8 Hermite $\lfloor m/2\rfloor$ inertia), and Arb Krawczyk enclosures in \path{scripts/verify_arb_certified.py} (\texttt{A13}, \texttt{A13\_twin}).
+\end{document}

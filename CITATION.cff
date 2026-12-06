@@ -1,0 +1,71 @@
+cff-version: 1.2.0
+message: "If you use this manuscript or its verifiers, cite using the metadata below."
+type: software
+title: "Residual Continuation, Residual Homotopy, and Constructive Obstruction: A Unified Calculus of Arithmetic Compatibility, Spectral Positivity, and Global Closure"
+authors:
+  - name: "TheCosmicPattern"
+abstract: >-
+  Reading an object through a quotient exposes some distinctions and drops
+  others; the dropped part is a residual carried by the object's own fibers and
+  continuations, and under enough refined readings it becomes measurable. This
+  manuscript develops that framework and draws from it constructive
+  consequences: explicit finite-order obstructions to spectral positivity, exact
+  continuation laws for arithmetic words, and collective balance identities for
+  zero-motion dynamics. Every result carries its footing in its statement line.
+  Proved unconditionally: a balanced-window criterion giving a zero-free
+  half-plane; a constructive Chebyshev cavitation bound at an explicit finite
+  order (from the native positive carrier, which section 8.1 closes, with an adaptive finite certificate needing neither hypothesis); the unconditional exclusion of every fixed Euler, square-free or mixed
+  tile, with no input beyond classical textbook facts (its progression step is the limit of the mean of zeta along a vertical
+  arithmetic progression, Lemma A.0), with a general positive-congruence transfer theorem that carries an
+  obstruction order for order with a bounded magnitude and a witness found by a
+  halting search; the recognition of complex atoms of a positive moment tower,
+  Theorems T, R, C, and N; exact height-h Honda valuation; Theorem F;
+  Collatz continuation at every scope along repeated words, involution duality,
+  universal square settling, elementary B=1 anchor descent, and downward
+  inversion uniqueness (Theorem 5, Proposition 5A); persistence trichotomy and
+  Gram-phase threshold r <= 1/2; independence of indistinguishability and
+  incompatibility (Theorem 8); index differentials across fold, puncture, and
+  split norm; heat error-propagation law; and Stieltjes-Jacobi chain identities.
+  For the Riemann Hypothesis, the manuscript organizes its architecture around
+  five stages (Compatibility, Detection, Transfer, Closure, Reconstruction) and
+  an open-arity Global Compatibility Potential on an ambient class of completed
+  Dirichlet-spectral pairs whose four-predicate realization (F1)-(F4)
+  simultaneously excludes all four named rival classes; establishes the
+  unconditional 7-way equivalence, quantitative reflection-defect bound
+  (Corollary 8A.1), and finite-witness closure; proves Theorems 2A(1)-(4)
+  (including set/relational fiber-pair packing and unsigned omitted-target
+  composition, rectangular-square transport, graded cochain Leibniz, G-averaged
+  inner-product orthogonality and multiplicative character convolution for
+  dynamic-base splitting, Level-3 quantitative obstruction transport, and
+  compositional Schur elimination), Lemma D0, Prop. D1, and Theorems A+, E,
+  D3-L, D3-0+, D3-M, D3-T, P1, P2, P2+, and N+; and organizes prime/Mobius analytic
+  closure into a scale-native confinement ladder from the width-free prime
+  primitive L(t), Prime-Mobius differential bridge, and one-sided pure-rational
+  Mertens energy A_eps(Y) / pure-integer K_eps(Y), S_eps(m,k) (Rung 0) and minimal two-interval tent D_r / one-cell
+  A_{1,eps}(Y) (Rung 1, Theorem D3-L), through the reference-free polynomial-
+  scale sign-free channel conservation E(U) + O_out(U) = D(U) + O_in(U)
+  (RH iff O_in(U) <= O_out(U), Theorem D3-0+), log/exp/sqrt/sign-free smooth
+  seked iterated-difference Mobius conservation E_mu(Y) + C_cross(Y) = D_mu(Y)
+  + C_same(Y) for all m >= 2 (RH iff E_mu(Y)^k <= Y for all k >= 3; C_same <=
+  C_cross sufficient, Theorem D3-M, Rung 2), and tessellating floor-difference
+  cocycle zeta(s+1)/zeta(s), J_2 period covariance, and finite-table rational
+  Baez-Duarte RH (period-completed j_{m,m^3} -> 0, 0-vs-infinity head-cost
+  dichotomy C_N, and cumulative Schur gains sum theta_j = infinity,
+  Theorem D3-T), alongside their equivalent global coupling targets, unified under
+  four-law Residual Homotopy and sign-free continuum comparisons.
+license: "Apache-2.0"
+version: "7.3.74"
+date-released: "2026-12-06"
+repository-code: "https://github.com/TheCosmicPattern/relational-distinction"
+url: "https://github.com/TheCosmicPattern"
+keywords:
+  - "Riemann zeta function"
+  - "orthogonal polynomials"
+  - "Hankel matrices"
+  - "Christoffel function"
+  - "Sylvester inertia"
+  - "group cohomology"
+  - "Honda formal groups"
+  - "p-adic valuation"
+  - "heat flow"
+  - "Collatz"

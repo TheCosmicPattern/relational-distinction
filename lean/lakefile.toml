@@ -1,0 +1,10 @@
+name = "residual_obstruction"
+version = "7.3.36"
+defaultTargets = ["ResidualObstruction", "check"]
+
+[[lean_lib]]
+name = "ResidualObstruction"
+
+[[lean_exe]]
+name = "check"
+root = "Main"

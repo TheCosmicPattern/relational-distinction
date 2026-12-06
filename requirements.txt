@@ -1,0 +1,10 @@
+# Python 3.9+ standard library suffices for all 19 exact-arithmetic verifiers,
+# `python3 scripts/run_exact_audit.py`, `python3 scripts/audit_consistency.py`,
+# and `python3 verify_all.py` (12/12 pure-Python checks).
+# Reference release environment uses `mpmath==1.3.0` (`mpmath>=1.3` supported) for
+# `python3 verify_all.py --strict` (15/15) and the high-precision interval/heat-plane scripts.
+# Optional independent verification toolchains (NOT required for core reproduction):
+#   - `python-flint>=0.6.0` (FLINT 3 + Arb): `scripts/verify_arb_certified.py`
+#   - `z3-solver`: `scripts/verify_z3_adversarial.py`
+#   - `leanprover/lean4:v4.36.0` (`lean/`), `gp` (PARI/GP 2.19+), and `tectonic`
+mpmath==1.3.0

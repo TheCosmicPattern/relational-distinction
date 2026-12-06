@@ -1,0 +1,161 @@
+name: Verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python-version: ["3.12", "3.13"]   # the scripts also run on 3.9 (tested locally); hosted runners no longer offer it everywhere
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      # Pure-Python unified entry-point smoke check
+      - name: Unified runner (verify.py)
+        run: python3 verify.py
+
+      # The pure-Python checks must pass with no third-party package present.
+      - name: Pure-Python checks (B1-B9, B13-B15)
+        run: python3 verify_all.py
+
+      - name: Install mpmath for the high-precision checks
+        run: python3 -m pip install "mpmath>=1.3"
+
+      # With mpmath available the same entry point adds B10-B12.
+      - name: High-precision checks (B10-B12) — a skipped suite is a failure here
+        run: python3 verify_all.py --strict
+
+      - name: The suite refuses to run with assertions disabled
+        run: |
+          if python3 -O verify.py; then echo "verify.py ran under -O"; exit 1; fi
+          if python3 -O verify_all.py; then echo "verify_all.py ran under -O"; exit 1; fi
+          if python3 -O scripts/honda_height_h_exact.py; then echo "honda script ran under -O"; exit 1; fi
+          if python3 -O scripts/verify_collatz_duality_and_order_exact.py; then echo "collatz duality script ran under -O"; exit 1; fi
+          if python3 -O scripts/verify_obstruction_calculus_exact.py; then echo "obstruction calculus script ran under -O"; exit 1; fi
+          if python3 -O scripts/verify_relational_arithmetic.py; then echo "relational arithmetic script ran under -O"; exit 1; fi
+          if python3 -O scripts/verify_nonsymmetric_differential_exact.py; then echo "nonsymmetric differential script ran under -O"; exit 1; fi
+          if python3 -O scripts/verify_prime_lattice_flux_exact.py; then echo "prime lattice flux script ran under -O"; exit 1; fi
+          if python3 -O scripts/audit_consistency.py; then echo "audit_consistency script ran under -O"; exit 1; fi
+
+      # Exact-arithmetic verifiers, each invoked on its own so a regression in any one
+      # fails CI (each exits nonzero on failure).
+      - name: Exact verifiers (standard library only)
+        run: |
+          python3 scripts/verify_matrix_inverse_continuation_exact.py
+          python3 scripts/honda_height_h_exact.py
+          python3 scripts/adversarial_regression.py
+          python3 scripts/verify_obstruction_transfer_exact.py
+          python3 scripts/verify_notes_exact.py
+          python3 scripts/verify_transfer_direction_exact.py
+          python3 scripts/verify_chain_identities_exact.py
+          python3 scripts/verify_exclusions_and_cycles_exact.py
+          python3 scripts/verify_scene_relations_exact.py
+          python3 scripts/verify_sharpenings_exact.py
+          python3 scripts/verify_continuity_laws.py
+          python3 scripts/multiway_closure.py
+          python3 scripts/verify_multiplicity_seat_exact.py
+          python3 scripts/verify_index_differentials_exact.py
+          python3 scripts/verify_collatz_duality_and_order_exact.py
+          python3 scripts/verify_obstruction_calculus_exact.py
+          python3 scripts/verify_relational_arithmetic.py
+          python3 scripts/verify_nonsymmetric_differential_exact.py
+          python3 scripts/verify_prime_lattice_flux_exact.py
+          python3 scripts/run_exact_audit.py
+
+      - name: Unified epimorphism instances (mpmath)
+        run: python3 scripts/verify_unified_epimorphism.py
+
+      - name: Heat error-propagation law; Theorem 4's sharpened degrees; the field form of the NOT (mpmath)
+        run: |
+          python3 scripts/verify_heat_propagation.py
+          python3 scripts/verify_theorem4_family.py --strict
+          python3 scripts/verify_theorem4_situational.py --strict
+          python3 scripts/verify_theorem4_joined.py --strict
+          python3 scripts/field_not_closure.py
+
+      # The manuscript's TeX is generated; nothing may be dropped in generation.
+      - name: Manuscript to TeX — counts of headings, equations, tables and rows match
+        run: python3 bin/build_tex.py && python3 bin/build_tex.py --check
+
+      - name: Programmatic consistency audit (version, counts, Lean zero-sorry, zero warnings)
+        run: python3 scripts/audit_consistency.py
+
+      # A runner must not report success when it ran nothing.
+      - name: Runner guard — an unknown review group is rejected
+        run: |
+          if python3 -B verify_review.py no_such_group; then
+            echo "verify_review.py accepted an unknown group"; exit 1
+          fi
+
+      - name: Report well-formed — all 15 checks present, zero skips
+        run: |
+          python3 - <<'PY'
+          import json
+          r = json.load(open("witnesses/verify_all_report.json"))
+          required = [
+              "B1_theorem1_constants", "B2_lemma2_exact_rationals", "B3_base_p_digit_carry",
+              "B4_worked_alpoge_table", "B5_finite_group_orbit_control", "B6_mu_max_and_2_3_fork",
+              "B7_dictionary_identity", "B8_disk_epimorphism_laws", "B9_collatz_scope2_theorem5",
+              "B13_nondual_odd_even_off_and_H_field", "B14_detection_scene_theorem6",
+              "B15_allscope_collatz_theorem5", "B10_B12_mpmath_320dps",
+          ]
+          missing = [k for k in required if k not in r]
+          assert not missing, f"missing or skipped checks (mpmath run must not be skipped): {missing}"
+          assert r["B14_detection_scene_theorem6"]["status"] == "PASS"
+          assert r["B15_allscope_collatz_theorem5"]["status"] == "PASS"
+          print("report well-formed: all 15 expected checks present and passing, zero skips")
+          PY
+
+  review:
+    # The review-level checks take minutes; run them on one target only.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 -m pip install "mpmath>=1.3"   # the only third-party package any script uses
+      - name: Review developments (mpmath)
+        run: |
+          python3 scripts/developments_second.py
+          python3 scripts/developments_third.py
+      - name: Lemma A.0 measured (the mean of zeta along a vertical progression)
+        run: python3 scripts/verify_progression_mean.py --strict
+      - name: Review checks (section 2 item 5, section 5 staircase and flux law, section 6A)
+        run: python3 -B verify_review.py
+
+  independent_toolchains:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Z3 SMT & python-flint (Arb)
+        run: python3 -m pip install z3-solver python-flint
+      - name: Z3 SMT adversarial referee (21/21)
+        run: python3 scripts/verify_z3_adversarial.py --strict
+      - name: Arb ball-arithmetic enclosures (21/21)
+        run: python3 scripts/verify_arb_certified.py --strict
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: lean
+          build: false
+      - name: Lean 4 formal kernel (72 headline theorems, zero sorry)
+        run: cd lean && lake build && lake exe check
