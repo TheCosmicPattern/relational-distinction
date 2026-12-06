@@ -1117,3 +1117,7 @@ A pre-publication audit: every tracked file read line by line and every script r
 - One theorem read in its morphs: the front matter, §5, §6B, §7 and §8 name which reading of the one statement each result is.
 - The open readings of §5 and §7 stated as one problem under the cleave-return law.
 - `OPEN_STATEMENTS.md`, `ERRATA.md` and `OUTSIDE_REPORTS.md` written from the manuscript.
+
+---
+
+*Draft working release · `v7.3.74` · Last updated: `2026-12-06` · Canonical repository: [`TheCosmicPattern/relational-distinction`](https://github.com/TheCosmicPattern/relational-distinction)*

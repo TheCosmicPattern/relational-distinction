@@ -73,3 +73,7 @@ Every term below carries one exact mathematical role (never used interchangeably
 
 ## Standing labels
 Every result carries its mathematical standing directly in its statement line: `unconditional` (or `unconditional, exact`), `conditional` (explicit hypothesis named in the statement), or `measured` (computed to stated precision, never used as proof). Retired claim tags from earlier revisions are archived in `PROVENANCE_AND_STANDING.md`; executable verifiers are indexed in `VERIFICATION_LEDGER.md`.
+
+---
+
+*Draft working release · `v7.3.74` · Last updated: `2026-12-06` · Canonical repository: [`TheCosmicPattern/relational-distinction`](https://github.com/TheCosmicPattern/relational-distinction)*

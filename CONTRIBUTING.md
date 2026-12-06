@@ -80,3 +80,7 @@ writes `witnesses/review_report.json`.
 By submitting a contribution you agree that it is licensed under the
 [Apache License, Version 2.0](LICENSE), including its Section 3 patent grant.
 The mathematics is published as public prior art; see [`NOTICE`](NOTICE).
+
+---
+
+*Draft working release · `v7.3.74` · Last updated: `2026-12-06` · Canonical repository: [`TheCosmicPattern/relational-distinction`](https://github.com/TheCosmicPattern/relational-distinction)*

@@ -2,6 +2,20 @@
 
 *What a measurement leaves out is not noise — it is a structured residual carried by the whole scene.*
 
+> **Draft Working Release (`v7.3.74`, `2026-12-06`) · Apache-2.0:** Active mathematical research repository. Every theorem carries its standing (`unconditional`, `conditional`, or `measured`) directly in its statement line. **Non-claim:** this repository does **not** claim a proof of the Riemann Hypothesis or the Collatz conjecture; it uses both — alongside six companion domains — as concrete working vignettes for one unconditional four-law calculus (**Theorem 2A**).
+
+## Draft Products Available for Whole Assessment
+
+Everything needed to assess, verify, or cite any part of this repository is available directly below:
+
+| Draft Product | Scope | Direct Access |
+|---|---|---|
+| **Unified Overview Manuscript** | 37-page complete overview (`§§1–8.1` + Appendix A + References) | [Compiled PDF (`v7.3.74`)](https://github.com/TheCosmicPattern/relational-distinction/releases/latest) · [`RH_UNIFIED_MANUSCRIPT.md`](RH_UNIFIED_MANUSCRIPT.md) |
+| **Seven Standalone LaTeX Papers** | Focused 5–10 page self-contained papers ready for `tectonic` | [`shipping_pack/`](shipping_pack/) (indexed by vignette right below) |
+| **Formal Lean 4 Kernel** | `72` zero-`sorry`, zero-Mathlib headline theorems (`v4.36.0`) | [`lean/Main.lean`](lean/Main.lean) · [`lean/ResidualObstruction/`](lean/ResidualObstruction/) |
+| **Five-Toolchain Verification** | `python3 verify.py` (`--full` adds Lean 4, Arb `21/21`, Z3 `21/21`, PARI/GP `8/8`) | [`verify.py`](verify.py) · [`VERIFICATION_LEDGER.md`](VERIFICATION_LEDGER.md) |
+| **Standing, Open Frontier, & Audit** | Proved vs. open register, dependency graph, reviewer map, errata, provenance | [`OPEN_STATEMENTS.md`](OPEN_STATEMENTS.md) · [`ORIGINAL_RESULTS.md`](ORIGINAL_RESULTS.md) · [`FOR_REVIEWERS.md`](FOR_REVIEWERS.md) · [`ERRATA.md`](ERRATA.md) · [`PROVENANCE_AND_STANDING.md`](PROVENANCE_AND_STANDING.md) |
+
 ---
 
 ## What This Is (in Plain English)
@@ -22,9 +36,24 @@ Throughout this repository, three plain words carry those exact meanings:
 - A **residual** is what that shadow drops (the hidden fiber or discrepancy carried along by the object).
 - A **scene** is the whole body together with all its shadows — the surrounding context in which any single reading lives.
 
-We keep these plain words because the exact same relationship shows up across every subject here — zeta zeros, Collatz trajectories, error-correcting codes, $p$-adic formal groups, orthogonal-polynomial chains, heat flow, and loop holonomy — even though each field gives it a different technical name. (Every plain word is mapped 1-to-1 to its standard mathematical notation in [`NOTATION.md`](NOTATION.md).)
+We keep these plain words because the exact same relationship recurs across every vignette below — even when each field gives it a different technical name (mapped 1-to-1 to standard mathematical notation in [`NOTATION.md`](NOTATION.md)).
 
-> **Scope & Standing:** This repository does **not** claim a proof of the Riemann Hypothesis or the Collatz conjecture. It uses both — alongside six companion domains — as concrete working vignettes for an unconditional calculus of readings, residuals, and scenes (`Theorem 2A`), paired with constructive finite-order obstruction detectors, equivalence circuits, and explicit scale-native reductions. Every unconditional theorem, equivalence, and open analytic target is kept strictly separated ([`OPEN_STATEMENTS.md`](OPEN_STATEMENTS.md), `§7`).
+---
+
+## Explore the Eight Working Vignettes
+
+Pick the vignette closest to your field — each pairs a self-contained paper or section with an exact, isolated verification command:
+
+| Vignette / Field | What You Can Pursue (Proved Unconditionally) | Standalone Paper & Direct Verification |
+|---|---|---|
+| **1. Residual Homotopy & Obstruction Calculus** *(Algebra, Topology, Formal Methods)* | Four-law calculus (`Theorem 2A`): set/relational fiber packing ($E_\Pi, O_\Pi$), rectangular-square Leibniz $\delta_{GF} = \delta_G F + G'\delta_F$, dynamic-base character convolution, Hilbert displacement law `(2.7d)`, $V_4$ syzygies (`Theorem 8A`), and quantitative defect bound (`Cor. 8A.1`). | [`obstruction_calculus_and_finite_witnesses.tex`](shipping_pack/obstruction_calculus_and_finite_witnesses.tex) · `§2, §8.1` · [`ObstructionCalculus.lean`](lean/ResidualObstruction/ObstructionCalculus.lean) · `scripts/verify_obstruction_calculus_exact.py` (`46/46`) |
+| **2. Riemann Zeta, Prime Tiles, & Báez-Duarte Confinement** *(Analytic Number Theory)* | Every fixed finite prime tile fails Hankel positivity at finite order (`Theorems 4, A, A+`, `Cor. A.3`, `92/91` Arb-enclosed); zero-`gcd` divisor-poset resolvent (`Theorem E`); scale-native prime-pair, pure-integer Mertens, smooth Möbius, and period-completed $m^3$ / $0$-vs.-$\infty$ head-cost Báez-Duarte equivalences (`Lemma D0`, `Theorems D3-L–D3-T`); open global coupling isolated cleanly in [`OPEN_STATEMENTS.md`](OPEN_STATEMENTS.md). | [`honda_valuation_and_fixed_tile_exclusion.tex`](shipping_pack/honda_valuation_and_fixed_tile_exclusion.tex) · `§§1, 3, 5.1–5.3` · [`EulerCocycle.lean`](lean/ResidualObstruction/EulerCocycle.lean) · `scripts/verify_prime_lattice_flux_exact.py` (`21/21`) · `scripts/verify_arb_certified.py` (`21/21`) |
+| **3. $p$-Adic Honda Formal Groups** *(Arithmetic Geometry)* | Exact $p$-adic valuation $v_p(c_{1+mq}) = m\frac{p^h - p}{p - 1}$ and exact leading digit $(-1)^{m(h+1)}$ at every height $h \ge 1$ (`Lemma 2`), explaining why $h = 1$ stalls and $h \ge 2$ unlocks inert gain. | [`honda_valuation_and_fixed_tile_exclusion.tex`](shipping_pack/honda_valuation_and_fixed_tile_exclusion.tex) · `§4` · `scripts/honda_height_h_exact.py` · `scripts/verify_pari_arithmetic.gp` (`8/8`) |
+| **4. Theta-Cell Flux & Radix Euler–Mellin** *(Special Functions & Modular Forms)* | Radix-cycle unitary-permutation recovery of Euler factors, $S_3$ Dedekind cubic splitting, all-$r$ theta-cell alternant with exact $\chi_3^2$ limit $Q_\infty(X) = e^{-\pi^2/(4X)}$, and proof that single-cell positivity holds for all $\tau \in \mathbb{R}$ (`Theorems P1, P2, P2+`, `Remark P2.1`). | [`theta_cell_flux_and_euler_mellin.tex`](shipping_pack/theta_cell_flux_and_euler_mellin.tex) · `§5.2B` · [`NonsymmetricPrimeFlux.lean`](lean/ResidualObstruction/NonsymmetricPrimeFlux.lean) · `scripts/verify_prime_lattice_flux_exact.py` |
+| **5. Stieltjes–Jacobi Chains & Spectral Detectors** *(Orthogonal Polynomials)* | Bond-flux identities, Sturm count, parity-tower step, site-cut self-energy, and constructive polynomial witnesses / negative-index saturation (`Theorems T, C, R, N, N+`). | [`stieltjes_jacobi_chain_identities.tex`](shipping_pack/stieltjes_jacobi_chain_identities.tex) · `§5.3–§5.4` · [`PositiveTransfer.lean`](lean/ResidualObstruction/PositiveTransfer.lean) · `scripts/verify_chain_identities_exact.py` · `scripts/verify_obstruction_transfer_exact.py` |
+| **6. Heat-Plane Zero Folds & Interval Enclosures** *(Complex Dynamics & Rigorous Numerics)* | Pairwise zero-collision ODE under backward heat flow, $m$-fold Hermite unfolding, error-propagation bounds, and Krawczyk interval-Newton existence & uniqueness boxes for all stored folds. | [`heat_plane_folds_and_column_tables.tex`](shipping_pack/heat_plane_folds_and_column_tables.tex) · `§5.5` · `scripts/verify_heat_propagation.py` · `scripts/verify_arb_certified.py` |
+| **7. Collatz Continuation & Mirror Duality** *(Discrete Dynamics)* | All-scope continuation along repeated words, strict scope-2 descent off cycles, generalized odd-$a$ mirror duality ($T_{a,q} + \overline{T}_{a,q}$ cancels parity iff $2q = a - 1$, homogeneous uniquely at $(3,1)$), downward inversion count, and one-residue-per-necklace cycle reduction (`Theorem 5`, `Prop. 5A`). Global termination remains open. | [`collatz_continuation_duality_and_order.tex`](shipping_pack/collatz_continuation_duality_and_order.tex) · `§6` · [`CollatzDuality.lean`](lean/ResidualObstruction/CollatzDuality.lean) · `scripts/verify_collatz_duality_and_order_exact.py` (`12/12`) · `scripts/verify_allscope_collatz.py` |
+| **8. $n$-Reader Loop Holonomy & Base-Free Packing** *(Operator Theory & Coding Theory)* | Sharp universal $n$-reader phase threshold $r \le \frac{1}{2}$, persistence trichotomy, independence of indistinguishability vs. incompatibility on $(\mathbb{Z}/b\mathbb{Z})^n$ (`Theorems 6–8`), and base-free offset-pinned syndromes $s_a - s_b = (b - a)p$ (`Prop. 6A.1`). | [`obstruction_persistence_and_gram_phase.tex`](shipping_pack/obstruction_persistence_and_gram_phase.tex) · `§6A–§6B` · `scripts/verify_exclusions_and_cycles_exact.py` (`9/9`) · `scripts/verify_detection_scene.py` |
 
 ---
 
@@ -72,7 +101,7 @@ Four two-line calculations show why the formal calculus (`Theorem 2A`) has the e
 
 ---
 
-## One Calculus (`Theorem 2A`), Eight Working Vignettes
+## The Four Laws (`Theorem 2A`) & Paired-Action Cancellation
 
 In `§2`, those four anchors are formalized as **Theorem 2A**:
 
@@ -86,8 +115,6 @@ In `§2`, those four anchors are formalized as **Theorem 2A**:
 - **Law 2 (Rectangular Comparison):** When you compare two pathways around a diagram, their mismatches compose by an exact product rule ($\delta_{GF} = \delta_G F + G'\delta_F$, with graded differential $\delta^2 = 0$), yielding section-change conjugation $\mathcal{T}'_f = U(h_Y)\mathcal{T}_f U(h_X)^{-1}$ and operator intertwiner bounds as one-line consequences.
 - **Law 3 (Dynamic-Base Splitting):** Commuting finite-order symmetries of any bases $\mathbf{d} = (d_1, \dots, d_k)$ split an object into mutually orthogonal channels under the averaged inner product, and multiplication convolves channels identically: $P_\eta(xy) = \sum_{\chi\psi=\eta} x_\chi y_\psi$.
 - **Law 4 (Eversion, Displacement, & Elimination):** Compositional Schur elimination $S_y(S_x(M)) = S_{x,y}(M)$, quantitative obstruction transport, and the **Hilbert displacement law** `(2.7d)` — showing that if a subspace cannot reach a target globally ($h \in W^\perp$, $\langle f, h\rangle \ne 0$), forcing it to match on a finite head $P_N$ drives the remaining tail error up by at least $\lvert\langle f, h\rangle\rvert / \lVert(I - P_N)h\rVert_{\mathcal{H}}$.
-
-The same pairing-and-cancellation mechanism recurs across all eight vignettes in this repository:
 
 | Vignette | Paired actions | What cancels identically | Surviving relational distinction |
 |---|---|---|---|
@@ -133,30 +160,6 @@ On that scene (`§§1, 3–5, 8.1`), the repository keeps three distinctions str
 
 ---
 
-## Where to Start Reading
-
-| If you are... | Start here |
-|---|---|
-| **New to the ideas** | This README, then [`OPEN_STATEMENTS.md`](OPEN_STATEMENTS.md) (one-page map of every proved piece and every open target) |
-| **Looking for the full overview** | Download the compiled 37-page [`RH_UNIFIED_MANUSCRIPT.pdf`](https://github.com/TheCosmicPattern/relational-distinction/releases/latest) from Releases, or read [`RH_UNIFIED_MANUSCRIPT.md`](RH_UNIFIED_MANUSCRIPT.md) (build locally: `python3 bin/build_tex.py && tectonic -o build build/RH_UNIFIED_MANUSCRIPT.tex`) |
-| **A specialist looking for one self-contained paper** | Pick a 5–10 page LaTeX paper from `shipping_pack/` below, with [`ORIGINAL_RESULTS.md`](ORIGINAL_RESULTS.md) and [`NOTATION.md`](NOTATION.md) |
-| **Reviewing or reproducing checks** | [`FOR_REVIEWERS.md`](FOR_REVIEWERS.md) and [`VERIFICATION_LEDGER.md`](VERIFICATION_LEDGER.md) (the exact command for every theorem, and what no script can check) |
-| **Checking provenance, citations, or errata** | [`PROVENANCE_AND_STANDING.md`](PROVENANCE_AND_STANDING.md), [`REFERENCES.md`](REFERENCES.md), [`ERRATA.md`](ERRATA.md), [`CHANGELOG.md`](CHANGELOG.md), [`AI_USE.md`](AI_USE.md), [`OUTSIDE_REPORTS.md`](OUTSIDE_REPORTS.md), [`CONTRIBUTING.md`](CONTRIBUTING.md) |
-
-### Seven Self-Contained LaTeX Companion Papers (`shipping_pack/`)
-
-| Topic | Standalone paper | Core results |
-|---|---|---|
-| **Residual homotopy & obstruction calculus** | [`obstruction_calculus_and_finite_witnesses.tex`](shipping_pack/obstruction_calculus_and_finite_witnesses.tex) | 4-law Theorem 2A, Theorem 8A, $V_4$ syzygies, five-stage obstruction architecture |
-| **Analytic number theory & $p$-adic formal groups** | [`honda_valuation_and_fixed_tile_exclusion.tex`](shipping_pack/honda_valuation_and_fixed_tile_exclusion.tex) | Height-$h$ Honda valuations (Lemma 2), CM arithmetic core, Theorems A, A+, T, R, C, N |
-| **Theta functions & Euler–Mellin transforms** | [`theta_cell_flux_and_euler_mellin.tex`](shipping_pack/theta_cell_flux_and_euler_mellin.tex) | Theorems P1, P2, P2+ & Remark P2.1: radix Euler–Mellin, $S_3$ Frobenius, all-$r$ $\chi_3^2$ theta-cell flux |
-| **Orthogonal polynomials & Jacobi chains** | [`stieltjes_jacobi_chain_identities.tex`](shipping_pack/stieltjes_jacobi_chain_identities.tex) | Bond-flux identities, Sturm count, parity-tower step, site-cut self-energy |
-| **Heat flow & certified interval enclosures** | [`heat_plane_folds_and_column_tables.tex`](shipping_pack/heat_plane_folds_and_column_tables.tex) | Heat-plane pairwise ODE, $m$-fold Hermite unfolding, error-propagation bounds, Arb tables |
-| **Operator theory & loop holonomy** | [`obstruction_persistence_and_gram_phase.tex`](shipping_pack/obstruction_persistence_and_gram_phase.tex) | Persistence trichotomy, $n$-reader Gram threshold $r \le \tfrac12$, Theorem 8 |
-| **Collatz dynamics & discrete duality** | [`collatz_continuation_duality_and_order.tex`](shipping_pack/collatz_continuation_duality_and_order.tex) | Theorem 5, Proposition 5A, scene law, affine exchange triangle, necklace cycle reduction |
-
----
-
 ## Independent Verification & Quick Start
 
 All pure-Python suites run with **zero third-party packages** on Python `3.9+` ([`requirements.txt`](requirements.txt) pins `mpmath==1.3.0` for high-precision checks). Every verifier exits nonzero on failure, pairs identities with failing twins (checks that must reject broken statements), and refuses to run under `python3 -O`.
@@ -184,4 +187,21 @@ python3 verify.py --full   # also runs Lean 4, Arb, Z3, and PARI/GP when install
 | `python3 scripts/audit_consistency.py` | consistency, three-boundary & provenance-sink gate, plus manual-read checklist |
 | `python3 -B verify_review.py` | extended high-precision review suite (`§2(3)`, `§5.4–§5.5` staircase and flux law, `§6A`; ~20 min) |
 
-Reports written to `witnesses/` are untracked; cached heat-plane and chain JSON files in `scripts/` are reproducible from scratch via `scripts/heat_plane_generate.py` and `scripts/chain_cache_generate.py`.
+Build the unified PDF locally via `python3 bin/build_tex.py && tectonic -o build build/RH_UNIFIED_MANUSCRIPT.tex`. Reports written to `witnesses/` are untracked; cached heat-plane and chain JSON files in `scripts/` are reproducible from scratch via `scripts/heat_plane_generate.py` and `scripts/chain_cache_generate.py`.
+
+---
+
+## Companion Registers & The `TheCosmicPattern` Ecosystem
+
+| If you are... | Start here |
+|---|---|
+| **Checking what is proved vs. open** | [`OPEN_STATEMENTS.md`](OPEN_STATEMENTS.md) & [`ORIGINAL_RESULTS.md`](ORIGINAL_RESULTS.md) |
+| **Reviewing proofs or running checks** | [`FOR_REVIEWERS.md`](FOR_REVIEWERS.md), [`VERIFICATION_LEDGER.md`](VERIFICATION_LEDGER.md), & [`NOTATION.md`](NOTATION.md) |
+| **Checking provenance, citations, or errata** | [`PROVENANCE_AND_STANDING.md`](PROVENANCE_AND_STANDING.md), [`REFERENCES.md`](REFERENCES.md), [`ERRATA.md`](ERRATA.md), [`CHANGELOG.md`](CHANGELOG.md), [`AI_USE.md`](AI_USE.md) |
+| **Reporting a defect or contributing** | [`OUTSIDE_REPORTS.md`](OUTSIDE_REPORTS.md) & [`CONTRIBUTING.md`](CONTRIBUTING.md) |
+
+**Part of [`TheCosmicPattern`](https://github.com/TheCosmicPattern):** this repository holds the formal proofs, seven standalone papers, and multi-toolchain verification kernel alongside sister repositories for exact-arithmetic neural-weight kernels (`kernels`), first-principles zero-float relational axioms (`axioms`, staged), and standalone applied demonstrators (`dossiers`, staged).
+
+---
+
+*Draft working release · `v7.3.74` · Last updated: `2026-12-06` · Canonical repository: [`TheCosmicPattern/relational-distinction`](https://github.com/TheCosmicPattern/relational-distinction)*

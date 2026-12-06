@@ -1,5 +1,7 @@
 # Original Contributions and Dependency Graph
 
+> **Draft Products for Whole Assessment (`v7.3.74`, `2026-12-06`):** [`README.md`](README.md) · [`RH_UNIFIED_MANUSCRIPT.md`](RH_UNIFIED_MANUSCRIPT.md) ([PDF](https://github.com/TheCosmicPattern/relational-distinction/releases/latest)) · [`shipping_pack/`](shipping_pack/) (`7` standalone `.tex` papers) · [`lean/`](lean/) (`72` zero-`sorry` Lean 4 theorems) · [`VERIFICATION_LEDGER.md`](VERIFICATION_LEDGER.md) (`python3 verify.py`) · [`OPEN_STATEMENTS.md`](OPEN_STATEMENTS.md) · [`ERRATA.md`](ERRATA.md)
+
 A specialist's entry point: each result in `RH_UNIFIED_MANUSCRIPT.md` with its one-line statement, section location, companion verifier, and mathematical standing, followed by the typed dependency graph and classical-comparator register. Live per-suite check counts and commands are maintained in [`VERIFICATION_LEDGER.md`](VERIFICATION_LEDGER.md); historical external comparators live in [`PROVENANCE_AND_STANDING.md`](PROVENANCE_AND_STANDING.md).
 
 ## Summary of Results
@@ -76,3 +78,7 @@ Each primary result family is separated into four levels: (1) classical foundati
 | **Balanced-window criterion** (Thm 1′, Cor. 1.1, Thm 1A) | Landau oscillation & Laplace concentration | Arbitrary $\lambda>0$ rate equalization $a(\lambda)=\ln(1+\lambda)/\lambda$ with $|G(x)|\ll x$ | Cuts $\sigma$ threshold from $252$ to $25.1$ ($\theta\downarrow\tfrac12$, $\lambda=\tfrac12$) | Converts a balanced-window bound $G(x)\le x^{1/2+\varepsilon}$ into RH |
 | **Honda height-$h$ valuation** (Lemma 2, §4) | Formal-group logarithms & $p$-adic valuations | Exact equality $v_p(c_{1+mq})=m\frac{p^h-p}{p-1}$ + leading digit $(-1)^{m(h+1)}$ $\forall h\ge1$ | Explains why $h=1$ stalls (gain $0$) and $h\ge2$ unlocks inert gain | Native arithmetic heart of the size reading |
 | **Collatz continuation & duality** (Thm 5, Prop. 5A, §6) | Affine parity-word composition & cycle equations (Lagarias; Böhm–Sontacchi) | All-scope descent, variable-word triangular transport, generalized odd-$a$ duality ($2q=a-1$, homogeneous uniquely at $(3,1)$), universal square settling, $\mathrm{Inv}^\downarrow_{T_{3,q}}$ | Scope-2 strictness ($1\le q\le 2^k$), negative/positive face pairing | Arithmetic realization of residual continuation & Mirror Wall |
+
+---
+
+*Draft working release · `v7.3.74` · Last updated: `2026-12-06` · Canonical repository: [`TheCosmicPattern/relational-distinction`](https://github.com/TheCosmicPattern/relational-distinction)*

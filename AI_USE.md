@@ -12,3 +12,7 @@ No claim in this repository rests on a model's assertion.
 
 Errors found in this work, including ones introduced by the tooling, are recorded in `ERRATA.md` with what was
 wrong and what was done, and are kept there after they are fixed.
+
+---
+
+*Draft working release · `v7.3.74` · Last updated: `2026-12-06` · Canonical repository: [`TheCosmicPattern/relational-distinction`](https://github.com/TheCosmicPattern/relational-distinction)*

@@ -89,3 +89,7 @@ Nothing on this page is open at v7.3.74. Where the manuscript reports a numerica
 
 [`OUTSIDE_REPORTS.md`](OUTSIDE_REPORTS.md). It does not have to be a pull request, it does not have to be certain,
 and it does not have to be polite about the work.
+
+---
+
+*Draft working release · `v7.3.74` · Last updated: `2026-12-06` · Canonical repository: [`TheCosmicPattern/relational-distinction`](https://github.com/TheCosmicPattern/relational-distinction)*

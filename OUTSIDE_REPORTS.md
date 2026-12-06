@@ -1,8 +1,10 @@
 # Found a Problem? — Relational Distinction
 
+> **Draft Products for Whole Assessment (`v7.3.74`, `2026-12-06`):** [`README.md`](README.md) · [`RH_UNIFIED_MANUSCRIPT.md`](RH_UNIFIED_MANUSCRIPT.md) ([PDF](https://github.com/TheCosmicPattern/relational-distinction/releases/latest)) · [`shipping_pack/`](shipping_pack/) (`7` standalone `.tex` papers) · [`lean/`](lean/) (`72` zero-`sorry` Lean 4 theorems) · [`VERIFICATION_LEDGER.md`](VERIFICATION_LEDGER.md) (`python3 verify.py`) · [`OPEN_STATEMENTS.md`](OPEN_STATEMENTS.md) · [`ERRATA.md`](ERRATA.md)
+
 **This is the channel.** It exists because opening a pull request is a high bar for a mathematical objection, and the objection is worth far more than its formatting.
 
-The question is where the zeros of $\zeta(s)$ can lie. This repository states and proves an open-arity Global Compatibility Potential on $\mathcal{A}$ whose four-predicate realization `(F1)`–`(F4)` excludes all four named rival classes, unconditional $7$-way equivalence, quantitative reflection-defect bounds (**Corollary 8A.1**), finite-witness closure, and scale-native prime, Möbius, and finite-table Báez-Duarte global coupling reductions (**Lemma D0**, **Proposition D1**, **Theorems D3-L, D3-0+, D3-M, D3-T**) on classical mathematics alone (§2, §4, §5.2–§5.2B, §7 item 6, and §8.1).
+This repository develops an unconditional four-law residual homotopy and operator calculus (`Theorem 2A`, `§2`) across eight working vignettes — with the Riemann zeta function and Collatz continuation as flagship stress-tests (neither conjecture is claimed proved). On $\zeta(s)$, it proves an open-arity four-predicate exclusion of all four named rival classes (`(F1)–(F4)`), unconditional $7$-way equivalence, quantitative reflection-defect bounds (**Corollary 8A.1**), finite-witness closure, and scale-native prime, Möbius, and finite-table Báez-Duarte reductions (**Lemma D0**, **Proposition D1**, **Theorems D3-L, D3-0+, D3-M, D3-T**) on classical mathematics alone (`§2, §4, §5.2–§5.2B, §7 item 6, §8.1`).
 
 ---
 
@@ -46,3 +48,7 @@ Two things will save you time:
 **This, and nothing beyond it:** unconditional proofs of every stated theorem in `RH_UNIFIED_MANUSCRIPT.md`, open-arity four-predicate named-rival exclusion (`(F1)`–`(F4)`), unconditional $7$-way RH equivalence, quantitative reflection-defect bounds (`Corollary 8A.1`), finite-witness closure (§8.1, retaining $d\nu_1$), and self-contained global prime-side coupling reductions (**Lemma D0, Prop. D1, Theorems D3-L, D3-0+, D3-M, D3-T, 1A, E(d), P1–P2+**). External standing and historical comparator context live in [`PROVENANCE_AND_STANDING.md`](PROVENANCE_AND_STANDING.md).
 
 If you find a stronger claim asserted anywhere in these files — in a title, an abstract, a commit message, a comment — that is itself a defect, and reporting it is as useful as reporting a broken proof. The reverse is also worth reporting: a claim typed weaker than its own proof supports wastes a reader's time in the other direction.
+
+---
+
+*Draft working release · `v7.3.74` · Last updated: `2026-12-06` · Canonical repository: [`TheCosmicPattern/relational-distinction`](https://github.com/TheCosmicPattern/relational-distinction)*

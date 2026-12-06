@@ -1,8 +1,10 @@
 # What Is Proved, and What Is Open — Relational Distinction
 
+> **Draft Products for Whole Assessment (`v7.3.74`, `2026-12-06`):** [`README.md`](README.md) · [`RH_UNIFIED_MANUSCRIPT.md`](RH_UNIFIED_MANUSCRIPT.md) ([PDF](https://github.com/TheCosmicPattern/relational-distinction/releases/latest)) · [`shipping_pack/`](shipping_pack/) (`7` standalone `.tex` papers) · [`lean/`](lean/) (`72` zero-`sorry` Lean 4 theorems) · [`VERIFICATION_LEDGER.md`](VERIFICATION_LEDGER.md) (`python3 verify.py`) · [`FOR_REVIEWERS.md`](FOR_REVIEWERS.md) · [`ERRATA.md`](ERRATA.md)
+
 **Every result in this repository carries its mathematical standing directly in its own statement line.** You should never have to work out whether something is proved unconditionally, proved conditionally as a reduction to an explicit open statement, or measured on finite inputs. This page is the index of those standings.
 
-The question is where the zeros of $\zeta(s)$ can lie — treated here as the flagship analytic demonstrator of the unified four-law residual-homotopy and dynamic-base differential calculus (§2). This repository states and proves an **open-arity Global Compatibility Potential on $\mathcal{A}$ whose four-predicate realization `(F1)–(F4)` excludes all four named rival classes, unconditional $7$-way finite-witness equivalence, quantitative reflection-defect bounds (`Corollary 8A.1`), and scale-native prime, Möbius, and finite-table Báez-Duarte confinement equivalences (`Lemma D0`, `Proposition D1`, `Theorems D3-L, D3-0+, D3-M, D3-T`)**: `(F1)–(F4)` simultaneously exclude $f_{\mathrm{DH}}/F_5/\Xi_\lambda$, $M_S$, $F_{\tau<0}$, and $D_\delta$, establish the unconditional $7$-way RH equivalence and finite-witness closure ($Z_{\mathrm{off}} = \varnothing \iff$ no finite net-negative native witness exists, retaining the ordinate fiber $d\nu_1$), and reduce analytic closure of $Z_{\mathrm{off}} = \varnothing$ to pure-rational $\mathcal{A}_\epsilon(Y)^k \le Y$ / pure-integer $K_\epsilon(Y)^k \le Y^{4k+1}$ (**Theorem D3-L**), unsigned prime-pair balance $\mathcal{O}_{\mathrm{in}}(U) \le \mathcal{O}_{\mathrm{out}}(U)$ (**Theorem D3-0+**), smooth seked Möbius energy $\forall k \ge 3,\ \mathcal{E}_\mu(Y)^k \le Y$ ($\mathcal{C}_{\mathrm{same}}(Y) \le \mathcal{C}_{\mathrm{cross}}(Y)$ sufficient, **Theorem D3-M**), or period-completed finite-table Báez-Duarte $j_{m,m^3} \to 0$ / bounded head cost $\sup_N C_N < \infty$ / cumulative Schur gains $\sum\theta_j = \infty$ (**Theorem D3-T**) alongside their equivalent global coupling targets (§4, §5.2–§5.2B, §7 item 6, §8.1).
+This repository develops an unconditional four-law residual homotopy and operator calculus (`Theorem 2A`, `§2`) tested across eight working vignettes — with the Riemann zeta function and Collatz continuation as its flagship stress-tests (neither conjecture is claimed proved). On $\zeta(s)$, it proves an **open-arity Global Compatibility Potential on $\mathcal{A}$ whose four-predicate realization `(F1)–(F4)` excludes all four named rival classes, an unconditional $7$-way finite-witness equivalence, quantitative reflection-defect bounds (`Corollary 8A.1`), and scale-native prime, Möbius, and finite-table Báez-Duarte confinement equivalences (`Lemma D0`, `Proposition D1`, `Theorems D3-L, D3-0+, D3-M, D3-T`)**, while isolating the open global analytic coupling target cleanly in `§4`, `§5.2–§5.2B`, `§7 item 6`, and `§8.1`.
 
 ---
 
@@ -63,3 +65,7 @@ Live pass counts, evidence classes, and exact command lines for every script bel
 | **III** | A programme result whose final step rests on an explicitly named open statement. |
 
 Where any summary here differs from `RH_UNIFIED_MANUSCRIPT.md`, the manuscript governs.
+
+---
+
+*Draft working release · `v7.3.74` · Last updated: `2026-12-06` · Canonical repository: [`TheCosmicPattern/relational-distinction`](https://github.com/TheCosmicPattern/relational-distinction)*

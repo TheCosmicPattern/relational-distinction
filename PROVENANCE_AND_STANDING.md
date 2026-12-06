@@ -1,5 +1,7 @@
 # Provenance, External Standing, and Revision History
 
+> **Draft Products for Whole Assessment (`v7.3.74`, `2026-12-06`):** [`README.md`](README.md) · [`RH_UNIFIED_MANUSCRIPT.md`](RH_UNIFIED_MANUSCRIPT.md) ([PDF](https://github.com/TheCosmicPattern/relational-distinction/releases/latest)) · [`shipping_pack/`](shipping_pack/) (`7` standalone `.tex` papers) · [`lean/`](lean/) (`72` zero-`sorry` Lean 4 theorems) · [`VERIFICATION_LEDGER.md`](VERIFICATION_LEDGER.md) (`python3 verify.py`) · [`OPEN_STATEMENTS.md`](OPEN_STATEMENTS.md) · [`ERRATA.md`](ERRATA.md)
+
 **Single provenance sink for this repository.** All historical comparator context, external standing notes, retired pre-`v7.3.54` claim tags, and pre-`v7` revision history live here (together with [`AI_USE.md`](AI_USE.md), [`ERRATA.md`](ERRATA.md), and [`CHANGELOG.md`](CHANGELOG.md)). Mathematical files (`RH_UNIFIED_MANUSCRIPT.md`, `shipping_pack/*.tex`, `NOTATION.md`) and concise pointer guides (`README.md`, `FOR_REVIEWERS.md`, `OPEN_STATEMENTS.md`, `ORIGINAL_RESULTS.md`, `OUTSIDE_REPORTS.md`, `CONTRIBUTING.md`) carry mathematics and direct pointers only.
 
 Which command verifies which result — and the authoritative per-suite check inventory — lives in [`VERIFICATION_LEDGER.md`](VERIFICATION_LEDGER.md) and Appendix A of [`RH_UNIFIED_MANUSCRIPT.md`](RH_UNIFIED_MANUSCRIPT.md). Every cited work, with its public identifier and what was read, is in [`REFERENCES.md`](REFERENCES.md).
@@ -34,3 +36,7 @@ Releases from `v7.3.4` onward are annotated git tags recorded in [`CHANGELOG.md`
 - **Version 3 (27 November 2026).** Theorem 5 made independent of Rhin's bound by the offset bound $C_w < W^2$; the extension class and the signature kept as distinct invariants; the exact spectral inertia and interlacing.
 
 The footing of the main theorem changed more than once across these early versions; [`ERRATA.md`](ERRATA.md) (`E-05`, `E-13`, `E-38`, `E-40`) preserves the complete record.
+
+---
+
+*Draft working release · `v7.3.74` · Last updated: `2026-12-06` · Canonical repository: [`TheCosmicPattern/relational-distinction`](https://github.com/TheCosmicPattern/relational-distinction)*
