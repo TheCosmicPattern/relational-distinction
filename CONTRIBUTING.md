@@ -69,9 +69,9 @@ writes `witnesses/review_report.json`.
    first — orthogonal polynomials, Christoffel function, Sherman-Morrison,
    group cohomology, `H^2` extension class, Sylvester inertia, Honda formal
    group, `p`-adic valuation — with any domain term introduced by explicit equation at
-   first use. The manuscript's core terms (representation, residual, incidence, complement,
-   scene, projection-residual conservation, seked) are defined once in its Notation and
-   Conventions block; new text uses standard phrasing and does not add to that list.
+   first use. The repository's primary words (**reading**, **residual**, **scene**,
+   **remainder**, **carrier**, **complement**, **seked**) are defined in [`README.md`](README.md)
+   and [`NOTATION.md`](NOTATION.md); new text uses standard phrasing and does not add to that list.
 5. **Preserve the record.** `ERRATA.md` keeps every defect after it is fixed.
    Correct an entry; do not delete one.
 

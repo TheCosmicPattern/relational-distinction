@@ -1,8 +1,8 @@
 # Relational Distinction
 
-* A measurement's remainder (normally left out) is not noise — it is the usable encoding of the relative scene, situation, and scope.*
+*A measurement's remainder (normally left out) is not noise — it is the usable encoding of the relative scene, situation, and scope.*
 
-> **Draft Working Release (`v7.3.74`, `2026-12-06`):** Active mathematical research repository. Theorems include  standing (`unconditional`, `conditional`, or `measured`) directly in their statement lines. 
+> **Draft Working Release (`v7.3.74`, `2026-12-06`) · Apache-2.0:** Active mathematical research repository. Theorems include standing (`unconditional`, `conditional`, or `measured`) directly in their statement lines.
 > **Non-claim:** this repository does **not** claim a proof of the Riemann Hypothesis or the Collatz conjecture; it uses both — alongside six companion domains — as concrete working vignettes for one unconditional four-law calculus (**Theorem 2A**).
 
 ## Draft Products Available for Whole Assessment
@@ -18,18 +18,21 @@ Everything needed to assess, verify, or cite any part of this repository is avai
 | **Standing, Open Frontier, & Audit** | Proved vs. open register, dependency graph, reviewer map, errata, provenance | [`OPEN_STATEMENTS.md`](OPEN_STATEMENTS.md) · [`ORIGINAL_RESULTS.md`](ORIGINAL_RESULTS.md) · [`FOR_REVIEWERS.md`](FOR_REVIEWERS.md) · [`ERRATA.md`](ERRATA.md) · [`PROVENANCE_AND_STANDING.md`](PROVENANCE_AND_STANDING.md) |
 
 ---
+
 This work follows from an everyday observation: **whenever people describe something by one of its features, we (by necessity) exclude information in order to give more "clear" definition — the "remainder" we leave out is not noise.**
 
-Read an integer by its size and you lose its residual **divisors**; read it by its divisors and you lose its residual **size**. What gets dropped does not vanish; it is the distinction edge to the object vs scene; it moves along exact rules when you change perspectives; it becomes measurable as soon as you empower it with its scene.
+Read an integer by its size and you lose its residual **divisors**; read it by its divisors and you lose its residual **size**. What gets dropped does not vanish; it is the distinction edge between object and scene; it moves along exact rules when you change perspectives; it becomes measurable as soon as you empower it with its scene.
 
 Three academic examples; each corrects a common misunderstanding:
+
 - **A drum** *(Kac, 1966; Gordon, Webb, & Wolpert, 1992).* Two differently shaped drumheads can produce the exact same set of tones. A single reading can agree on two genuinely different objects; what it misses is a real fact about the **object**, not measurement error (`Theorem 8`, `§6B`).
 - **A map** *(Gauss, 1827).* No flat map of the Earth preserves every distance, and the distortion is not the map-maker's fault: the curvature of the sphere is *exactly* what every flat chart must drop, and you can measure it from inside the surface. What is left out obeys its own exact law (`Theorem 2A`, `§2`).
 - **A scan** *(Radon, 1917).* One X-ray shadow of a body reveals almost nothing about its interior, yet shadows from all directions determine the interior completely. Readings that are each insufficient on their own can become decisive together, with none of them privileged (`Theorem 8A`, `§8.1`).
 
 Throughout this repository, three primary words carry these meanings:
+
 - A **reading** is a non-distinct remainder space, or "**shadow**" (a projection, coordinate view, or test/observation).
-- A **residual** is what revealed within that shadow (the "experienced" reading by the scene).
+- A **residual** is what is revealed within that shadow (the scene's "experienced" reading within it).
 - A **scene** is the whole together with all its shadows — the surrounding context in which any single reading lives, including even its descriptive form.
 
 We focus these words because their same interplay recurs across every vignette below — even when each field gives it a different technical name (mapped 1-to-1 to standard mathematical notation in [`NOTATION.md`](NOTATION.md)).
@@ -42,8 +45,8 @@ Pick the vignette closest to your field — each pairs a self-contained paper or
 
 | Vignette / Field | What You Can Pursue (Proved Unconditionally) | Standalone Paper & Direct Verification |
 |---|---|---|
-| **1. Residual Homotopy & Obstruction Calculus** *(Algebra, Topology, Formal Methods)* | Four-law calculus (`Theorem 2A`): set/relational fiber packing ($E_\Pi, O_\Pi$), rectangular-square Leibniz $\delta_{GF} = \delta_G F + G'\delta_F$, dynamic-base character convolution, Hilbert displacement law `(2.7d)`, $V_4$ syzygies (`Theorem 8A`), and quantitative defect bound (`Cor. 8A.1`). | [`obstruction_calculus_and_finite_witnesses.tex`](shipping_pack/obstruction_calculus_and_finite_witnesses.tex) · `§2, §8.1` · [`ObstructionCalculus.lean`](lean/ResidualObstruction/ObstructionCalculus.lean) · `scripts/verify_obstruction_calculus_exact.py` (`46/46`) |
-| **2. Riemann Zeta, Prime Tiles, & Báez-Duarte Confinement** *(Analytic Number Theory)* | Every fixed finite prime tile fails Hankel positivity at finite order (`Theorems 4, A, A+`, `Cor. A.3`, `92/91` Arb-enclosed); zero-`gcd` divisor-poset resolvent (`Theorem E`); scale-native prime-pair, pure-integer Mertens, smooth Möbius, and period-completed $m^3$ / $0$-vs.-$\infty$ head-cost Báez-Duarte equivalences (`Lemma D0`, `Theorems D3-L–D3-T`); open global coupling isolated cleanly in [`OPEN_STATEMENTS.md`](OPEN_STATEMENTS.md). | [`honda_valuation_and_fixed_tile_exclusion.tex`](shipping_pack/honda_valuation_and_fixed_tile_exclusion.tex) · `§§1, 3, 5.1–5.3` · [`EulerCocycle.lean`](lean/ResidualObstruction/EulerCocycle.lean) · `scripts/verify_prime_lattice_flux_exact.py` (`21/21`) · `scripts/verify_arb_certified.py` (`21/21`) |
+| **1. Residual Homotopy & Obstruction Calculus** *(Algebra, Topology, Formal Methods)* | Four-law calculus (`Theorem 2A`): set/relational fiber packing ($E_\Pi, O_\Pi$), rectangular-square Leibniz $\delta_{GF} = \delta_G F + G'\delta_F$, dynamic-base character convolution, **sharp joint Hilbert displacement equality `(2.7d)`** + nested Pythagorean conservation, $V_4$ syzygies (`Theorem 8A`), and quantitative defect bound (`Cor. 8A.1`). | [`obstruction_calculus_and_finite_witnesses.tex`](shipping_pack/obstruction_calculus_and_finite_witnesses.tex) · `§2, §8.1` · [`ObstructionCalculus.lean`](lean/ResidualObstruction/ObstructionCalculus.lean) · `scripts/verify_obstruction_calculus_exact.py` (`46/46`) · `scripts/verify_sharp_displacement_exact.py` (`11/11`) |
+| **2. Riemann Zeta, Prime Tiles, & Báez-Duarte Confinement** *(Analytic Number Theory)* | Every fixed finite prime tile fails Hankel positivity at finite order (`Theorems 4, A, A+`, `Cor. A.3`, `92/91` Arb-enclosed); zero-`gcd` divisor-poset resolvent (`Theorem E`); scale-native prime-pair, pure-integer Mertens, smooth Möbius, and period-completed $m^3$ / $0$-vs.-$\infty$ head-cost Báez-Duarte equivalences with multi-zero Gram certificates (`Lemma D0`, `Theorems D3-L–D3-T`); open global coupling isolated cleanly in [`OPEN_STATEMENTS.md`](OPEN_STATEMENTS.md). | [`honda_valuation_and_fixed_tile_exclusion.tex`](shipping_pack/honda_valuation_and_fixed_tile_exclusion.tex) · `§§1, 3, 5.1–5.3` · [`EulerCocycle.lean`](lean/ResidualObstruction/EulerCocycle.lean) · `scripts/verify_prime_lattice_flux_exact.py` (`21/21`) · `scripts/verify_sharp_displacement_exact.py` (`11/11`) · `scripts/verify_arb_certified.py` (`21/21`) |
 | **3. $p$-Adic Honda Formal Groups** *(Arithmetic Geometry)* | Exact $p$-adic valuation $v_p(c_{1+mq}) = m\frac{p^h - p}{p - 1}$ and exact leading digit $(-1)^{m(h+1)}$ at every height $h \ge 1$ (`Lemma 2`), explaining why $h = 1$ stalls and $h \ge 2$ unlocks inert gain. | [`honda_valuation_and_fixed_tile_exclusion.tex`](shipping_pack/honda_valuation_and_fixed_tile_exclusion.tex) · `§4` · `scripts/honda_height_h_exact.py` · `scripts/verify_pari_arithmetic.gp` (`8/8`) |
 | **4. Theta-Cell Flux & Radix Euler–Mellin** *(Special Functions & Modular Forms)* | Radix-cycle unitary-permutation recovery of Euler factors, $S_3$ Dedekind cubic splitting, all-$r$ theta-cell alternant with exact $\chi_3^2$ limit $Q_\infty(X) = e^{-\pi^2/(4X)}$, and proof that single-cell positivity holds for all $\tau \in \mathbb{R}$ (`Theorems P1, P2, P2+`, `Remark P2.1`). | [`theta_cell_flux_and_euler_mellin.tex`](shipping_pack/theta_cell_flux_and_euler_mellin.tex) · `§5.2B` · [`NonsymmetricPrimeFlux.lean`](lean/ResidualObstruction/NonsymmetricPrimeFlux.lean) · `scripts/verify_prime_lattice_flux_exact.py` |
 | **5. Stieltjes–Jacobi Chains & Spectral Detectors** *(Orthogonal Polynomials)* | Bond-flux identities, Sturm count, parity-tower step, site-cut self-energy, and constructive polynomial witnesses / negative-index saturation (`Theorems T, C, R, N, N+`). | [`stieltjes_jacobi_chain_identities.tex`](shipping_pack/stieltjes_jacobi_chain_identities.tex) · `§5.3–§5.4` · [`PositiveTransfer.lean`](lean/ResidualObstruction/PositiveTransfer.lean) · `scripts/verify_chain_identities_exact.py` · `scripts/verify_obstruction_transfer_exact.py` |
@@ -55,13 +58,13 @@ Pick the vignette closest to your field — each pairs a self-contained paper or
 
 ## Three Guiding Rules & Four Small Calculations
 
-Three plain rules hold across every transition in this work (`§2`):
+Three rules hold across every transition (`§2`):
 
-1. **Never throw the "dropped" part away (*residual continuity*, `(2.4)`).** Changing your coordinate choice or scale does *not* erase that which a reading's distinction excluded; it shifts the residual by an exact amount so the whole object is preserved, and the leftover of one step becomes the input to the next.
-2. **Keep the whole context together (*scene continuity*, `(2.5)`).** Hold the object and all its readings together as one scene **through the transitional planes**. Adding a new reading only sharpens what is ruled out — it never quietly resets earlier constraints — and moving to a different setting requires an explicit bridge that carries incompatibilities across faithfully.
-3. **Never mistake a chosen ruler for the object (*base continuity*, `(2.5b)`).** Changing bases or scales separates what belonged only to the coordinate system from what belongs to the object itself. And when two co-present actions on the same object are paired (reflected, commuted, summed, or compared), their shared background cancels identically so their **relational distinction** precipitates out cleanly.
+1. **Never throw the "dropped" part away (*residual continuity*, `(2.4)`).** Changing coordinate choice or scale does *not* erase that which a reading's distinction excluded; it shifts the residual by an exact amount so the whole is preserved, and the remainder of one step becomes the input to the next.
+2. **Keep the whole context together (*scene continuity*, `(2.5)`).** Hold the object and all its readings together as one scene **through the transitional planes**. Adding a reading only sharpens what is ruled out — never resetting earlier constraints — and crossing into another setting requires an explicit bridge that carries incompatibilities faithfully.
+3. **Never mistake a chosen ruler for the object (*base continuity*, `(2.5b)`).** Changing bases or scales separates what belongs only to the descriptive form from what belongs to the object itself. Pair two co-present actions on one object (reflect, commute, sum, or compare) and their shared background cancels identically, isolating their **relational distinction**.
 
-Four two-line calculations show why the formal calculus (`Theorem 2A`) has the exact four-law shape it does:
+Four two-line calculations force the four-law shape of `Theorem 2A`:
 
 1. **Cancellation without disappearance (Genesis):**
 
@@ -69,7 +72,7 @@ Four two-line calculations show why the formal calculus (`Theorem 2A`) has the e
    (b - a) + (c - b) \;=\; c - a, \qquad \Delta_u \Delta_v F(x) \;=\; F(x + u + v) - F(x + u) - F(x + v) + F(x).
    $$
 
-   Three points carry only two independent steps: the middle point $b$ cancels from the total without disappearing from the geometry, while two commuting shifts produce the four-corner contrast.
+   Three points carry two independent steps: $b$ cancels from the sum without leaving the geometry, while two commuting shifts produce the four-corner contrast.
 
 2. **Pairwise valid, globally impossible (Collective conflict):**
 
@@ -77,7 +80,7 @@ Four two-line calculations show why the formal calculus (`Theorem 2A`) has the e
    G \;=\; \begin{pmatrix} 1 & -3/4 & -3/4 \\ -3/4 & 1 & -3/4 \\ -3/4 & -3/4 & 1 \end{pmatrix}
    $$
 
-   Every $1 \times 1$ minor ($1$) and every $2 \times 2$ minor ($\frac{7}{16}$) is strictly positive, yet $\det G = -\frac{49}{32} < 0$ (eigenvalues $\frac{7}{4}, \frac{7}{4}, -\frac{1}{2}$). Nothing fails between any two coordinates; the conflict exists only when all three occupy the same scene (`§6B`).
+   Every $1 \times 1$ minor ($1$) and $2 \times 2$ minor ($\frac{7}{16}$) is positive, yet $\det G = -\frac{49}{32} < 0$ (eigenvalues $\frac{7}{4}, \frac{7}{4}, -\frac{1}{2}$). Nothing fails between any two coordinates; the conflict lives strictly in their joint scene (`§6B`).
 
 3. **Exactness is not enough (The stability wall):**
 
@@ -85,7 +88,7 @@ Four two-line calculations show why the formal calculus (`Theorem 2A`) has the e
    M_\varepsilon \;=\; \begin{pmatrix} 1 & 1 + \varepsilon \\ 1 + \varepsilon & 1 \end{pmatrix}
    $$
 
-   has eigenvalues $2 + \varepsilon$ and $-\varepsilon$. An arbitrarily small nudge crosses positivity, which is why exact algebraic identities must be paired with explicit stability margins (`Corollary A.3`) and tail bounds (`Theorem D3-T`).
+   has eigenvalues $2 + \varepsilon$ and $-\varepsilon$. Any $\varepsilon > 0$ crosses positivity, so exact identities must carry explicit stability margins (`Corollary A.3`) and tail bounds (`Theorem D3-T`).
 
 4. **Turning the action back onto the test (Eversion):**
 
@@ -93,24 +96,30 @@ Four two-line calculations show why the formal calculus (`Theorem 2A`) has the e
    (GF)^{\ast} Q (GF) \;=\; F^{\ast}(G^{\ast} Q G)F.
    $$
 
-   Instead of chasing hidden spectral points directly, you can fold an operation backward onto the measurement form $Q$ itself — turning global questions into finite-order matrix witnesses and direct arithmetic bounds (`Theorem T`, `Theorem D3-T(7)`).
+   Fold the action backward onto the measurement form $Q$ itself, converting hidden spectral locations into finite-order matrix witnesses and direct arithmetic bounds (`Theorem T`, `Theorem D3-T(7)`).
 
 ---
 
 ## The Four Laws (`Theorem 2A`) & Paired-Action Cancellation
 
-In `§2`, those four anchors are formalized as **Theorem 2A**:
+In `§2`, those four anchors become **Theorem 2A**:
 
-- **Law 1 (Packing & Composition):** On arbitrary sets — without assuming linearity or dimension — joint readings $\Pi: X \to \prod_i S_i$ track both which inputs look alike ($E_\Pi = \bigcap_i E_{\pi_i}$) and which target combinations never occur ($O_\Pi = \prod_i S_i \setminus \Pi(X)$). Under composition $X \xrightarrow{f} Y \xrightarrow{g} Z$, omitted targets split cleanly without overlap:
+- **Law 1 (Packing & Composition):** On arbitrary sets — with no linearity or dimension assumed — joint readings $\Pi: X \to \prod_i S_i$ track both which inputs share a shadow ($E_\Pi = \bigcap_i E_{\pi_i}$) and which target combinations never occur ($O_\Pi = \prod_i S_i \setminus \Pi(X)$). Under composition $X \xrightarrow{f} Y \xrightarrow{g} Z$, omitted targets split disjointly:
 
   $$
   Z \setminus (gf)(X) \;=\; \bigl(Z \setminus g(Y)\bigr) \;\sqcup\; \bigl(g(Y) \setminus g(f(X))\bigr),
   $$
 
-  recovering linear $\ker$, $\mathrm{coker}$, dimension formulas, and the 6-term exact sequence as a special case.
-- **Law 2 (Rectangular Comparison):** When you compare two pathways around a diagram, their mismatches compose by an exact product rule ($\delta_{GF} = \delta_G F + G'\delta_F$, with graded differential $\delta^2 = 0$), yielding section-change conjugation $\mathcal{T}'_f = U(h_Y)\mathcal{T}_f U(h_X)^{-1}$ and operator intertwiner bounds as one-line consequences.
+  recovering linear $\ker$, $\mathrm{coker}$, dimension counts, and the 6-term exact sequence as a special case.
+- **Law 2 (Rectangular Comparison):** Mismatches around composed squares obey an exact product rule ($\delta_{GF} = \delta_G F + G'\delta_F$, graded $\delta^2 = 0$), giving section-change conjugation $\mathcal{T}'_f = U(h_Y)\mathcal{T}_f U(h_X)^{-1}$ and operator intertwiner bounds in one line.
 - **Law 3 (Dynamic-Base Splitting):** Commuting finite-order symmetries of any bases $\mathbf{d} = (d_1, \dots, d_k)$ split an object into mutually orthogonal channels under the averaged inner product, and multiplication convolves channels identically: $P_\eta(xy) = \sum_{\chi\psi=\eta} x_\chi y_\psi$.
-- **Law 4 (Eversion, Displacement, & Elimination):** Compositional Schur elimination $S_y(S_x(M)) = S_{x,y}(M)$, quantitative obstruction transport, and the **Hilbert displacement law** `(2.7d)` — showing that if a subspace cannot reach a target globally ($h \in W^\perp$, $\langle f, h\rangle \ne 0$), forcing it to match on a finite head $P_N$ drives the remaining tail error up by at least $\lvert\langle f, h\rangle\rvert / \lVert(I - P_N)h\rVert_{\mathcal{H}}$.
+- **Law 4 (Eversion, Sharp Joint Displacement, & Elimination):** Compositional Schur elimination $S_y(S_x(M)) = S_{x,y}(M)$, quantitative obstruction transport, and the **sharp joint Hilbert displacement equality** `(2.7d)`:
+
+  $$
+  C(P) \;:=\; \inf\bigl\{\lVert f - v\rVert_{\mathcal{H}}^2 : v \in W,\ P(f - v) = 0\bigr\} \;=\; \sup_{h \in W^\perp} \frac{\lvert\langle f, h\rangle\rvert^2}{\lVert(I - P)h\rVert_{\mathcal{H}}^2}.
+  $$
+
+  Holding the entire annihilator scene together — never collapsing it to one witness — yields exact equality (finiteness $\iff$ exact-head feasibility even at infinite rank), a computable finite Gram/Schur certificate $C(P) \ge b^{\ast} G^\dagger b$ retaining off-diagonal mutual relations, and **exact Pythagorean conservation** $C(P_j) - C(P_i) = \lVert e_j - e_i\rVert_{\mathcal{H}}^2$ across nested scopes $P_i \mathcal{H} \subseteq P_j \mathcal{H}$.
 
 | Vignette | Paired actions | What cancels identically | Surviving relational distinction |
 |---|---|---|---|
@@ -137,7 +146,7 @@ Like the X-ray scan above, no single partial view of $\zeta(s)$ tells the whole 
 On that scene (`§§1, 3–5, 8.1`), the repository keeps three distinctions strictly apart — **Compatibility $\ne$ Positivity**, **Detection $\ne$ Exclusion**, and **Excluding named impostors $\ne$ Excluding every obstruction** — and proves four sharp unconditional theorem families:
 
 1. **Every finite prime truncation eventually fails positivity** (`Theorems 4, A, A+`, `Cor. A.3`, `§5.1`): every fixed finite Euler, square-free, or mixed prime tile $S$ hits an indefinite Hankel matrix at a finite order $N_{\mathrm{jump}}(S) < \infty$ (`8..128` bounded explicitly on the positive carrier; `92/91` interval-certified in Arb), with monotone tile order $N_{\mathrm{jump}}(S) \le N_{\mathrm{jump}}(T)$ and $\mathrm{RH} \iff \lim_{m_{\min}(S)\to\infty} N_{\mathrm{jump}}(S) = \infty$.
-2. **Finite-table Báez-Duarte confinement & the $0$-vs.-$\infty$ head-cost dichotomy** (`Theorem D3-T`, `§5.2A`): exact period completion via the Jordan totient $J_2$ cuts finite-table scope from $m^4$ down to $m^3$ ($\lvert d_m^2 - j_{m,K}\rvert \le \frac{2m^5}{(K+1)(K+2)} \implies \mathrm{RH} \iff j_{m,m^3} \to 0$). By the Hilbert displacement law, matching the target on a finite head either costs $0$ everywhere or blows up to $\infty$ ($\mathrm{RH} \iff C_N = 0\ \forall N \iff \sup_N C_N < \infty$, growing at rate $\ge 2\beta_{\ast} - 1$ if RH fails), and doubling Schur gains obey $\mathrm{RH} \iff \sum_{j\ge 0}\theta_j = \infty$.
+2. **Finite-table Báez-Duarte confinement & the $0$-vs.-$\infty$ head-cost dichotomy** (`Theorem D3-T`, `§5.2A`): exact period completion via the Jordan totient $J_2$ cuts finite-table scope from $m^4$ down to $m^3$ ($\lvert d_m^2 - j_{m,K}\rvert \le \frac{2m^5}{(K+1)(K+2)} \implies \mathrm{RH} \iff j_{m,m^3} \to 0$). By the sharp joint Hilbert displacement equality `(2.7d)`, matching the target on a finite head either costs $0$ everywhere or blows up to $\infty$ ($\mathrm{RH} \iff C_N = 0\ \forall N \iff \sup_N C_N < \infty$, obeying nested Pythagorean conservation $C_{N_2} - C_{N_1} = \lVert e_{N_2} - e_{N_1}\rVert_{\mathcal{H}}^2$, multi-zero joint Gram certificates $C_N \ge b^{\ast}(G^{(N)})^\dagger b$, and growth rate $\ge 2\beta_{\ast} - 1$ if RH fails), and doubling Schur gains obey $\mathrm{RH} \iff \sum_{j\ge 0}\theta_j = \infty$.
 3. **Zero-`log`, scale-native prime and Möbius confinement** (`Lemma D0`, `Theorems D3-L, D3-0+, D3-M`, `§5.2A`): one shared pole-exclusion lemma gives scale-native RH equivalences with no logarithmic chart premise — unsigned in-phase vs. counter-phase prime pairs ($\mathcal{O}_{\mathrm{in}}(U) \le \mathcal{O}_{\mathrm{out}}(U)$), pure-rational $\mathcal{A}_\epsilon(Y)^k \le Y$ and denominator-free pure-integer $K_\epsilon(Y)^k \le Y^{4k+1}$ / $(1 + S_\epsilon(m,k))^{2k} \le m^{k(3k+4)}$, and smooth Möbius energy $\mathcal{E}_\mu(Y)^k \le Y$ for every $m \ge 2$.
 4. **Quantitative off-line defect bound & unconditional $7$-way equivalence** (`Theorem 8A`, `Corollary 8A.1`, `§8.1`): $N_{\mathrm{off}}(T, \delta) \le \frac{(1+T^2)^2}{\delta^2}\mathfrak{D}$, mutually independent exclusion of all four impostor classes, and an unconditional $7$-way equivalence linking matrix positivity, tile cavitation, Toeplitz forms, heat flow, and the scale-native confinement ladder.
 
@@ -168,7 +177,7 @@ python3 verify.py --full   # also runs Lean 4, Arb, Z3, and PARI/GP when install
 | Toolchain / Suite | Verified count | What it checks |
 |---|---|---|
 | **Lean 4** (`leanprover/lean4:v4.36.0`, zero Mathlib) | **`72` zero-`sorry` theorems** | Formal kernel for Theorem 2A, Theorem 8A, Theorem E, Theorem T, Theorem 5, Prop. 5A, Theorem 8 (`lean/`) |
-| **Stdlib Python exact verifiers** | **`19` suites (`21` `-O` guards)** | Exact integer / `Fraction` checks with failing twins (`46/46` OC, `21/21` PF, `5/5` RA; `scripts/run_exact_audit.py`) |
+| **Stdlib Python exact verifiers** | **`20` suites (`22` `-O` guards)** | Exact integer / `Fraction` checks with failing twins (`46/46` OC, `11/11` sharp displacement, `21/21` PF, `5/5` RA; `scripts/run_exact_audit.py`) |
 | **Arb ball arithmetic** (`python-flint>=0.6.0`) | **`21/21` certified enclosures** | Interval-certified tile cavitation (`92/91`), Krawczyk heat-plane folds, $\Xi_\lambda$ enclosures (`scripts/verify_arb_certified.py`) |
 | **Z3 SMT adversarial referee** (`z3-solver`) | **`21/21` `unsat`/`sat` checks** | Universal algebraic identities and countermodel separation (`scripts/verify_z3_adversarial.py`) |
 | **PARI/GP** (`gp` 2.19+) | **`8/8` arithmetic checks** | Independent prime, Honda valuation, and Dirichlet cross-checks (`scripts/verify_pari_arithmetic.gp`) |

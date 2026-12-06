@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Theorem-indexed standard-library verification audit runner (stdlib only).
 
-Runs all 19 standard-library verification suites from `.github/workflows/verify.yml`
+Runs all 20 standard-library verification suites from `.github/workflows/verify.yml`
 with per-suite evidence-class tags (`EXACT_RATIONAL`, `MIXED_EXACT_NUMERIC`,
 `LIVE_NUMERIC_DIRICHLET`) plus strict `-O` (disabled assertions) refusal guards
-on all 19 suites, `verify_all.py`, and this runner, writing a machine-readable
+on all 20 suites, `verify_all.py`, and this runner, writing a machine-readable
 JSON report to `witnesses/exact_verifiers_report.json`.
 """
 import json
@@ -38,6 +38,7 @@ EXACT_VERIFIERS = [
     ("scripts/verify_index_differentials_exact.py", "Section 6B three index differentials", "EXACT_RATIONAL"),
     ("scripts/verify_collatz_duality_and_order_exact.py", "Proposition 5A duality & order", "EXACT_RATIONAL"),
     ("scripts/verify_obstruction_calculus_exact.py", "Theorems 2A, 8A, E & universal affine commutator", "EXACT_RATIONAL"),
+    ("scripts/verify_sharp_displacement_exact.py", "Theorem 2A(4) (2.7d) & D3-T(6) sharp joint Hilbert displacement", "EXACT_RATIONAL"),
     ("scripts/verify_relational_arithmetic.py", "Theorem E(d) fused prime-side relational arithmetic", "LIVE_NUMERIC_DIRICHLET"),
     ("scripts/verify_nonsymmetric_differential_exact.py", "Theorem D1 nonsymmetric 4-sample, 2-copy C_F^1 lift & 4+ fidelity", "MIXED_EXACT_NUMERIC"),
     ("scripts/verify_prime_lattice_flux_exact.py", "Theorems P1, P2, P2+, D3+, D3-0 & Prop. D3.1", "MIXED_EXACT_NUMERIC"),

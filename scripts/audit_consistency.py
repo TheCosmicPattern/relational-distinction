@@ -446,7 +446,7 @@ def main():
         d for d in all_companion_docs
         if re.search(r"\b(?:16|17)(?:\s+of\s+(?:16|17)|\s+stdlib|\s+standard-library)?\s+exact", read_text(d))
     ]
-    ok("C7", len(ea_scripts) >= 19 and not missing_ci and not stale_ea and not old_count_hits,
+    ok("C7", len(ea_scripts) >= 20 and not missing_ci and not stale_ea and not old_count_hits,
        f"all {len(ea_scripts)} run_exact_audit.py scripts in CI verify.yml & synced in inventory (missing={missing_ci}, stale={stale_ea}, old_counts={old_count_hits})")
 
     # 8. Unified verify.py runner, zero residual internal jargon, and zero load-bearing (M)/(J) closure claims
@@ -530,6 +530,10 @@ def main():
     out_rep = read_text("OUTSIDE_REPORTS.md")
     if re.search(r"\\mathcal\{O\}\(U\)\s*\\le\s*0|\\mathcal\{O\}_\\mu\(Y\)\s*\\le\s*0", out_rep):
         b3_hits.append("OUTSIDE_REPORTS.md:bare_signed_collapse")
+    # Ban GitHub-disallowed \operatorname macro across all root Markdown files
+    for md_name in sorted(f for f in os.listdir(ROOT) if f.endswith(".md")):
+        if "\\operatorname" in read_text(md_name):
+            b3_hits.append(f"{md_name}:disallowed_operatorname")
 
     ok("C9", not b1_hits and prov_exists and not prov_stale and not missing_sink_links and not b3_hits,
        f"Three-Boundary & Provenance-Sink gate clean (math_leaks={b1_hits}, prov_stale={prov_stale}, missing_sink_links={missing_sink_links}, pointer_leaks={b3_hits})")

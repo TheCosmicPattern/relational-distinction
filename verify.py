@@ -65,7 +65,7 @@ def main() -> int:
     ok, dt = _run("verify_all.py" + (" --strict" if (full or has_mpmath) else ""), va_cmd)
     results.append(("verify_all.py", ok, dt))
 
-    ok, dt = _run("scripts/run_exact_audit.py (19 exact + 21 -O)", [sys.executable, "-B", "scripts/run_exact_audit.py"])
+    ok, dt = _run("scripts/run_exact_audit.py (20 exact + 22 -O)", [sys.executable, "-B", "scripts/run_exact_audit.py"])
     results.append(("run_exact_audit.py", ok, dt))
 
     ok, dt = _run("scripts/audit_consistency.py (14/14 + manual checklist)", [sys.executable, "-B", "scripts/audit_consistency.py"])
