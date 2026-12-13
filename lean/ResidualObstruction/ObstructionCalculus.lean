@@ -2546,4 +2546,473 @@ theorem vantage_eversion_cayley_bridge (u v : Int) (hu : 0 < u) (hv : 0 < v) :
       rcases Int.mul_eq_zero.mp hsq with h1 | h2 <;> omega
     · intro heq; subst heq; grind
 
+/-! ### Cumulative Relational Observability, Post-Duality Multi-Horizon Distinction,
+        and Arbitrary-Stage Pythagorean Observability Tower -/
+
+/-- Stage-`m` cumulative fiber equivalence (ambiguity): `x` and `x'` tie on all readings `k < m`. -/
+def cumAmb {X S : Type} (q : Nat -> X -> S) (m : Nat) (x x' : X) : Prop :=
+  ∀ k, k < m -> q k x = q k x'
+
+/-- Stage-`m` cumulative distinction: some reading `k < m` separates `x` and `x'`. -/
+def cumDist {X S : Type} (q : Nat -> X -> S) (m : Nat) (x x' : X) : Prop :=
+  ∃ k, k < m ∧ q k x ≠ q k x'
+
+/-- Target-relative relational observability of `tau : X -> Z` at cumulative horizon `m`. -/
+def observableAt {X S Z : Type} (q : Nat -> X -> S) (tau : X -> Z) (m : Nat) : Prop :=
+  ∀ x x', cumAmb q m x x' -> tau x = tau x'
+
+/-- Target-relative observability of `tau` on `[0, m)` when horizon `k0` is omitted. -/
+def observableOmit {X S Z : Type} (q : Nat -> X -> S) (tau : X -> Z) (m k0 : Nat) : Prop :=
+  ∀ x x', (∀ k, k < m -> k ≠ k0 -> q k x = q k x') -> tau x = tau x'
+
+/-- Stage-`m` cumulative certainty-yes, certainty-no, and mixed ambiguity cells on `X`. -/
+def certYes {X S : Type} (q : Nat -> X -> S) (H : X -> Prop) (m : Nat) (x : X) : Prop :=
+  ∀ x', cumAmb q m x x' -> H x'
+
+def certNo {X S : Type} (q : Nat -> X -> S) (H : X -> Prop) (m : Nat) (x : X) : Prop :=
+  ∀ x', cumAmb q m x x' -> ¬ H x'
+
+def ambCell {X S : Type} (q : Nat -> X -> S) (H : X -> Prop) (m : Nat) (x : X) : Prop :=
+  (∃ x1, cumAmb q m x x1 ∧ H x1) ∧ (∃ x2, cumAmb q m x x2 ∧ ¬ H x2)
+
+/-- Theorem 2C(4) & Theorem 2G(2) (Cumulative Target-Relative Relational Observability,
+    Disjoint Stepwise Distinction Recruitment, Monotone Three-Cell Collapse, & Orbit-Fiber Completeness):
+    (1) Cumulative distinctions recruit strictly disjointly at each new horizon `m -> m + 1`
+        (`cumDist(m+1) ↔ cumDist(m) ⊔ (cumAmb(m) ∩ neq_m)`) and obey co-transitivity at every `m`;
+    (2) A target `tau` is observable at horizon `m` iff `cumDist(m)` covers all `tau`-disagreeing pairs,
+        persists across `m ≤ n`, can hold without global injectivity, and makes horizon `k0 < m`
+        indispensable iff an explicit `tau`-disagreeing pair is separated by `k0` alone;
+    (3) Every `x : X` partitions into three mutually disjoint cumulative cells (`certYes`, `ambCell`,
+        `certNo`) with `certYes` and `certNo` growing monotonically, `ambCell` shrinking monotonically,
+        and `ambCell = ∅` iff `H` is observable at stage `m`;
+    (4) For any fixed-point-free involution `V` (`V (V u) = u`, `V u ≠ u`), `V`-invariant readings
+        tie every orbit `{u, V u}` at all stages `m`, adjoining a 1-bit polarity separator
+        `lamB : X -> Bool` (`lamB (V u) ≠ lamB u`) achieves global injectivity iff every
+        `cumAmb(m)`-fiber reduces to `{a, V a}`, and the `{0, 1}^3` failing twin shows why separating
+        one blind involution fails whenever `cumAmb(m)` exceeds `{a, V a}`. -/
+theorem cumulative_relational_observability_and_distinction
+    {X S Z : Type} (q : Nat -> X -> S) (tau : X -> Z) (H : X -> Prop)
+    (V : X -> X) (hV : ∀ u, V (V u) = u) (hVfree : ∀ u, V u ≠ u) (lamB : X -> Bool)
+    (m n k0 : Nat) (x x' y z : X) :
+    ((cumDist q (m + 1) x x' ↔ (cumDist q m x x' ∨ (cumAmb q m x x' ∧ q m x ≠ q m x'))) ∧
+     ¬ (cumDist q m x x' ∧ cumAmb q m x x') ∧
+     (cumDist q m x z -> (cumDist q m x y ∨ cumDist q m y z))) ∧
+    ((observableAt q tau m ↔ (∀ a b, tau a ≠ tau b -> cumDist q m a b)) ∧
+     (m ≤ n -> observableAt q tau m -> observableAt q tau n) ∧
+     (∃ (q0 : Nat -> Bool × Bool -> Bool) (tau0 : Bool × Bool -> Bool),
+        observableAt q0 tau0 1 ∧ ∃ a b, a ≠ b ∧ cumAmb q0 1 a b) ∧
+     (k0 < m -> observableAt q tau m ->
+        (¬ observableOmit q tau m k0 ↔
+          ∃ a b, tau a ≠ tau b ∧ q k0 a ≠ q k0 b ∧ (∀ k, k < m -> k ≠ k0 -> q k a = q k b)))) ∧
+    ((certYes q H m x ∨ ambCell q H m x ∨ certNo q H m x) ∧
+     ¬ (certYes q H m x ∧ ambCell q H m x) ∧
+     ¬ (certNo q H m x ∧ ambCell q H m x) ∧
+     ¬ (certYes q H m x ∧ certNo q H m x) ∧
+     (m ≤ n ->
+        (certYes q H m x -> certYes q H n x) ∧
+        (certNo q H m x -> certNo q H n x) ∧
+        (ambCell q H n x -> ambCell q H m x)) ∧
+     ((∀ u, ¬ ambCell q H m u) ↔ (∀ a b, cumAmb q m a b -> (H a ↔ H b)))) ∧
+    (((∀ k, k < m -> ∀ u, q k (V u) = q k u) -> ∀ u, cumAmb q m u (V u)) ∧
+     ((∀ k, k < m -> ∀ u, q k (V u) = q k u) ->
+      (∀ u, lamB (V u) ≠ lamB u) ->
+      ((∀ a b, cumAmb q m a b -> lamB a = lamB b -> a = b) ↔
+       (∀ a b, cumAmb q m a b -> (b = a ∨ b = V a)))) ∧
+     (let qft : Nat -> Bool × Bool × Bool -> Bool := fun _ t => t.1
+      let Vft : Bool × Bool × Bool -> Bool × Bool × Bool := fun t => (t.1, t.2.1, !t.2.2)
+      let lft : Bool × Bool × Bool -> Bool := fun t => t.2.2
+      (∀ u, Vft (Vft u) = u) ∧
+      (∀ u, Vft u ≠ u) ∧
+      (∀ k, k < 1 -> ∀ u, qft k (Vft u) = qft k u) ∧
+      (∀ u, lft (Vft u) ≠ lft u) ∧
+      ∃ a b, a ≠ b ∧ cumAmb qft 1 a b ∧ lft a = lft b)) := by
+  have hrefl : ∀ (q' : Nat -> X -> S) (st : Nat) (u : X), cumAmb q' st u u :=
+    fun _ _ _ _ _ => rfl
+  have hmono_amb : ∀ (st1 st2 : Nat), st1 ≤ st2 -> ∀ a b, cumAmb q st2 a b -> cumAmb q st1 a b := by
+    intro st1 st2 hle a b h2 k hk
+    exact h2 k (by omega)
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · -- Part (1): Disjoint recruitment & co-transitivity
+    refine ⟨?_, ?_, ?_⟩
+    · constructor
+      · rintro ⟨k, hk, hne⟩
+        by_cases hprev : cumDist q m x x'
+        · exact Or.inl hprev
+        · refine Or.inr ⟨?_, ?_⟩
+          · intro j hj
+            exact Classical.byContradiction (fun hnej => hprev ⟨j, hj, hnej⟩)
+          · by_cases hkm : k < m
+            · exact False.elim (hprev ⟨k, hkm, hne⟩)
+            · have heq : k = m := by omega
+              subst heq; exact hne
+      · rintro (⟨k, hk, hne⟩ | ⟨_, hnem⟩)
+        · exact ⟨k, by omega, hne⟩
+        · exact ⟨m, by omega, hnem⟩
+    · rintro ⟨⟨k, hk, hne⟩, hamb⟩
+      exact hne (hamb k hk)
+    · rintro ⟨k, hk, hne⟩
+      by_cases hxy : q k x = q k y
+      · refine Or.inr ⟨k, hk, ?_⟩
+        intro hyz
+        exact hne (hxy.trans hyz)
+      · exact Or.inl ⟨k, hk, hxy⟩
+  · -- Part (2): Target-relative observability, persistence, non-injective witness, & indispensability
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · constructor
+      · intro hobs a b htau
+        exact Classical.byContradiction (fun hnd =>
+          htau (hobs a b (fun k hk => Classical.byContradiction (fun hne => hnd ⟨k, hk, hne⟩))))
+      · intro hcov a b hamb
+        exact Classical.byContradiction (fun htau =>
+          let ⟨k, hk, hne⟩ := hcov a b htau
+          hne (hamb k hk))
+    · intro hle hobs a b hamb_n
+      exact hobs a b (hmono_amb m n hle a b hamb_n)
+    · refine ⟨(fun _ p => p.1), (fun p => p.1), ?_, (true, true), (true, false), by decide, ?_⟩
+      · intro a b h
+        exact h 0 (by omega)
+      · intro k _; rfl
+    · intro hk0 hobs
+      constructor
+      · intro hnot
+        exact Classical.byContradiction (fun hno =>
+          hnot (fun a b htie =>
+            Classical.byContradiction (fun htau =>
+              by
+                by_cases hqk0 : q k0 a = q k0 b
+                · have hamb : cumAmb q m a b := by
+                    intro k hk
+                    by_cases hkk0 : k = k0
+                    · subst hkk0; exact hqk0
+                    · exact htie k hk hkk0
+                  exact htau (hobs a b hamb)
+                · exact hno ⟨a, b, htau, hqk0, htie⟩)))
+      · rintro ⟨a, b, htau, _, htie⟩ homit
+        exact htau (homit a b htie)
+  · -- Part (3): Mutually-disjoint 3-cell partition, cumulative monotonicity, & saturation
+    refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+    · by_cases h1 : ∃ x1, cumAmb q m x x1 ∧ H x1
+      · by_cases h2 : ∃ x2, cumAmb q m x x2 ∧ ¬ H x2
+        · exact Or.inr (Or.inl ⟨h1, h2⟩)
+        · refine Or.inl ?_
+          intro x' hamb
+          exact Classical.byContradiction (fun hnH => h2 ⟨x', hamb, hnH⟩)
+      · refine Or.inr (Or.inr ?_)
+        intro x' hamb hH
+        exact h1 ⟨x', hamb, hH⟩
+    · rintro ⟨hyes, ⟨_, ⟨x2, hamb2, hnH2⟩⟩⟩
+      exact hnH2 (hyes x2 hamb2)
+    · rintro ⟨hno, ⟨⟨x1, hamb1, hH1⟩, _⟩⟩
+      exact hno x1 hamb1 hH1
+    · rintro ⟨hyes, hno⟩
+      exact hno x (hrefl q m x) (hyes x (hrefl q m x))
+    · intro hle
+      refine ⟨?_, ?_, ?_⟩
+      · intro hyes x' hamb_n
+        exact hyes x' (hmono_amb m n hle x x' hamb_n)
+      · intro hno x' hamb_n
+        exact hno x' (hmono_amb m n hle x x' hamb_n)
+      · rintro ⟨⟨x1, ha1, hH1⟩, ⟨x2, ha2, hnH2⟩⟩
+        exact ⟨⟨x1, hmono_amb m n hle x x1 ha1, hH1⟩, ⟨x2, hmono_amb m n hle x x2 ha2, hnH2⟩⟩
+    · constructor
+      · intro hno_amb a b hamb
+        constructor
+        · intro hHa
+          exact Classical.byContradiction (fun hnHb =>
+            hno_amb a ⟨⟨a, hrefl q m a, hHa⟩, ⟨b, hamb, hnHb⟩⟩)
+        · intro hHb
+          have hamb_sym : cumAmb q m b a := fun k hk => (hamb k hk).symm
+          exact Classical.byContradiction (fun hnHa =>
+            hno_amb b ⟨⟨b, hrefl q m b, hHb⟩, ⟨a, hamb_sym, hnHa⟩⟩)
+      · rintro hsat u ⟨⟨x1, ha1, hH1⟩, ⟨x2, ha2, hnH2⟩⟩
+        have ha12 : cumAmb q m x1 x2 := fun k hk => (ha1 k hk).symm.trans (ha2 k hk)
+        exact hnH2 ((hsat x1 x2 ha12).mp hH1)
+  · -- Part (4): Involution orbit-fiber completeness & {0,1}^3 failing twin
+    refine ⟨?_, ?_, ?_⟩
+    · intro hinv u k hk
+      exact (hinv k hk u).symm
+    · intro hinv hsep
+      have _ := hV
+      have _ := hVfree
+      constructor
+      · intro hinj a b hamb
+        have hamb_Va : cumAmb q m (V a) b := by
+          intro k hk
+          rw [hinv k hk a]
+          exact hamb k hk
+        have hbool : lamB b = lamB a ∨ lamB b = lamB (V a) := by
+          have hne_lam : lamB (V a) ≠ lamB a := hsep a
+          cases ha : lamB a <;> cases hva : lamB (V a) <;> cases hb : lamB b
+          · rw [ha, hva] at hne_lam; exact False.elim (hne_lam rfl)
+          · rw [ha, hva] at hne_lam; exact False.elim (hne_lam rfl)
+          · exact Or.inl rfl
+          · exact Or.inr rfl
+          · exact Or.inr rfl
+          · exact Or.inl rfl
+          · rw [ha, hva] at hne_lam; exact False.elim (hne_lam rfl)
+          · rw [ha, hva] at hne_lam; exact False.elim (hne_lam rfl)
+        rcases hbool with hba_l | hbva_l
+        · exact Or.inl (hinj a b hamb hba_l.symm).symm
+        · exact Or.inr (hinj (V a) b hamb_Va hbva_l.symm).symm
+      · intro horb a b hamb hlam
+        rcases horb a b hamb with rfl | rfl
+        · rfl
+        · exact False.elim (hsep a hlam.symm)
+    · refine ⟨?_, ?_, ?_, ?_, ?_⟩
+      · rintro ⟨a, b, c⟩; cases c <;> rfl
+      · rintro ⟨a, b, c⟩; cases a <;> cases b <;> cases c <;> decide
+      · intro _ _ _; rfl
+      · rintro ⟨a, b, c⟩; cases a <;> cases b <;> cases c <;> decide
+      · refine ⟨(false, false, false), (false, true, false), by decide, ?_, rfl⟩
+        intro _ _; rfl
+
+/-- Finite sum of `Nat`-valued sequence over `[0, m)`. -/
+def natSumRange : Nat -> (Nat -> Nat) -> Nat
+  | 0, _ => 0
+  | k + 1, f => natSumRange k f + f k
+
+/-- All-base `(m)`-horizon zero-sum relational carrier `K_{m, b} = {x ∈ (Z/bZ)^m : ∑_{i < m} x_i ≡ 0 mod b}`. -/
+def inZeroSumCarrier (b m : Nat) (x : Nat -> Nat) : Prop :=
+  (∀ i, i < m -> x i < b) ∧ (natSumRange m x) % b = 0
+
+private theorem natSumRange_congr (m : Nat) (f g : Nat -> Nat) (h : ∀ i, i < m -> f i = g i) :
+    natSumRange m f = natSumRange m g := by
+  induction m with
+  | zero => rfl
+  | succ k ih =>
+      simp only [natSumRange]
+      rw [ih (fun i hi => h i (by omega)), h k (by omega)]
+
+private theorem natSumRange_zero (m : Nat) : natSumRange m (fun _ => 0) = 0 := by
+  induction m with
+  | zero => rfl
+  | succ k ih => simp [natSumRange, ih]
+
+private theorem natSumRange_point_add (m j c : Nat) (hj : j < m) (f : Nat -> Nat) :
+    natSumRange m (fun i => if i = j then f i + c else f i) = natSumRange m f + c := by
+  induction m with
+  | zero => omega
+  | succ k ih =>
+      simp only [natSumRange]
+      by_cases hkj : k = j
+      · subst hkj
+        have hpre : natSumRange k (fun i => if i = k then f i + c else f i) = natSumRange k f := by
+          apply natSumRange_congr
+          intro i hi
+          have hne : i ≠ k := by omega
+          simp [hne]
+        rw [hpre]
+        simp only [↓reduceIte]
+        omega
+      · have hlt : j < k := by omega
+        rw [ih hlt]
+        simp only [hkj, ↓reduceIte]
+        omega
+
+private theorem mod_add_balance_zero (b S : Nat) (hb0 : 0 < b) :
+    let comp := (b - S % b) % b
+    comp < b ∧ (S + comp) % b = 0 := by
+  intro comp
+  have hrem_lt : S % b < b := Nat.mod_lt S hb0
+  refine ⟨Nat.mod_lt _ hb0, ?_⟩
+  by_cases hr0 : S % b = 0
+  · have hc0 : comp = 0 := by
+      dsimp [comp]
+      rw [hr0, Nat.sub_zero, Nat.mod_self]
+    rw [hc0, Nat.add_zero]
+    exact hr0
+  · have hbr_lt : b - S % b < b := by omega
+    have hc_eq : comp = b - S % b := by
+      dsimp [comp]
+      exact Nat.mod_eq_of_lt hbr_lt
+    rw [hc_eq]
+    have hdm : b * (S / b) + S % b = S := Nat.div_add_mod S b
+    have hsum : S + (b - S % b) = b * (S / b + 1) := by
+      rw [Nat.mul_add, Nat.mul_one]
+      omega
+    rw [hsum]
+    exact Nat.mul_mod_right b (S / b + 1)
+
+/-- Theorem 8(b) & Corollary 8.1 (All-Base, Arbitrary-Arity Emergent Distinction at Unattained Joint Values):
+    for EVERY radix `b ≥ 2` and EVERY multi-horizon arity `n + 1` (`n ≥ 1`, so `n + 1 ≥ 2`; post-duality `≥ 3` for `n ≥ 2`):
+    (1) Complete `n`-horizon proper-subfamily surjectivity: omitting ANY single horizon `j' < n + 1`,
+        EVERY `n`-tuple `y` (`y i < b` for `i ≠ j'`) is attained by an object `x ∈ K_{n+1, b}`
+        (so no proper subfamily — and for `n ≥ 2`, no pairwise duality — misses any joint value);
+    (2) Individual horizon completeness: EVERY single horizon `j < n + 1` attains EVERY residue `v < b`;
+    (3) Emergent `(n + 1)`-way unattained joint-value distinction (`Corollary 8.1`): for EVERY nonzero
+        coset shift `1 ≤ r < b`, the tuple `z_r = (r, 0, …, 0)` has EVERY individual coordinate `z_r(i)`
+        attained by an object of `K_{n+1, b}`, yet `z_r` itself is attained by NO object of `K_{n+1, b}`. -/
+theorem all_base_multiway_unattained_joint_distinction
+    (b n j v r : Nat) (hb : 2 ≤ b) (hn : 1 ≤ n)
+    (hj : j < n + 1) (hv : v < b) (hr1 : 1 ≤ r) (hrb : r < b) :
+    (∀ j' : Nat, j' < n + 1 ->
+      ∀ y : Nat -> Nat, (∀ i, i < n + 1 -> i ≠ j' -> y i < b) ->
+        ∃ x : Nat -> Nat, inZeroSumCarrier b (n + 1) x ∧ (∀ i, i < n + 1 -> i ≠ j' -> x i = y i)) ∧
+    (∃ x : Nat -> Nat, inZeroSumCarrier b (n + 1) x ∧ x j = v) ∧
+    (let zr : Nat -> Nat := fun i => if i = 0 then r else 0
+     (∀ i, i < n + 1 -> ∃ x : Nat -> Nat, inZeroSumCarrier b (n + 1) x ∧ x i = zr i) ∧
+     (∀ x : Nat -> Nat, inZeroSumCarrier b (n + 1) x -> ∃ i, i < n + 1 ∧ x i ≠ zr i)) := by
+  have hb0 : 0 < b := by omega
+  have hsub : ∀ j' : Nat, j' < n + 1 ->
+      ∀ y : Nat -> Nat, (∀ i, i < n + 1 -> i ≠ j' -> y i < b) ->
+        ∃ x : Nat -> Nat, inZeroSumCarrier b (n + 1) x ∧ (∀ i, i < n + 1 -> i ≠ j' -> x i = y i) := by
+    intro j' hj' y hy
+    let y0 : Nat -> Nat := fun i => if i = j' then 0 else y i
+    let S := natSumRange (n + 1) y0
+    let comp := (b - S % b) % b
+    let x : Nat -> Nat := fun i => if i = j' then y0 i + comp else y0 i
+    have hbal := mod_add_balance_zero b S hb0
+    refine ⟨x, ⟨?_, ?_⟩, ?_⟩
+    · intro i hi
+      by_cases hij : i = j'
+      · subst hij
+        dsimp [x, y0]
+        simp only [↓reduceIte, Nat.zero_add]
+        exact hbal.1
+      · dsimp [x, y0]
+        simp only [hij, ↓reduceIte]
+        exact hy i hi hij
+    · have hsum_x : natSumRange (n + 1) x = S + comp :=
+        natSumRange_point_add (n + 1) j' comp hj' y0
+      rw [hsum_x]
+      exact hbal.2
+    · intro i _ hij
+      dsimp [x, y0]
+      simp only [hij, ↓reduceIte]
+  have hsingle : ∀ (idx val : Nat), idx < n + 1 -> val < b ->
+      ∃ x : Nat -> Nat, inZeroSumCarrier b (n + 1) x ∧ x idx = val := by
+    intro idx val hidx hval
+    let j' := if idx = 0 then 1 else 0
+    have hj'_lt : j' < n + 1 := by dsimp [j']; split <;> omega
+    have hj'_ne : idx ≠ j' := by dsimp [j']; split <;> omega
+    let y : Nat -> Nat := fun i => if i = idx then val else 0
+    rcases hsub j' hj'_lt y (fun i _ _ => by dsimp [y]; split <;> omega) with ⟨x, hxC, hxEq⟩
+    refine ⟨x, hxC, ?_⟩
+    rw [hxEq idx hidx hj'_ne]
+    dsimp [y]
+    simp
+  refine ⟨hsub, hsingle j v hj hv, ?_⟩
+  dsimp only
+  refine ⟨?_, ?_⟩
+  · intro i hi
+    by_cases hi0 : i = 0
+    · subst hi0
+      simp only [↓reduceIte]
+      exact hsingle 0 r (by omega) hrb
+    · simp only [hi0, ↓reduceIte]
+      exact hsingle i 0 hi hb0
+  · intro x hxC
+    by_cases hall : ∀ i, i < n + 1 -> x i = (if i = 0 then r else 0)
+    · exfalso
+      have hcongr : natSumRange (n + 1) x = natSumRange (n + 1) (fun i => if i = 0 then r else 0) :=
+        natSumRange_congr (n + 1) _ _ hall
+      have hzr_eq : (fun i : Nat => if i = 0 then r else 0) =
+          (fun i : Nat => if i = 0 then (fun _ : Nat => 0) i + r else (fun _ : Nat => 0) i) := by
+        funext i
+        by_cases hi0 : i = 0 <;> simp [hi0]
+      have hsum_zr : natSumRange (n + 1) (fun i => if i = 0 then r else 0) = r := by
+        rw [hzr_eq, natSumRange_point_add (n + 1) 0 r (by omega) (fun _ => 0),
+            natSumRange_zero (n + 1), Nat.zero_add]
+      have hmod0 : (natSumRange (n + 1) x) % b = 0 := hxC.2
+      rw [hcongr, hsum_zr, Nat.mod_eq_of_lt hrb] at hmod0
+      omega
+    · exact Classical.byContradiction (fun hno =>
+        hall (fun i hi => Classical.byContradiction (fun hne => hno ⟨i, hi, hne⟩)))
+
+private theorem sumRange_nonneg_and_zero_iff (M : Nat) (g : Nat -> Int)
+    (hnn : ∀ k, k < M -> 0 ≤ g k) :
+    0 ≤ sumRange M g ∧ (sumRange M g = 0 ↔ ∀ k, k < M -> g k = 0) := by
+  induction M with
+  | zero =>
+      simp [sumRange]
+  | succ m ih =>
+      have ihm := ih (fun k hk => hnn k (by omega))
+      have hm_nn : 0 ≤ g m := hnn m (by omega)
+      simp only [sumRange]
+      refine ⟨by omega, ?_⟩
+      constructor
+      · intro hz k hk
+        have h1 : sumRange m g = 0 := by omega
+        have h2 : g m = 0 := by omega
+        by_cases hkm : k < m
+        · exact ihm.2.mp h1 k hkm
+        · have heq : k = m := by omega
+          subst heq; exact h2
+      · intro hall
+        have h1 : sumRange m g = 0 := ihm.2.mpr (fun k hk => hall k (by omega))
+        have h2 : g m = 0 := hall m (by omega)
+        omega
+
+/-- Theorem 2A(4) `(2.7d)` & Theorem D3-T(8) (Arbitrary-Dimension, Arbitrary-Stage Cumulative
+    Pythagorean Observability Tower):
+    for ANY ambient dimension `d : Nat`, ANY cumulative horizon depth `M : Nat`, and ANY sequence
+    of minimum-norm feasible residuals `e : Nat -> (Nat -> Int)` satisfying step-orthogonality
+    `⟨e_{k+1} - e_k, e_k⟩_d = 0` for all `k < M`:
+    (1) cumulative displacement cost telescopes identically across all `M` stages without reset:
+        `‖e_M‖_d² - ‖e_0‖_d² = ∑_{k < M} ‖e_{k+1} - e_k‖_d²`;
+    (2) every stage increment is nonnegative and total cost is monotonically nondecreasing
+        (`‖e_0‖_d² ≤ ‖e_M‖_d²`);
+    (3) zero cumulative observability gain (`‖e_M‖_d² = ‖e_0‖_d²`) holds iff every stage increment
+        vanishes coordinatewise (`∀ k < M, ∀ i < d, e_{k+1}(i) = e_k(i)`). -/
+theorem cumulative_pythagorean_observability_tower
+    (d M : Nat) (e : Nat -> Nat -> Int)
+    (horth : ∀ k, k < M -> dotRange d (fun i => e (k + 1) i - e k i) (e k) = 0) :
+    (normSqRange d (e M) - normSqRange d (e 0) =
+      sumRange M (fun k => normSqRange d (fun i => e (k + 1) i - e k i))) ∧
+    (∀ k, k < M -> 0 ≤ normSqRange d (fun i => e (k + 1) i - e k i)) ∧
+    (normSqRange d (e 0) ≤ normSqRange d (e M)) ∧
+    (normSqRange d (e M) = normSqRange d (e 0) ↔
+      ∀ k, k < M -> ∀ i, i < d -> e (k + 1) i = e k i) := by
+  have hstep : ∀ k, k < M ->
+      normSqRange d (e (k + 1)) - normSqRange d (e k) =
+      normSqRange d (fun i => e (k + 1) i - e k i) := by
+    intro k hk
+    have ho := horth k hk
+    unfold normSqRange dotRange at ho ⊢
+    rw [← sumRange_sub]
+    have hpt : sumRange d (fun i => e (k + 1) i * e (k + 1) i - e k i * e k i) =
+        sumRange d (fun i => (e (k + 1) i - e k i) * (e (k + 1) i - e k i) +
+          2 * ((e (k + 1) i - e k i) * e k i)) := by
+      apply sumRange_congr
+      intro i _
+      grind
+    rw [hpt, sumRange_add_int, sumRange_smul_int]
+    dsimp only at ho ⊢
+    omega
+  have htele : ∀ K, K ≤ M ->
+      normSqRange d (e K) - normSqRange d (e 0) =
+      sumRange K (fun k => normSqRange d (fun i => e (k + 1) i - e k i)) := by
+    intro K
+    induction K with
+    | zero =>
+        intro _
+        simp [sumRange]
+    | succ k ih =>
+        intro hkM
+        simp only [sumRange]
+        have h1 := ih (by omega)
+        have h2 := hstep k (by omega)
+        omega
+  have hM := htele M (Nat.le_refl M)
+  have hnn_step : ∀ k, k < M -> 0 ≤ normSqRange d (fun i => e (k + 1) i - e k i) :=
+    fun k _ => normSqRange_nonneg d _
+  have hsum_props := sumRange_nonneg_and_zero_iff M
+    (fun k => normSqRange d (fun i => e (k + 1) i - e k i)) hnn_step
+  refine ⟨hM, hnn_step, by omega, ?_⟩
+  constructor
+  · intro heq k hk i hi
+    have hsz : sumRange M (fun k => normSqRange d (fun i => e (k + 1) i - e k i)) = 0 := by omega
+    have hkz : normSqRange d (fun i => e (k + 1) i - e k i) = 0 := hsum_props.2.mp hsz k hk
+    have hiz : e (k + 1) i - e k i = 0 := (normSqRange_eq_zero_iff d _).mp hkz i hi
+    omega
+  · intro hall
+    have hsz : sumRange M (fun k => normSqRange d (fun i => e (k + 1) i - e k i)) = 0 := by
+      apply hsum_props.2.mpr
+      intro k hk
+      apply (normSqRange_eq_zero_iff d _).mpr
+      intro i hi
+      have := hall k hk i hi
+      omega
+    omega
+
 end ResidualObstruction

@@ -160,9 +160,9 @@ From each program's own description (a script's docstring, a Lean module's heade
 | Theorem 6B.3 | `verify_notes_exact.py` |
 | Theorem 6B.4 | `verify_notes_exact.py` |
 | Theorem 7 | `verify_obstruction_transfer_exact.py` |
-| Theorem 8 | `Main.lean`, `ResidualObstruction.lean`, `V4Projectors.lean`, `audit_consistency.py`, `verify_notes_exact.py`, `verify_obstruction_calculus_exact.py`, `worked_example.py` |
-| Corollary 8.1 | `verify_notes_exact.py` |
-| Theorem 8A | `Main.lean`, `ResidualObstruction.lean`, `V4Projectors.lean`, `verify_obstruction_calculus_exact.py`, `verify_z3_adversarial.py` |
+| Theorem 8 | `ResidualObstruction.lean`, `V4Projectors.lean`, `audit_consistency.py`, `verify_notes_exact.py`, `verify_obstruction_calculus_exact.py`, `worked_example.py` |
+| Corollary 8.1 | `verify_notes_exact.py`, `verify_obstruction_calculus_exact.py` |
+| Theorem 8A | `ResidualObstruction.lean`, `V4Projectors.lean`, `verify_obstruction_calculus_exact.py`, `verify_z3_adversarial.py` |
 | Corollary 8A.1 | `verify_obstruction_calculus_exact.py` |
 | Theorem 8B | `ResidualObstruction.lean`, `ObstructionCalculus.lean`, `verify_obstruction_calculus_exact.py` |
 | Theorem A | `developments.py`, `tiles.py`, `verify_obstruction_transfer_exact.py` |
@@ -209,7 +209,7 @@ none
 
 Read from the proofs themselves. A law is listed where the proof names it at the step where it acts; "classical" marks a step the proof itself calls classical. A result listed with no law is produced by classical means, and the calculus reads its statement.
 
-68 results. Law 1 is used in 10; Law 2 is used in 23; Law 3 is used in 20; Law 4 is used in 24. 58 proofs use a law, or a result of the monograph that is one (Theorem T, R, C; Lemma D0), at a named step; 10 use none.
+68 results. Law 1 is used in 10; Law 2 is used in 23; Law 3 is used in 21; Law 4 is used in 24. 58 proofs use a law, or a result of the monograph that is one (Theorem T, R, C; Lemma D0), at a named step; 10 use none.
 
 | result | laws named in the proof | through | classical step named |
 |---|---|---|---|
@@ -265,7 +265,7 @@ Read from the proofs themselves. A law is listed where the proof names it at the
 | Theorem 5 | 2 | — | — |
 | Proposition 5A | 1, 3 | — | — |
 | Theorem 5B | 2 | — | yes |
-| Proposition 5C | 1, 2 | — | yes |
+| Proposition 5C | 1, 2, 3 | — | yes |
 | Proposition 6A.1 | 1, 3 | — | — |
 | Theorem 6A.2 | 2 | — | — |
 | Theorem 6 | 4 | — | yes |

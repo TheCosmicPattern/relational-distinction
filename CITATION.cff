@@ -41,8 +41,9 @@ abstract: >-
   Gamma_R(s) lift, cycle Laplacian det'(H_L) = L^2, Bost-Connes Toeplitz
   quotient, and all-order chi_3^2 theta-cell flux (Theorems P1-P2+), the
   Stieltjes-Jacobi bond-flux chain, heat-plane folds and Krawczyk enclosures,
-  all-scope Collatz continuation, odd-a involution duality, all-map pure-order
-  uniqueness, and cone-free partial-order virtual-lens seam collapse (Theorems
+  all-scope Collatz continuation, odd-a involution duality, all-base pure-order
+  uniqueness, post-duality multi-way inward coalescence and dyadic adjacent-coalescence
+  towers, and cone-free partial-order virtual-lens seam collapse (Theorems
   5, 5B, Props. 5A, 5C; global termination open), base-free minimal packing, rank-free
   horizon chart H_infty, self-expanding cookie-cutter H_{r+1}, Universal
   Complement-Carry 2-Adic Ruler Theorem, and Mod-24 fold-cocycle intertwiner
@@ -51,7 +52,7 @@ abstract: >-
   flatness, arbitrary-arity circuits, and Gorenstein socle duality
   (Theorem 8B), and Dirichlet
   L-function tiles. All finite algebraic identities and enclosures are verified
-  across 139 zero-sorry Lean 4 theorems, the stdlib exact suites, Arb ball
+  across 146 zero-sorry Lean 4 theorems, the stdlib exact suites, Arb ball
   enclosures, Z3 SMT, PARI/GP, and 18 measured-record checks.
 license: "Apache-2.0"
 version: "7.3.76"

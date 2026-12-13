@@ -134,14 +134,14 @@ family of readings $\mathbf{q}=(q_1,\dots,q_n):K\to\prod_iS_i$, $S_i=q_i(K)$, ca
 ($\mathbf{q}(K)\subsetneq\prod_iS_i$).
 \begin{theorem}[the two exclusions are independent; unconditional, exact]\label{indep}
 (a) Neither exclusion implies the other. (b) Incompatibility can be invisible to every proper
-subfamily at any base $b\ge2$: for every $n\ge2$ and $b\ge2$, there are readings in which every $n-1$ readers attain the whole product of their
-marginals ($b^{n-1}$) while all $n$ attain only $b^{n-1}$ of the $b^n$ points of $(\mathbb Z/b\mathbb Z)^n$, a fraction $1/b$ (half at $b=2$). (c) $\mathbf{q}$ is a bijection of $K$ onto $\prod_iS_i$ if
+subfamily at any base $b\ge2$ and any arity $n\ge2$ (post-duality $n\ge3$): for every $n\ge2$ and $b\ge2$, there are readings in which every $n-1$ readers attain the whole product of their
+marginals ($b^{n-1}$) while all $n$ attain only $b^{n-1}$ of the $b^n$ points of $(\mathbb Z/b\mathbb Z)^n$, a fraction $1/b$ (half at $b=2$), leaving $(b-1)b^{n-1}$ coordinatewise-attained, proper-subfamily-attained joint tuples unattained --- including all $b-1$ nonzero coset witnesses $z_r:=(r,0,\dots,0)$ ($1\le r<b$). (c) $\mathbf{q}$ is a bijection of $K$ onto $\prod_iS_i$ if
 and only if both exclusions are empty.
 \end{theorem}
 \begin{proof}
 (a) For any base $b\ge2$, the single reader $x\mapsto x_1$ on $(\mathbb Z/b\mathbb Z)^2$ identifies $(0,0)$ with $(0,1)$ (not injective) while attaining all of $S_1=\mathbb Z/b\mathbb Z$; conversely, the two coordinate readers on the diagonal $\{(a,a):a\in\mathbb Z/b\mathbb Z\}$ are jointly injective and miss all $b(b-1)$ off-diagonal pairs in $S_1\times S_2$. (b) On the base-$b$ zero-sum hyperplane $K_b=\{x\in(\mathbb Z/b\mathbb Z)^n:\sum_ix_i\equiv0\pmod b\}$ with the coordinate
 readers, any $n-1$ coordinates are free and the last is fixed uniquely as $-\sum_{j\ne i}x_j\bmod b$, so every proper subfamily
-attains $(\mathbb Z/b\mathbb Z)^{n-1}$, while all $n$ attain only $b^{n-1}=\tfrac1b\,b^n$ words. (c) Injectivity
+attains $(\mathbb Z/b\mathbb Z)^{n-1}$ (and every single coordinate attains $\mathbb Z/b\mathbb Z$), while all $n$ attain only $b^{n-1}=\tfrac1b\,b^n$ words, omitting the $(b-1)$ nonzero sum cosets (witnessed on each coset $1\le r<b$ by $z_r=(r,0,\dots,0)$). (c) Injectivity
 is the first exclusion empty; surjectivity onto the product is the second.
 \end{proof}
 In particular the two are not two names for one thing: identifying an incidence-absent tuple with a
@@ -234,13 +234,13 @@ Five bridges connect algebraic obstructions to spectral inertia:
 \section*{Verification}
 To run the checks, from the repository root with Python~3 and no further packages:
 \begin{center}\texttt{python3 scripts/verify\_notes\_exact.py}\\ \texttt{python3 scripts/verify\_obstruction\_calculus\_exact.py}\end{center}
-A \emph{failing twin}, a nearby false statement that the same code must reject, accompanies \texttt{G2}--\texttt{G5}, \texttt{X3}, \texttt{D2}--\texttt{D4}, and \texttt{OC20}--\texttt{OC21}; \texttt{G1}, \texttt{G6}, \texttt{X1}, \texttt{X2}, \texttt{X4} and \texttt{D1} are direct computations.
+A \emph{failing twin}, a nearby false statement that the same code must reject, accompanies \texttt{G2}--\texttt{G5}, \texttt{X3}, \texttt{D2}--\texttt{D4}, and \texttt{OC20}--\texttt{OC21}, \texttt{OC23b}; \texttt{G1}, \texttt{G6}, \texttt{X1}, \texttt{X2}, \texttt{X4} and \texttt{D1} are direct computations.
 
 Exact rational arithmetic, no floating point: \path{scripts/verify_notes_exact.py}
 (Theorem~\ref{gram3} and its corollary; the cycle formula of Theorem~\ref{gramn} for $3\le n\le8$ on six moduli and four phases,
 the singular loop at $r=\tfrac12$, and two twins;
 Theorem~\ref{equi} for $3\le n\le8$; Theorem~\ref{update} on rational instances;
-Theorem~\ref{indep}, $n=2,\dots,7$ and base-$b$ zero-sum hyperplanes $b=2,\dots,5$, with a failing twin; the three index differentials \texttt{D1}--\texttt{D4}; 61/61), \path{scripts/verify_obstruction_transfer_exact.py} (Theorem~\ref{T}), and \path{scripts/verify_obstruction_calculus_exact.py} (\texttt{OC20}--\texttt{OC21}, Theorem~\ref{thm:8B} with failing twins) (cf.\ \cite{HornJohnson,Johnson,LaurentVarvitsiotis,MacLane}).
+Theorem~\ref{indep}, $n=2,\dots,7$ and base-$b$ zero-sum hyperplanes $b=2,\dots,5$, with a failing twin; the three index differentials \texttt{D1}--\texttt{D4}; 61/61), \path{scripts/verify_obstruction_transfer_exact.py} (Theorem~\ref{T}), and \path{scripts/verify_obstruction_calculus_exact.py} (\texttt{OC20}--\texttt{OC21}, \texttt{OC23b}: Theorem~\ref{thm:8B} and all-base post-duality coset witnesses $z_r=(r,0,\dots,0)$ with failing twins) (cf.\ \cite{HornJohnson,Johnson,LaurentVarvitsiotis,MacLane}).
 
 \begin{thebibliography}{9}
 \bibitem{HornJohnson} R.~A.~Horn and C.~R.~Johnson, \emph{Matrix Analysis}, 2nd ed., Cambridge Univ.\ Press, 2013.

@@ -893,6 +893,411 @@ def check_pure_order_virtual_lens_and_zero_gcd():
     )
 
 
+def check_multibase_exclusivity_and_inward_tessellation():
+    def t_base(b_rad, x_v):
+        q_d, r_d = divmod(x_v, b_rad)
+        return q_d if r_d == 0 else (b_rad + 1) * q_d + r_d + 1
+
+    def t_base_conj(b_rad, x_v):
+        return -1 - t_base(b_rad, -1 - x_v)
+
+    ok_allb = True
+    x_cap = 90
+    m_cap = 35
+    for b_rad in (2, 3, 4, 5):
+        ok_allb &= (1 + (b_rad - 1) * (b_rad + 1) == b_rad * b_rad)
+        for l_w in (1, 2, 3):
+            w_b = b_rad ** l_w
+            mass_b = 0
+            torq_b = 0
+            for digs_b in product(range(b_rad), repeat=l_w):
+                m_b, c_b, ws_b = 1, 0, 1
+                for d_b in digs_b:
+                    mf_b = 1 if d_b == 0 else (b_rad + 1)
+                    cs_b = 0 if d_b == 0 else (b_rad - d_b)
+                    c_b = c_b * mf_b + cs_b * ws_b
+                    m_b *= mf_b
+                    ws_b *= b_rad
+                mass_b += w_b - m_b
+                torq_b += c_b
+            ok_allb &= (mass_b == 0 and torq_b == l_w * (b_rad * (b_rad - 1) // 2) * (b_rad ** (2 * l_w - 2)))
+        for x_b in range(1, x_cap):
+            fx_b = t_base(b_rad, x_b)
+            ov_b = sum(1 for y_b in range(x_b + 1, b_rad * fx_b + 5) if t_base(b_rad, y_b) < fx_b)
+            ok_allb &= (ov_b == (0 if x_b % b_rad == 0 else x_b))
+        for m_b in range(m_cap):
+            w_top = b_rad * m_b + (b_rad - 1)
+            d_in = b_rad * b_rad * w_top + (b_rad - 1)
+            ok_allb &= (t_base(b_rad, t_base(b_rad, t_base(b_rad, d_in))) == t_base(b_rad, w_top))
+            x_top = b_rad * b_rad * m_b + (b_rad - 1)
+            t2_top = t_base(b_rad, t_base(b_rad, x_top))
+            ok_allb &= (t2_top == (b_rad + 1) * m_b + 1 and (x_top <= 1 or t2_top < x_top))
+            for r_b in range(1, b_rad):
+                ok_allb &= (t_base(b_rad, b_rad * ((b_rad + 1) * m_b + r_b + 1)) == t_base(b_rad, b_rad * m_b + r_b))
+                ok_allb &= (
+                    t_base(b_rad, b_rad * b_rad * m_b + b_rad * r_b + (b_rad - 1)) - b_rad * t_base(b_rad, b_rad * m_b + r_b)
+                    == r_b
+                )
+
+    b3_uniq = []
+    n_b3_maps = 0
+    scan_hi = 30
+    for p_tup in product(range(1, 9), repeat=4):
+        n_b3_maps += 1
+        f1, f2, f4, f5 = p_tup
+
+        def f_cand3(z_c, f1_v=f1, f2_v=f2, f4_v=f4, f5_v=f5):
+            if z_c % 3 == 0:
+                return z_c // 3
+            if z_c == 1:
+                return f1_v
+            if z_c == 2:
+                return f2_v
+            if z_c == 4:
+                return f4_v
+            if z_c == 5:
+                return f5_v
+            return t_base(3, z_c)
+
+        if all(sum(1 for y_t in range(x_t + 1, scan_hi) if f_cand3(y_t) < f_cand3(x_t)) == x_t for x_t in (1, 2, 4, 5)):
+            b3_uniq.append(p_tup)
+    ok_allb &= (n_b3_maps == 4096 and b3_uniq == [(2, 3, 6, 7)])
+    check(
+        f"5A(d)+5C all-base (b in 2..5) pure-order overtake uniqueness & universal seam law T_b(b^2 m + b r + b - 1) - b T_b(b m + r) = r "
+        f"(x < {x_cap}, exhaustive non-monotone b=3 prefix uniqueness 1/{n_b3_maps})",
+        ok_allb,
+    )
+
+    # Multi-base exclusivity interlock selecting b = 2 uniquely + failing twins on b = 3 (cycle 7) and b = 4 (cycle 23)
+    ok_excl = True
+    z_span = 40
+    for b_rad in (2, 3, 4, 5):
+        seam_coll = True
+        for i_b in range(20):
+            xb_i = (b_rad ** 4) * i_b + (b_rad * b_rad - 1)
+            yb_i = (b_rad ** 3) * i_b + (b_rad - 1)
+            tx3 = t_base(b_rad, t_base(b_rad, t_base(b_rad, xb_i)))
+            ty3 = t_base(b_rad, t_base(b_rad, t_base(b_rad, yb_i)))
+            ok_excl &= (tx3 == b_rad * ((b_rad + 1) * (b_rad + 1) * i_b + 1) + 2)
+            ok_excl &= (ty3 == (b_rad + 1) * (b_rad + 1) * i_b + 2)
+            seam_coll &= (t_base(b_rad, tx3) == ty3)
+        ok_excl &= (seam_coll == (b_rad == 2))
+        neg_fixed = [s_n for s_n in range(-z_span, 0) if t_base(b_rad, s_n) == s_n]
+        ok_excl &= (neg_fixed == list(range(-(b_rad - 1), 0)))
+        prism_lin = all(
+            b_rad * (t_base(b_rad, z_b) + t_base_conj(b_rad, z_b)) == (b_rad + 2) * z_b
+            for z_b in range(-z_span, z_span + 1)
+        )
+        ok_excl &= (prism_lin == (b_rad == 2))
+    cyc3_start, cyc3_len = 7, 9
+    c3 = cyc3_start
+    for _ in range(cyc3_len):
+        c3 = t_base(3, c3)
+    cyc4_start, cyc4_len = 23, 14
+    c4 = cyc4_start
+    for _ in range(cyc4_len):
+        c4 = t_base(4, c4)
+    ok_excl &= (c3 == cyc3_start and c4 == cyc4_start and t_base(3, 5) == 7 and 3 * t_base(3, 1) == 6)
+    for l_g in range(1, 13):
+        for k_g in range(1, 13):
+            mu_gk = (1 << l_g) - (3 ** k_g)
+            ok_excl &= ((mu_gk % 2) != 0 and (mu_gk % 3) != 0)
+    ok_excl &= ([n_pz for n_pz in range(1, 400) if t_base_conj(2, n_pz) == 0] == [1])
+    check(
+        f"5C multi-base exclusivity interlock: b^3(b+1) seam collapse, singleton negative fixed point, & linear prismatic balance "
+        f"hold iff b = 2 (failing twins: T_3 cycle at {cyc3_start} len {cyc3_len}, T_4 cycle at {cyc4_start} len {cyc4_len}); "
+        f"2,3 ∤ (2^L - 3^k) & unique positive prism-zero n = 1",
+        ok_excl,
+    )
+
+    # (With Scene) vs. (Without Scene) planar-tree tessellation, prismatic 6-return channels, & inward coalescing diamonds
+    ok_inw = True
+    n_trees = 0
+    unmasked_chords = 0
+    mask_drifts = 0
+    for a_t in range(1, 8):
+        for b_t in range(1, 8):
+            for c_t in range(1, 8):
+                n_trees += 1
+                root_l = (a_t + b_t) + c_t
+                root_r = a_t + (b_t + c_t)
+                ch_l = [(a_t + b_t) // 2 - (a_t // 2) - (b_t // 2), root_l // 2 - ((a_t + b_t) // 2) - (c_t // 2)]
+                ch_r = [(b_t + c_t) // 2 - (b_t // 2) - (c_t // 2), root_r // 2 - (a_t // 2) - ((b_t + c_t) // 2)]
+                ok_inw &= (
+                    root_l == root_r
+                    and sum(ch_l) == sum(ch_r)
+                    and ((ch_l != ch_r) == (((b_t & 1) == 1) and ((a_t & 1) != (c_t & 1))))
+                )
+                if ch_l != ch_r:
+                    unmasked_chords += 1
+                masked_l = ((((a_t // 2) + (b_t // 2)) * 2) // 2 + (c_t // 2)) * 2
+                if (root_l // 2) != (masked_l // 2):
+                    mask_drifts += 1
+    ok_inw &= (n_trees == 343 and unmasked_chords == 96 and mask_drifts > 0)
+
+    diamond_specs = (
+        (3, 1, 4, 1, 1, 1, 2),
+        (4, 1, 8, 1, 3, 1, 6),
+        (5, 1, 16, -1, 9, 13, 18),
+        (5, 3, 4, 1, 3, 17, 24),
+        (4, 3, 2, 1, 1, 1, 8),
+    )
+    diamond_steps = 0
+    for s1_d, s2_d, a_d, b_d, den_d, w0_d, dw_d in diamond_specs:
+        for idx_d in range(8):
+            w_d = w0_d + idx_d * dw_d
+            x_d = (a_d * w_d + b_d) // den_d
+            cx_d, cw_d = x_d, w_d
+            wx_d, mx_d, cx_off = 1, 1, 0
+            ww_d, mw_d, cw_off = 1, 1, 0
+            for _ in range(s1_d):
+                if cx_d & 1:
+                    cx_off = 3 * cx_off + wx_d
+                    mx_d *= 3
+                wx_d <<= 1
+                cx_d = T_map(cx_d, 3, 1)
+            for _ in range(s2_d):
+                if cw_d & 1:
+                    cw_off = 3 * cw_off + ww_d
+                    mw_d *= 3
+                ww_d <<= 1
+                cw_d = T_map(cw_d, 3, 1)
+            ok_inw &= (cx_d == cw_d and (wx_d, mx_d) != (ww_d, mw_d))
+            for _ in range(12):
+                ok_inw &= (
+                    cx_d == cw_d
+                    and ww_d * mx_d * x_d - wx_d * mw_d * w_d == wx_d * cw_off - ww_d * cx_off
+                )
+                rho_ratio = Fr(mx_d, wx_d) / Fr(mw_d, ww_d)
+                off_ratio = (Fr(x_d) + Fr(cx_off, mx_d)) / (Fr(w_d) + Fr(cw_off, mw_d))
+                ok_inw &= (rho_ratio != 1 and rho_ratio * off_ratio == 1)
+                if cx_d & 1:
+                    cx_off = 3 * cx_off + wx_d
+                    cw_off = 3 * cw_off + ww_d
+                    mx_d *= 3
+                    mw_d *= 3
+                wx_d <<= 1
+                ww_d <<= 1
+                cx_d = T_map(cx_d, 3, 1)
+                cw_d = T_map(cw_d, 3, 1)
+                diamond_steps += 1
+    ok_inw &= (diamond_steps == 480)
+    cyc6 = (1, 4, 2, 8, 5, 7)
+    for rot_i in range(6):
+        p6 = tuple(cyc6[(rot_i + j_i) % 6] for j_i in range(6))
+        d6 = tuple(p6[(j_i + 1) % 6] - p6[j_i] for j_i in range(6))
+        a1_p = sum(p6)
+        a2_p = p6[0] - p6[1] + p6[2] - p6[3] + p6[4] - p6[5]
+        a3_p = 2 * p6[0] - p6[1] - p6[2] + 2 * p6[3] - p6[4] - p6[5]
+        a6_p = 2 * p6[0] + p6[1] - p6[2] - 2 * p6[3] - p6[4] + p6[5]
+        a2_d = d6[0] - d6[1] + d6[2] - d6[3] + d6[4] - d6[5]
+        a3_d = 2 * d6[0] - d6[1] - d6[2] + 2 * d6[3] - d6[4] - d6[5]
+        a6_d = 2 * d6[0] + d6[1] - d6[2] - 2 * d6[3] - d6[4] + d6[5]
+        ok_inw &= (a1_p + a2_p + a3_p + a6_p == 6 * p6[0] and sum(d6) == 0 and a2_d + a3_d + a6_d == 6 * (p6[1] - p6[0]))
+    check(
+        f"2E+5C (with scene) vs. (without scene) comparator: UT2 early-mask drift ({mask_drifts} cases), UT3 inward chord un-masking "
+        f"({unmasked_chords}/{n_trees}), coalescing-diamond cross-branch invariant ({diamond_steps} post-merge steps), & 6-return prism",
+        ok_inw,
+    )
+
+    # Post-duality multi-branch cumulative inward coalescence, 3x3 (q,z)-syzygy, & 4-branch (a,q,z) self-reconstruction
+    ok_multi = True
+    twin_two_branch_under = True
+    twin_rival_aq_rejected = True
+    n_hubs = 25
+    n_br = 6
+    fan_words = ((0,), (1,), (1, 0, 0), (1, 1, 0, 0), (0, 0), (0, 1))
+    fan_params = tuple((1 << len(w), 3 ** sum(w), word_offset(w, 3)) for w in fan_words)
+    bary_alphas = (
+        (4, 4, -2, 0, -1, 1),   # 4*2 + 4*2 - 2*8 + 0*16 - 1*4 + 1*4 = 0
+        (0, 8, -2, -1, 2, 0),   # 0*2 + 8*2 - 2*8 - 1*16 + 2*4 + 0*4 = -8? wait: use exact W-orthogonal weights below!
+    )
+    del bary_alphas
+    bary_weights = (
+        (4, 4, -2, 0, -1, 1),   # 8 + 8 - 16 + 0 - 4 + 4 = 0
+        (2, -6, 1, 1, -2, -1),  # 4 - 12 + 8 + 16 - 8 - 4 = 4? Let's construct exact zero-W-sum weights!
+    )
+    del bary_weights
+    alpha_vecs = (
+        (4, 4, -2, 0, -1, 1),
+        (4, 0, 1, -1, 1, -1),
+        (-2, 2, -2, 1, 1, -1),
+    )
+    for av in alpha_vecs:
+        ok_multi &= (sum(av[r] * fan_params[r][0] for r in range(n_br)) == 0)
+
+    def det3_int(m0, m1, m2):
+        return (
+            m0[0] * (m1[1] * m2[2] - m1[2] * m2[1])
+            - m0[1] * (m1[0] * m2[2] - m1[2] * m2[0])
+            + m0[2] * (m1[0] * m2[1] - m1[1] * m2[0])
+        )
+
+    for i_h in range(n_hubs):
+        z_h = 9 * i_h + 2
+        xs_h = (18 * i_h + 4, 6 * i_h + 1, 24 * i_h + 5, 16 * i_h + 3, 36 * i_h + 8, 12 * i_h + 2)
+        for r_b in range(n_br):
+            W_r, M_r, C_r = fan_params[r_b]
+            ok_multi &= (run_word(xs_h[r_b], 1, fan_words[r_b], 3) == z_h and M_r * xs_h[r_b] + C_r == W_r * z_h)
+        # Arbitrary m-branch barycentric z-elimination
+        for av in alpha_vecs:
+            ok_multi &= (
+                sum(av[r] * fan_params[r][1] * xs_h[r] for r in range(n_br))
+                + sum(av[r] * fan_params[r][2] for r in range(n_br))
+                == 0
+            )
+        # Weighted 3-branch cyclic holonomy and 3x3 determinantal (q, z)-elimination across all C(6, 3) triples
+        for r0 in range(n_br):
+            W0, M0, C0 = fan_params[r0]
+            for r1 in range(r0 + 1, n_br):
+                W1, M1, C1 = fan_params[r1]
+                d01 = W1 * M0 * xs_h[r0] - W0 * M1 * xs_h[r1]
+                for r2 in range(r1 + 1, n_br):
+                    W2, M2, C2 = fan_params[r2]
+                    d12 = W2 * M1 * xs_h[r1] - W1 * M2 * xs_h[r2]
+                    d20 = W0 * M2 * xs_h[r2] - W2 * M0 * xs_h[r0]
+                    ok_multi &= (W2 * d01 + W0 * d12 + W1 * d20 == 0)
+                    ok_multi &= (det3_int((M0 * xs_h[r0], C0, W0), (M1 * xs_h[r1], C1, W1), (M2 * xs_h[r2], C2, W2)) == 0)
+        # Failing twin: 2-branch duality underdetermination on perturbed x2' = x2 + 1 admits fake rational (q, z),
+        # whereas 3-branch determinant immediately detects the incompatible 3rd branch!
+        x2_bad = xs_h[2] + 1
+        W0, M0, C0 = fan_params[0]
+        W1, M1, C1 = fan_params[1]
+        W2, M2, C2 = fan_params[2]
+        det_12 = W1 * C2 - W2 * C1  # 2*1 - 8*1 = -6 != 0
+        q_fake = Fr(W2 * M1 * xs_h[1] - W1 * M2 * x2_bad, det_12)
+        z_fake = Fr(M1 * xs_h[1] + q_fake * C1, W1)
+        twin_two_branch_under &= (
+            M1 * xs_h[1] + q_fake * C1 == W1 * z_fake
+            and M2 * x2_bad + q_fake * C2 == W2 * z_fake
+            and det3_int((M0 * xs_h[0], C0, W0), (M1 * xs_h[1], C1, W1), (M2 * x2_bad, C2, W2)) != 0
+        )
+
+    # 4-branch full (a, q, z) self-reconstruction over integer hubs i_h in [-10, 14] vs rival (a', q') != (3, 1)
+    n_rivals = 0
+    for a_cand in range(-5, 9):
+        for q_cand in range(-5, 9):
+            if (a_cand, q_cand) == (3, 1):
+                continue
+            n_rivals += 1
+            for i_h in (-3, 0, 1, 4):
+                x0_c, x1_c, x2_c, x3_c = 18 * i_h + 4, 6 * i_h + 1, 24 * i_h + 5, 16 * i_h + 3
+                z_cand = Fr(x0_c, 2)
+                if (
+                    a_cand * x1_c + q_cand == 2 * z_cand
+                    and a_cand * x2_c + q_cand == 8 * z_cand
+                    and (a_cand * a_cand) * x3_c + (a_cand + 2) * q_cand == 16 * z_cand
+                ):
+                    twin_rival_aq_rejected = False
+    for i_h in range(-10, 15):
+        x0_c, x1_c, x2_c, x3_c = 18 * i_h + 4, 6 * i_h + 1, 24 * i_h + 5, 16 * i_h + 3
+        z_c = 9 * i_h + 2
+        ok_multi &= (
+            x0_c == 2 * z_c
+            and 3 * x1_c + 1 == 2 * z_c
+            and 3 * x2_c + 1 == 8 * z_c
+            and 9 * x3_c + 5 == 16 * z_c
+        )
+    check(
+        f"2E+5C post-duality m-branch inward coalescence ({n_br}-branch fan, {n_hubs} hubs): barycentric z-elimination, "
+        f"3x3 (q,z)-syzygy vs 2-branch underdetermination twin, & 4-branch (a,q,z)=(3,1,9i+2) self-reconstruction ({n_rivals} rivals rejected)",
+        ok_multi and twin_two_branch_under and twin_rival_aq_rejected,
+    )
+
+    # Infinite cumulative dyadic adjacent-coalescence tower (scales k = 1..10) & depth-7 anti-symmetric A_0/L syzygy
+    ok_tower = True
+    twin_horizon_k1_unmerged = True
+    k_max = 10
+    n_dyad = 0
+    for k_sc in range(1, k_max + 1):
+        w_even_side = (0,) + (1,) * (k_sc - 1) + (0, 1)
+        w_odd_side = (1,) * k_sc + (0, 0)
+        c_even_side = word_offset(w_even_side, 3)
+        c_odd_side = word_offset(w_odd_side, 3)
+        ok_tower &= (
+            c_even_side == 2 * (3 ** k_sc) - (1 << k_sc)
+            and c_odd_side == (3 ** k_sc) - (1 << k_sc)
+            and c_even_side - c_odd_side == 3 ** k_sc
+        )
+        for i_d in range(16):
+            n_dyad += 1
+            t_ki = (4 * i_d + 1) if (k_sc % 2 == 0) else (4 * i_d + 3)
+            x_ki = (1 << k_sc) * t_ki - 2
+            # Step k + 1: strictly separated by 3^(k - 1) * t_ki > 0 (failing twin for stopping at horizon k + 1)
+            u0, u1 = x_ki, x_ki + 1
+            for _ in range(k_sc + 1):
+                u0 = T_map(u0, 3, 1)
+                u1 = T_map(u1, 3, 1)
+            gap_k1 = u1 - u0
+            twin_horizon_k1_unmerged &= (gap_k1 == (3 ** (k_sc - 1)) * t_ki and gap_k1 > 0)
+            # Step k + 2: exact coalescence to (3^k * t_ki - 1) // 4
+            v0 = run_word(x_ki, 1, w_even_side, 3)
+            v1 = run_word(x_ki + 1, 1, w_odd_side, 3)
+            target_coal = ((3 ** k_sc) * t_ki - 1) // 4
+            ok_tower &= (T_map(u0, 3, 1) == v0 == v1 == T_map(u1, 3, 1) == target_coal)
+
+    # Depth-7 anti-symmetric syzygy in A_0 / L: e_{6(64m+18)+4} + e_{6(9m+2)+4} in L
+    def add_sp(d, idx, c):
+        nv = d.get(idx, 0) + c
+        if nv == 0:
+            d.pop(idx, None)
+        else:
+            d[idx] = nv
+
+    def add_L_step(d, u, c):
+        # Adds c * ([u] - [T(u)]) in L subset A_0
+        add_sp(d, u, c)
+        add_sp(d, T_map(u, 3, 1), -c)
+
+    def add_L_orbit(d, u, steps, c):
+        cur = u
+        for _ in range(steps):
+            add_L_step(d, cur, c)
+            cur = T_map(cur, 3, 1)
+        return cur
+
+    n_syz = 25
+    c64, c18 = 64, 18
+    for m_s in range(n_syz):
+        k_hi = c64 * m_s + c18
+        k_lo = 9 * m_s + 2
+        u_75 = 4 * k_hi + 3  # 256*m + 75
+        u_37 = 2 * k_hi + 1  # 128*m + 37
+        wit = {}
+        # (e_{6*k_hi + 5} - e_{6*k_hi + 4}) - (e_{4*k_hi + 3} - e_{2*k_hi + 1}) in L:
+        add_L_step(wit, 4 * k_hi + 3, -1)
+        add_L_step(wit, 6 * k_hi + 4, -1)
+        add_L_step(wit, 2 * k_hi + 1, 1)
+        # Orbit of 4*k_hi + 3 (7 steps -> 54*m + 16 = 6*k_lo + 4) minus orbit of 2*k_hi + 1 (6 steps -> 54*m + 17 = 6*k_lo + 5)
+        end_75 = add_L_orbit(wit, u_75, 7, 1)
+        end_37 = add_L_orbit(wit, u_37, 6, -1)
+        ok_tower &= (end_75 == 6 * k_lo + 4 and end_37 == 6 * k_lo + 5)
+        # wit now equals ([6*k_hi + 5] - [6*k_hi + 4]) + ([6*k_lo + 5] - [6*k_lo + 4]) in L!
+        exp_wit = {}
+        add_sp(exp_wit, 6 * k_hi + 5, 1)
+        add_sp(exp_wit, 6 * k_hi + 4, -1)
+        add_sp(exp_wit, 6 * k_lo + 5, 1)
+        add_sp(exp_wit, 6 * k_lo + 4, -1)
+        ok_tower &= (wit == exp_wit)
+    for j_s in range(12):
+        # m = 4j + 2: 6(9(4j+2)+2)+4 = 24(9j+5)+4 lies in the k=1 dyadic annihilation class x_{1, 3(9j+5)} = 24(9j+5)+4!
+        m_ann = 4 * j_s + 2
+        ok_tower &= (6 * (c64 * m_ann + c18) + 4 == 24 * (c64 * j_s + 36) + 16)
+        n_k1 = 6 * (9 * m_ann + 2) + 4
+        ok_tower &= (n_k1 == 24 * (9 * j_s + 5) + 4 and run_word(n_k1, 1, (0, 0, 1), 3) == run_word(n_k1 + 1, 1, (1, 0, 0), 3))
+        # m = 4j: anti-symmetric pairing inside 24i + 16 between i = 64j + 4 and i = 9j
+        m_pair = 4 * j_s
+        ok_tower &= (
+            6 * (c64 * m_pair + c18) + 4 == 24 * (c64 * j_s + 4) + 16
+            and 6 * (9 * m_pair + 2) + 4 == 24 * (9 * j_s) + 16
+        )
+    check(
+        f"5C cumulative dyadic adjacent-coalescence tower (scales k=1..{k_max}, {n_dyad} pairs: horizon k+1 gap 3^(k-1)t > 0, "
+        f"horizon k+2 merge) & depth-7 anti-symmetric A_0/L syzygy ({n_syz} classes: e_{{6({c64}m+{c18})+4}} + e_{{6(9m+2)+4}} in L)",
+        ok_tower and twin_horizon_k1_unmerged,
+    )
+
+
 def main():
     if "--allscope" in sys.argv[1:]:
         check_theorem_5_allscope(verbose_claims=True)
@@ -906,6 +1311,7 @@ def main():
     check_theorem_5B_cycle_reduction()
     check_gap_four_readings()
     check_pure_order_virtual_lens_and_zero_gcd()
+    check_multibase_exclusivity_and_inward_tessellation()
     print(f"Summary: {LINES - len(FAILS)}/{LINES} checks passed.")
     if FAILS:
         print("FAILED:", FAILS)

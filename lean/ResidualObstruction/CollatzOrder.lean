@@ -7,9 +7,12 @@ namespace ResidualObstruction
 
 Self-contained Lean 4 core formalization (`Init` only, zero Mathlib, zero `sorry`):
 carrier-free well-founded descent equivalence on arbitrary `(X, ≺, u)`, cone-free partial-order
-antisymmetry seam collapse on arbitrary `(V, ⊑, ⊥)`, universal coalescence lens `π_0(T)`,
+antisymmetry seam collapse on arbitrary `(V, ⊑, ⊥)`, universal coalescence lens `Q_0(T)`,
 order-faithful virtual-lens transport (complement-fiber inclusion, multi-reader product lattice,
-Cayley bounded aperture, zero-arithmetic bitwise mask), and zero-`gcd` native scene exclusion.
+Cayley bounded aperture, zero-arithmetic bitwise mask), all-base (`b ≥ 2`) pure-order overtake
+uniqueness, `(With Scene) vs. (Without Scene)` unbounded planar-tree tessellation & inward
+coalescing-diamond continuation, multi-base prismatic exclusivity interlock, and zero-`gcd`
+native scene exclusion.
 (See also `EulerCocycle.lean` for the exponent-free two-face step identities.)
 -/
 
@@ -1229,5 +1232,1105 @@ theorem collatz_all_splits_return_equation
   have h1 : 0 ≤ mu_r * eta := Int.mul_nonneg h_mur h_eta
   have h2 : 0 ≤ mu_s * xi := Int.mul_nonneg h_mus h_xi
   omega
+
+/-! ### All-Base (`b ≥ 2`) Pure-Order Overtake Uniqueness, `(With Scene) vs. (Without Scene)`
+        Unbounded Planar-Tree & Coalescing-Diamond Inward Continuation, and Multi-Base
+        Prismatic Exclusivity Interlock -/
+
+/-- Canonical base-`b` fair-game accelerated map on `Nat` (`b ≥ 2`):
+    divides multiples of `b` by `b`, and maps `x = b * m + r` (`1 ≤ r < b`) to
+    `((b + 1) * x + (b - (x % b))) / b = (b + 1) * m + r + 1`. -/
+def TbNat (b x : Nat) : Nat :=
+  if x % b = 0 then x / b else ((b + 1) * x + (b - (x % b))) / b
+
+/-- Canonical base-`b` fair-game accelerated map on `Int` (`b ≥ 2`, Euclidean residue `0 ≤ x % b < b`),
+    together with its base-free complement conjugate `TbConjInt b x := -1 - TbInt b (-1 - x)`. -/
+def TbInt (b x : Int) : Int :=
+  if x % b = 0 then x / b else (b + 1) * (x / b) + (x % b) + 1
+
+def TbConjInt (b x : Int) : Int :=
+  -1 - TbInt b (-1 - x)
+
+/-- Ordered interior defect chord of a planar binary tree `T` under delayed observation `h : X -> Int`,
+    retaining the postorder list of local operation defects before summation or quotienting (`UT3`). -/
+def defectChord {A Sigma X : Type} (op : A -> X -> X -> X) (iota : Sigma -> X) (h : X -> Int) :
+    PlanarTree A Sigma -> List Int
+  | .leaf _ => []
+  | .node a l r =>
+      let lv := evalTree op iota l
+      let rv := evalTree op iota r
+      defectChord op iota h l ++ defectChord op iota h r ++ [h (op a lv rv) - h lv - h rv]
+
+/-- Sum of an integer list (used to connect the full ordered inward `defectChord` to `defectSum`). -/
+def intListSum : List Int -> Int
+  | [] => 0
+  | d :: ds => d + intListSum ds
+
+private theorem intListSum_append (xs ys : List Int) :
+    intListSum (xs ++ ys) = intListSum xs + intListSum ys := by
+  induction xs with
+  | nil => simp [intListSum]
+  | cons x rest ih =>
+      simp only [List.cons_append, intListSum, ih]
+      omega
+
+private theorem intListSum_defectChord {A Sigma X : Type}
+    (op : A -> X -> X -> X) (iota : Sigma -> X) (h : X -> Int) (T : PlanarTree A Sigma) :
+    intListSum (defectChord op iota h T) = defectSum op iota h T := by
+  induction T with
+  | leaf _ => simp [defectChord, defectSum, intListSum]
+  | node a l r ihl ihr =>
+      simp only [defectChord, defectSum, intListSum_append, intListSum]
+      omega
+
+private theorem TbNat_mult_eq (b k : Nat) (hb : 0 < b) :
+    TbNat b (b * k) = k := by
+  unfold TbNat
+  have hmod : (b * k) % b = 0 := Nat.mul_mod_right b k
+  simp only [hmod, ↓reduceIte]
+  exact Nat.mul_div_right k hb
+
+private theorem TbNat_nonmult_num (b m r : Nat) (_hr1 : 1 ≤ r) (hrb : r < b) :
+    (b + 1) * (b * m + r) + (b - r) = b * ((b + 1) * m + r + 1) := by
+  have h1 : (b + 1) * (b * m + r) = (b + 1) * (b * m) + (b + 1) * r :=
+    Nat.mul_add (b + 1) (b * m) r
+  have h2 : (b + 1) * (b * m) = b * ((b + 1) * m) :=
+    Nat.mul_left_comm (b + 1) b m
+  have h3 : (b + 1) * r + (b - r) = b * (r + 1) := by
+    rw [Nat.add_mul b 1 r, Nat.one_mul, Nat.mul_add b r 1, Nat.mul_one]
+    omega
+  have h4 : b * ((b + 1) * m + r + 1) = b * ((b + 1) * m) + b * (r + 1) := by
+    have ha : (b + 1) * m + r + 1 = (b + 1) * m + (r + 1) := by omega
+    rw [ha, Nat.mul_add]
+  omega
+
+private theorem TbNat_nonmult_eq (b m r : Nat) (hr1 : 1 ≤ r) (hrb : r < b) :
+    TbNat b (b * m + r) = (b + 1) * m + r + 1 := by
+  have hb : 0 < b := by omega
+  have hmod : (b * m + r) % b = r := by
+    rw [Nat.add_comm (b * m) r, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hrb]
+  have hr_ne : r ≠ 0 := by omega
+  unfold TbNat
+  rw [hmod]
+  simp only [hr_ne, ↓reduceIte]
+  rw [TbNat_nonmult_num b m r hr1 hrb, Nat.mul_div_right _ hb]
+
+private theorem TbNat_strict_mono_nonmult (b x y : Nat) (hb : 2 ≤ b)
+    (hx : x % b ≠ 0) (hy : y % b ≠ 0) (hlt : x < y) :
+    TbNat b x < TbNat b y := by
+  have hb0 : 0 < b := by omega
+  have hrx_lt : x % b < b := Nat.mod_lt x hb0
+  have hry_lt : y % b < b := Nat.mod_lt y hb0
+  have hrx1 : 1 ≤ x % b := by omega
+  have hry1 : 1 ≤ y % b := by omega
+  have hxeq : x = b * (x / b) + x % b := (Nat.div_add_mod x b).symm
+  have hyeq : y = b * (y / b) + y % b := (Nat.div_add_mod y b).symm
+  generalize x / b = mx at hxeq
+  generalize x % b = rx at hxeq hrx_lt hrx1
+  generalize y / b = my at hyeq
+  generalize y % b = ry at hyeq hry_lt hry1
+  rw [hxeq, hyeq, TbNat_nonmult_eq b mx rx hrx1 hrx_lt, TbNat_nonmult_eq b my ry hry1 hry_lt]
+  by_cases hmeq : mx = my
+  · rw [hmeq] at hxeq ⊢
+    omega
+  · have hmle : mx + 1 ≤ my := by
+      by_cases hmlt : mx < my
+      · omega
+      · have hmy_le : my + 1 ≤ mx := by omega
+        have hmul_le : b * (my + 1) ≤ b * mx := Nat.mul_le_mul_left b hmy_le
+        rw [Nat.mul_add, Nat.mul_one] at hmul_le
+        omega
+    have hmul_le : (b + 1) * (mx + 1) ≤ (b + 1) * my := Nat.mul_le_mul_left (b + 1) hmle
+    rw [Nat.mul_add, Nat.mul_one] at hmul_le
+    omega
+
+private def multHits (b m r fx s : Nat) : Nat :=
+  let q := (r + s) / b
+  let cap := fx - (m + 1)
+  if q ≤ cap then q else cap
+
+private theorem countOvertakesIn_ge_mult (b : Nat) (hb : 2 ≤ b)
+    (F : Nat -> Nat) (hmult : ∀ k, 0 < k -> F (b * k) = k)
+    (m r : Nat) (_hr1 : 1 ≤ r) (hrb : r < b) :
+    ∀ s : Nat, multHits b m r (F (b * m + r)) s ≤ countOvertakesIn F (b * m + r) s := by
+  have hb0 : 0 < b := by omega
+  intro s
+  induction s with
+  | zero =>
+      simp only [multHits, countOvertakesIn, Nat.add_zero]
+      rw [Nat.div_eq_of_lt hrb]
+      simp
+  | succ t ih =>
+      simp only [countOvertakesIn]
+      have hdm : b * ((r + t) / b) + (r + t) % b = r + t := Nat.div_add_mod (r + t) b
+      have hrem_lt : (r + t) % b < b := Nat.mod_lt (r + t) hb0
+      generalize hq0 : (r + t) / b = q0 at hdm
+      generalize hrem : (r + t) % b = rem at hdm hrem_lt
+      by_cases hhit : rem + 1 = b
+      · have hrt1 : r + (t + 1) = b * (q0 + 1) := by
+          rw [Nat.mul_add, Nat.mul_one]
+          omega
+        have hdiv1 : (r + (t + 1)) / b = q0 + 1 := by
+          rw [hrt1, Nat.mul_div_right _ hb0]
+        have hy : b * m + r + t + 1 = b * (m + q0 + 1) := by
+          have ha : m + q0 + 1 = m + (q0 + 1) := by omega
+          rw [ha, Nat.mul_add b m (q0 + 1), Nat.mul_add b q0 1, Nat.mul_one]
+          omega
+        have hk_pos : 0 < m + q0 + 1 := by omega
+        rw [hy, hmult (m + q0 + 1) hk_pos]
+        simp only [multHits, hdiv1, hq0] at ih ⊢
+        by_cases hlt : m + q0 + 1 < F (b * m + r)
+        · simp only [hlt, ↓reduceIte]
+          split <;> split at ih <;> omega
+        · simp only [hlt, ↓reduceIte]
+          split <;> split at ih <;> omega
+      · have hrem1_lt : rem + 1 < b := by omega
+        have hrt1 : r + (t + 1) = (rem + 1) + b * q0 := by omega
+        have hdiv1 : (r + (t + 1)) / b = q0 := by
+          rw [hrt1, Nat.add_mul_div_left _ _ hb0, Nat.div_eq_of_lt hrem1_lt, Nat.zero_add]
+        simp only [multHits, hdiv1, hq0] at ih ⊢
+        exact Nat.le_trans ih (Nat.le_add_right _ _)
+
+private theorem countOvertakesIn_eq_mult_of_no_nonmult (b : Nat) (hb : 2 ≤ b)
+    (F : Nat -> Nat) (hmult : ∀ k, 0 < k -> F (b * k) = k)
+    (m r : Nat) (_hr1 : 1 ≤ r) (hrb : r < b)
+    (hno_nonmult : ∀ y, b * m + r < y -> y % b ≠ 0 -> ¬ (F y < F (b * m + r))) :
+    ∀ s : Nat, countOvertakesIn F (b * m + r) s = multHits b m r (F (b * m + r)) s := by
+  have hb0 : 0 < b := by omega
+  intro s
+  induction s with
+  | zero =>
+      simp only [multHits, countOvertakesIn, Nat.add_zero]
+      rw [Nat.div_eq_of_lt hrb]
+      simp
+  | succ t ih =>
+      simp only [countOvertakesIn, ih]
+      have hdm : b * ((r + t) / b) + (r + t) % b = r + t := Nat.div_add_mod (r + t) b
+      have hrem_lt : (r + t) % b < b := Nat.mod_lt (r + t) hb0
+      generalize hq0 : (r + t) / b = q0 at hdm
+      generalize hrem : (r + t) % b = rem at hdm hrem_lt
+      by_cases hhit : rem + 1 = b
+      · have hrt1 : r + (t + 1) = b * (q0 + 1) := by
+          rw [Nat.mul_add, Nat.mul_one]
+          omega
+        have hdiv1 : (r + (t + 1)) / b = q0 + 1 := by
+          rw [hrt1, Nat.mul_div_right _ hb0]
+        have hy : b * m + r + t + 1 = b * (m + q0 + 1) := by
+          have ha : m + q0 + 1 = m + (q0 + 1) := by omega
+          rw [ha, Nat.mul_add b m (q0 + 1), Nat.mul_add b q0 1, Nat.mul_one]
+          omega
+        have hk_pos : 0 < m + q0 + 1 := by omega
+        rw [hy, hmult (m + q0 + 1) hk_pos]
+        simp only [multHits, hdiv1, hq0]
+        by_cases hlt : m + q0 + 1 < F (b * m + r)
+        · simp only [hlt, ↓reduceIte]
+          split <;> split <;> omega
+        · simp only [hlt, ↓reduceIte]
+          split <;> split <;> omega
+      · have hrem1_lt : rem + 1 < b := by omega
+        have hrt1 : r + (t + 1) = (rem + 1) + b * q0 := by omega
+        have hdiv1 : (r + (t + 1)) / b = q0 := by
+          rw [hrt1, Nat.add_mul_div_left _ _ hb0, Nat.div_eq_of_lt hrem1_lt, Nat.zero_add]
+        have hymod : (b * m + r + t + 1) % b ≠ 0 := by
+          have hyeq : b * m + r + t + 1 = (rem + 1) + b * (m + q0) := by
+            rw [Nat.mul_add]
+            omega
+          rw [hyeq, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hrem1_lt]
+          omega
+        have hnlt : ¬ (F (b * m + r + t + 1) < F (b * m + r)) :=
+          hno_nonmult (b * m + r + t + 1) (by omega) hymod
+        simp only [hnlt, ↓reduceIte, Nat.add_zero, multHits, hdiv1, hq0]
+
+/-- All-Base (`b ≥ 2`) Unrestricted Pure-Order Overtake Uniqueness (dissolving base-2 bias in
+    Proposition 5A(d) with ZERO affine or monotonicity hypothesis):
+    for EVERY radix `b ≥ 2` and EVERY map `F : Nat -> Nat` satisfying ONLY `∀ k > 0, F(b * k) = k`,
+    the downward overtake count on every `x > 0` not divisible by `b` stabilizes to `x`
+    (`∀ x > 0, x % b ≠ 0 -> ∃ S, ∀ s ≥ S, countOvertakesIn F x s = x`)
+    **if and only if** `∀ x > 0, F x = TbNat b x`. -/
+theorem all_base_pure_order_overtake_uniqueness (b : Nat) (hb : 2 ≤ b)
+    (F : Nat -> Nat) (hmult : ∀ k, 0 < k -> F (b * k) = k) :
+    (∀ x : Nat, 0 < x -> x % b ≠ 0 -> ∃ S : Nat, ∀ s : Nat, S ≤ s -> countOvertakesIn F x s = x) ↔
+    (∀ x : Nat, 0 < x -> F x = TbNat b x) := by
+  have hb0 : 0 < b := by omega
+  constructor
+  · intro hinv
+    have hub : ∀ x : Nat, 0 < x -> x % b ≠ 0 -> F x ≤ TbNat b x := by
+      intro x hx hxm
+      have hrb : x % b < b := Nat.mod_lt x hb0
+      have hr1 : 1 ≤ x % b := by omega
+      have hxeq : x = b * (x / b) + x % b := (Nat.div_add_mod x b).symm
+      rcases hinv x hx hxm with ⟨S, hS⟩
+      let s := max S (b * F x)
+      have hs1 : S ≤ s := Nat.le_max_left S _
+      have hs2 : b * F x ≤ s := Nat.le_max_right S _
+      have hcnt : countOvertakesIn F x s = x := hS s hs1
+      generalize x / b = m at hxeq
+      generalize x % b = r at hxeq hrb hr1
+      subst hxeq
+      have hge := countOvertakesIn_ge_mult b hb F hmult m r hr1 hrb s
+      have hq_ge : F (b * m + r) ≤ (r + s) / b := by
+        have hle : b * F (b * m + r) ≤ r + s := by omega
+        have h1 := Nat.div_le_div_right (c := b) hle
+        rw [Nat.mul_div_right _ hb0] at h1
+        exact h1
+      simp only [multHits] at hge
+      generalize (r + s) / b = qv at hge hq_ge
+      have hsub : F (b * m + r) - (m + 1) ≤ b * m + r := by
+        split at hge <;> omega
+      rw [TbNat_nonmult_eq b m r hr1 hrb]
+      have hbm : (b + 1) * m = b * m + m := by rw [Nat.add_mul, Nat.one_mul]
+      omega
+    have hno_lt : ∀ (v : Nat), ∀ x : Nat, 0 < x -> x % b ≠ 0 -> F x = v -> ¬ (v < TbNat b x) := by
+      intro v
+      induction v using Nat.strongRecOn with
+      | ind v ih =>
+          intro x hx hxm hfv hlt
+          have hrb : x % b < b := Nat.mod_lt x hb0
+          have hr1 : 1 ≤ x % b := by omega
+          have hxeq : x = b * (x / b) + x % b := (Nat.div_add_mod x b).symm
+          have hno_nonmult_x : ∀ y, x < y -> y % b ≠ 0 -> ¬ (F y < F x) := by
+            intro y hylt hym hfy
+            have htb_lt : TbNat b x < TbNat b y :=
+              TbNat_strict_mono_nonmult b x y hb hxm hym hylt
+            have hy_pos : 0 < y := by omega
+            have hfy_tb : F y < TbNat b y := by omega
+            have hfy_v : F y < v := by omega
+            exact ih (F y) hfy_v y hy_pos hym rfl hfy_tb
+          rcases hinv x hx hxm with ⟨S, hS⟩
+          let s := max S (b * F x)
+          have hs1 : S ≤ s := Nat.le_max_left S _
+          have hs2 : b * F x ≤ s := Nat.le_max_right S _
+          have hcnt : countOvertakesIn F x s = x := hS s hs1
+          generalize x / b = m at hxeq
+          generalize x % b = r at hxeq hrb hr1
+          subst hxeq
+          have heq := countOvertakesIn_eq_mult_of_no_nonmult b hb F hmult m r hr1 hrb hno_nonmult_x s
+          have hq_ge : F (b * m + r) ≤ (r + s) / b := by
+            have hle : b * F (b * m + r) ≤ r + s := by omega
+            have h1 := Nat.div_le_div_right (c := b) hle
+            rw [Nat.mul_div_right _ hb0] at h1
+            exact h1
+          simp only [multHits] at heq
+          generalize (r + s) / b = qv at heq hq_ge
+          rw [TbNat_nonmult_eq b m r hr1 hrb] at hlt
+          have hbm : (b + 1) * m = b * m + m := by rw [Nat.add_mul, Nat.one_mul]
+          split at heq <;> omega
+    intro x hx
+    by_cases hxm : x % b = 0
+    · have hxeq : x = b * (x / b) := by
+        have hdm := Nat.div_add_mod x b
+        rw [hxm, Nat.add_zero] at hdm
+        exact hdm.symm
+      generalize x / b = k at hxeq
+      match k with
+      | 0 =>
+          rw [Nat.mul_zero] at hxeq
+          omega
+      | k' + 1 =>
+          rw [hxeq, hmult (k' + 1) (by omega), TbNat_mult_eq b (k' + 1) hb0]
+    · have hle := hub x hx hxm
+      have hnlt := hno_lt (F x) x hx hxm rfl
+      omega
+  · intro hfeq x hx hxm
+    have hrb : x % b < b := Nat.mod_lt x hb0
+    have hr1 : 1 ≤ x % b := by omega
+    have hxeq : x = b * (x / b) + x % b := (Nat.div_add_mod x b).symm
+    have hno_nonmult_x : ∀ y, x < y -> y % b ≠ 0 -> ¬ (F y < F x) := by
+      intro y hylt hym
+      have hy_pos : 0 < y := by omega
+      rw [hfeq y hy_pos, hfeq x hx]
+      have htb_lt := TbNat_strict_mono_nonmult b x y hb hxm hym hylt
+      omega
+    refine ⟨b * TbNat b x, ?_⟩
+    intro s hs
+    have hfx_eq : F x = TbNat b x := hfeq x hx
+    generalize x / b = m at hxeq
+    generalize x % b = r at hxeq hrb hr1
+    subst hxeq
+    have heq := countOvertakesIn_eq_mult_of_no_nonmult b hb F hmult m r hr1 hrb hno_nonmult_x s
+    have hq_ge : F (b * m + r) ≤ (r + s) / b := by
+      have hle : b * F (b * m + r) ≤ r + s := by rw [hfx_eq]; omega
+      have h1 := Nat.div_le_div_right (c := b) hle
+      rw [Nat.mul_div_right _ hb0] at h1
+      exact h1
+    rw [heq]
+    simp only [multHits]
+    generalize (r + s) / b = qv at hq_ge ⊢
+    rw [hfx_eq, TbNat_nonmult_eq b m r hr1 hrb] at hq_ge ⊢
+    have hbm : (b + 1) * m = b * m + m := by rw [Nat.add_mul, Nat.one_mul]
+    split <;> omega
+
+/-- `(With Scene) vs. (Without Scene)` Unbounded Planar-Tree Tessellation, Prismatic Return Decomposition,
+    & Inward Coalescing-Diamond Continuation (`Theorem 2E` + `HPR1–HPR5` + All-Base Root Diamond):
+    (1) Comparing full scene evaluation `(op, iota)` against any early-masked `"without-scene"` recursion
+        `(opMask, iotaMask)` yields exact comparator drift `(leafSum - leafSum_mask) + (defectSum - defectSum_mask)`,
+        where `defectSum` is the sum of the retained ordered interior `defectChord`;
+    (2) Under outward coalescence (`evalTree T1 = evalTree T2` and `leafSum T1 = leafSum T2`, so outward
+        endpoint difference `0` and net defect difference `0` are masked to zero), the inward `defectChord`
+        remains un-masked (`[1, 0] ≠ [0, 1]` on `(1 + 1) + 2` vs. `1 + (1 + 2)` under `h(x) = x / 2`);
+    (3) Whenever two trajectory branches `(W_x, M_x, C_x)` and `(W_w, M_w, C_w)` coalesce at a shared
+        outward state `z` (`W_x * z = M_x * x + C_x`, `W_w * z = M_w * w + C_w`), eliminating `z` sends
+        continuation inward into `W_w * M_x * x - W_x * M_w * w = W_x * C_w - W_w * C_x`, realized across
+        EVERY radix `b ≥ 2` by the universal all-base root diamond `TbNat b (TbNat b (TbNat b (b^2 * w + (b - 1)))) = TbNat b w`
+        for `w = b * k + (b - 1)`;
+    (4) Under 6-return prismatic normalization (`A1 + A2 + A3 + A6 = 6I`), the common displacement channel
+        vanishes identically while the three transverse channels reconstruct `6 * (x1 - x0)` without division. -/
+theorem with_vs_without_scene_tessellation_and_inward_coalescence
+    {A Sigma X : Type}
+    (op opMask : A -> X -> X -> X) (iota iotaMask : Sigma -> X) (h : X -> Int)
+    (T : PlanarTree A Sigma)
+    (Wx Mx Cx Ww Mw Cw x w z : Int)
+    (hcoal_x : Wx * z = Mx * x + Cx) (hcoal_w : Ww * z = Mw * w + Cw)
+    (b k : Nat) (hb : 2 ≤ b)
+    (p0 p1 p2 p3 p4 p5 : Int) :
+    (h (evalTree op iota T) - h (evalTree opMask iotaMask T) =
+        (leafSum h iota T - leafSum h iotaMask T) +
+        (defectSum op iota h T - defectSum opMask iotaMask h T) ∧
+      intListSum (defectChord op iota h T) = defectSum op iota h T) ∧
+    (let addOp : Unit -> Int -> Int -> Int := fun _ u v => u + v
+     let idIota : Int -> Int := fun s => s
+     let halfObs : Int -> Int := fun u => u / 2
+     let T1 : PlanarTree Unit Int := .node () (.node () (.leaf 1) (.leaf 1)) (.leaf 2)
+     let T2 : PlanarTree Unit Int := .node () (.leaf 1) (.node () (.leaf 1) (.leaf 2))
+     evalTree addOp idIota T1 = evalTree addOp idIota T2 ∧
+     defectSum addOp idIota halfObs T1 = defectSum addOp idIota halfObs T2 ∧
+     defectChord addOp idIota halfObs T1 = [1, 0] ∧
+     defectChord addOp idIota halfObs T2 = [0, 1] ∧
+     defectChord addOp idIota halfObs T1 ≠ defectChord addOp idIota halfObs T2) ∧
+    (Ww * Mx * x - Wx * Mw * w = Wx * Cw - Ww * Cx ∧
+     let wb := b * k + (b - 1)
+     TbNat b (TbNat b (TbNat b (b * b * wb + (b - 1)))) = TbNat b wb) ∧
+    (let a1 := p0 + p1 + p2 + p3 + p4 + p5
+     let a2 := p0 - p1 + p2 - p3 + p4 - p5
+     let a3 := 2 * p0 - p1 - p2 + 2 * p3 - p4 - p5
+     let a6 := 2 * p0 + p1 - p2 - 2 * p3 - p4 + p5
+     let d0 := p1 - p0; let d1 := p2 - p1; let d2 := p3 - p2
+     let d3 := p4 - p3; let d4 := p5 - p4; let d5 := p0 - p5
+     a1 + a2 + a3 + a6 = 6 * p0 ∧
+     (d0 + d1 + d2 + d3 + d4 + d5) = 0 ∧
+     ((d0 - d1 + d2 - d3 + d4 - d5) +
+      (2 * d0 - d1 - d2 + 2 * d3 - d4 - d5) +
+      (2 * d0 + d1 - d2 - 2 * d3 - d4 + d5)) = 6 * (p1 - p0)) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · have ht1 := planar_tree_root_telescoping op iota h T
+    have ht2 := planar_tree_root_telescoping opMask iotaMask h T
+    have hch := intListSum_defectChord op iota h T
+    exact ⟨by omega, hch⟩
+  · decide
+  · refine ⟨?_, ?_⟩
+    · have h1 : Ww * (Wx * z) = Ww * (Mx * x + Cx) := by rw [hcoal_x]
+      have h2 : Wx * (Ww * z) = Wx * (Mw * w + Cw) := by rw [hcoal_w]
+      have hcomm : Ww * (Wx * z) = Wx * (Ww * z) := by
+        rw [← Int.mul_assoc, Int.mul_comm Ww Wx, Int.mul_assoc]
+      rw [hcomm] at h1
+      have heq : Ww * (Mx * x + Cx) = Wx * (Mw * w + Cw) := h1.symm.trans h2
+      rw [Int.mul_add, Int.mul_add, ← Int.mul_assoc, ← Int.mul_assoc] at heq
+      omega
+    · dsimp only
+      have hb0 : 0 < b := by omega
+      have hbm1_ge : 1 ≤ b - 1 := by omega
+      have hbm1_lt : b - 1 < b := by omega
+      let wb := b * k + (b - 1)
+      have hstep1 : TbNat b (b * b * wb + (b - 1)) = b * ((b + 1) * wb + 1) := by
+        have harg : b * b * wb + (b - 1) = b * (b * wb) + (b - 1) := by rw [Nat.mul_assoc]
+        rw [harg, TbNat_nonmult_eq b (b * wb) (b - 1) hbm1_ge hbm1_lt]
+        have h1 : (b + 1) * (b * wb) = b * ((b + 1) * wb) := Nat.mul_left_comm (b + 1) b wb
+        have h3 : (b + 1) * (b * wb) + (b - 1) + 1 = b * ((b + 1) * wb) + b := by omega
+        rw [h3, Nat.mul_add b ((b + 1) * wb) 1, Nat.mul_one b]
+      have hstep2 : TbNat b (b * ((b + 1) * wb + 1)) = (b + 1) * wb + 1 :=
+        TbNat_mult_eq b ((b + 1) * wb + 1) hb0
+      have hwb_mul : (b + 1) * wb + 1 = b * ((b + 1) * k + b) := by
+        dsimp [wb]
+        rw [Nat.mul_add (b + 1) (b * k) (b - 1)]
+        have h1 : (b + 1) * (b * k) = b * ((b + 1) * k) := Nat.mul_left_comm (b + 1) b k
+        have h2 : (b + 1) * (b - 1) + 1 = b * b := by
+          rw [Nat.add_mul b 1 (b - 1), Nat.one_mul, Nat.mul_sub_left_distrib, Nat.mul_one]
+          have hb_le : b ≤ b * b := by
+            have := Nat.mul_le_mul_left b (by omega : 1 ≤ b)
+            rw [Nat.mul_one] at this
+            exact this
+          omega
+        rw [Nat.mul_add b ((b + 1) * k) b]
+        omega
+      have hstep3 : TbNat b (b * ((b + 1) * k + b)) = (b + 1) * k + b :=
+        TbNat_mult_eq b ((b + 1) * k + b) hb0
+      have hrhs : TbNat b wb = (b + 1) * k + b := by
+        dsimp [wb]
+        rw [TbNat_nonmult_eq b k (b - 1) hbm1_ge hbm1_lt]
+        omega
+      rw [hstep1, hstep2, hwb_mul, hstep3, hrhs]
+  · dsimp only
+    omega
+
+private theorem pow2_sub_pow3_not_div2_div3 (L k : Nat) (hL : 1 ≤ L) (hk : 1 ≤ k) :
+    (((2 : Int) ^ L - (3 : Int) ^ k) % 2 ≠ 0) ∧
+    (((2 : Int) ^ L - (3 : Int) ^ k) % 3 ≠ 0) := by
+  have h2_ev : ((2 : Int) ^ L) % 2 = 0 := by
+    cases L with
+    | zero => omega
+    | succ t =>
+        rw [Int.pow_succ, Int.mul_emod]
+        simp
+  have h3_odd : ∀ n : Nat, ((3 : Int) ^ n) % 2 = 1 := by
+    intro n
+    induction n with
+    | zero => decide
+    | succ t ih =>
+        rw [Int.pow_succ, Int.mul_emod, ih]
+        decide
+  have h3_div3 : ((3 : Int) ^ k) % 3 = 0 := by
+    cases k with
+    | zero => omega
+    | succ t =>
+        rw [Int.pow_succ, Int.mul_emod]
+        simp
+  have h2_ndiv3 : ∀ n : Nat, ((2 : Int) ^ n) % 3 = 1 ∨ ((2 : Int) ^ n) % 3 = 2 := by
+    intro n
+    induction n with
+    | zero => left; decide
+    | succ t ih =>
+        rw [Int.pow_succ, Int.mul_emod]
+        rcases ih with h1 | h2
+        · right; rw [h1]; decide
+        · left; rw [h2]; decide
+  have hodd := h3_odd k
+  have hnd3 := h2_ndiv3 L
+  omega
+
+private theorem int_ediv_zero_of_lt (a b : Int) (ha : 0 ≤ a) (hb : a < b) :
+    a / b = 0 :=
+  Int.ediv_eq_zero_of_lt ha hb
+
+/-- Open Multiplicity-of-Exclusivity Interlock Across Variable Interactivities `(b ≥ 2, a, q, L, k)`
+    (zero-`gcd`, zero base-2 bias):
+    (1) Base-`b` universal null-lever identity `1 + (b - 1) * (b + 1) = b * b`, two-step top-residue
+        descent `TbNat b (TbNat b (b^2 * m + (b - 1))) = (b + 1) * m + 1 < b^2 * m + (b - 1)` (for `x > 1`),
+        and universal seam-offset law `TbNat b (b * ((b + 1) * m + r + 1)) = TbNat b (b * m + r)` and
+        `TbNat b (b^2 * m + b * r + (b - 1)) = b * TbNat b (b * m + r) + r` (`1 ≤ r < b`), showing
+        `(4, 6, 16, 24)` is `(b^2, b(b+1), b^4, b^3(b+1))` at `b = 2, r = 1`;
+    (2) Selecting `b = 2` uniquely among all `{T_b}_{b ≥ 2}` via four independent interlocking conditions:
+        (i) unit shift torque `b * (b - 1) = 2 ↔ b = 2` and shift-complement equivariance
+            `(∀ 1 ≤ r < b, ∀ z : Int, -1 - (b * z + (b - r)) = b * (-1 - z)) ↔ b = 2`;
+        (ii) `b^3(b + 1)` seam-zero collapse `TbNat b^4(b^4 * i + b^2 - 1) = TbNat b^3(b^3 * i + (b - 1))`
+             holds iff `b = 2` (since `TbNat b^3(b^4 * i + b^2 - 1) = b * ((b + 1)^2 * i + 1) + 2`);
+        (iii) negative fixed-point set `TbInt b (-s) = -s` for all `1 ≤ s < b` (singleton `{-1} ↔ b = 2`),
+              global linear prismatic balance `TbInt 2 x + TbConjInt 2 x = 2 * x` (`∀ x : Int`) at `b = 2`,
+              and interior double-expansion break `TbInt b 1 + TbConjInt b 1 = 3` (`b * 3 ≠ b + 2`) for `b ≥ 3`;
+    (3) At `b = 2, a = 3, q = 1`: scale-gap non-divisibility `2 ∤ (2^L - 3^k)` and `3 ∤ (2^L - 3^k)` (`L, k ≥ 1`)
+        plus unique positive prismatic zero `(0 < n ∧ -1 - T3q 1 (-1 - n) = 0) ↔ n = 1`. -/
+theorem multiplicity_of_exclusivity_interlock
+    (b m r i L k : Nat) (hb : 2 ≤ b) (hr1 : 1 ≤ r) (hrb : r < b)
+    (hL : 1 ≤ L) (hk : 1 ≤ k) (x n : Int) :
+    (1 + (b - 1) * (b + 1) = b * b ∧
+      TbNat b (TbNat b (b * b * m + (b - 1))) = (b + 1) * m + 1 ∧
+      (1 < b * b * m + (b - 1) -> (b + 1) * m + 1 < b * b * m + (b - 1)) ∧
+      TbNat b (b * ((b + 1) * m + r + 1)) = TbNat b (b * m + r) ∧
+      TbNat b (b * b * m + b * r + (b - 1)) = b * TbNat b (b * m + r) + r) ∧
+    ((b * (b - 1) = 2 ↔ b = 2) ∧
+      ((∀ r' : Nat, 1 ≤ r' -> r' < b -> ∀ z : Int,
+          -1 - ((b : Int) * z + ((b - r' : Nat) : Int)) = (b : Int) * (-1 - z)) ↔ b = 2) ∧
+      TbNat b (TbNat b (TbNat b (b * b * b * i + (b - 1)))) = (b + 1) * (b + 1) * i + 2 ∧
+      TbNat b (TbNat b (TbNat b (b * b * b * b * i + (b * b - 1)))) =
+        b * ((b + 1) * (b + 1) * i + 1) + 2 ∧
+      (TbNat b (TbNat b (TbNat b (TbNat b (b * b * b * b * i + (b * b - 1))))) =
+        TbNat b (TbNat b (TbNat b (b * b * b * i + (b - 1)))) ↔ b = 2) ∧
+      TbInt (b : Int) (-(r : Int)) = -(r : Int) ∧
+      TbInt 2 x + TbConjInt 2 x = 2 * x ∧
+      (3 ≤ b -> TbInt (b : Int) 1 + TbConjInt (b : Int) 1 = 3 ∧ (b : Int) * 3 ≠ (b : Int) + 2)) ∧
+    ((((2 : Int) ^ L - (3 : Int) ^ k) % 2 ≠ 0) ∧
+      (((2 : Int) ^ L - (3 : Int) ^ k) % 3 ≠ 0) ∧
+      ((0 < n ∧ -1 - T3q 1 (-1 - n) = 0) ↔ n = 1)) := by
+  have hb0 : 0 < b := by omega
+  have hbm1_ge : 1 ≤ b - 1 := by omega
+  have hbm1_lt : b - 1 < b := by omega
+  have hb_sq_ge : b ≤ b * b := by
+    have := Nat.mul_le_mul_left b (by omega : 1 ≤ b)
+    rw [Nat.mul_one] at this
+    exact this
+  refine ⟨?_, ?_, ?_⟩
+  · -- Part (1): Base-b null lever, two-step top-residue descent, and universal seam-offset law
+    have hnull : 1 + (b - 1) * (b + 1) = b * b := by
+      rw [Nat.sub_mul, Nat.one_mul, Nat.mul_add, Nat.mul_one]
+      omega
+    have htop1 : TbNat b (b * b * m + (b - 1)) = b * ((b + 1) * m + 1) := by
+      have harg : b * b * m + (b - 1) = b * (b * m) + (b - 1) := by rw [Nat.mul_assoc]
+      rw [harg, TbNat_nonmult_eq b (b * m) (b - 1) hbm1_ge hbm1_lt]
+      have h1 : (b + 1) * (b * m) = b * ((b + 1) * m) := Nat.mul_left_comm (b + 1) b m
+      have h2 : (b + 1) * (b * m) + (b - 1) + 1 = b * ((b + 1) * m) + b := by omega
+      rw [h2, Nat.mul_add, Nat.mul_one]
+    have htop2 : TbNat b (TbNat b (b * b * m + (b - 1))) = (b + 1) * m + 1 := by
+      rw [htop1, TbNat_mult_eq b ((b + 1) * m + 1) hb0]
+    have htop_lt : 1 < b * b * m + (b - 1) -> (b + 1) * m + 1 < b * b * m + (b - 1) := by
+      intro hgt1
+      by_cases hm0 : m = 0
+      · subst hm0
+        simp only [Nat.mul_zero, Nat.zero_add] at hgt1 ⊢
+        omega
+      · have hm1 : 1 ≤ m := by omega
+        have hbb : b + 1 < b * b := by
+          have hge2 : 2 * b ≤ b * b := Nat.mul_le_mul_right b hb
+          omega
+        have hmul_lt : (b + 1) * m < (b * b) * m := Nat.mul_lt_mul_of_pos_right hbb (by omega)
+        omega
+    have hcoll : TbNat b (b * ((b + 1) * m + r + 1)) = TbNat b (b * m + r) := by
+      rw [TbNat_mult_eq b ((b + 1) * m + r + 1) hb0, TbNat_nonmult_eq b m r hr1 hrb]
+    have hseam : TbNat b (b * b * m + b * r + (b - 1)) = b * TbNat b (b * m + r) + r := by
+      have harg : b * b * m + b * r + (b - 1) = b * (b * m + r) + (b - 1) := by
+        rw [Nat.mul_assoc, ← Nat.mul_add]
+      rw [harg, TbNat_nonmult_eq b (b * m + r) (b - 1) hbm1_ge hbm1_lt,
+          TbNat_nonmult_eq b m r hr1 hrb]
+      rw [Nat.mul_add (b + 1) (b * m) r, Nat.mul_left_comm (b + 1) b m,
+          Nat.add_mul b 1 r, Nat.one_mul]
+      rw [Nat.mul_add b ((b + 1) * m + r) 1, Nat.mul_add b ((b + 1) * m) r, Nat.mul_one]
+      omega
+    exact ⟨hnull, htop2, htop_lt, hcoll, hseam⟩
+  · -- Part (2): 4-way multi-base exclusivity selecting b = 2
+    have htorque : b * (b - 1) = 2 ↔ b = 2 := by
+      constructor
+      · intro h
+        by_cases hb2 : b = 2
+        · exact hb2
+        · have hb3 : 3 ≤ b := by omega
+          have hbm2 : 2 ≤ b - 1 := by omega
+          have hge : 3 * 2 ≤ b * (b - 1) := Nat.mul_le_mul hb3 hbm2
+          omega
+      · intro h; subst h; rfl
+    have hshift :
+        (∀ r' : Nat, 1 ≤ r' -> r' < b -> ∀ z : Int,
+          -1 - ((b : Int) * z + ((b - r' : Nat) : Int)) = (b : Int) * (-1 - z)) ↔ b = 2 := by
+      constructor
+      · intro hall
+        by_cases hb2 : b = 2
+        · exact hb2
+        · have hb3 : 3 ≤ b := by omega
+          have h2 := hall 2 (by omega) hb3 0
+          omega
+      · intro hb2
+        subst hb2
+        intro r' hr1' hrb' z
+        have hr_eq : r' = 1 := by omega
+        subst hr_eq
+        omega
+    -- yb = b^3 * i + (b - 1)
+    have hyb3 : TbNat b (TbNat b (TbNat b (b * b * b * i + (b - 1)))) = (b + 1) * (b + 1) * i + 2 := by
+      have hy1 : TbNat b (b * b * b * i + (b - 1)) = b * ((b + 1) * b * i + 1) := by
+        have harg : b * b * b * i + (b - 1) = b * (b * b * i) + (b - 1) := by ac_rfl
+        rw [harg, TbNat_nonmult_eq b (b * b * i) (b - 1) hbm1_ge hbm1_lt]
+        have h1 : (b + 1) * (b * b * i) = b * ((b + 1) * b * i) := by ac_rfl
+        have h2 : (b + 1) * (b * b * i) + (b - 1) + 1 = b * ((b + 1) * b * i) + b := by omega
+        rw [h2, Nat.mul_add, Nat.mul_one]
+      have hy2 : TbNat b (b * ((b + 1) * b * i + 1)) = b * ((b + 1) * i) + 1 := by
+        rw [TbNat_mult_eq b ((b + 1) * b * i + 1) hb0]
+        have h1 : (b + 1) * b * i = b * ((b + 1) * i) := by ac_rfl
+        rw [h1]
+      have hy3 : TbNat b (b * ((b + 1) * i) + 1) = (b + 1) * (b + 1) * i + 2 := by
+        rw [TbNat_nonmult_eq b ((b + 1) * i) 1 (by omega) (by omega)]
+        have h1 : (b + 1) * ((b + 1) * i) = (b + 1) * (b + 1) * i := by ac_rfl
+        omega
+      rw [hy1, hy2, hy3]
+    -- xb = b^4 * i + (b^2 - 1)
+    have hxb3 : TbNat b (TbNat b (TbNat b (b * b * b * b * i + (b * b - 1)))) =
+        b * ((b + 1) * (b + 1) * i + 1) + 2 := by
+      have hbb1 : b * b - 1 = b * (b - 1) + (b - 1) := by
+        rw [Nat.mul_sub_left_distrib, Nat.mul_one]
+        omega
+      have hx1 : TbNat b (b * b * b * b * i + (b * b - 1)) =
+          b * ((b + 1) * b * b * i + b) + (b - 1) := by
+        have harg : b * b * b * b * i + (b * b - 1) =
+            b * (b * b * b * i + (b - 1)) + (b - 1) := by
+          rw [hbb1, Nat.mul_add]
+          have : b * (b * b * b * i) = b * b * b * b * i := by ac_rfl
+          omega
+        rw [harg, TbNat_nonmult_eq b (b * b * b * i + (b - 1)) (b - 1) hbm1_ge hbm1_lt]
+        rw [Nat.mul_add (b + 1) (b * b * b * i) (b - 1)]
+        have h1 : (b + 1) * (b * b * b * i) = b * ((b + 1) * b * b * i) := by ac_rfl
+        have h2 : (b + 1) * (b - 1) + (b - 1) + 1 = b * b + (b - 1) := by
+          rw [Nat.add_mul b 1 (b - 1), Nat.one_mul]
+          omega
+        rw [Nat.mul_add b ((b + 1) * b * b * i) b]
+        omega
+      have hx2 : TbNat b (b * ((b + 1) * b * b * i + b) + (b - 1)) =
+          b * (b * ((b + 1) * (b + 1) * i + 1) + 2) := by
+        rw [TbNat_nonmult_eq b ((b + 1) * b * b * i + b) (b - 1) hbm1_ge hbm1_lt]
+        rw [Nat.mul_add (b + 1) ((b + 1) * b * b * i) b]
+        have h1 : (b + 1) * ((b + 1) * b * b * i) = b * (b * ((b + 1) * (b + 1) * i)) := by ac_rfl
+        have h2 : (b + 1) * b + (b - 1) + 1 = b * (b + 2) := by
+          rw [Nat.add_mul b 1 b, Nat.one_mul, Nat.mul_add b b 2]
+          omega
+        rw [Nat.mul_add b (b * ((b + 1) * (b + 1) * i + 1)) 2,
+            Nat.mul_add b ((b + 1) * (b + 1) * i) 1, Nat.mul_one,
+            Nat.mul_add b (b * ((b + 1) * (b + 1) * i)) b,
+            Nat.mul_add b b 2] at *
+        omega
+      have hx3 : TbNat b (b * (b * ((b + 1) * (b + 1) * i + 1) + 2)) =
+          b * ((b + 1) * (b + 1) * i + 1) + 2 :=
+        TbNat_mult_eq b (b * ((b + 1) * (b + 1) * i + 1) + 2) hb0
+      rw [hx1, hx2, hx3]
+    have hseam24_iff :
+        (TbNat b (TbNat b (TbNat b (TbNat b (b * b * b * b * i + (b * b - 1))))) =
+          TbNat b (TbNat b (TbNat b (b * b * b * i + (b - 1)))) ↔ b = 2) := by
+      rw [hxb3, hyb3]
+      constructor
+      · intro heq
+        by_cases hb2 : b = 2
+        · exact hb2
+        · have hb3 : 3 ≤ b := by omega
+          have hgt : TbNat b (b * ((b + 1) * (b + 1) * i + 1) + 2) =
+              (b + 1) * ((b + 1) * (b + 1) * i + 1) + 3 :=
+            TbNat_nonmult_eq b ((b + 1) * (b + 1) * i + 1) 2 (by omega) hb3
+          rw [hgt, Nat.mul_add (b + 1) _ 1, Nat.mul_one] at heq
+          have hge : (b + 1) * (b + 1) * i ≤ (b + 1) * ((b + 1) * (b + 1) * i) := by
+            have := Nat.mul_le_mul_right ((b + 1) * (b + 1) * i) (by omega : 1 ≤ b + 1)
+            rw [Nat.one_mul] at this
+            exact this
+          omega
+      · intro hb2
+        subst hb2
+        have harg : 2 * ((2 + 1) * (2 + 1) * i + 1) + 2 = 2 * ((2 + 1) * (2 + 1) * i + 2) := by omega
+        rw [harg, TbNat_mult_eq 2 ((2 + 1) * (2 + 1) * i + 2) (by omega)]
+    -- Negative fixed points & prismatic complement balance on Int
+    have hneg_fix : TbInt (b : Int) (-(r : Int)) = -(r : Int) := by
+      unfold TbInt
+      have hb_ne : (b : Int) ≠ 0 := by omega
+      have hrem0 : (0 : Int) ≤ (b : Int) - (r : Int) := by omega
+      have hrem_lt : (b : Int) - (r : Int) < (b : Int) := by omega
+      have hrepr : -(r : Int) = ((b : Int) - (r : Int)) + (b : Int) * (-1) := by omega
+      have hmod : (-(r : Int)) % (b : Int) = (b : Int) - (r : Int) := by
+        rw [hrepr, Int.add_mul_emod_self_left, Int.emod_eq_of_lt hrem0 hrem_lt]
+      have hdiv : (-(r : Int)) / (b : Int) = -1 := by
+        rw [hrepr, Int.add_mul_ediv_left _ _ hb_ne, int_ediv_zero_of_lt _ _ hrem0 hrem_lt]
+        omega
+      have hrem_ne : (b : Int) - (r : Int) ≠ 0 := by omega
+      rw [hmod, hdiv]
+      simp only [hrem_ne, ↓reduceIte]
+      omega
+    have hprism2 : TbInt 2 x + TbConjInt 2 x = 2 * x := by
+      unfold TbConjInt TbInt
+      by_cases hpar : x % 2 = 0
+      · have hneg_ne : (-1 - x) % 2 ≠ 0 := by omega
+        simp only [hpar, hneg_ne, ↓reduceIte]
+        omega
+      · have hx1 : x % 2 = 1 := by omega
+        have hneg_par : (-1 - x) % 2 = 0 := by omega
+        have h1ne : (1 : Int) ≠ 0 := by decide
+        rw [hx1, hneg_par]
+        simp only [h1ne, ↓reduceIte]
+        omega
+    have hprism_ge3 : 3 ≤ b ->
+        TbInt (b : Int) 1 + TbConjInt (b : Int) 1 = 3 ∧ (b : Int) * 3 ≠ (b : Int) + 2 := by
+      intro hb3
+      have hb_ne : (b : Int) ≠ 0 := by omega
+      have h1_mod : (1 : Int) % (b : Int) = 1 := Int.emod_eq_of_lt (by omega) (by omega)
+      have h1_div : (1 : Int) / (b : Int) = 0 := int_ediv_zero_of_lt 1 (b : Int) (by omega) (by omega)
+      have h1_ne : (1 : Int) ≠ 0 := by decide
+      have hm2_repr : (-2 : Int) = ((b : Int) - 2) + (b : Int) * (-1) := by omega
+      have hm2_mod : (-2 : Int) % (b : Int) = (b : Int) - 2 := by
+        rw [hm2_repr, Int.add_mul_emod_self_left, Int.emod_eq_of_lt (by omega) (by omega)]
+      have hm2_div : (-2 : Int) / (b : Int) = -1 := by
+        rw [hm2_repr, Int.add_mul_ediv_left _ _ hb_ne, int_ediv_zero_of_lt _ _ (by omega) (by omega)]
+        omega
+      have hm2_ne : (b : Int) - 2 ≠ 0 := by omega
+      unfold TbConjInt TbInt
+      have h_m1_1 : (-1 - (1 : Int)) = -2 := by decide
+      rw [h_m1_1, h1_mod, h1_div, hm2_mod, hm2_div]
+      simp only [h1_ne, hm2_ne, ↓reduceIte]
+      omega
+    exact ⟨htorque, hshift, hyb3, hxb3, hseam24_iff, hneg_fix, hprism2, hprism_ge3⟩
+  · -- Part (3): Zero-gcd (2^L - 3^k) non-divisibility by 2 and 3 + unique positive prism-zero n = 1
+    rcases pow2_sub_pow3_not_div2_div3 L k hL hk with ⟨hnd2, hnd3⟩
+    refine ⟨hnd2, hnd3, ?_⟩
+    unfold T3q
+    by_cases hpar : (-1 - n) % 2 = 0
+    · simp only [hpar, ↓reduceIte]; omega
+    · simp only [hpar, ↓reduceIte]; omega
+
+/-! ### Post-Duality Multi-Branch Cumulative Inward Coalescence, 4-Branch `(a, q, z)`
+        Self-Reconstruction, & Infinite Dyadic Adjacent-Coalescence Tower -/
+
+private theorem T31Nat_even (u : Nat) : T31Nat (2 * u) = u := by
+  unfold T31Nat
+  have hev : (2 * u) % 2 = 0 := by omega
+  simp only [hev, ↓reduceIte]
+  omega
+
+private theorem T31Nat_odd (u : Nat) : T31Nat (2 * u + 1) = 3 * u + 2 := by
+  unfold T31Nat
+  have hodd : (2 * u + 1) % 2 ≠ 0 := by omega
+  simp only [hodd, ↓reduceIte]
+  omega
+
+private theorem pow2_pos_nat (n : Nat) : 0 < 2 ^ n := by
+  induction n with
+  | zero => decide
+  | succ k ih => rw [Nat.pow_succ]; omega
+
+private theorem pow3_pos_nat (n : Nat) : 0 < 3 ^ n := by
+  induction n with
+  | zero => decide
+  | succ k ih => rw [Nat.pow_succ]; omega
+
+private theorem pow3_mod4_nat (n : Nat) : (3 ^ n) % 4 = if n % 2 = 0 then 1 else 3 := by
+  induction n with
+  | zero => decide
+  | succ k ih =>
+      rw [Nat.pow_succ, Nat.mul_mod, ih]
+      by_cases hk : k % 2 = 0
+      · have hk1 : (k + 1) % 2 ≠ 0 := by omega
+        simp [hk, hk1]
+      · have hk1 : (k + 1) % 2 = 0 := by omega
+        simp [hk, hk1]
+
+private theorem iterMap_T31_mersenne_run :
+    ∀ (m a : Nat), 0 < a -> iterMap T31Nat m (2 ^ m * a - 1) = 3 ^ m * a - 1 := by
+  intro m
+  induction m with
+  | zero =>
+      intro a _
+      simp [iterMap]
+  | succ k ih =>
+      intro a ha
+      have hp2 : 0 < 2 ^ k := pow2_pos_nat k
+      have hpa : 1 ≤ 2 ^ k * a := Nat.mul_le_mul hp2 ha
+      have hx_eq : 2 ^ (k + 1) * a - 1 = 2 * (2 ^ k * a - 1) + 1 := by
+        rw [Nat.pow_succ, Nat.mul_right_comm (2 ^ k) 2 a]
+        omega
+      have h1 : T31Nat (2 ^ (k + 1) * a - 1) = 2 ^ k * (3 * a) - 1 := by
+        rw [hx_eq, T31Nat_odd]
+        have hmul : 2 ^ k * (3 * a) = 3 * (2 ^ k * a) := by ac_rfl
+        omega
+      have hstep : iterMap T31Nat (k + 1) (2 ^ (k + 1) * a - 1) =
+          iterMap T31Nat k (T31Nat (2 ^ (k + 1) * a - 1)) :=
+        iterMap_add T31Nat k 1 (2 ^ (k + 1) * a - 1)
+      rw [hstep, h1, ih (3 * a) (by omega)]
+      have h3 : 3 ^ k * (3 * a) = 3 ^ (k + 1) * a := by
+        rw [Nat.pow_succ]
+        ac_rfl
+      rw [h3]
+
+private theorem sumRange_add_co (n : Nat) (f g : Nat -> Int) :
+    sumRange n (fun r => f r + g r) = sumRange n f + sumRange n g := by
+  induction n with
+  | zero => simp [sumRange]
+  | succ k ih => simp only [sumRange, ih]; omega
+
+private theorem sumRange_mul_right_co (n : Nat) (f : Nat -> Int) (c : Int) :
+    sumRange n (fun r => f r * c) = sumRange n f * c := by
+  induction n with
+  | zero => simp [sumRange]
+  | succ k ih => simp only [sumRange, ih, Int.add_mul]
+
+private theorem sumRange_mul_left_co (n : Nat) (c : Int) (f : Nat -> Int) :
+    sumRange n (fun r => c * f r) = c * sumRange n f := by
+  induction n with
+  | zero => simp [sumRange]
+  | succ k ih => simp only [sumRange, ih, Int.mul_add]
+
+/-- Multi-Way Cumulative Inward Coalescence, 4-Branch `(a, q, z)` Self-Reconstruction,
+    & Infinite Dyadic Adjacent-Coalescence Tower (dissolving 2-branch duality in inward continuation):
+    (1) Arbitrary-`m`-branch barycentric inward elimination: across `m` branches coalescing at `z`
+        (`M_r * x_r + q * C_r = W_r * z` for `r < m`), ANY integer weight vector `alpha` with
+        `∑_{r < m} alpha_r * W_r = 0` eliminates `z` simultaneously into
+        `∑_{r < m} alpha_r * M_r * x_r + q * ∑_{r < m} alpha_r * C_r = 0`;
+    (2) Post-duality `m ≥ 3` syzygy vs. `m = 2` underdetermination:
+        - pairwise residuals `d01, d12, d20` obey weighted cyclic holonomy `W2 * d01 + W0 * d12 + W1 * d20 = 0`;
+        - `m = 2` branches admit rational `(q, z)` for ANY `(x0, x1)` when `W0 * C1 ≠ W1 * C0` (zero self-check);
+        - `m ≥ 3` branches eliminate BOTH `(q, z)` simultaneously via the `3 × 3` determinantal syzygy
+          `M0*x0*(C1*W2 - C2*W1) + M1*x1*(C2*W0 - C0*W2) + M2*x2*(C0*W1 - C1*W0) = 0`;
+    (3) 4-branch full `(a, q, z)` self-reconstruction inside `im(q_mask)`: on the depth-4 inward starts
+        `(18*i + 4, 6*i + 1, 24*i + 5, 16*i + 3)` (`∀ i : Int`), simultaneous coalescence along words
+        `(0, 1, 100, 1100)` holds **if and only if** `a = 3 ∧ q = 1 ∧ z = 9*i + 2`;
+    (4) Infinite cumulative dyadic adjacent-coalescence & depth-7 anti-symmetric syzygy tower:
+        - for EVERY scale `k ≥ 1` and `i : Nat`, `x_{k,i} = 2^k * t_{k,i} - 2` and `x_{k,i} + 1` stay
+          strictly separated at horizon `k + 1` by `3^(k-1) * t_{k,i} > 0` and coalesce identically at
+          horizon `k + 2` to `(3^k * t_{k,i} - 1) / 4`;
+        - at horizon `7`, `T_{3,1}^7(256*m + 75) = 54*m + 16` and `T_{3,1}^6(128*m + 37) = 54*m + 17`
+          force `b_{6*(64*m+18)+4} = -b_{6*(9*m+2)+4}`, closing `b_{24*(64*j+36)+16} = 0` (`m = 4*j + 2`)
+          and anti-symmetrically pairing `b_{24*(64*j+4)+16} = -b_{24*(9*j)+16}` (`m = 4*j`). -/
+theorem multiway_cumulative_inward_coalescence_and_dyadic_tower
+    (m_br : Nat) (W M C x_br alpha : Nat -> Int) (q_sh z_hub : Int)
+    (hcoal_all : ∀ r, r < m_br -> M r * x_br r + q_sh * C r = W r * z_hub)
+    (hw_zero : sumRange m_br (fun r => alpha r * W r) = 0)
+    (M0 C0 W0 x0 M1 C1 W1 x1 M2 C2 W2 x2 u0 u1 u2 : Int)
+    (h0 : M0 * x0 + q_sh * C0 = W0 * z_hub)
+    (h1 : M1 * x1 + q_sh * C1 = W1 * z_hub)
+    (h2 : M2 * x2 + q_sh * C2 = W2 * z_hub)
+    (a_sl q_sl z_sl i_hub : Int)
+    (k_sc i_sc m_syz j_syz : Nat) (hk_sc : 1 ≤ k_sc)
+    (f : Nat -> Int) (hfinv : ∀ u : Nat, 0 < u -> f (T31Nat u) = f u) :
+    (sumRange m_br (fun r => alpha r * (M r * x_br r)) +
+       q_sh * sumRange m_br (fun r => alpha r * C r) = 0) ∧
+    (let d01 := W1 * u0 - W0 * u1
+     let d12 := W2 * u1 - W1 * u2
+     let d20 := W0 * u2 - W2 * u0
+     let detCW := W0 * C1 - W1 * C0
+     let q_num := W1 * (M0 * u0) - W0 * (M1 * u1)
+     let z_num := C1 * (M0 * u0) - C0 * (M1 * u1)
+     W2 * d01 + W0 * d12 + W1 * d20 = 0 ∧
+     detCW * (M0 * u0) + q_num * C0 = W0 * z_num ∧
+     detCW * (M1 * u1) + q_num * C1 = W1 * z_num ∧
+     (M0 * x0) * (C1 * W2 - C2 * W1) +
+       (M1 * x1) * (C2 * W0 - C0 * W2) +
+       (M2 * x2) * (C0 * W1 - C1 * W0) = 0) ∧
+    ((18 * i_hub + 4 = 2 * z_sl ∧
+      a_sl * (6 * i_hub + 1) + q_sl = 2 * z_sl ∧
+      a_sl * (24 * i_hub + 5) + q_sl = 8 * z_sl ∧
+      a_sl * a_sl * (16 * i_hub + 3) + q_sl * (a_sl + 2) = 16 * z_sl) ↔
+     (a_sl = 3 ∧ q_sl = 1 ∧ z_sl = 9 * i_hub + 2)) ∧
+    (let t_ki := if k_sc % 2 = 0 then 4 * i_sc + 1 else 4 * i_sc + 3
+     let x_ki := 2 ^ k_sc * t_ki - 2
+     let bF : Nat -> Int := fun n => f (n + 1) - f n
+     0 < 3 ^ (k_sc - 1) * t_ki ∧
+     iterMap T31Nat (k_sc + 1) (x_ki + 1) - iterMap T31Nat (k_sc + 1) x_ki =
+       3 ^ (k_sc - 1) * t_ki ∧
+     iterMap T31Nat (k_sc + 2) (x_ki + 1) = (3 ^ k_sc * t_ki - 1) / 4 ∧
+     iterMap T31Nat (k_sc + 2) x_ki = (3 ^ k_sc * t_ki - 1) / 4 ∧
+     iterMap T31Nat 7 (256 * m_syz + 75) = 54 * m_syz + 16 ∧
+     iterMap T31Nat 6 (128 * m_syz + 37) = 54 * m_syz + 17 ∧
+     bF (6 * (64 * m_syz + 18) + 4) = - bF (6 * (9 * m_syz + 2) + 4) ∧
+     bF (24 * (64 * j_syz + 36) + 16) = 0 ∧
+     bF (24 * (64 * j_syz + 4) + 16) = - bF (24 * (9 * j_syz) + 16)) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · -- Part (1): Arbitrary-m-branch barycentric z-elimination
+    have hpt : sumRange m_br (fun r => alpha r * (M r * x_br r + q_sh * C r)) =
+        sumRange m_br (fun r => (alpha r * W r) * z_hub) := by
+      apply sumRange_congr
+      intro r hr
+      rw [hcoal_all r hr, Int.mul_assoc]
+    have hlhs : sumRange m_br (fun r => alpha r * (M r * x_br r + q_sh * C r)) =
+        sumRange m_br (fun r => alpha r * (M r * x_br r)) +
+        q_sh * sumRange m_br (fun r => alpha r * C r) := by
+      have h1 : (fun r => alpha r * (M r * x_br r + q_sh * C r)) =
+          (fun r => alpha r * (M r * x_br r) + q_sh * (alpha r * C r)) := by
+        funext r
+        rw [Int.mul_add]
+        have : alpha r * (q_sh * C r) = q_sh * (alpha r * C r) := by ac_rfl
+        rw [this]
+      rw [h1, sumRange_add_co, sumRange_mul_left_co]
+    rw [← hlhs, hpt, sumRange_mul_right_co, hw_zero, Int.zero_mul]
+  · -- Part (2): 3-branch cyclic holonomy, 2-branch underdetermination, & 3x3 determinantal syzygy
+    dsimp only
+    refine ⟨by grind, by grind, by grind, ?_⟩
+    have e0 : M0 * x0 = W0 * z_hub - q_sh * C0 := by omega
+    have e1 : M1 * x1 = W1 * z_hub - q_sh * C1 := by omega
+    have e2 : M2 * x2 = W2 * z_hub - q_sh * C2 := by omega
+    rw [e0, e1, e2]
+    grind
+  · -- Part (3): 4-branch full (a, q, z) self-reconstruction inside im(q_mask)
+    constructor
+    · rintro ⟨hz2, hb1, hb3, _⟩
+      have hz_eq : z_sl = 9 * i_hub + 2 := by omega
+      have hdiff : a_sl * (18 * i_hub + 4) = 3 * (18 * i_hub + 4) := by
+        have hsub : (a_sl * (24 * i_hub + 5) + q_sl) - (a_sl * (6 * i_hub + 1) + q_sl) =
+            8 * z_sl - 2 * z_sl := by omega
+        have hl : (a_sl * (24 * i_hub + 5) + q_sl) - (a_sl * (6 * i_hub + 1) + q_sl) =
+            a_sl * (18 * i_hub + 4) := by grind
+        rw [hl, hz_eq] at hsub
+        omega
+      have hpos : 18 * i_hub + 4 ≠ 0 := by omega
+      have hfac : (a_sl - 3) * (18 * i_hub + 4) = 0 := by grind
+      have ha_eq : a_sl = 3 := by
+        rcases Int.mul_eq_zero.mp hfac with ha0 | hp0
+        · omega
+        · exact False.elim (hpos hp0)
+      have hq_eq : q_sl = 1 := by
+        rw [ha_eq, hz_eq] at hb1
+        omega
+      exact ⟨ha_eq, hq_eq, hz_eq⟩
+    · rintro ⟨rfl, rfl, rfl⟩
+      refine ⟨by omega, by omega, by omega, by omega⟩
+  · -- Part (4): Infinite dyadic adjacent-coalescence tower & depth-7 anti-symmetric syzygy
+    dsimp only
+    let m := k_sc - 1
+    have hkm : k_sc = m + 1 := by omega
+    let t_ki := if k_sc % 2 = 0 then 4 * i_sc + 1 else 4 * i_sc + 3
+    have ht_pos : 0 < t_ki := by dsimp [t_ki]; split <;> omega
+    have h3m_pos : 0 < 3 ^ m := pow3_pos_nat m
+    have hsep_pos : 0 < 3 ^ m * t_ki := Nat.mul_pos h3m_pos ht_pos
+    have hmod3m : (3 ^ m * t_ki) % 4 = 3 := by
+      rw [Nat.mul_mod, pow3_mod4_nat m]
+      dsimp [t_ki]
+      by_cases hmev : m % 2 = 0
+      · have hkod : k_sc % 2 ≠ 0 := by omega
+        simp [hmev, hkod]
+      · have hkev : k_sc % 2 = 0 := by omega
+        simp [hmev, hkev]
+    let q := (3 ^ m * t_ki) / 4
+    have h3m_eq : 3 ^ m * t_ki = 4 * q + 3 := by
+      have hdm := Nat.div_add_mod (3 ^ m * t_ki) 4
+      rw [hmod3m] at hdm
+      dsimp [q]
+      omega
+    have h3k_eq : 3 ^ k_sc * t_ki = 12 * q + 9 := by
+      rw [hkm, Nat.pow_succ]
+      have hmul : (3 ^ m * 3) * t_ki = 3 * (3 ^ m * t_ki) := by ac_rfl
+      rw [hmul, h3m_eq]
+      omega
+    have hp2m : 1 ≤ 2 ^ m * t_ki := Nat.mul_le_mul (pow2_pos_nat m) ht_pos
+    have hp2k : 2 ≤ 2 ^ k_sc * t_ki := by
+      rw [hkm, Nat.pow_succ]
+      have : 2 ^ m * 2 * t_ki = 2 * (2 ^ m * t_ki) := by ac_rfl
+      omega
+    have hx1_eq : (2 ^ k_sc * t_ki - 2) + 1 = 2 ^ k_sc * t_ki - 1 := by omega
+    have hx1_k : iterMap T31Nat k_sc ((2 ^ k_sc * t_ki - 2) + 1) = 12 * q + 8 := by
+      rw [hx1_eq, iterMap_T31_mersenne_run k_sc t_ki ht_pos, h3k_eq]
+      omega
+    have hx1_k1 : iterMap T31Nat (k_sc + 1) ((2 ^ k_sc * t_ki - 2) + 1) = 6 * q + 4 := by
+      change T31Nat (iterMap T31Nat k_sc ((2 ^ k_sc * t_ki - 2) + 1)) = 6 * q + 4
+      rw [hx1_k]
+      have h12 : 12 * q + 8 = 2 * (6 * q + 4) := by omega
+      rw [h12, T31Nat_even]
+    have hx1_k2 : iterMap T31Nat (k_sc + 2) ((2 ^ k_sc * t_ki - 2) + 1) = 3 * q + 2 := by
+      have hk2 : k_sc + 2 = (k_sc + 1) + 1 := by omega
+      rw [hk2]
+      change T31Nat (iterMap T31Nat (k_sc + 1) ((2 ^ k_sc * t_ki - 2) + 1)) = 3 * q + 2
+      rw [hx1_k1]
+      have h6 : 6 * q + 4 = 2 * (3 * q + 2) := by omega
+      rw [h6, T31Nat_even]
+    have hx0_eq : 2 ^ k_sc * t_ki - 2 = 2 * (2 ^ m * t_ki - 1) := by
+      rw [hkm, Nat.pow_succ]
+      have : 2 ^ m * 2 * t_ki = 2 * (2 ^ m * t_ki) := by ac_rfl
+      omega
+    have hx0_k : iterMap T31Nat k_sc (2 ^ k_sc * t_ki - 2) = 4 * q + 2 := by
+      rw [hkm, iterMap_add T31Nat m 1]
+      change iterMap T31Nat m (T31Nat (2 ^ (m + 1) * t_ki - 2)) = 4 * q + 2
+      rw [← hkm, hx0_eq, T31Nat_even, iterMap_T31_mersenne_run m t_ki ht_pos, h3m_eq]
+      omega
+    have hx0_k1 : iterMap T31Nat (k_sc + 1) (2 ^ k_sc * t_ki - 2) = 2 * q + 1 := by
+      change T31Nat (iterMap T31Nat k_sc (2 ^ k_sc * t_ki - 2)) = 2 * q + 1
+      rw [hx0_k]
+      have h4 : 4 * q + 2 = 2 * (2 * q + 1) := by omega
+      rw [h4, T31Nat_even]
+    have hx0_k2 : iterMap T31Nat (k_sc + 2) (2 ^ k_sc * t_ki - 2) = 3 * q + 2 := by
+      have hk2 : k_sc + 2 = (k_sc + 1) + 1 := by omega
+      rw [hk2]
+      change T31Nat (iterMap T31Nat (k_sc + 1) (2 ^ k_sc * t_ki - 2)) = 3 * q + 2
+      rw [hx0_k1, T31Nat_odd]
+    have hdiv4 : (3 ^ k_sc * t_ki - 1) / 4 = 3 * q + 2 := by
+      rw [h3k_eq]; omega
+    have h75 : ∀ u : Nat, iterMap T31Nat 7 (256 * u + 75) = 54 * u + 16 := by
+      intro u
+      simp only [iterMap]
+      have s1 : 256 * u + 75 = 2 * (128 * u + 37) + 1 := by omega
+      rw [s1, T31Nat_odd]
+      have s2 : 3 * (128 * u + 37) + 2 = 2 * (192 * u + 56) + 1 := by omega
+      rw [s2, T31Nat_odd]
+      have s3 : 3 * (192 * u + 56) + 2 = 2 * (288 * u + 85) := by omega
+      rw [s3, T31Nat_even]
+      have s4 : 288 * u + 85 = 2 * (144 * u + 42) + 1 := by omega
+      rw [s4, T31Nat_odd]
+      have s5 : 3 * (144 * u + 42) + 2 = 2 * (216 * u + 64) := by omega
+      rw [s5, T31Nat_even]
+      have s6 : 216 * u + 64 = 2 * (108 * u + 32) := by omega
+      rw [s6, T31Nat_even]
+      have s7 : 108 * u + 32 = 2 * (54 * u + 16) := by omega
+      rw [s7, T31Nat_even]
+    have h37 : ∀ u : Nat, iterMap T31Nat 6 (128 * u + 37) = 54 * u + 17 := by
+      intro u
+      simp only [iterMap]
+      have s1 : 128 * u + 37 = 2 * (64 * u + 18) + 1 := by omega
+      rw [s1, T31Nat_odd]
+      have s2 : 3 * (64 * u + 18) + 2 = 2 * (96 * u + 28) := by omega
+      rw [s2, T31Nat_even]
+      have s3 : 96 * u + 28 = 2 * (48 * u + 14) := by omega
+      rw [s3, T31Nat_even]
+      have s4 : 48 * u + 14 = 2 * (24 * u + 7) := by omega
+      rw [s4, T31Nat_even]
+      have s5 : 24 * u + 7 = 2 * (12 * u + 3) + 1 := by omega
+      rw [s5, T31Nat_odd]
+      have s6 : 3 * (12 * u + 3) + 2 = 2 * (18 * u + 5) + 1 := by omega
+      rw [s6, T31Nat_odd]
+      omega
+    have hf_iter : ∀ (t u : Nat), 0 < u -> f (iterMap T31Nat t u) = f u := by
+      intro t
+      induction t with
+      | zero => intro _ _; rfl
+      | succ s ih =>
+          intro u hu
+          have hpos_T : ∀ w, 0 < w -> 0 < T31Nat w := by
+            intro w hw; unfold T31Nat; split <;> omega
+          have hs_pos : 0 < iterMap T31Nat s u := iterMap_pos T31Nat hpos_T s u hu
+          simp only [iterMap]
+          rw [hfinv _ hs_pos, ih u hu]
+    have hb6k4 : ∀ k : Nat, f (6 * k + 4 + 1) - f (6 * k + 4) = f (4 * k + 3) - f (2 * k + 1) := by
+      intro k
+      have h1 : T31Nat (4 * k + 3) = 6 * k + 5 := by
+        have : 4 * k + 3 = 2 * (2 * k + 1) + 1 := by omega
+        rw [this, T31Nat_odd]; omega
+      have h2 : T31Nat (6 * k + 4) = 3 * k + 2 := by
+        have : 6 * k + 4 = 2 * (3 * k + 2) := by omega
+        rw [this, T31Nat_even]
+      have h3 : T31Nat (2 * k + 1) = 3 * k + 2 := T31Nat_odd k
+      have f1 := hfinv (4 * k + 3) (by omega)
+      have f2 := hfinv (6 * k + 4) (by omega)
+      have f3 := hfinv (2 * k + 1) (by omega)
+      rw [h1] at f1
+      rw [h2] at f2
+      rw [h3] at f3
+      have h65 : 6 * k + 4 + 1 = 6 * k + 5 := by omega
+      rw [h65, ← f1, ← f2, f3]
+    have hb24i4 : ∀ i' : Nat, f (24 * i' + 4 + 1) - f (24 * i' + 4) = 0 := by
+      intro i'
+      have hrew : 24 * i' + 4 = 6 * (4 * i') + 4 := by omega
+      rw [hrew, hb6k4 (4 * i')]
+      have c1 : iterMap T31Nat 4 (16 * i' + 3) = 9 * i' + 2 := by
+        simp only [iterMap]
+        have a1 : 16 * i' + 3 = 2 * (8 * i' + 1) + 1 := by omega
+        rw [a1, T31Nat_odd]
+        have a2 : 3 * (8 * i' + 1) + 2 = 2 * (12 * i' + 2) + 1 := by omega
+        rw [a2, T31Nat_odd]
+        have a3 : 3 * (12 * i' + 2) + 2 = 2 * (18 * i' + 4) := by omega
+        rw [a3, T31Nat_even]
+        have a4 : 18 * i' + 4 = 2 * (9 * i' + 2) := by omega
+        rw [a4, T31Nat_even]
+      have c2 : iterMap T31Nat 3 (8 * i' + 1) = 9 * i' + 2 := by
+        simp only [iterMap]
+        have a1 : 8 * i' + 1 = 2 * (4 * i') + 1 := by omega
+        rw [a1, T31Nat_odd]
+        have a2 : 3 * (4 * i') + 2 = 2 * (6 * i' + 1) := by omega
+        rw [a2, T31Nat_even]
+        have a3 : 6 * i' + 1 = 2 * (3 * i') + 1 := by omega
+        rw [a3, T31Nat_odd]
+        omega
+      have f1 := hf_iter 4 (16 * i' + 3) (by omega)
+      have f2 := hf_iter 3 (8 * i' + 1) (by omega)
+      rw [c1] at f1
+      rw [c2] at f2
+      have k1 : 4 * (4 * i') + 3 = 16 * i' + 3 := by omega
+      have k2 : 2 * (4 * i') + 1 = 8 * i' + 1 := by omega
+      rw [k1, k2, ← f1, ← f2]
+      omega
+    have hsyz : ∀ u : Nat,
+        f (6 * (64 * u + 18) + 4 + 1) - f (6 * (64 * u + 18) + 4) =
+        -(f (6 * (9 * u + 2) + 4 + 1) - f (6 * (9 * u + 2) + 4)) := by
+      intro u
+      rw [hb6k4 (64 * u + 18)]
+      have k1 : 4 * (64 * u + 18) + 3 = 256 * u + 75 := by omega
+      have k2 : 2 * (64 * u + 18) + 1 = 128 * u + 37 := by omega
+      rw [k1, k2]
+      have f1 := hf_iter 7 (256 * u + 75) (by omega)
+      have f2 := hf_iter 6 (128 * u + 37) (by omega)
+      rw [h75 u] at f1
+      rw [h37 u] at f2
+      rw [← f1, ← f2]
+      have h54 : 6 * (9 * u + 2) + 4 = 54 * u + 16 := by omega
+      have h55 : 54 * u + 16 + 1 = 54 * u + 17 := by omega
+      rw [h54, h55]
+      omega
+    refine ⟨hsep_pos, ?_, ?_, ?_, h75 m_syz, h37 m_syz, hsyz m_syz, ?_, ?_⟩
+    · change iterMap T31Nat (k_sc + 1) ((2 ^ k_sc * t_ki - 2) + 1) -
+        iterMap T31Nat (k_sc + 1) (2 ^ k_sc * t_ki - 2) = 3 ^ m * t_ki
+      rw [hx1_k1, hx0_k1, h3m_eq]
+      omega
+    · change iterMap T31Nat (k_sc + 2) ((2 ^ k_sc * t_ki - 2) + 1) = (3 ^ k_sc * t_ki - 1) / 4
+      rw [hx1_k2, hdiv4]
+    · change iterMap T31Nat (k_sc + 2) (2 ^ k_sc * t_ki - 2) = (3 ^ k_sc * t_ki - 1) / 4
+      rw [hx0_k2, hdiv4]
+    · have hl : 24 * (64 * j_syz + 36) + 16 = 6 * (64 * (4 * j_syz + 2) + 18) + 4 := by omega
+      have hr : 6 * (9 * (4 * j_syz + 2) + 2) + 4 = 24 * (9 * j_syz + 5) + 4 := by omega
+      rw [hl, hsyz (4 * j_syz + 2), hr, hb24i4 (9 * j_syz + 5)]
+      omega
+    · have hl : 24 * (64 * j_syz + 4) + 16 = 6 * (64 * (4 * j_syz) + 18) + 4 := by omega
+      have hr : 6 * (9 * (4 * j_syz) + 2) + 4 = 24 * (9 * j_syz) + 16 := by omega
+      rw [hl, hsyz (4 * j_syz), hr]
 
 end ResidualObstruction

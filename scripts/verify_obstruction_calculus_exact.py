@@ -63,6 +63,11 @@ Theorem 2A (Four-Law Residual Homotopy & Self-Homologous Operator Calculus):
             complementation; Proposition 4.1(1)-(2) rank-mismatch lattice top-slope witness, 3-route section-change
             cancellation, & §7(F5) local-factor rigidity; Proposition 5A(d) all-map pure-order uniqueness &
             Proposition 5C pure strict-< descent, sub-unit/torsion elimination, & high-bit quotient recurrence (3 lines).
+  OC23a-c   Theorem 2C(4) & Theorem 2G(2) cumulative target-relative relational observability, disjoint incremental
+            distinction recruitment, hitting-set indispensability, monotone 3-cell partition collapse, & 1-bit
+            involution orbit-fiber completeness; Theorem 8(b) & Corollary 8.1 all-base post-duality emergent joint
+            distinction on K_{m,b}; Theorem 2A(4) (2.7d) & Theorem D3-T(8) cumulative Pythagorean observability
+            tower in arbitrary dimension (3 lines).
 
 Theorem 8A (V_4 Projector Resolution & Joint-Image Compatibility Functionals):
   OC4–OC5b  Commuting involutions C, V, R; orthogonal projectors P_{eps,delta};
@@ -6036,6 +6041,203 @@ def check_oc22():
           ok_uniq and ok_uniq_unrestricted and twin_monotone_pert and ok_strict_lt and ok_alt_elim and ok_quot and twin_drop_b)
 
 
+def check_oc23():
+    """OC23a-c: Cumulative relational observability and distinction (free of 2-reader / base-2 duality bias):
+    (a) Theorem 2C(4) & Theorem 2G(2): cumulative target-relative observability without global injectivity,
+        strictly disjoint incremental distinction recruitment, co-transitivity, hitting-set indispensability,
+        monotone 3-cell partition collapse, and 1-bit fixed-point-free involution orbit-fiber completeness
+        with {0,1}^3 failing twin;
+    (b) Theorem 8(b) & Corollary 8.1: all-base (b in {2,3,4,5}), post-duality (arity m in {3,4}) zero-sum
+        coset distinction on K_{m,b}, 100% (m-1)-subfamily surjectivity, and (b-1)*b^{m-1} unattained joint tuples;
+    (c) Theorem 2A(4) (2.7d) & Theorem D3-T(8): cumulative 4-stage Pythagorean observability tower in Q^5."""
+    # --- OC23a: Cumulative target-relative relational observability & distinction ---
+    X12 = tuple(range(12))
+    readers12 = (
+        lambda x: x % 2,
+        lambda x: 1 if (x % 3 == 0) else 0,
+        lambda x: x % 3,
+        lambda x: x // 6,
+    )
+    tau12 = lambda x: x % 6
+    all_pairs12 = {(a, b) for a in X12 for b in X12}
+    diag12 = {(a, a) for a in X12}
+    tau_dis12 = {(a, b) for a in X12 for b in X12 if tau12(a) != tau12(b)}
+
+    def cum_amb(dom, rdrs, m):
+        return {(a, b) for a in dom for b in dom if all(rdrs[i](a) == rdrs[i](b) for i in range(m))}
+
+    def cum_dist(dom, rdrs, m):
+        return {(a, b) for a in dom for b in dom if any(rdrs[i](a) != rdrs[i](b) for i in range(m))}
+
+    ok_23a = True
+    for m_st in range(len(readers12) + 1):
+        amb_m = cum_amb(X12, readers12, m_st)
+        dist_m = cum_dist(X12, readers12, m_st)
+        ok_23a &= (amb_m | dist_m == all_pairs12) and (not (amb_m & dist_m))
+        ok_23a &= all(
+            all(((a, b) in dist_m or (b, c) in dist_m) for b in X12)
+            for (a, c) in dist_m
+        )
+        if m_st < len(readers12):
+            amb_nxt = cum_amb(X12, readers12, m_st + 1)
+            dist_nxt = cum_dist(X12, readers12, m_st + 1)
+            new_m = {(a, b) for (a, b) in amb_m if readers12[m_st](a) != readers12[m_st](b)}
+            ok_23a &= (dist_nxt == (dist_m | new_m)) and (not (dist_m & new_m))
+            ok_23a &= (len(amb_nxt) + len(new_m) == len(amb_m)) and bool(new_m)
+    amb3 = cum_amb(X12, readers12, 3)
+    dist3 = cum_dist(X12, readers12, 3)
+    dist2 = cum_dist(X12, readers12, 2)
+    ok_noninj_obs = (tau_dis12 <= dist3) and (amb3 != diag12) and ((0, 6) in amb3)
+    twin_stage2_unobs = not (tau_dis12 <= dist2) and ((2, 4) in (tau_dis12 - dist2))
+
+    X16 = tuple(range(1 << 4))
+    n_x16 = len(X16)
+    rdrs4 = tuple((lambda x, _i=i: (x >> _i) & 1) for i in range(4))
+    tau4 = lambda x: bin(x).count("1") & 1
+    tau4_dis = {(a, b) for a in X16 for b in X16 if tau4(a) != tau4(b)}
+    obs_subs = []
+    for mask_j in range(1 << 4):
+        dist_j = {(a, b) for a in X16 for b in X16 if any(((mask_j >> i) & 1) and rdrs4[i](a) != rdrs4[i](b) for i in range(4))}
+        if tau4_dis <= dist_j:
+            obs_subs.append(mask_j)
+    ok_hit = (obs_subs == [(1 << 4) - 1])
+    for i_w in range(4):
+        a_w, b_w = 0, 1 << i_w
+        ok_hit &= (tau4(a_w) != tau4(b_w) and rdrs4[i_w](a_w) != rdrs4[i_w](b_w)
+                   and all(rdrs4[j_w](a_w) == rdrs4[j_w](b_w) for j_w in range(4) if j_w != i_w))
+    tau4_twin = lambda x: bin(x & 7).count("1") & 1
+    tau4_twin_dis = {(a, b) for a in X16 for b in X16 if tau4_twin(a) != tau4_twin(b)}
+    dist_012 = {(a, b) for a in X16 for b in X16 if any(rdrs4[i](a) != rdrs4[i](b) for i in range(3))}
+    twin_dispensable = (tau4_twin_dis <= dist_012)
+
+    X8 = tuple(range(8))
+    n_preds8 = 1 << len(X8)
+    rdrs3 = tuple((lambda x, _i=i: (x >> _i) & 1) for i in range(3))
+    amb_stages8 = [cum_amb(X8, rdrs3, m) for m in range(4)]
+    ok_3cell = True
+    for h_mask in range(n_preds8):
+        H_p = {x for x in X8 if (h_mask >> x) & 1}
+        prev_yes, prev_amb, prev_no = None, None, None
+        for m_st in range(4):
+            amb_s = amb_stages8[m_st]
+            c_yes = {x for x in X8 if all(y in H_p for y in X8 if (x, y) in amb_s)}
+            c_no = {x for x in X8 if all(y not in H_p for y in X8 if (x, y) in amb_s)}
+            c_amb = {x for x in X8 if any(y in H_p for y in X8 if (x, y) in amb_s)
+                     and any(y not in H_p for y in X8 if (x, y) in amb_s)}
+            ok_3cell &= (c_yes | c_amb | c_no == set(X8))
+            ok_3cell &= (not (c_yes & c_amb)) and (not (c_yes & c_no)) and (not (c_amb & c_no))
+            obs_m = all(((a in H_p) == (b in H_p)) for (a, b) in amb_s)
+            ok_3cell &= ((not c_amb) == obs_m)
+            if prev_yes is not None:
+                ok_3cell &= (prev_yes <= c_yes) and (prev_no <= c_no) and (c_amb <= prev_amb)
+            prev_yes, prev_amb, prev_no = c_yes, c_amb, c_no
+
+    V8 = lambda x: x ^ 7
+    lamB = lambda x: x & 1
+    inv_rdrs = (lambda x: (x & 1) ^ ((x >> 1) & 1), lambda x: ((x >> 1) & 1) ^ ((x >> 2) & 1))
+    ok_inv_orb = all(V8(V8(x)) == x and V8(x) != x and lamB(V8(x)) != lamB(x) for x in X8)
+    ok_inv_orb &= all(r(V8(x)) == r(x) for r in inv_rdrs for x in X8)
+    amb_inv2 = cum_amb(X8, inv_rdrs, 2)
+    amb_inv1 = cum_amb(X8, inv_rdrs, 1)
+    ok_inv_orb &= all({y for y in X8 if (x, y) in amb_inv2} == {x, V8(x)} for x in X8)
+    ok_inv_orb &= (len({(inv_rdrs[0](x), inv_rdrs[1](x), lamB(x)) for x in X8}) == len(X8))
+    twin_cube3 = ((0, 4) in amb_inv1 and 4 not in {0, V8(0)} and lamB(0) == lamB(4)
+                  and len({(inv_rdrs[0](x), lamB(x)) for x in X8}) < len(X8))
+    check(
+        f"OC23a Theorem 2C(4) & 2G(2): cumulative observability without injectivity (|X|={len(X12)}), disjoint incremental recruitment, "
+        f"hitting-set on |X|={n_x16}, monotone 3-cell collapse across {n_preds8} predicates, & 1-bit involution orbit completeness "
+        f"(twins: stage-2 unobservable, dispensable reader, {{0,1}}^3 1-reader collision)",
+        ok_23a and ok_noninj_obs and twin_stage2_unobs and ok_hit and twin_dispensable and ok_3cell and ok_inv_orb and twin_cube3,
+    )
+
+    # --- OC23b: All-base post-duality emergent joint distinction on K_{m, b} (Theorem 8(b) & Corollary 8.1) ---
+    ok_23b = True
+    twin_drop_horizon = True
+    n_pairs_tested = 0
+    for base_b in (2, 3, 4, 5):
+        for arity_m in (3, 4):
+            n_pairs_tested += 1
+            K_mb = [t for t in product(range(base_b), repeat=arity_m) if sum(t) % base_b == 0]
+            ok_23b &= (len(K_mb) == base_b ** (arity_m - 1))
+            for j_c in range(arity_m):
+                ok_23b &= ({t[j_c] for t in K_mb} == set(range(base_b)))
+            for omit_j in range(arity_m):
+                proj_sub = {t[:omit_j] + t[omit_j + 1:] for t in K_mb}
+                void_sub = set(product(range(base_b), repeat=arity_m - 1)) - proj_sub
+                ok_23b &= (len(proj_sub) == base_b ** (arity_m - 1) and not void_sub)
+            void_full = set(product(range(base_b), repeat=arity_m)) - set(K_mb)
+            ok_23b &= (len(void_full) == (base_b - 1) * (base_b ** (arity_m - 1)))
+            for r_cos in range(1, base_b):
+                z_r = (r_cos,) + (0,) * (arity_m - 1)
+                ok_23b &= (z_r in void_full and all(any(x[j_c] == z_r[j_c] for x in K_mb) for j_c in range(arity_m)))
+            twin_drop_horizon &= (len(void_full) > 0 and len(set(product(range(base_b), repeat=arity_m - 1)) - {t[:-1] for t in K_mb}) == 0)
+    check(
+        f"OC23b Theorem 8(b) & Cor. 8.1: all-base (b in 2..5), post-duality (arity 3,4; {n_pairs_tested} grids) emergent distinction on K_{{m,b}}: "
+        f"every (m-1)-subfamily surjective while (b-1)b^(m-1) coordinatewise-attained tuples are jointly unattained (twin: (m-1)-projection sees 0 gaps)",
+        ok_23b and twin_drop_horizon,
+    )
+
+    # --- OC23c: Cumulative 4-stage Pythagorean observability tower in Q^5 (Theorem 2A(4) (2.7d) & Theorem D3-T(8)) ---
+    def dot5(u, v):
+        return sum((a * b for a, b in zip(u, v)), Fr(0))
+
+    def sub5(u, v):
+        return tuple(a - b for a, b in zip(u, v))
+
+    def solve_lin(A, rhs):
+        n = len(A)
+        M = [list(A[i]) + [rhs[i]] for i in range(n)]
+        for c in range(n):
+            piv = next(r for r in range(c, n) if M[r][c] != 0)
+            M[c], M[piv] = M[piv], M[c]
+            pv = M[c][c]
+            M[c] = [x / pv for x in M[c]]
+            for r in range(n):
+                if r != c and M[r][c] != 0:
+                    fac = M[r][c]
+                    M[r] = [M[r][j] - fac * M[c][j] for j in range(n + 1)]
+        return [M[i][n] for i in range(n)]
+
+    meas_u = (
+        (Fr(1), Fr(1), Fr(0), Fr(0), Fr(1)),
+        (Fr(1), Fr(-1), Fr(2), Fr(0), Fr(0)),
+        (Fr(0), Fr(1), Fr(1), Fr(-1), Fr(1)),
+        (Fr(2), Fr(0), Fr(-1), Fr(1), Fr(1)),
+    )
+    f_true = (Fr(2), Fr(-1), Fr(3), Fr(1), Fr(-2))
+    charges = tuple(dot5(f_true, u) for u in meas_u)
+    tower_e = [(Fr(0),) * 5]
+    for m_st in range(1, 5):
+        G_m = [[dot5(meas_u[i], meas_u[j]) for j in range(m_st)] for i in range(m_st)]
+        alphas = solve_lin(G_m, list(charges[:m_st]))
+        e_m = tuple(sum((alphas[i] * meas_u[i][d_i] for i in range(m_st)), Fr(0)) for d_i in range(5))
+        tower_e.append(e_m)
+
+    ok_23c = True
+    for k_st in range(4):
+        step_k = sub5(tower_e[k_st + 1], tower_e[k_st])
+        ok_23c &= (dot5(step_k, tower_e[k_st]) == 0 and dot5(step_k, step_k) > 0)
+        ok_23c &= (dot5(tower_e[k_st], tower_e[k_st]) < dot5(tower_e[k_st + 1], tower_e[k_st + 1]))
+    for m_st in range(5):
+        lhs_tel = dot5(tower_e[m_st], tower_e[m_st]) - dot5(tower_e[0], tower_e[0])
+        rhs_tel = sum((dot5(sub5(tower_e[k + 1], tower_e[k]), sub5(tower_e[k + 1], tower_e[k])) for k in range(m_st)), Fr(0))
+        ok_23c &= (lhs_tel == rhs_tel)
+    stat_e = (tower_e[2], tower_e[2], tower_e[2])
+    ok_23c &= (dot5(stat_e[2], stat_e[2]) - dot5(stat_e[0], stat_e[0]) == 0
+               and all(sub5(stat_e[k + 1], stat_e[k]) == (Fr(0),) * 5 for k in range(2)))
+    e2_bad = tuple(tower_e[2][j] + (Fr(1, 2) if j == 4 else Fr(0)) for j in range(5))
+    bad_tower = (tower_e[0], tower_e[1], e2_bad, tower_e[3], tower_e[4])
+    bad_sum = sum((dot5(sub5(bad_tower[k + 1], bad_tower[k]), sub5(bad_tower[k + 1], bad_tower[k])) for k in range(4)), Fr(0))
+    twin_non_orth_step = (dot5(sub5(tower_e[3], e2_bad), e2_bad) != 0
+                          and (dot5(tower_e[4], tower_e[4]) - dot5(tower_e[0], tower_e[0])) != bad_sum)
+    top_norm2 = dot5(tower_e[4], tower_e[4])
+    check(
+        f"OC23c Theorem 2A(4) (2.7d) & D3-T(8): 4-stage cumulative Pythagorean observability tower in Q^5 "
+        f"(||e_4||^2 = {top_norm2} = sum ||e_{{k+1}} - e_k||^2; twin: non-orthogonal intermediate step breaks telescoping)",
+        ok_23c and twin_non_orth_step,
+    )
+
+
 def main():
     check_oc1()
     check_oc2()
@@ -6064,6 +6266,7 @@ def main():
     check_multiway_closure()
     check_axiom_bridges()
     check_oc22()
+    check_oc23()
     print(f"Summary: {LINES - len(FAILS)}/{LINES} checks passed.")
     if FAILS:
         print("FAILED:", FAILS)

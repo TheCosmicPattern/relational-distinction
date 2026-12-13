@@ -94,6 +94,9 @@ verified summary count checked by `scripts/audit_consistency.py`.
 #print axioms ResidualObstruction.primordial_role_swap_and_over_under_binomial
 #print axioms ResidualObstruction.three_axis_independence_no_conflation
 #print axioms ResidualObstruction.vantage_eversion_cayley_bridge
+#print axioms ResidualObstruction.cumulative_relational_observability_and_distinction
+#print axioms ResidualObstruction.all_base_multiway_unattained_joint_distinction
+#print axioms ResidualObstruction.cumulative_pythagorean_observability_tower
 
 -- Theorem 8A & Theorem 8
 #print axioms ResidualObstruction.v4_completeness
@@ -125,6 +128,10 @@ verified summary count checked by `scripts/audit_consistency.py`.
 #print axioms ResidualObstruction.alternate_odd_shift_subunit_and_torsion_trap
 #print axioms ResidualObstruction.zero_carry_high_bit_quotient_step
 #print axioms ResidualObstruction.collatz_all_splits_return_equation
+#print axioms ResidualObstruction.all_base_pure_order_overtake_uniqueness
+#print axioms ResidualObstruction.with_vs_without_scene_tessellation_and_inward_coalescence
+#print axioms ResidualObstruction.multiplicity_of_exclusivity_interlock
+#print axioms ResidualObstruction.multiway_cumulative_inward_coalescence_and_dyadic_tower
 
 -- Theorem T
 #print axioms ResidualObstruction.theorem_T_positivity_transfer
@@ -223,4 +230,4 @@ group are the lemmas those proofs rest on.
 #print axioms ResidualObstruction.sumRange_cyclic_shift
 
 def main : IO Unit :=
-  IO.println "Lean 4 ResidualObstruction kernel: all 139 headline theorems verified (zero sorry)."
+  IO.println "Lean 4 ResidualObstruction kernel: all 146 headline theorems verified (zero sorry)."
