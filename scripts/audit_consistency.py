@@ -7,12 +7,14 @@ Checks automatically:
   C3. shipping_pack/*.tex has 7 notes and all 7 filenames appear in README.md and FOR_REVIEWERS.md.
   C4. lean/**/*.lean contains zero `sorry` or `admit` tokens outside comments/docstrings.
   C5. Single-source verification inventory sync: live OC, Lean 4, Z3, and RA counts match
-      RH_UNIFIED_MANUSCRIPT.md (Appendix A) and VERIFICATION_LEDGER.md.
-  C6. All independent verification layers exist on disk and are documented in VERIFICATION_LEDGER.md
-      (with README.md pointing to VERIFICATION_LEDGER.md and verify.py).
-  C7. Exact audit runner scripts are present in CI (.github/workflows/verify.yml) and synced in the
-      authoritative inventory (RH_UNIFIED_MANUSCRIPT.md, VERIFICATION_LEDGER.md, requirements.txt),
-      with zero stale 16/17/18/19 exact-verifier counts in any companion doc.
+      RH_UNIFIED_MANUSCRIPT.md (Appendix A) and RESULTS.md.
+  C6. All independent verification layers exist on disk and are documented in RESULTS.md
+      (with README.md pointing to RESULTS.md and verify.py).
+  C7. Counts and tallies are the runner's, wherever they are written.  CI calls `verify.py --exact`; the number of
+      exact suites and of -O guards is read from verify.py's table and must be the number stated in RESULTS.md, in the
+      manuscript's front matter and Appendix A, and in every companion file that states one; a tally written beside a
+      program's name must be the tally that program printed in the last exact run; the number of gates stated must be
+      the number in this file.  MAP.md is current and no program prints a number it did not compute.
   C8. Unified verify.py runner present & referenced, zero residual internal jargon or stale
       script/Lean leaks (Alpoge, PT1/TMP4, AF16, hardcoded paths), zero load-bearing (M)/(J) claims.
   C9. Three-Boundary & Provenance-Sink Hygiene Gate:
@@ -32,9 +34,9 @@ Checks automatically:
         objects, and uncontextualized bare signed collapses outside the Sign-Free Continuum table.
   C11. Gate 2 — Base Relativity Audit (Manuscript + shipping_pack + Verifiers):
       - Verifies all generalized theorem families (Theorem 2A(2), §2, §2 Timing mod m,
-        Theorem 1', Theorem D3-0, Theorem D3-M, Proposition 5A(a), Theorem 8(a)-(b)) with active
+        Theorem 1', Theorem D3-0+, Theorem D3-M, Proposition 5A(a), Theorem 8(a)-(b)) with active
         violation scanning for hardcoded F_2^2 / mod 2 regressions AND multi-base verifier loops
-        in scripts/verify_prime_lattice_flux_exact.py, verify_exclusions_and_cycles_exact.py, and
+        in scripts/verify_prime_lattice_flux_exact.py, verify_notes_exact.py, and
         verify_collatz_duality_and_order_exact.py.
   C12. Gate 3 — Scene Relativity Continuum & 3-State Codifferential Permutation Audit:
       - Verifies all 7 three-state codifferential permutations across the manuscript, the seked /
@@ -52,13 +54,37 @@ Checks automatically:
       - Runs EVERY gate C10-C14 against a targeted synthetic corrupted twin and requires ALL FIVE
         detectors to fire non-vacuously on their corrupted twins.
 
-Always prints a [MANUAL READ REQUIRED] checklist reminding reviewers/authors of the nine manual
+  C15. Gate 6 — Curation (find and subsume in one act):
+      - The tracked-file count and the count of function bodies repeated across files are recorded in this
+        file and must match the tree, so a split or a copy cannot enter, and a merge cannot land, unnoticed.
+      - Every erratum from E-73 on, and every Open row, must carry a home mark, Now in `file`: "words", and
+        the words must be in that file: a finding is not recorded until the work itself holds it.
+      - Two failing twins (a planted copy; a row with no home and a row with a false one) must be caught.
+      - The causes of the sprawl, each made a clause with its own failing twin.  A named formula is typed in one
+        file (TYPED_ONCE records how many files type each today; a join lowers the record): identical syntax
+        trees miss a copy that spells n*n as n**2, and most copies were of that kind.  Every group of a grouped
+        file is reached by the review runner: a check that no runner runs is not a check.  Every stored data
+        file is a labelled object: a bare list is read by position, and a position is not a label.  No tracked
+        text names a program or data file that is not in the tree: a join that removes a file leaves nothing
+        reading it or pointing to it.
+  C16. Gate 7 — Holistic Foundations (unoverloaded pi, discrete flatness, implicit lens, Theorem 2F):
+      - Verifies positive anchors for Theorem 2F (implicit locality lens P_s + Q_s = I, flat delta-cancellation
+        Gamma_m with zero full-cycle sum, non-erasure Dalzell pi-dissolution eta = 22/7 - pi, flat additivity
+        defect, Law 3 coefficient-invertibility guard, and first-extract label thm:holistic);
+      - Actively scans math files (RH_UNIFIED_MANUSCRIPT.md body, NOTATION.md, 7 shipping_pack/*.tex) and
+        pointer docs (README.md, RESULTS.md) to block overloaded projection pi / joint Pi, discrete curvature
+        misnomers, container-carrier wording, and erasure conflations (preserving classical orthogonal
+        polynomials pi_m in §5.4);
+      - Proves non-vacuity via 5 synthetic corrupted failing twins covering all 5 violation classes.
+
+Always prints a [MANUAL READ REQUIRED] checklist reminding reviewers/authors of the ten manual
 inspections (boundaries, provenance, single-source inventory, visual PDF check, per-change
-contextual sign, base relativity, scene continuum, terminology precision, and the plain-language
-Wiki return loop) that regex/automated checks cannot replace.
+contextual sign, base relativity, scene continuum, terminology precision, the plain-language
+Wiki return loop, and the whole-work standard) that regex/automated checks cannot replace.
 
 Zero third-party dependencies. Refuses to run under python -O.
 """
+import json
 import os
 import re
 import subprocess
@@ -99,8 +125,8 @@ def print_manual_read_checklist():
     print("  2. Provenance sink freshness (PROVENANCE_AND_STANDING.md, AI_USE.md, ERRATA.md, CHANGELOG.md):")
     print("     - Confirm external standing, historical comparators, and errata match current")
     print("       manuscript structure with zero stale section links.")
-    print("  3. Single-source inventory (VERIFICATION_LEDGER.md + Appendix A) vs. pointer docs:")
-    print("     - Confirm README.md, FOR_REVIEWERS.md, OPEN_STATEMENTS.md, ORIGINAL_RESULTS.md,")
+    print("  3. Single-source inventory (RESULTS.md + Appendix A) vs. pointer docs:")
+    print("     - Confirm README.md, FOR_REVIEWERS.md, RESULTS.md,")
     print("       OUTSIDE_REPORTS.md, and CONTRIBUTING.md remain concise pointers without count drift.")
     print("  4. Camera-ready visual PDF check (at release milestones):")
     print("     - Inspect rendered pages of changed equations/tables and run the right-margin pixel")
@@ -127,6 +153,16 @@ def print_manual_read_checklist():
     print("       for the companion Wiki (keeping canonical proofs and standing in main). Treat any")
     print("       resistance to simple explanation as a structural lead — a missing bridge, hidden")
     print("       carrier bias, or unstated connection — and feed what surfaces back into both.")
+    print(" 10. Whole-work standard (every sitting, every file touched; judged by reading, not by search):")
+    print("     - Nothing stale: each count, link, label and claim matches the tree as it stands.")
+    print("     - Nothing sprawled: one home per statement; every other file points to it.")
+    print("     - Nothing superfluous: each sentence does work a reader needs.")
+    print("     - Nothing tacked on: an addition is joined into the passage it explains, not appended to it.")
+    print("     - Nothing arbitrary: each example, order and number has its reason on the page; a base is")
+    print("       named only where a base differential changes the statement (Gate 2).")
+    print("     - Nothing rushed, nothing culled: a misunderstanding is filled in and the text improved;")
+    print("       nothing is deleted to tidy.")
+    print("     - Bespoke: each file is worked for what it is, not by a template run across files.")
     print("=" * 78)
 
 
@@ -143,7 +179,7 @@ def audit_c10_contextual_sign(ms_body, not_text, tex_map):
         "tex_honda_unsigned": (r"B_{S,\mathrm{even}}^{(N)}" in tex_map["honda_valuation_and_fixed_tile_exclusion.tex"]),
         "tex_persist_unsigned": (r"VV^{\top}\preceq H" in tex_map["obstruction_persistence_and_gram_phase.tex"]),
         "tex_collatz_unsigned": (r"T_w^r(u_r)\le u_r" in tex_map["collatz_continuation_duality_and_order.tex"]),
-        "tex_calc_unsigned": (r"x=s_X(\pi_X(x))+r_X(x)" in tex_map["obstruction_calculus_and_finite_witnesses.tex"]),
+        "tex_calc_unsigned": (r"x=s_X(q_X(x))+r_X(x)" in tex_map["obstruction_calculus_and_finite_witnesses.tex"]),
     }
     for k, ok_flag in anchors.items():
         if not ok_flag:
@@ -155,10 +191,11 @@ def audit_c10_contextual_sign(ms_body, not_text, tex_map):
         re.IGNORECASE,
     )
     bare_collapse_pat = re.compile(r"\\mathcal\{O\}\(U\)\s*\\le\s*0|\\mathcal\{O\}_\\mu\(Y\)\s*\\le\s*0")
-    # Strip the Sign-Free Continuum comparison table's collapsed-form column when checking bare collapses
+    # The one line that names the collapsed signed form in order to resolve it (the "Without signs" line of the
+    # §5.2A reading in §8.1; formerly a row of the Sign-Free Continuum table) is exempt when checking bare collapses
     ms_no_table = "\n".join(
         line for line in ms_body.splitlines()
-        if not line.lstrip().startswith("| **§5.2A Thms D3-0+, D3-M**")
+        if not line.lstrip().startswith(("| **§5.2A Thms D3-0+, D3-M**", "- **Paired** · *Without signs* — **§5.2A Thms D3-0+, D3-M**"))
     )
     for fname, txt in [("RH_UNIFIED_MANUSCRIPT.md", ms_no_table), ("NOTATION.md", not_text)] + list(tex_map.items()):
         m = reify_pat.search(txt)
@@ -191,7 +228,7 @@ def audit_c11_base_relativity(ms_body, tex_map, scripts_map):
             and r"AGL(1, p)" in ms_body
         ),
         "script_pf16_multibase": ("(F(2), F(3, 2), F(5, 3))" in scripts_map["scripts/verify_prime_lattice_flux_exact.py"]),
-        "script_excl_multibase": ("for b in (2, 3, 4, 5):" in scripts_map["scripts/verify_exclusions_and_cycles_exact.py"]),
+        "script_excl_multibase": ("for b in (2, 3, 4, 5):" in scripts_map["scripts/verify_notes_exact.py"]),
         "script_collatz_multibase": ("for a in (3, 5, 7, 9)" in scripts_map["scripts/verify_collatz_duality_and_order_exact.py"]),
         "script_oc13e_multibase": ("for base in (2, 3, 5, 7, 10):" in scripts_map["scripts/verify_obstruction_calculus_exact.py"]),
     }
@@ -323,6 +360,370 @@ def run_gate_sensitivity_self_test(ms_body, not_text, tex_map, scripts_map, poin
     return missed
 
 
+# ---- Gate 6: curation.  One subject, one file; a finding is not recorded until it names where the work now holds it.
+FILE_COUNT = 67        # tracked files.  Changing the tree means changing this line in the same commit, on purpose.
+FILE_TARGET = 55        # not a quota: the count the shape in CONTRIBUTING.md rule 9 comes to (one file per question a reader asks)
+DUPLICATE_DEFS = 2     # function bodies typed in more than one file; each merge by subject lowers it
+HOME_MARK = re.compile(r'Now in `([^`]+)`: "([^"]+)"')
+# A named formula and the number of files that type it today.  The aim for each is one.
+TYPED_ONCE = {
+    "the theta cell": (r"pi \*\* 2 \* (n \*\* 4|n2 \* n2)", 2),
+    "xi from zeta": (r"pi \*\* \(-\w+ / 2\) \* \w+\.gamma\(\w+ / 2\)", 1),
+    "an ordinate typed as a decimal": (r"14\.1347\d", 4),
+    "a PASS-line printer": (r"(?m)^def (ok|check)\(", 12),
+    "a Gaussian-rational class": (r"(?m)^class G\b", 1),
+    "the Faddeev-LeVerrier characteristic polynomial": (r"(?m)^def char_?poly\(", 1),
+}
+
+
+# ---- Printed-value AST scanner (invoked in C7 and via --printed-values [paths...])
+_PV_REPORTERS = {"print", "check", "ok", "report", "log"}
+_PV_NUM = re.compile(r"(?<![\w.^/*+\-])[-+]?\d[\d,]*(?:\.\d+)?(?:[eE][-+]?\d+)?(?![\w.]*\w)")
+_PV_NAMING_BEFORE = re.compile(
+    r"(?:§+|[Ss]ections?|[Ss]ecs?\.?|[Tt]heorems?|[Tt]hms?\.?|[Ll]emmas?|[Pp]rop(?:osition)?s?\.?|[Cc]or(?:ollary)?\.?|"
+    r"[Rr]emarks?|[Ee]q\.?|[Ll]aws?|[Ii]tems?|[Pp]arts?|[Cc]ases?|[Ss]teps?|[Rr]ungs?|[Ll]evels?|[Cc]laims?|v|"
+    r"[Pp]ython|order|orders|base|bases|mod|modulo|\.\.|\(|,|–|-|~|x|\^|\*\*|/)\s*$")
+_PV_NAMING_AFTER = re.compile(r"^\s*(?:\.\.|–\s*\d|-\s*\d|x\d|\)|digits?\b|dps\b|-dps\b|-digit|-bit|-way|-fold|x\b|D\b|st\b|nd\b|rd\b|th\b|%)")
+
+
+def _pv_numbers_in_code(tree):
+    import ast
+    found = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)) and not isinstance(node.value, bool):
+            found.add(float(node.value))
+        if isinstance(node, ast.Constant) and isinstance(node.value, str):
+            if re.fullmatch(r"\s*[-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?\s*", node.value):
+                found.add(float(node.value))
+    return found
+
+
+def _pv_literal_parts(node):
+    import ast
+    for sub in ast.walk(node):
+        if isinstance(sub, ast.FormattedValue):
+            continue
+        if isinstance(sub, ast.Constant) and isinstance(sub.value, str):
+            yield sub
+
+
+def scan_printed_values(path):
+    """Fail when a program prints a number it did not compute.
+
+    A check that prints "26 vs 10" from a typed string, while its assertions test only an inequality, lets the
+    sentence drift away from the computation: the run stays green and the printed value is false.  This scanner
+    reads each Python file's syntax tree and looks at every string literal passed to print() or to a check()/ok()
+    style reporter.  A number written inside such a string must be backed by the program: the same number must
+    occur as a numeric constant in the file's code (a bound, a comparison, a range), or the string must be an
+    f-string that formats the value from a variable.  Words and named variables are always preferred to digits.
+
+    What is not treated as a printed value: numbers that name something (a section, an equation tag, a theorem,
+    a check label such as OC16a or M02, a version, an exponent written with ^ or **, an index range in a name),
+    A number after "name =" is NOT exempt: "det = 26" is a value and must be backed like any other;
+    and the small integers 0-12, which are used as words.  A line may carry the comment  # printed-value: named
+    when a number in it is a name the patterns here do not know.
+
+    Usage: audit_consistency.py --printed-values [paths...]   (default: this repository's Python files).  Standard library only.
+    """
+    import ast
+    try:
+        src = open(path, encoding="utf-8").read()
+        tree = ast.parse(src)
+    except (OSError, SyntaxError):
+        return []
+    lines = src.splitlines()
+    code_numbers = _pv_numbers_in_code(tree)
+    hits = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call):
+            continue
+        name = node.func.id if isinstance(node.func, ast.Name) else getattr(node.func, "attr", "")
+        if name not in _PV_REPORTERS:
+            continue
+        holes = {id(c) for fv in ast.walk(node) if isinstance(fv, ast.FormattedValue) for c in ast.walk(fv)}
+        for const in _pv_literal_parts(node):
+            if id(const) in holes:
+                continue
+            text = const.value
+            line_no = getattr(const, "lineno", node.lineno)
+            if any("printed-value: named" in lines[k] for k in range(node.lineno - 1, min(len(lines), getattr(node, "end_lineno", node.lineno)))):
+                continue
+            for m in _PV_NUM.finditer(text):
+                whole = m.group(0)
+                in_brackets = text[:m.start()].rstrip().endswith(("[", "{", "("))
+                pieces = [whole] if (re.fullmatch(r"[-+]?\d{1,3}(?:,\d{3})+(?:\.\d+)?", whole) and not in_brackets) else whole.split(",")
+                if len(pieces) > 1:
+                    continue
+                tok = pieces[0]
+                try:
+                    val = float(tok.replace(",", ""))
+                except ValueError:
+                    continue
+                if abs(val) <= 12 and float(val).is_integer():
+                    continue
+                if re.fullmatch(r"[01]{3,}", tok):
+                    continue
+                if _PV_NAMING_BEFORE.search(text[:m.start()]) or _PV_NAMING_AFTER.search(text[m.end():]):
+                    continue
+                backed = {val, -val}
+                if float(val).is_integer():
+                    backed |= {val + 1, val - 1}
+                sci = re.fullmatch(r"[-+]?1[eE]([-+]?\d+)", tok)
+                if sci:
+                    backed |= {float(sci.group(1)), -float(sci.group(1))}
+                if backed & code_numbers:
+                    continue
+                hits.append((line_no, tok, text.strip()[:90]))
+    return hits
+
+
+def run_printed_values(targets=None, quiet=False):
+    targets = targets or [ROOT]
+    files = []
+    for t in targets:
+        if os.path.isdir(t):
+            for d, dirs, fs in os.walk(t):
+                dirs[:] = [x for x in dirs if x not in (".git", "build", "witnesses", ".lake", "__pycache__", "node_modules", "lineage", "archive", "masullo_thread")]
+                files += [os.path.join(d, f) for f in fs if f.endswith(".py")]
+        else:
+            files.append(t)
+    all_hits = []
+    for f in sorted(files):
+        for line_no, tok, text in scan_printed_values(f):
+            rel = os.path.relpath(f, ROOT) if f.startswith(ROOT) else f
+            msg = f"{rel}:{line_no}: prints {tok} without computing it: {text!r}"
+            all_hits.append(msg)
+            if not quiet:
+                print(msg)
+    if not quiet:
+        print(f"{len(all_hits)} printed value(s) not backed by the program, in {len(files)} file(s)")
+    return all_hits
+
+
+def typed_in(sources):
+    """{formula: sorted files whose text matches its pattern}."""
+    return {name: sorted(f for f, text in sources.items() if text and re.search(pat, text)) for name, (pat, _) in TYPED_ONCE.items()}
+
+
+WRITTEN_REPORTS = {"exact_verifiers_report.json", "review_report.json", "verify_all_report.json"}   # outputs, never tracked
+
+
+def names_of_missing_files(sources, tracked):
+    """(file, name) where a tracked text names a program or data file that is not in the tree.  A join that removes a
+    file must leave nothing reading it or pointing to it: the Arb checker opened two removed data files for a day
+    and crashed where no default run looks."""
+    present = {os.path.basename(f) for f in tracked} | WRITTEN_REPORTS
+    out = []
+    for path, text in sources.items():
+        if not text:
+            continue
+        if path.endswith(".tex"):       # TeX writes verify\_x.py, and may break a name with \allowbreak
+            text = text.replace("\\allowbreak", "").replace("\\_", "_")
+        bare = re.findall(r"(?<![\w/*.\\-])([A-Za-z][A-Za-z0-9_]*\.(?:py|json|gp|lean))\b", text)
+        # a name written with its place in this tree (the bare pattern skips anything after a slash, so that paths
+        # into other repositories are not read as names here)
+        placed = re.findall(r"(?<![\w.~/-])(?:scripts|bin|lean|lean/ResidualObstruction|witnesses)/([A-Za-z][A-Za-z0-9_]*\.(?:py|json|gp|lean))\b", text)
+        for name in sorted(set(bare) | set(placed)):
+            if name not in present:
+                out.append((os.path.basename(path), name))
+    return out
+
+
+def unreached_groups(sources, runner_text):
+    """(file, group) pairs of grouped files (a GROUPS table of group_ functions) that the review runner does not list."""
+    out = []
+    for path, text in sources.items():
+        if not text or "\nGROUPS = {" not in text:
+            continue
+        table = text.split("\nGROUPS = {", 1)[1].split("}", 1)[0]
+        for name in re.findall(r'"(\w+)": group_\w+', table):
+            if f'("{os.path.basename(path)}", ["{name}"' not in runner_text:
+                out.append((os.path.basename(path), name))
+    return sorted(out)
+
+
+def unlabelled_data(loaded):
+    """Stored data files whose top level is not a labelled object: {path: parsed json} -> paths."""
+    return sorted(path for path, data in loaded.items() if not isinstance(data, dict))
+
+
+def branch_silo_issues(branch, head_sha, main_sha, in_ci=False):
+    """Fail local runs on a non-main side branch so concurrent contributors/AIs collaborate on main, not in silos."""
+    if in_ci or not branch or not main_sha:
+        return []
+    if branch != "main":
+        return [f"working on side branch '{branch}' ({head_sha[:7]}) instead of main ({main_sha[:7]}): collaborate directly on main (CONTRIBUTING.md rule 10)"]
+    return []
+
+
+def duplicate_definitions(sources):
+    """Function bodies that are the same syntax tree in two or more files: {name: [files]}."""
+    import ast
+    seen = {}
+    for path, text in sources.items():
+        try:
+            tree = ast.parse(text)
+        except SyntaxError:
+            continue
+        for node in ast.walk(tree):
+            if isinstance(node, ast.FunctionDef):
+                key = "".join(ast.dump(st) for st in node.body)
+                if len(key) >= 400:
+                    seen.setdefault(key, {}).setdefault(path, node.name)
+    return {next(iter(files.values())): sorted(files) for files in seen.values() if len(files) > 1}
+
+
+def unhomed_findings(errata_text, read):
+    """Rows of the errata page that do not say where the work now holds the finding.
+    An Open row must carry a home mark for the file that will hold it; from E-73 on, so must every fixed row;
+    and every home mark anywhere must name a file that exists and contains the quoted words."""
+    bad = []
+    section = None
+    for line in errata_text.split("\n"):
+        if line.startswith("## "):
+            section = line[3:].strip()
+        m = re.match(r"\| (E-(\d+)) \|", line)
+        marks = HOME_MARK.findall(line)
+        for path, words in marks:
+            text = read(path)
+            if text is None:
+                bad.append(f"{m.group(1) if m else 'line'}: no file {path}")
+            elif words not in text:
+                bad.append(f"{m.group(1) if m else 'line'}: {path} does not contain the quoted words")
+        if m and not marks and (section == "Open" or int(m.group(2)) >= 73):
+            bad.append(f"{m.group(1)}: no home mark")
+    return bad
+
+
+def audit_c15_curation():
+    tracked = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True).stdout.split()
+    tracked = [f for f in tracked if os.path.exists(os.path.join(ROOT, f))]
+
+    def read(path):
+        full = os.path.join(ROOT, path)
+        return open(full, encoding="utf-8").read() if os.path.isfile(full) else None
+    sources = {f: read(f) for f in tracked if f.endswith(".py")}
+    dups = duplicate_definitions(sources)
+    unhomed = unhomed_findings(read("ERRATA.md") or "", read)
+    # failing twins: a planted copy must be found, and a planted row without a home, or with a false one, must be flagged
+    twin_src = dict(sources); twin_src["scripts/_twin.py"] = sources.get("scripts/heat_plane.py", "")
+    twin_dup = len(duplicate_definitions(twin_src)) > len(dups)
+    twin_rows = "## Open\n| E-900 | x | y | found, not placed |\n| E-901 | x | y | Now in `README.md`: \"words that are not there, zq\". |\n"
+    twin_home = len(unhomed_findings(twin_rows, read)) == 2
+    typed = typed_in(sources)
+    runner = read("verify.py") or ""
+    unreached = unreached_groups(sources, runner)
+    stored_data = {f: json.loads(read(f)) for f in tracked if f.startswith("scripts/") and f.endswith(".json")}
+    unlabelled = unlabelled_data(stored_data)
+    # failing twins of the three cause clauses: a planted second copy of a formula, a planted group, a planted bare list
+    twin_typed = {k: len(v) for k, v in typed_in({**sources, "scripts/_twin.py": "x = 2 * mp.pi ** 2 * n " + "** 4\n"}).items()}["the theta cell"] == len(typed["the theta cell"]) + 1
+    twin_group = ("_twin.py", "zz") in unreached_groups({"scripts/_twin.py": 'a = 1\nGROUPS = {"zz": group_zz}\n'}, runner)
+    twin_data = unlabelled_data({"scripts/_twin.json": [1, 2]}) == ["scripts/_twin.json"]
+    texts = {f: read(f) for f in tracked if f.endswith((".py", ".gp", ".yml", ".lean", ".tex", ".md", ".cff", ".txt"))
+             and f not in ("CHANGELOG.md", "ERRATA.md")}                      # the two records name what was removed
+    missing_names = names_of_missing_files(texts, tracked)
+    twin_missing = names_of_missing_files({"scripts/_twin.py": 'open("no_such_stored_file.' + 'json")\n'}, tracked) == [("_twin.py", "no_such_stored_file." + "json")]
+    twin_missing = twin_missing and names_of_missing_files(          # the same name as TeX writes it, and with its place in the tree
+        {"shipping_pack/_twin.tex": "\\texttt{scripts/\\allowbreak no\\_such\\_program." + "py}", "_twin.md": "`scripts/no_such_placed." + "py`"},
+        tracked) == [("_twin.tex", "no_such_program." + "py"), ("_twin.md", "no_such_placed." + "py")]
+    unreached = unreached + [(a, "names " + b + ", which is not in the tree") for a, b in missing_names]
+    in_ci = bool(os.environ.get("CI") or os.environ.get("GITHUB_ACTIONS"))
+    branch = subprocess.run(["git", "rev-parse", "--abbrev-ref", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    head_sha = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    main_ref = subprocess.run(["git", "rev-parse", "--verify", "main"], cwd=ROOT, capture_output=True, text=True)
+    main_sha = main_ref.stdout.strip() if main_ref.returncode == 0 else ""
+    silo_issues = branch_silo_issues(branch, head_sha, main_sha, in_ci=in_ci)
+    if silo_issues:
+        unreached = unreached + [("git", msg) for msg in silo_issues]
+    twin_branch = (
+        bool(branch_silo_issues("realign/silo", "aaaaaaa", "bbbbbbb", in_ci=False))
+        and not branch_silo_issues("main", "aaaaaaa", "aaaaaaa", in_ci=False)
+        and not branch_silo_issues("pr-branch", "aaaaaaa", "bbbbbbb", in_ci=True)
+    )
+    causes = (typed, unreached, unlabelled, twin_typed and twin_group and twin_data and twin_missing and twin_branch)
+    return len(tracked), dups, unhomed, twin_dup and twin_home, causes
+
+
+def audit_c16_holistic_foundations(ms_body, not_text, tex_map, pointer_map):
+    """Gate 7: Holistic foundations scanner (unoverloaded pi, discrete flatness, implicit lens, Theorem 2F)."""
+    issues = []
+    calc_tex = tex_map["obstruction_calculus_and_finite_witnesses.tex"]
+    anchors = {
+        "thm2f_heading": ("### Theorem 2F" in ms_body),
+        "implicit_lens_eq": (r"P_s + Q_s \;=\; I" in ms_body and "implicit locality lens" in not_text),
+        "flat_delta_gamma": (
+            r"\Gamma_m(u, v, h)" in ms_body
+            and r"\sum_{h=1}^{m} \Gamma_m(u, v, h) \;=\; 0" in ms_body
+        ),
+        "dalzell_pi_residual": (r"\frac{22}{7} - \pi" in ms_body and r"\frac{1}{1260}" in ms_body),
+        "flat_additivity_defect": ("flat additivity defect" in ms_body and "flat additivity defect" in not_text),
+        "law3_invertibility_guard": (
+            "invertible in $R$" in ms_body
+            and "invertible in the active coefficient ring" in calc_tex
+        ),
+        "tex_thm2f_anchor": (r"\label{thm:holistic}" in calc_tex),
+    }
+    for k, ok_flag in anchors.items():
+        if not ok_flag:
+            issues.append(f"missing:{k}")
+
+    # Active violation patterns (preserving classical orthogonal polynomials \pi_n, \pi_m, \pi_0, \pi_1 in §5.4)
+    proj_pi_pat = re.compile(
+        r"\\pi_(?:X|Y|i|\{\\mathrm\{eq\}\})\b"
+        r"|\\pi\s*:\s*[^$\n]{0,40}\\twoheadrightarrow"
+        r"|\\pi_[12]\s*:\s*[^$\n]{0,25}\\to"
+        r"|E_\\Pi\b|O_\\Pi\b|\\Pi\s*=\s*\(\\pi|\\ker\s*\\Pi\b|\\ker\s*\\pi\b|B\(\\Pi,"
+    )
+    curv_misnomer_pat = re.compile(
+        r"\bnonlinear\s+(?:rectangular\s+)?curvature\b"
+        r"|\brectangular\s+curvature\b"
+        r"|\bFano\s+curvatures?\b"
+        r"|\bBianchi\s+(?:\\?\$?2\\?\$?-)?cocycle\b",
+        re.IGNORECASE,
+    )
+    container_pat = re.compile(
+        r"\bthe\s+set\s+the\s+readings\s+act\s+on\b"
+        r"|\bthe\s+carrier\s+is\s+the\s+scene\b"
+        r"|\bcontainer\s+box\s+underneath\b",
+        re.IGNORECASE,
+    )
+    erasure_pat = re.compile(
+        r"\bdissolved\s+means\s+erased\b"
+        r"|\bcoerces\s+the\s+residual\s+to\s+0\b"
+        r"|\bsets?\s+the\s+residual\s+to\s+zero\s+by\s+erasure\b",
+        re.IGNORECASE,
+    )
+    targets = (
+        [("RH_UNIFIED_MANUSCRIPT.md", ms_body), ("NOTATION.md", not_text)]
+        + list(tex_map.items())
+        + list(pointer_map.items())
+    )
+    for fname, txt in targets:
+        for label, pat in (
+            ("overloaded_proj_pi", proj_pi_pat),
+            ("discrete_curvature_misnomer", curv_misnomer_pat),
+            ("container_carrier", container_pat),
+            ("erasure_conflation", erasure_pat),
+        ):
+            m = pat.search(txt)
+            if m:
+                issues.append(f"{label}:{fname}:{m.group(0)}")
+    return issues
+
+
+def run_c16_twins(ms_body, not_text, tex_map, pointer_map):
+    """Non-vacuous failing-twin self-tests for Gate 7 (C16)."""
+    twins = [
+        ("C16_twin_proj_pi", ms_body + "\nLet $\\pi_X: X \\twoheadrightarrow S_X$ be a reading.\n"),
+        ("C16_twin_curvature", ms_body + "\nThe nonlinear rectangular curvature $\\mathcal{K}_{G'}$ holds.\n"),
+        ("C16_twin_container", ms_body + "\nA carrier is the set the readings act on.\n"),
+        ("C16_twin_erasure", ms_body + "\nHere dissolved means erased.\n"),
+        ("C16_twin_dropped_2f", ms_body.replace("### Theorem 2F", "### Removed")),
+    ]
+    missed = [name for name, corrupted in twins if not audit_c16_holistic_foundations(corrupted, not_text, tex_map, pointer_map)]
+    return len(twins), missed
+
+
 def main():
     # 1. CITATION.cff vs CHANGELOG.md vs lean/lakefile.toml version
     cit = read_text("CITATION.cff")
@@ -372,7 +773,7 @@ def main():
     ok("C4", len(lean_files) >= 5 and not bad_lean,
        f"{len(lean_files)} Lean files scanned with zero sorry/admit (bad={bad_lean})")
 
-    # 5. Single-source verification inventory sync (RH_UNIFIED_MANUSCRIPT.md Appendix A + VERIFICATION_LEDGER.md)
+    # 5. Single-source verification inventory sync (RH_UNIFIED_MANUSCRIPT.md Appendix A + RESULTS.md)
     oc_proc = subprocess.run(
         [sys.executable, os.path.join(ROOT, "scripts", "verify_obstruction_calculus_exact.py")],
         cwd=ROOT, capture_output=True, text=True,
@@ -380,13 +781,58 @@ def main():
     m_oc = re.search(r"(\d+)/(\d+)\s+checks passed", oc_proc.stdout)
     oc_n = m_oc.group(1) if m_oc else None
     oc_count = f"{m_oc.group(1)}/{m_oc.group(2)}" if m_oc else None
-    inventory_docs = ["RH_UNIFIED_MANUSCRIPT.md", "VERIFICATION_LEDGER.md"]
+    inventory_docs = ["RH_UNIFIED_MANUSCRIPT.md", "RESULTS.md"]
     pat_oc = re.compile(rf"\b{oc_n}(?:/{oc_n}|\s+exact)\b") if oc_n else None
     stale_oc = [d for d in inventory_docs if not pat_oc or not pat_oc.search(read_text(d))]
+    # Finding the right count somewhere is not enough: a second, stale statement of it in the same file passed
+    # for four joins.  Every statement of the count, in each file that makes one, must be the suite's own.
+    for d in inventory_docs + ["README.md"]:
+        for a, _b in re.findall(r"`?(\d+)/(\d+)`?\s+(?:obstruction-calculus|OC\b)", read_text(d)):
+            if a != oc_n:
+                stale_oc.append(f"{d}(states OC {a})")
 
     m_lean = re.search(r"all\s+(\d+)\s+headline\s+theorems", read_text("lean/Main.lean"))
     lean_n = m_lean.group(1) if m_lean else None
     stale_lean = [d for d in inventory_docs if not lean_n or not re.search(rf"\b{lean_n}\b", read_text(d))]
+    # The number in Main.lean's sentence is typed by hand: require it to equal the number of audited theorems,
+    # and require every file that states a Lean theorem count to state that number.
+    # Main.lean has two parts: the headline theorems (counted) and, after the SUPPORTING THEOREMS heading,
+    # every other public theorem (audited, not counted).
+    main_lean = read_text("lean/Main.lean")
+    headline_part, _, supporting_part = main_lean.partition("## SUPPORTING THEOREMS")
+    lean_printed = len(re.findall(r"^#print axioms ", headline_part, re.MULTILINE))
+    if lean_n is None or str(lean_printed) != lean_n:
+        stale_lean.append(f"lean/Main.lean(sentence={lean_n}, audited={lean_printed})")
+    # No public theorem in lean/ may escape the axiom audit, and no audited name may be undefined or listed twice.
+    audited_all = re.findall(r"^#print axioms ResidualObstruction\.([A-Za-z0-9_']+)", main_lean, re.MULTILINE)
+    public_thms = set()
+    for lf in lean_files:
+        public_thms.update(re.findall(r"^theorem\s+([A-Za-z0-9_']+)", open(lf, "r", encoding="utf-8").read(), re.MULTILINE))
+    for name in sorted(public_thms - set(audited_all)):
+        stale_lean.append(f"lean/Main.lean(public theorem not axiom-audited: {name})")
+    for name in sorted(set(audited_all) - public_thms):
+        stale_lean.append(f"lean/Main.lean(audits undefined theorem {name})")
+    if len(audited_all) != len(set(audited_all)):
+        stale_lean.append("lean/Main.lean(a theorem is audited twice)")
+    lean_count_pat = re.compile(r"`?(\d+)`?\s+(?:zero-`?sorry`?,?\s+(?:zero-Mathlib\s+)?(?:Lean 4\s+)?(?:headline\s+)?theorems|headline theorems)")
+    lean_count_docs = [
+        "README.md", "FOR_REVIEWERS.md", "RESULTS.md", "OUTSIDE_REPORTS.md",
+        "PROVENANCE_AND_STANDING.md", "AI_USE.md", "CITATION.cff",
+        "RH_UNIFIED_MANUSCRIPT.md", ".github/workflows/verify.yml",
+    ]
+    for d in lean_count_docs:
+        for n in lean_count_pat.findall(read_text(d)):
+            if n != lean_n:
+                stale_lean.append(f"{d}(states {n})")
+    # Every Lean theorem the ledger names in its Lean row must be a theorem defined in lean/.
+    lean_defined = set()
+    for lf in lean_files:
+        lean_defined.update(re.findall(r"^(?:private\s+)?theorem\s+([A-Za-z0-9_']+)", open(lf, "r", encoding="utf-8").read(), re.MULTILINE))
+    for line in read_text("RESULTS.md").splitlines():
+        if "Lean 4 formal core" in line:
+            for name in re.findall(r"`([a-z][a-z0-9]*(?:_[a-z0-9]+)+)`", line):
+                if name not in lean_defined:
+                    stale_lean.append(f"RESULTS.md(names undefined Lean theorem {name})")
 
     z3_static_n = str(len(re.findall(r'(?:prove_unsat|synth_sat|ok)\(\s*"(Z3-[^"]+)"', read_text("scripts/verify_z3_adversarial.py"))))
     z3_live_ok = int(z3_static_n) > 0
@@ -401,6 +847,11 @@ def main():
     except ImportError:
         pass
     stale_z3 = [d for d in inventory_docs if not re.search(rf"\b{z3_static_n}\b", read_text(d))]
+    # and every tally written beside "Z3" must be that number (finding the number somewhere is not enough)
+    for d in inventory_docs + ["README.md"]:
+        for a, b in re.findall(r"`?(\d+)/\d+`?\s+Z3\b|\bZ3\s*\(?`?(\d+)/\d+", read_text(d)):
+            if (a or b) != z3_static_n:
+                stale_z3.append(f"{d}(states Z3 {a or b})")
 
     ra_proc = subprocess.run(
         [sys.executable, os.path.join(ROOT, "scripts/verify_relational_arithmetic.py")],
@@ -415,42 +866,94 @@ def main():
     ok("C5", oc_proc.returncode == 0 and oc_count is not None and z3_live_ok and ra_proc.returncode == 0 and ra_n is not None and not stale_oc and not stale_lean and not stale_z3 and not stale_ra,
        f"single-source inventory synced (OC {oc_count}, Lean {lean_n}, Z3 {z3_static_n}, RA {ra_n}/{ra_n}; stale={stale_oc + stale_lean + stale_z3 + stale_ra})")
 
-    # 6. Independent verification artifacts exist & are documented in VERIFICATION_LEDGER.md (and linked from README.md)
-    ledger = read_text("VERIFICATION_LEDGER.md")
+    # 6. Independent verification artifacts exist & are documented in RESULTS.md (and linked from README.md)
+    ledger = read_text("RESULTS.md")
     layers = [
         "lean/Main.lean",
         "scripts/verify_arb_certified.py",
         "scripts/verify_z3_adversarial.py",
         "scripts/verify_pari_arithmetic.gp",
         "scripts/verify_relational_arithmetic.py",
-        "scripts/verify_nonsymmetric_differential_exact.py",
         "scripts/verify_prime_lattice_flux_exact.py",
         "scripts/audit_consistency.py",
     ]
     missing_files = [p for p in layers if not os.path.exists(os.path.join(ROOT, p))]
     undoc_ledger = [p for p in layers if os.path.basename(p) not in ledger]
-    readme_links_ledger = "VERIFICATION_LEDGER.md" in readme
+    readme_links_ledger = "RESULTS.md" in readme
     ok("C6", not missing_files and not undoc_ledger and readme_links_ledger,
-       f"all {len(layers)} verification layers exist & documented in VERIFICATION_LEDGER.md, linked from README.md (missing={missing_files}, undoc={undoc_ledger})")
+       f"all {len(layers)} verification layers exist & documented in RESULTS.md, linked from README.md (missing={missing_files}, undoc={undoc_ledger})")
 
     # 7. Exact audit runner, CI workflow & single-source inventory counts stay in sync
-    exact_audit_src = read_text("scripts/run_exact_audit.py")
+    exact_audit_src = read_text("verify.py")
     ci_src = read_text(".github/workflows/verify.yml")
     ea_scripts = re.findall(r'\("(scripts/[^"]+\.py)",', exact_audit_src)
-    missing_ci = [s for s in ea_scripts if s not in ci_src]
+    # CI reaches the exact suites through the one table: it must call the runner that reads it.
+    missing_ci = [] if "python3 verify.py --exact" in ci_src else ["verify.py --exact"]
     ea_n = str(len(ea_scripts))
-    ea_inventory_docs = ["RH_UNIFIED_MANUSCRIPT.md", "VERIFICATION_LEDGER.md", "requirements.txt"]
-    stale_ea = [d for d in ea_inventory_docs if not re.search(rf"\b{ea_n}\b", read_text(d))]
+    # The suite count is whatever the runner lists.  A file that types a count in words of this form must type that
+    # one; the ledger row must carry the runner's two tallies.  (The earlier clause searched three files for the bare
+    # number and listed 16-19 as "old": it passed on any stray "20" and failed the day a join lowered the count.)
+    count_form = re.compile(r"\b(\d+)(?:/\d+)?\s+(?:stdlib|standard-library)\s+(?:exact|verification)\s+suites|`(\d+)` suites")
     all_companion_docs = [
-        "README.md", "CONTRIBUTING.md", "requirements.txt", "SECURITY.md",
-        "OPEN_STATEMENTS.md", "ORIGINAL_RESULTS.md", "VERIFICATION_LEDGER.md", "FOR_REVIEWERS.md",
+        "README.md", "CONTRIBUTING.md", "requirements.txt", "SECURITY.md", "AI_USE.md", "CITATION.cff",
+        "RESULTS.md", "FOR_REVIEWERS.md", "RH_UNIFIED_MANUSCRIPT.md",
     ]
-    old_count_hits = [
-        d for d in all_companion_docs
-        if re.search(r"\b(?:16|17|18|19)(?:\s+of\s+(?:16|17|18|19)|\s+stdlib|\s+standard-library)?\s+(?:exact|verification\s+suites)", read_text(d))
-    ]
-    ok("C7", len(ea_scripts) >= 20 and not missing_ci and not stale_ea and not old_count_hits,
-       f"all {len(ea_scripts)} run_exact_audit.py scripts in CI verify.yml & synced in inventory (missing={missing_ci}, stale={stale_ea}, old_counts={old_count_hits})")
+
+    def wrong_counts(text):
+        return sorted({n for pair in count_form.findall(text) for n in pair if n and n != ea_n})
+
+    old_count_hits = [d for d in all_companion_docs if wrong_counts(read_text(d))]
+    guards_n = str(len(ea_scripts) + 2)
+    ledger_row = f"{ea_n}/{ea_n} stdlib verification suites + {guards_n}/{guards_n} strict"
+    stale_ea = [] if ledger_row in read_text("RESULTS.md") else [f"RESULTS.md lacks '{ledger_row}'"]
+    stale_ea += [s for s in ea_scripts if not os.path.exists(os.path.join(ROOT, s))]
+    # A tally written beside a program's name must be the tally that program printed in the last exact run.  (The
+    # README gave one suite's count of four joins ago; nothing compared a stated tally with a run.)
+    report_path = os.path.join(ROOT, "witnesses", "exact_verifiers_report.json")
+    if os.path.exists(report_path):
+        printed = {}
+        for r in json.load(open(report_path)).get("results", []):
+            m_t = re.search(r"(\d+)\s*(?:/|of)\s*(\d+)", r.get("summary_line", ""))
+            if m_t:
+                printed[os.path.basename(r["script"])] = m_t.group(1)
+        stated_in = ["README.md", "RESULTS.md", "RH_UNIFIED_MANUSCRIPT.md"] + tex_files
+        for d in stated_in:
+            text = read_text(d if d.endswith(".md") else os.path.join("shipping_pack", d))
+            for name, n in re.findall(r"scripts/(\w+\.py)[`}]*\s*\((?:`|\\texttt\{)?(\d+)/\d+", text):
+                if name in printed and printed[name] != n:
+                    stale_ea.append(f"{d} states {n} for {name}, which printed {printed[name]}")
+    # Appendix A of the manuscript states the same three counts in backticks; they are the runner's and this file's.
+    appendix = read_text("RH_UNIFIED_MANUSCRIPT.md")
+    gates_n = str(len(re.findall(r'(?m)^    ok\("C\d+"', read_text("scripts/audit_consistency.py"))))
+    for want in (f"`{ea_n}` standard-library verification suites (`{guards_n}` `-O` assertion guards",
+                 f"`{ea_n}` stdlib suites (`{guards_n}` `-O` guards",
+                 f"`{gates_n}/{gates_n}` adversarial consistency"):
+        if want not in appendix:
+            stale_ea.append(f"RH_UNIFIED_MANUSCRIPT.md Appendix A lacks '{want}'")
+    for n in re.findall(r"audit_consistency\.py` \(`?(\d+)/\d+`?\)", appendix + read_text("RESULTS.md")):
+        if n != gates_n:
+            stale_ea.append(f"a stated gate tally is {n}, the gate has {gates_n}")
+    other = str(len(ea_scripts) + 1)
+    if wrong_counts(f"{other}/{other} stdlib verification suites") != [other] or wrong_counts(f"all {ea_n} standard-library verification suites") or wrong_counts(f"`{other}` suites") != [other]:
+        stale_ea += ["the suite-count clause did not tell a wrong count from the right one"]
+    # MAP.md is generated from the files; it must be current, and every program must be reached from an entry point.
+    map_run = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "build_map.py"), "--check"], capture_output=True, text=True)
+    map_stale = [] if map_run.returncode == 0 else ["MAP.md: " + (map_run.stdout.strip().splitlines() or ["check failed"])[-1]]
+    stale_ea = stale_ea + map_stale
+    # No program may print a number it did not compute (a typed value drifts from the computation while the run
+    # stays green).  The scanner is run on the whole tree, and on a planted bad line to prove it can fail.
+    pv_hits = run_printed_values([ROOT], quiet=True)
+    if pv_hits:
+        stale_ea = stale_ea + ["printed values: " + "; ".join(pv_hits[:3])]
+    import tempfile
+    with tempfile.NamedTemporaryFile("w", suffix=".py", delete=False) as planted:
+        planted.write('print("the two fibers read 20 and 16")\n')
+    pv_twin_hits = scan_printed_values(planted.name)
+    os.unlink(planted.name)
+    if not pv_twin_hits:
+        stale_ea = stale_ea + ["printed-value scanner did not reject a planted typed value"]
+    ok("C7", bool(ea_scripts) and not missing_ci and not stale_ea and not old_count_hits,
+       f"all {len(ea_scripts)} verify.py --exact scripts in CI verify.yml & synced in inventory (missing={missing_ci}, stale={stale_ea}, old_counts={old_count_hits})")
 
     # 8. Unified verify.py runner, zero residual internal jargon, and zero load-bearing (M)/(J) closure claims
     has_verify_py = os.path.exists(os.path.join(ROOT, "verify.py"))
@@ -467,7 +970,7 @@ def main():
         os.path.join("scripts", f)
         for f in sorted(os.listdir(os.path.join(ROOT, "scripts")))
         if f.endswith((".py", ".gp")) and f != "audit_consistency.py"
-    ] + ["verify.py", "verify_all.py", "verify_review.py"] + [os.path.relpath(lf, ROOT) for lf in lean_files]
+    ] + ["verify.py", "verify_all.py"] + [os.path.relpath(lf, ROOT) for lf in lean_files]
     script_leaks = [f for f in script_files if script_leak_pat.search(read_text(f))]
     closure_pat = re.compile(
         r"Main Theorem \(RH, settled|settled by combination|by `\(J\)`|==> MAIN THEOREM"
@@ -475,9 +978,7 @@ def main():
     closure_files = [
         "RH_UNIFIED_MANUSCRIPT.md",
         "README.md",
-        "OPEN_STATEMENTS.md",
-        "ORIGINAL_RESULTS.md",
-        "VERIFICATION_LEDGER.md",
+        "RESULTS.md",
     ]
     closure_hits = [f for f in closure_files if closure_pat.search(read_text(f))]
     ok("C8", has_verify_py and verify_py_refs and not jargon_hits and not script_leaks and not closure_hits,
@@ -507,15 +1008,20 @@ def main():
             if m:
                 b1_hits.append(f"{rel}:{m.group(0)}")
 
-    # Boundary 2: Single provenance sink (PROVENANCE_AND_STANDING.md)
+    # Boundary 2: Historical archive sink (PROVENANCE_AND_STANDING.md) — decoupled from mathematical front doors
     prov_exists = os.path.exists(os.path.join(ROOT, "PROVENANCE_AND_STANDING.md"))
     prov_text = read_text("PROVENANCE_AND_STANDING.md") if prov_exists else ""
     prov_stale = "Digested for historical comparison in §4A" in prov_text
     sink_linkers = [
-        "README.md", "FOR_REVIEWERS.md", "OPEN_STATEMENTS.md", "ORIGINAL_RESULTS.md",
-        "OUTSIDE_REPORTS.md", "CONTRIBUTING.md", "VERIFICATION_LEDGER.md", "NOTATION.md",
+        "CONTRIBUTING.md", "AI_USE.md",
     ]
     missing_sink_links = [d for d in sink_linkers if "PROVENANCE_AND_STANDING.md" not in read_text(d)]
+    front_door_sinks = [
+        d for d in ("README.md", "NOTATION.md", "FOR_REVIEWERS.md", "RESULTS.md", "OUTSIDE_REPORTS.md")
+        if "PROVENANCE_AND_STANDING.md" in read_text(d)
+    ]
+    if "## What this is, and what it is not" in readme:
+        front_door_sinks.append("README.md:negative_self_definition_opener")
 
     # Boundary 3: Pointer docs, governance docs, & verification ledger free of retired tags, stale refs, & leaks
     pointer_prose_forbidden = re.compile(
@@ -523,8 +1029,8 @@ def main():
         re.IGNORECASE,
     )
     pointer_docs = [
-        "README.md", "FOR_REVIEWERS.md", "OPEN_STATEMENTS.md", "ORIGINAL_RESULTS.md",
-        "OUTSIDE_REPORTS.md", "CONTRIBUTING.md", "VERIFICATION_LEDGER.md",
+        "README.md", "FOR_REVIEWERS.md", "RESULTS.md",
+        "OUTSIDE_REPORTS.md", "CONTRIBUTING.md",
     ]
     b3_hits = []
     for d in pointer_docs:
@@ -547,8 +1053,8 @@ def main():
         if "\\operatorname" in read_text(md_name):
             b3_hits.append(f"{md_name}:disallowed_operatorname")
 
-    ok("C9", not b1_hits and prov_exists and not prov_stale and not missing_sink_links and not b3_hits,
-       f"Three-Boundary & Provenance-Sink gate clean (math_leaks={b1_hits}, prov_stale={prov_stale}, missing_sink_links={missing_sink_links}, pointer_leaks={b3_hits})")
+    ok("C9", not b1_hits and prov_exists and not prov_stale and not missing_sink_links and not front_door_sinks and not b3_hits,
+       f"Three-Boundary & Front-Door Purity gate clean (math_leaks={b1_hits}, prov_stale={prov_stale}, missing_archive_links={missing_sink_links}, front_door_sinks={front_door_sinks}, pointer_leaks={b3_hits})")
 
     # 10-14. Adversarial Contextual Audit Gates (C10-C14) + Non-Vacuous Failing-Twin Self-Tests
     not_text = read_text("NOTATION.md")
@@ -557,12 +1063,12 @@ def main():
         p: read_text(p)
         for p in (
             "scripts/verify_prime_lattice_flux_exact.py",
-            "scripts/verify_exclusions_and_cycles_exact.py",
+            "scripts/verify_notes_exact.py",
             "scripts/verify_collatz_duality_and_order_exact.py",
             "scripts/verify_obstruction_calculus_exact.py",
         )
     }
-    pointer_map = {d: read_text(d) for d in ("README.md", "OPEN_STATEMENTS.md", "ORIGINAL_RESULTS.md")}
+    pointer_map = {d: read_text(d) for d in ("README.md", "RESULTS.md")}
 
     c10_issues = audit_c10_contextual_sign(ms_body, not_text, tex_map)
     ok("C10", not c10_issues,
@@ -585,10 +1091,31 @@ def main():
     ok("C14", not c14_cleaves and not c14_missed_twins,
        f"Gate 5 Limit-Cleave ban (cleaves={c14_cleaves}) & 7/7 non-vacuous failing-twin self-tests (missed={c14_missed_twins})")
 
+    n_files, dups, unhomed, twins_ok, (typed, unreached, unlabelled, cause_twins) = audit_c15_curation()
+    typed_ok = all(len(typed[name]) == rec for name, (_, rec) in TYPED_ONCE.items())
+    ok("C15", n_files == FILE_COUNT and len(dups) == DUPLICATE_DEFS and not unhomed and twins_ok
+       and typed_ok and not unreached and not unlabelled and cause_twins,
+       f"Gate 6 Curation: {n_files} tracked files (recorded {FILE_COUNT}, curating toward {FILE_TARGET}); "
+       f"{len(dups)} function bodies repeated across files (recorded {DUPLICATE_DEFS}): {sorted(dups)}; "
+       f"findings without a home in the work: {unhomed}; failing twins caught: {twins_ok}; "
+       "files typing a named formula (found, recorded): "
+       + "; ".join(f"{name} {len(typed[name])}, {rec}" for name, (_, rec) in TYPED_ONCE.items())
+       + f"; groups no runner reaches: {unreached}; stored data without labels: {unlabelled}; cause twins caught: {cause_twins}")
+    for name in TYPED_ONCE:
+        print(f"      {name}: {', '.join(os.path.basename(f) for f in typed[name])}")
+
+    c16_issues = audit_c16_holistic_foundations(ms_body, not_text, tex_map, pointer_map)
+    c16_total, c16_missed = run_c16_twins(ms_body, not_text, tex_map, pointer_map)
+    c16_caught = c16_total - len(c16_missed)
+    ok("C16", not c16_issues and not c16_missed,
+       f"Gate 7 Holistic Foundations clean (issues={c16_issues}) & {c16_caught}/{c16_total} failing twins caught (missed={c16_missed})")
+
     print(f"{sum(res)} of {len(res)} consistency audit checks pass")
     print_manual_read_checklist()
     raise SystemExit(0 if all(res) else 1)
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "--printed-values":
+        raise SystemExit(1 if run_printed_values(sys.argv[2:]) else 0)
     main()

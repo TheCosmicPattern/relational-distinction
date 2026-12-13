@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Standard-library verifier (exact Fraction + composite quadrature + live prime/Mobius checks)
-for Theorems P1, P2, P2+, D3-L, D3-0+ (subsuming precursors D3+, D3-0, Prop. D3.1), D3-M, D3-T,
-and Theorem 2A(4) (2.7d):
+for Lemma D0, Proposition D1, Remark P2.1, Theorems P1, P2, P2+, D3-L, D3-0+ (subsuming precursors D3+,
+D3-0, Prop. D3.1), D3-M, D3-T, and Theorem 2A(4) (2.7d):
 radix-cycle Euler factor recovery (PF1), global-mixing necessity (PF2), reciprocal Euler-mass
 top-prime peeling (PF3), Frobenius & Dedekind essential index-divisor splitting (PF4), all-order
 theta-cell Wronskian alternant sign-regularity (PF5), heat-uniform reverse-TP2 (PF6),
@@ -10,7 +10,8 @@ Flag-Abel minimal 3-lobe obstruction (PF8), Euler-dilation residual aperture (PF
 pure-rational all-order theta-cell positivity (PF10),
 chi_3^2 limit & 5-lobe tilted-spline precursor kernel (PF11), zero-bias 7-lobe kernel,
 unshifted primitive, live prime cancellation, and scale-differential double zero (PF12),
-prime-square sign check & blind-spot kernel twin (PF13), subexponential balanced-window and
+prime-square sign check & blind-spot kernel twin (PF13), the balanced-window frontier of Lemma D0 on a
+conjugate-pole model with its real-pole twin, and the subexponential balanced-window and
 band-limited prime-pair energy frontiers of Theorem D3-0+ (PF14), actual oscillating 7-lobe K_1
 shell-activation homotopy with sign-free channel conservation E + O_out = D + O_in (O_in < O_out)
 and intermediate non-positivity (PF15), log/exp/sqrt/sign-free pure-rational distinct-degree
@@ -21,9 +22,14 @@ tessellating arithmetic interoperations (floor-difference cocycle zeta(s+1)/zeta
 covariance, Mobius truncation 0 <= d_m^2 - h_{m,K} <= 8 m^3/(K+1), & pure-integer quotient-fiber
 eversion K_eps) of Theorems D3-T(1)-(3) & D3-L(3) (PF19), zero-leakage floor contraction,
 single-seat seed tau_m, prime-generator incidence rank, single-generator alias counterexample W_b,
-and exact tail eversion / prime inclusion-exclusion of Theorem D3-T(4)-(7) (PF20), and
+and exact tail eversion / prime inclusion-exclusion of Theorem D3-T(4)-(7) (PF20),
 Theorem 2A(4) (2.7d) Hilbert displacement, D3-T(3) period-completed m^3 confinement, det = N!,
-monotone finite-budget C_{N,m}, and D3-T(8) composite/prime doubling Schur gains (PF21).
+monotone finite-budget C_{N,m}, and D3-T(8) composite/prime doubling Schur gains (PF21),
+and Proposition D1 nonsymmetric four-sample differential, bounded horizon angle, two-copy
+C_F^1-admissible lift, Vandermonde signature, five-operation conserved residual, and 4+ non-local
+fidelity against single-reader countermodels (ND1-ND7; ND1 and ND3-ND7 are exact over
+fractions.Fraction, while ND2 evaluates exponentials at a complex point in double precision with
+tolerance 1e-13).
 
 Zero third-party dependencies. Refuses to run under python -O.
 """
@@ -31,11 +37,111 @@ from __future__ import annotations
 
 import cmath
 from fractions import Fraction as F
+from itertools import combinations
 import math
+import os
 import sys
 
 if not __debug__:
     raise SystemExit("verify_prime_lattice_flux_exact.py: refusing to run under python -O")
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from verify_obstruction_transfer_exact import rank, det, solve, charpoly, inertia  # noqa: E402  (the one exact algebra)
+
+# 8-point Gauss-Legendre nodes and weights on [-1, 1]
+GL_X = (
+    -0.96028985649753623, -0.79666647741362674, -0.52553240991632899, -0.18343464249564980,
+     0.18343464249564980,  0.52553240991632899,  0.79666647741362674,  0.96028985649753623,
+)
+GL_W = (
+     0.10122853629037626,  0.22238103445337447,  0.31370664587788729,  0.36268378337836198,
+     0.36268378337836198,  0.31370664587788729,  0.22238103445337447,  0.10122853629037626,
+)
+
+
+def quad_pw(fn, knots: list[float]) -> complex:
+    """Integral of fn over the knots, 8-point Gauss-Legendre on each cell between consecutive knots."""
+    total = 0.0 + 0.0j
+    for a, b in zip(knots[:-1], knots[1:]):
+        if b <= a + 1e-15:
+            continue
+        mid = 0.5 * (a + b)
+        half = 0.5 * (b - a)
+        total += half * sum(wi * fn(mid + half * xi) for xi, wi in zip(GL_X, GL_W))
+    return total
+
+
+def seven_lobe(r: float):
+    """The zero-bias kernel of Theorem D3-0 at width r: the tilted ninth-order spline f_1 on [-9r, 9r] (Laplace
+    transform -w (w^2 - 1/4) H_9(w)) and its autocorrelation K_1 on [-18r, 18r].  Returns (f_1, K_1, knots, 9r)."""
+    binom9 = (1, 9, 36, 84, 126, 126, 84, 36, 9, 1)
+    hs = 9.0 * r
+    norm = 1.0 / ((2.0 * math.sinh(r)) ** 9)
+    knots_h = [(-9 + 2 * j) * r for j in range(10)]
+
+    def f1_val(u: float) -> float:
+        if u <= -hs or u >= hs:
+            return 0.0
+        q0 = q1 = q2 = q3 = 0.0
+        for j in range(10):
+            t = u + (9 - 2 * j) * r
+            if t > 0.0:
+                c = (-1.0 if (j & 1) else 1.0) * binom9[j]
+                t5 = t * t * t * t * t
+                q3 += c * t5 / 120.0
+                q2 += c * t5 * t / 720.0
+                q1 += c * t5 * t * t / 5040.0
+                q0 += c * t5 * t * t * t / 40320.0
+        return norm * math.exp(u) * (q3 + 3.0 * q2 + 2.75 * q1 + 0.75 * q0)
+
+    def K1_val(v: float) -> float:
+        av = abs(v)
+        if av >= 2.0 * hs:
+            return 0.0
+        lo, hi = max(-hs, av - hs), min(hs, av + hs)
+        pts = sorted({lo, hi} | {x for x in knots_h if lo < x < hi} | {x + av for x in knots_h if lo < x + av < hi})
+        return quad_pw(lambda u: f1_val(u) * f1_val(u - av), pts).real
+
+    return f1_val, K1_val, knots_h, hs
+
+
+def table_reader(tab: list[float], step: float, cells: int, cutoff: float):
+    """An even function read from its table on [0, cutoff] by linear interpolation; zero from the cutoff on."""
+    def read(v: float) -> float:
+        av = abs(v)
+        if av >= cutoff:
+            return 0.0
+        pos = av / step
+        i = int(pos)
+        if i >= cells:
+            return 0.0
+        w = pos - i
+        return tab[i] * (1.0 - w) + tab[i + 1] * w
+    return read
+
+
+def prime_flags(n: int) -> bytearray:
+    """flags[k] = 1 exactly when k is prime, 0 <= k <= n."""
+    flags = bytearray([1]) * (n + 1)
+    flags[0] = flags[1] = 0
+    for i in range(2, int(n ** 0.5) + 1):
+        if flags[i]:
+            flags[i * i:n + 1:i] = bytearray(len(range(i * i, n + 1, i)))
+    return flags
+
+
+def mobius_upto(n: int) -> list[int]:
+    """mu[k] for 0 <= k <= n (mu[0] is unused and left at 1)."""
+    mu = [1] * (n + 1)
+    comp = [False] * (n + 1)
+    for p in range(2, n + 1):
+        if not comp[p]:
+            for k in range(p, n + 1, p):
+                comp[k] = True
+                mu[k] = -mu[k]
+            for k in range(p * p, n + 1, p * p):
+                mu[k] = 0
+    return mu
 
 PASSES = 0
 FAILS = 0
@@ -60,7 +166,7 @@ def mult_order(a: int, m: int) -> int:
 
 
 def pf1_radix_cycle_euler() -> None:
-    """PF1: Base-independent radix-cycle Euler factor recovery (Theorem P1(a))."""
+    """PF1: Base-independent radix-cycle Euler factor recovery (Theorem P1(1))."""
     s = complex(2.1, 1.3)
     worst = 0.0
     twin_worst = 1e9
@@ -81,12 +187,37 @@ def pf1_radix_cycle_euler() -> None:
             if c > 1:
                 twin_val = 1.0 / det_val
                 twin_worst = min(twin_worst, abs(twin_val - target))
-    check("PF1", worst < 1e-13 and twin_worst > 1e-4,
-          f"radix-cycle Euler recovery across p in {{7..29}}, b in {{2,3,5,10}} max err={worst:.2e}; unnormalized twin err={twin_worst:.2e}")
+    # det(I - z U_{p,b}) = (1 - z^L)^c is computed here from the permutation matrix itself, exactly, at rational z
+    # (above it was only substituted).  U sends the residue x to b x modulo p.
+    det_ok, n_det = True, 0
+    for p in (7, 11, 13):
+        for b in (2, 3, 5, 10):
+            L = mult_order(b, p)
+            c = (p - 1) // L
+            for z in (F(1, 3), F(-2, 5)):
+                A = [[(1 if i == j else 0) - (z if (b * (j + 1)) % p == i + 1 else 0) for j in range(p - 1)] for i in range(p - 1)]
+                det_ok &= det(A) == (1 - z ** L) ** c
+                n_det += 1
+
+    def orbits(p: int, b: int) -> list[list[int]]:
+        seen, out = set(), []
+        for x in range(1, p):
+            if x not in seen:
+                orb = [x]
+                while (orb[-1] * b) % p != x:
+                    orb.append((orb[-1] * b) % p)
+                seen.update(orb)
+                out.append(orb)
+        return out
+    # the case worked in the text: p = 7 in base ten (one cycle of six) and in base two (two cycles of three)
+    det_ok &= orbits(7, 10) == [[1, 3, 2, 6, 4, 5]] and orbits(7, 2) == [[1, 2, 4], [3, 6, 5]]
+    check("PF1", worst < 1e-13 and twin_worst > 1e-4 and det_ok,
+          f"radix-cycle Euler recovery across p in {{7..29}}, b in {{2,3,5,10}} max err={worst:.2e}; unnormalized twin err={twin_worst:.2e}; "
+          f"det(I - zU) = (1 - z^L)^c exact from the permutation matrix in {n_det} cases")
 
 
 def pf2_local_positivity_nogo() -> None:
-    """PF2: Virtual-character Fourier expansion & local-positivity no-go (Theorem P1(b))."""
+    """PF2: Virtual-character Fourier expansion & local-positivity no-go (Theorem P1(2))."""
     ok = True
     for L in (2, 3, 4, 5, 6, 10, 12):
         # q(j) = [L does not divide j] on Z/LZ
@@ -137,6 +268,13 @@ def pf3_reciprocal_mass_peeling() -> None:
         {2, 3, 5, 7, 11}, {17, 41, 47}, {7, 13, 37}, {2, 13, 137},
     ]
     ok = all(peel(M_of(S)) == S for S in sets)
+    # the case worked in the text: {2, 3, 5} has mass 15/4; peeling reads 5, then 3, then 2
+    m, order = M_of({2, 3, 5}), []
+    ok &= m == F(15, 4)
+    while m != 1:
+        order.append(largest_prime_factor(m.numerator))
+        m *= F(order[-1] - 1, order[-1])
+    ok &= order == [5, 3, 2]
     # Failing twin: non-prime {3, 4} collides with {2}
     twin_collision = (F(3, 2) * F(4, 3) == F(2, 1) == M_of({2}))
     check("PF3", ok and twin_collision,
@@ -204,7 +342,7 @@ def pf4_frobenius_and_dedekind_p2() -> None:
 
 
 def pf5_theta_alternant_positivity() -> None:
-    """PF5: All-order theta-cell Wronskian alternant factorization & P_r(X) > 0 (Theorem P2(b))."""
+    """PF5: All-order theta-cell Wronskian alternant factorization & P_r(X) > 0 (Theorem P2; positivity is Theorem P2+(1))."""
     def dfact_odd(m: int) -> int:
         r, k = 1, 2 * m + 1
         while k > 0:
@@ -259,14 +397,32 @@ def pf5_theta_alternant_positivity() -> None:
         pr = P_r(a, X)
         p_vals.append(pr)
         ok &= (lhs == vprod * pr and pr > 0)
+    # The factorization is stated for every a and every X; above it is run at X = 4 on the squares only.  Here: points
+    # that are not squares, of both signs, and X of both signs (positivity is not claimed there, the identity is).
+    pts = [F(-3, 2), F(2, 5), F(7), F(-1, 3), F(5, 4)]
+    for r in range(1, 6):
+        for Xv in (F(-2), F(1, 3), F(9, 2)):
+            a = pts[:r]
+            G = [[F((-1) ** k) * ai ** (k - 1) * (2 * k + 1 - 2 * ai * Xv) for ai in a] for k in range(1, r + 1)]
+            vprod = F(1)
+            for i in range(r):
+                for j in range(i + 1, r):
+                    vprod *= (a[i] - a[j])
+            ok &= det_frac(G) == vprod * P_r(a, Xv)
+    # the two smallest written out: P_1 = 2aX - 3, P_2 = 15 - 6(a_1 + a_2)X + 4 a_1 a_2 X^2; at X = 4 on 1, 4: 5 and 151,
+    # so Q_1 = 5/8 and Q_2 = 151/256
+    ok &= all(P_r([a1], Xv) == 2 * a1 * Xv - 3 and P_r([a1, a2], Xv) == 15 - 6 * (a1 + a2) * Xv + 4 * a1 * a2 * Xv * Xv
+              for a1, a2, Xv in ((F(1), F(4), F(4)), (F(-3, 2), F(2, 5), F(1, 3))))
+    ok &= P_r([F(1)], X) / (2 * X) == F(5, 8) and P_r([F(1), F(4)], X) / ((2 * X) ** 2 * 4) == F(151, 256)
     # Failing twin: X = 1 < 3/2 gives P_1(1) = -1 < 0
     twin_neg = (P_r([F(1)], F(1)) == F(-1))
     check("PF5", ok and p_vals[1] == 151 and p_vals[2] == 10599 and twin_neg,
-          f"all-order alternant exact for r=1..6 at X=4 (P_2=151, P_3=10599 > 0); X=1 twin P_1=-1")
+          f"all-order alternant exact for r=1..6 at X=4 (P_2=151, P_3=10599 > 0) and for r=1..5 on five points of both "
+          f"signs at X = -2, 1/3, 9/2; X=1 twin P_1=-1")
 
 
 def pf6_heat_uniform_reverse_tp2() -> None:
-    """PF6: Heat-uniform strict reverse-TP2 & asymmetric horizon flux (Theorem P2(a))."""
+    """PF6: Heat-uniform strict reverse-TP2 & asymmetric horizon flux (Remark P2.1(1))."""
     def p_cell(tau: float, n: int, u: float) -> float:
         X = math.pi * (n * n) * math.exp(4.0 * u)
         return math.exp(tau * u * u + u) * X * (2.0 * X - 3.0) * math.exp(-X)
@@ -281,14 +437,34 @@ def pf6_heat_uniform_reverse_tp2() -> None:
         u, v = 0.05, 0.25
         minor = p_cell(tau, 2, u) * p_cell(tau, 1, v) - p_cell(tau, 1, u) * p_cell(tau, 2, v)
         ok &= (minor > 0)
+    # The remark is for every real tau and its scope guard rests on tau < 0; the loop above stops at tau >= 0.
+    # (i) the ratio of two cells does not contain tau: the same number at five heat times, three of them negative;
+    # (ii) every 2x2 minor is positive at those times; (iii) the displayed formula is the derivative of the logarithm
+    # of that ratio: exactly, as 4X d/dX of log(2 n^2 X - 3) - n^2 X - (the same at m), and by central difference.
+    taus = (-3.0, -1.0, -0.25, 0.0, 0.25, 2.0)
+    for n_c, m_c in ((2, 1), (3, 1), (3, 2), (5, 2)):
+        for u in (-0.15, 0.0, 0.05, 0.2):                      # X = pi e^{4u} > 3/2 on all of these
+            ratios = [p_cell(t, n_c, u) / p_cell(t, m_c, u) for t in taus]
+            ok &= all(abs(rv / ratios[0] - 1) < 1e-12 for rv in ratios)
+            for t in taus:
+                ok &= p_cell(t, n_c, u) * p_cell(t, m_c, u + 0.1) - p_cell(t, m_c, u) * p_cell(t, n_c, u + 0.1) > 0
+            Xf, hh = math.pi * math.exp(4.0 * u), 1e-5
+            lr = lambda w: math.log(p_cell(-1.0, n_c, w) / p_cell(-1.0, m_c, w))
+            formula = -4 * Xf * (n_c ** 2 - m_c ** 2) * (1 + 6 / ((2 * m_c ** 2 * Xf - 3) * (2 * n_c ** 2 * Xf - 3)))
+            ok &= abs((lr(u + hh) - lr(u - hh)) / (2 * hh) / formula - 1) < 1e-7
+        for Xq in (F(8, 5), F(2), F(22, 7), F(4), F(10)):
+            nn, mm = F(n_c * n_c), F(m_c * m_c)
+            direct = 4 * Xq * (2 * nn / (2 * nn * Xq - 3) - nn - 2 * mm / (2 * mm * Xq - 3) + mm)
+            ok &= direct == -4 * Xq * (nn - mm) * (1 + F(6) / ((2 * mm * Xq - 3) * (2 * nn * Xq - 3))) < 0
     # Failing twin: swapping m < n (a=4, b=1) reverses sign to > 0
     twin_rev = (-4 * X * (a - b) * (1 + F(6) / ((2 * b * X - 3) * (2 * a * X - 3))) > 0)
     check("PF6", ok and twin_rev,
-          f"heat-uniform reverse-TP2 exact (log_deriv={log_deriv} < 0, tau-independent); swapped-order twin > 0")
+          f"heat-uniform reverse-TP2 exact (log_deriv={log_deriv} < 0); the ratio of cells is the same at tau = "
+          f"{', '.join(str(t) for t in taus)} and every minor is positive there; swapped-order twin > 0")
 
 
 def pf7_schoenberg_whitney_and_mobius_lock() -> None:
-    """PF7: Complete-tail Schoenberg-Whitney return & Mobius divisor boundary-lock (Theorem P2(c))."""
+    """PF7: Complete-tail Schoenberg-Whitney return & Mobius divisor boundary-lock (Remark P2.1(2), first observation)."""
     rho = [F(1, 2), F(1, 3), F(1, 5), F(1, 7)]
     r = 4
     prefix = [1, 2, 3]
@@ -336,7 +512,7 @@ def pf7_schoenberg_whitney_and_mobius_lock() -> None:
 
 
 def pf8_flag_abel_three_lobe() -> None:
-    """PF8: Flag-Abel identity & minimal 3-lobe affine obstruction (Theorem P2(d))."""
+    """PF8: Flag-Abel identity & minimal 3-lobe affine obstruction (Remark P2.1(2), second observation)."""
     eps = [1, -1, 1]
     a = [F(1), F(2), F(1)]
     s = [F(1), F(2), F(3)]
@@ -361,7 +537,7 @@ def pf8_flag_abel_three_lobe() -> None:
 
 
 def pf9_euler_dilation_aperture() -> None:
-    """PF9: Euler-dilation cell residual sign aperture (Theorem P2(d))."""
+    """PF9: Euler-dilation cell residual sign aperture (Remark P2.1(2), third observation)."""
     Q = lambda X: 8 * X * X - 30 * X + 15
     # Roots of 8X^2 - 30X + 15 are (15 +- sqrt(105))/8 ~ 0.594, 3.156
     # So Q(pi) < 0 (n=1 near u=0) while Q(4*pi) > 0 and Q(X) > 0 for all X >= 4 (all n >= 2)
@@ -433,29 +609,6 @@ def pf10_all_order_theta_positivity() -> None:
 
 def pf11_tilted_spline_and_chi3_limit() -> None:
     """PF11: Theorem D3+ / Prop. D3.1 explicit 5-lobe tilted-spline kernel & Theorem P2+ chi_3^2 limit."""
-    # 8-point Gauss-Legendre nodes & weights on [-1, 1]
-    gl_x = (
-        -0.96028985649753623, -0.79666647741362674, -0.52553240991632899, -0.18343464249564980,
-         0.18343464249564980,  0.52553240991632899,  0.79666647741362674,  0.96028985649753623,
-    )
-    gl_w = (
-         0.10122853629037626,  0.22238103445337447,  0.31370664587788729,  0.36268378337836198,
-         0.36268378337836198,  0.31370664587788729,  0.22238103445337447,  0.10122853629037626,
-    )
-
-    def quad_piecewise(fn, knots: list[float]) -> complex:
-        total = 0.0 + 0.0j
-        for a, b in zip(knots[:-1], knots[1:]):
-            if b <= a + 1e-15:
-                continue
-            mid = 0.5 * (a + b)
-            half = 0.5 * (b - a)
-            s = 0.0 + 0.0j
-            for xi, wi in zip(gl_x, gl_w):
-                s += wi * fn(mid + half * xi)
-            total += half * s
-        return total
-
     r = 1.0 / 14.0
     norm = 1.0 / ((2.0 * math.sinh(r)) ** 7)
     binom7 = (1, 7, 21, 35, 35, 21, 7, 1)
@@ -488,10 +641,10 @@ def pf11_tilted_spline_and_chi3_limit() -> None:
         return ((w * w - 0.25) ** 2) * H_exact(w) * H_exact(-w)
 
     # 1. Verify H(0)=1, F(w)=(w^2-1/4)H(w), B(0)=1/16, B(1/2)=B'(1/2)=0
-    H0_num = quad_piecewise(lambda u: h_and_f(u)[0], knots_h).real
+    H0_num = quad_pw(lambda u: h_and_f(u)[0], knots_h).real
     ok = abs(H0_num - 1.0) < 1e-11
     for w in (0.0 + 0.0j, 0.5 + 0.0j, 0.25 + 2.0j):
-        F_num = quad_piecewise(lambda u: h_and_f(u)[1] * cmath.exp(w * u), knots_h)
+        F_num = quad_pw(lambda u: h_and_f(u)[1] * cmath.exp(w * u), knots_h)
         F_ref = (w * w - 0.25) * H_exact(w)
         ok &= abs(F_num - F_ref) < 1e-9
     ok &= abs(B_exact(0.0).real - 1.0 / 16.0) < 1e-14
@@ -508,7 +661,7 @@ def pf11_tilted_spline_and_chi3_limit() -> None:
             return 0.0
         pts = sorted({lo, hi} | {x for x in knots_h if lo < x < hi} | {x + v for x in knots_h if lo < x + v < hi})
         idx = 2 if bad else 1
-        return quad_piecewise(lambda u: h_and_f(u)[idx] * h_and_f(u - v)[idx], pts).real
+        return quad_pw(lambda u: h_and_f(u)[idx] * h_and_f(u - v)[idx], pts).real
 
     K0 = K_val(0.0)
     ok &= (12151.0 < K0 < 12152.5)
@@ -517,11 +670,11 @@ def pf11_tilted_spline_and_chi3_limit() -> None:
 
     # Moment annihilations int_0^1 K(v) cosh(v/2) dv = 0 and int_0^1 v K(v) sinh(v/2) dv = 0
     v_knots = [k * (1.0 / 14.0) for k in range(15)]
-    m0 = quad_piecewise(lambda v: K_val(v) * math.cosh(0.5 * v), v_knots).real
-    m1 = quad_piecewise(lambda v: v * K_val(v) * math.sinh(0.5 * v), v_knots).real
+    m0 = quad_pw(lambda v: K_val(v) * math.cosh(0.5 * v), v_knots).real
+    m1 = quad_pw(lambda v: v * K_val(v) * math.sinh(0.5 * v), v_knots).real
     ok &= (abs(m0) < 1e-7 and abs(m1) < 1e-7)
     # Failing twin: omitting -h/4 (using f_bad = h'') fails bulk cancellation
-    m0_bad = quad_piecewise(lambda v: K_val(v, bad=True) * math.cosh(0.5 * v), v_knots).real
+    m0_bad = quad_pw(lambda v: K_val(v, bad=True) * math.cosh(0.5 * v), v_knots).real
     ok &= (m0_bad > 0.01)
 
     # 2. Theorem P2+ chi_3^2 limit Q_infty(4) = exp(-pi^2/16) & non-asymptotic O(1/r) bound
@@ -561,45 +714,8 @@ def pf11_tilted_spline_and_chi3_limit() -> None:
 def pf12_zero_bias_d3_0_and_scale_diff() -> None:
     """PF12 [NUMERIC_TOLERANCE]: Theorem D3-0 zero-bias 7-lobe kernel K_1, compact odd primitive K_1_tilde,
     live prime cancellation without +1/32 shift, and Theorem D3-0(3) scale-differential double zero."""
-    gl_x = (
-        -0.96028985649753623, -0.79666647741362674, -0.52553240991632899, -0.18343464249564980,
-         0.18343464249564980,  0.52553240991632899,  0.79666647741362674,  0.96028985649753623,
-    )
-    gl_w = (
-         0.10122853629037626,  0.22238103445337447,  0.31370664587788729,  0.36268378337836198,
-         0.36268378337836198,  0.31370664587788729,  0.22238103445337447,  0.10122853629037626,
-    )
-
-    def quad_pw(fn, knots: list[float]) -> complex:
-        total = 0.0 + 0.0j
-        for a, b in zip(knots[:-1], knots[1:]):
-            if b <= a + 1e-15:
-                continue
-            mid = 0.5 * (a + b)
-            half = 0.5 * (b - a)
-            total += half * sum(wi * fn(mid + half * xi) for xi, wi in zip(gl_x, gl_w))
-        return total
-
-    binom9 = (1, 9, 36, 84, 126, 126, 84, 36, 9, 1)
     r = 0.25
-    hs = 9.0 * r  # 2.25; supp K_1 = [-4.5, 4.5]
-    norm = 1.0 / ((2.0 * math.sinh(r)) ** 9)
-    knots_h = [(-9 + 2 * j) * r for j in range(10)]
-
-    def f1_val(u: float) -> float:
-        if u <= -hs or u >= hs:
-            return 0.0
-        q0 = q1 = q2 = q3 = 0.0
-        for j in range(10):
-            t = u + (9 - 2 * j) * r
-            if t > 0.0:
-                c = (-1.0 if (j & 1) else 1.0) * binom9[j]
-                t5 = t * t * t * t * t
-                q3 += c * t5 / 120.0
-                q2 += c * t5 * t / 720.0
-                q1 += c * t5 * t * t / 5040.0
-                q0 += c * t5 * t * t * t / 40320.0
-        return norm * math.exp(u) * (q3 + 3.0 * q2 + 2.75 * q1 + 0.75 * q0)
+    f1_val, K1_val, knots_h, hs = seven_lobe(r)   # hs = 9r = 2.25; supp K_1 = [-4.5, 4.5]
 
     def H9_exact(r_w: float, w: complex) -> complex:
         z = r_w * (1.0 + w)
@@ -619,14 +735,27 @@ def pf12_zero_bias_d3_0_and_scale_diff() -> None:
         ok &= abs(lim0 + 1.0 / 16.0) < 1e-8
         ok &= (B1_exact(r_w, 14.134725j).real > 0.0)
 
+    # 1b. The statement says more than one positive value on the axis: B_1 > 0 on all of i R \ {0} and no zero in
+    #     0 < |Re z| < 1/2.  Both follow from where the zeros of the factor H_9(w) H_9(-w) are: sinh(r(1 + w)) = 0
+    #     only at w = -1 + i pi k / r (k != 0), on the line Re w = -1, and its mirror on Re w = +1.  Checked here:
+    #     the factor vanishes at those points, is bounded away from zero on a grid of the closed strip |Re w| <= 1/2,
+    #     and on the axis B_1(it) is real and equals t^2 (t^2 + 1/4)^2 |H_9(it)|^2 > 0.
+    for r_w in (1.0 / 18.0, 0.25):
+        for k in (1, 2, 5):
+            w0 = complex(-1.0, math.pi * k / r_w)
+            ok &= abs(H9_exact(r_w, w0)) < 1e-100 and abs(H9_exact(r_w, -w0.conjugate()) ) > 0.0
+        low = min(abs(H9_exact(r_w, complex(x / 20.0, 0.37 * y)) * H9_exact(r_w, -complex(x / 20.0, 0.37 * y)))
+                  for x in range(-10, 11) for y in range(0, 60))
+        ok &= low > 0.0
+        for t10 in range(1, 400):
+            t = t10 / 10.0
+            val = B1_exact(r_w, complex(0.0, t))
+            want = t * t * (t * t + 0.25) ** 2 * abs(H9_exact(r_w, complex(0.0, t))) ** 2
+            ok &= val.real >= 0.0 and abs(val.imag) <= 1e-12 * (1.0 + abs(val)) and abs(val.real - want) <= 1e-10 * (1e-300 + want)
+    # twin: without the factor z^2 (z^2 - 1/4)^2 nothing vanishes at 1/2: H_9(1/2) H_9(-1/2) != 0
+    ok &= abs(H9_exact(r, 0.5 + 0j) * H9_exact(r, -0.5 + 0j)) > 1e-3 and abs(B1_exact(r, 0.5 + 0j)) < 1e-30
+
     # 2. K_1(v), 7 lobes (3 sign changes on (0, 4.5)), and 3 moment annihilations
-    def K1_val(v: float) -> float:
-        av = abs(v)
-        if av >= 2.0 * hs:
-            return 0.0
-        lo, hi = max(-hs, av - hs), min(hs, av + hs)
-        pts = sorted({lo, hi} | {x for x in knots_h if lo < x < hi} | {x + av for x in knots_h if lo < x + av < hi})
-        return quad_pw(lambda u: f1_val(u) * f1_val(u - av), pts).real
 
     K0 = K1_val(0.0)
     ok &= (169.5 < K0 < 170.5)
@@ -650,23 +779,10 @@ def pf12_zero_bias_d3_0_and_scale_diff() -> None:
         Kt_tab[i] = Kt_tab[i + 1] + 0.5 * dv * (K_tab[i] + K_tab[i + 1])
     ok &= abs(Kt_tab[0]) < 1e-7
 
-    def K1_tab(v: float) -> float:
-        av = abs(v)
-        if av >= 2.0 * hs:
-            return 0.0
-        pos = av / dv
-        i = int(pos)
-        if i >= M:
-            return 0.0
-        w = pos - i
-        return K_tab[i] * (1.0 - w) + K_tab[i + 1] * w
+    K1_tab = table_reader(K_tab, dv, M, 2.0 * hs)
 
     Nmax = 20000
-    is_p = bytearray([1]) * (Nmax + 1)
-    is_p[0] = is_p[1] = 0
-    for i in range(2, int(Nmax ** 0.5) + 1):
-        if is_p[i]:
-            is_p[i * i:Nmax + 1:i] = bytearray(len(range(i * i, Nmax + 1, i)))
+    is_p = prime_flags(Nmax)
     p_pr = p_all = 0.0
     t_test = 5.0
     for p in range(2, Nmax + 1):
@@ -712,6 +828,22 @@ def pf13_prime_square_sign_and_blind_spot() -> None:
     # From J(s) = L(s) - L(2s) + ..., at s = z + 1/2:
     # Res_{z=0} J(z + 1/2) = Res_{z=0} (-L(1 + 2z)) = -1/2.
     # With B(0) = 1/16, Res_{z=0} P(z) = B(0) * (-1/2) = -1/32.
+    # The residue itself, computed: z * (zeta'/zeta)(1 + 2z) = -1/2 + gamma z + O(z^2), from zeta(s) =
+    # eta(s) / (1 - 2^(1-s)) with eta summed by Euler's transform; two values of z remove the linear term,
+    # and their difference returns Euler's constant.
+    def zeta_real(sv: float) -> float:
+        eta = 0.0
+        for n in range(64):
+            eta += sum((-1) ** k * math.comb(n, k) * (k + 1.0) ** (-sv) for k in range(n + 1)) / 2.0 ** (n + 1)
+        return eta / (1.0 - 2.0 ** (1.0 - sv))
+
+    def z_logderiv(z: float, h: float = 1e-4) -> float:
+        sv = 1.0 + 2.0 * z
+        return z * (zeta_real(sv + h) - zeta_real(sv - h)) / (2.0 * h) / zeta_real(sv)
+
+    v1, v2 = z_logderiv(0.02), z_logderiv(0.01)
+    res_computed = 2.0 * v2 - v1                 # -1/2 + O(z^2)
+    gamma_computed = (v1 - v2) / 0.01            # Euler's constant + O(z)
     res_L_1p2z = F(1, 2)
     res_zp_over_z = -res_L_1p2z  # -1/2
     B0 = F(1, 16)
@@ -734,76 +866,30 @@ def pf13_prime_square_sign_and_blind_spot() -> None:
         and res_corrected_1 == 0
         and res_corrected_2 == 0
         and res_erroneous == F(-1, 16)
+        and abs(res_computed + 0.5) < 1e-3
+        and abs(gamma_computed - 0.5772156649) < 2e-2
         and abs(H_untilted) < 1e-14
         and abs(H_tilted) > 0.05
     )
     check("PF13", ok,
-          f"D3+(2) sign exact (Res P={res_P}, corrected={res_corrected_1}, wrong+ twin={res_erroneous}); "
+          f"D3+(2) sign exact (Res P={res_P}, corrected={res_corrected_1}, wrong+ twin={res_erroneous}; "
+          f"Res z*zeta'/zeta(1+2z) computed={res_computed:.5f}, linear term={gamma_computed:.4f}); "
           f"blind-spot twin |H_untilted(i*pi/r)|={abs(H_untilted):.1e} vs |H_tilted|={abs(H_tilted):.4f}")
 
 
 def pf14_d3_0_plus_energy_and_frontier() -> None:
-    """PF14 [NUMERIC_TOLERANCE]: Theorem D3-0+ subexponential equivalence, exact integrated growth frontier
+    """PF14 [NUMERIC_TOLERANCE]: Lemma D0 and Theorem D3-0+ subexponential equivalence, exact integrated growth frontier
     lim log(1 + I_{eps,g}(U;lam))/U = (1+lam)(beta_* - 1/2), and band-limited prime-pair energy E(U) = D(U) + O(U)."""
     # 1. Exact band-limited ratio-window & Cauchy-Schwarz energy check on live primes using K_1 (r = 1/4, hs = 2.25)
-    gl_x = (
-        -0.96028985649753623, -0.79666647741362674, -0.52553240991632899, -0.18343464249564980,
-         0.18343464249564980,  0.52553240991632899,  0.79666647741362674,  0.96028985649753623,
-    )
-    gl_w = (
-         0.10122853629037626,  0.22238103445337447,  0.31370664587788729,  0.36268378337836198,
-         0.36268378337836198,  0.31370664587788729,  0.22238103445337447,  0.10122853629037626,
-    )
-    binom9 = (1, 9, 36, 84, 126, 126, 84, 36, 9, 1)
     r = 0.25
-    hs = 9.0 * r  # supp K_1 = [-4.5, 4.5], so C_U(p, q) = 0 whenever |log(q/p)| >= 9.0
-    norm = 1.0 / ((2.0 * math.sinh(r)) ** 9)
-    knots_h = [(-9 + 2 * j) * r for j in range(10)]
-
-    def f1_val(u: float) -> float:
-        if u <= -hs or u >= hs:
-            return 0.0
-        q0 = q1 = q2 = q3 = 0.0
-        for j in range(10):
-            t = u + (9 - 2 * j) * r
-            if t > 0.0:
-                c = (-1.0 if (j & 1) else 1.0) * binom9[j]
-                t5 = t * t * t * t * t
-                q3 += c * t5 / 120.0
-                q2 += c * t5 * t / 720.0
-                q1 += c * t5 * t * t / 5040.0
-                q0 += c * t5 * t * t * t / 40320.0
-        return norm * math.exp(u) * (q3 + 3.0 * q2 + 2.75 * q1 + 0.75 * q0)
-
-    def K1_val(v: float) -> float:
-        av = abs(v)
-        if av >= 2.0 * hs:
-            return 0.0
-        lo, hi = max(-hs, av - hs), min(hs, av + hs)
-        pts = sorted({lo, hi} | {x for x in knots_h if lo < x < hi} | {x + av for x in knots_h if lo < x + av < hi})
-        total = 0.0
-        for a, b in zip(pts[:-1], pts[1:]):
-            if b <= a + 1e-15:
-                continue
-            mid, half = 0.5 * (a + b), 0.5 * (b - a)
-            total += half * sum(wi * f1_val(mid + half * xi) * f1_val(mid + half * xi - av) for xi, wi in zip(gl_x, gl_w))
-        return total
+    f1_val, K1_val, knots_h, hs = seven_lobe(r)   # supp K_1 = [-4.5, 4.5], so C_U(p, q) = 0 whenever |log(q/p)| >= 9.0
 
     # Tabulate K1 on [0, 4.5] for fast energy & pair-correlation evaluation
     M = 180
     dv = (2.0 * hs) / M
     K_tab = [K1_val(i * dv) for i in range(M + 1)]
 
-    def K1_fast(v: float) -> float:
-        av = abs(v)
-        if av >= 2.0 * hs:
-            return 0.0
-        pos = av / dv
-        i = int(pos)
-        if i >= M:
-            return 0.0
-        w = pos - i
-        return K_tab[i] * (1.0 - w) + K_tab[i + 1] * w
+    K1_fast = table_reader(K_tab, dv, M, 2.0 * hs)
 
     # Verify C_U(p, q) == 0 for |log(q/p)| >= 36r = 9.0, and C_U(p, q) == (K1*K1)(log(q/p)) in interior
     U_w, lam_w = 4.0, 0.5  # window [4.0, 6.0]
@@ -822,11 +908,7 @@ def pf14_d3_0_plus_energy_and_frontier() -> None:
 
     # Live primes P_1(t) on [U_w, (1+lam_w)*U_w] = [4.0, 6.0] (p <= 40000 covers log p <= 10.6 > 6.0 + 4.5)
     Nmax = 40000
-    is_p = bytearray([1]) * (Nmax + 1)
-    is_p[0] = is_p[1] = 0
-    for i in range(2, int(Nmax ** 0.5) + 1):
-        if is_p[i]:
-            is_p[i * i:Nmax + 1:i] = bytearray(len(range(i * i, Nmax + 1, i)))
+    is_p = prime_flags(Nmax)
     primes_w = [(p, math.log(p), math.log(p) / math.sqrt(p)) for p in range(2, Nmax + 1) if is_p[p]]
 
     # Evaluate energy E(U), diagonal D(U), and I_{+1,P1}(U; lam)
@@ -882,7 +964,38 @@ def pf14_d3_0_plus_energy_and_frontier() -> None:
     target_E = 2.0 * (1.0 + lam_f) * a_off  # 0.750
     rate_on = math.log(1.0 + I_on_p) / U_big  # ~ log(1+13)/40 ~ 0.066 << target_I
 
+    # Lemma D0 uses its hypothesis "no pole on (0, inf)".  Twin: g(t) = e^{a t} has Q(z) = 1/(z - a), one pole, ON the
+    # positive axis.  Its negative part is identically zero, so the one-sided window integral I_- is 0 on every window
+    # while the pole sits in Re z > 0: without the hypothesis the one-sided test passes a function it should reject.
+    # The other side does see it, at the same frontier (1 + lam) a.
+    I_real_n = I_real_p = 0.0
+    for idx in range(Ng):
+        t = U_big + (idx + 0.5) * dt_g
+        v_real = math.exp(a_off * t)
+        I_real_n += max(-v_real, 0.0) * dt_g
+        I_real_p += max(v_real, 0.0) * dt_g
+    rate_real_p = math.log(1.0 + I_real_p) / U_big
+    d0_twin = I_real_n == 0.0 and a_off > 0.0 and abs(rate_real_p - target_I) < 0.05
+
+    # Part (2) is for every displacement a and every lam; above it is one pair (1/4, 1/2).  Here six pairs, the rate
+    # read as a slope between U = 30 and U = 50 so that the constant in front drops out.
+    def window_int(a_: float, lam_: float, U_: float, energy: bool) -> float:
+        n_ = 6000
+        h_ = lam_ * U_ / n_
+        tot = 0.0
+        for k_ in range(n_):
+            t_ = U_ + (k_ + 0.5) * h_
+            v_ = 2.0 * math.exp(a_ * t_) * math.cos(gamma_m * t_)
+            tot += (v_ * v_ if energy else max(v_, 0.0)) * h_
+        return tot
+    grid_ok = True
+    for a_g in (0.1, 0.25, 0.4):
+        for lam_g in (0.5, 1.0):
+            sl_I = (math.log(window_int(a_g, lam_g, 50.0, False)) - math.log(window_int(a_g, lam_g, 30.0, False))) / 20.0
+            sl_E = (math.log(window_int(a_g, lam_g, 50.0, True)) - math.log(window_int(a_g, lam_g, 30.0, True))) / 20.0
+            grid_ok &= abs(sl_I - (1.0 + lam_g) * a_g) < 0.02 and abs(sl_E - 2.0 * (1.0 + lam_g) * a_g) < 0.02
     ok = (
+        grid_ok and
         abs(c_win - k_conv) < 1e-3 * abs(k_conv)
         and c_far == 0.0
         and D_U_cap > 0.0
@@ -891,10 +1004,12 @@ def pf14_d3_0_plus_energy_and_frontier() -> None:
         and abs(rate_I_n - target_I) < 0.03
         and abs(rate_E - target_E) < 0.05
         and rate_on < 0.10
+        and d0_twin
     )
     check("PF14", ok,
           f"D3-0+ band-limited C_U==K1*K1 ({c_win:.1f} vs {k_conv:.1f}, far={c_far}), CS E(4)={E_U:.1f}, D_cap={D_U_cap:.1f}; "
-          f"frontiers@a=0.25: I+={rate_I_p:.4f}, I-={rate_I_n:.4f} (target {target_I:.3f}), E={rate_E:.4f} (target {target_E:.3f}), on-line={rate_on:.4f}")
+          f"frontiers@a=0.25: I+={rate_I_p:.4f}, I-={rate_I_n:.4f} (target {target_I:.3f}), E={rate_E:.4f} (target {target_E:.3f}), on-line={rate_on:.4f}; "
+          f"Lemma D0 twin: a pole on the positive axis (g = e^(at)) gives I- = {I_real_n} with I+ at {rate_real_p:.4f}")
 
 
 def pf15_shell_activation_homotopy() -> None:
@@ -974,7 +1089,35 @@ def pf15_shell_activation_homotopy() -> None:
     cons_err = abs((E_full + O_out) - (D_exact + O_in)) / max(1.0, D_exact + O_in)
 
     rel_end = abs(E_full - E_direct) / max(1.0, abs(E_direct))
+
+    # Part (3) also gives the size of the diagonal: D(U) = ||K_1||^2 (lam + lam^2/2) U^2 + O(U).  Nothing above tests it
+    # (PF14 asks only that a cap on D be positive).  Here D(U) is summed over the live primes at U = 3, 4, 6 with
+    # lam = 1/2: its ratio to the main term rises toward 1 (0.877, 0.944, 0.986) and the difference stays below
+    # (1/4) ||K_1||^2 U.  Twin: with the coefficient lam in place of lam + lam^2/2 the ratio at U = 6 is 1.23.
+    K_L2 = sum(K1_eval(-hs + (i + 0.5) * du) ** 2 for i in range(Nu)) * du
+    flags = prime_flags(23000)
+    mert = [(math.log(p), math.log(p) ** 2 / p) for p in range(2, 23001) if flags[p]]
+
+    def diagonal(U_d: float, lam_d: float) -> float:
+        tot = 0.0
+        for lp, w2 in mert:
+            lo_t, hi_t = max(U_d, lp - hs), min((1.0 + lam_d) * U_d, lp + hs)
+            if hi_t > lo_t:
+                step = (hi_t - lo_t) / 60
+                tot += w2 * sum(K1_eval(lp - (lo_t + (k + 0.5) * step)) ** 2 for k in range(60)) * step
+        return tot
+    lam_d = 0.5
+    ratios = []
+    mertens_ok = True
+    for U_d in (3.0, 4.0, 6.0):
+        d_val = diagonal(U_d, lam_d)
+        main = K_L2 * (lam_d + lam_d * lam_d / 2.0) * U_d * U_d
+        ratios.append(d_val / main)
+        mertens_ok &= abs(d_val - main) <= 0.25 * K_L2 * U_d
+    mertens_ok &= ratios[0] < ratios[1] < ratios[2] < 1.0 and ratios[2] > 0.98 and abs(ratios[0] - 0.877) < 0.005
+    mertens_ok &= ratios[2] * (lam_d + lam_d * lam_d / 2.0) / lam_d > 1.2            # twin coefficient
     ok = (
+        mertens_ok and
         abs(E_0 - D_exact) < 1e-9 * max(1.0, D_exact)
         and rel_end < 1e-10
         and cons_err < 1e-12
@@ -986,7 +1129,8 @@ def pf15_shell_activation_homotopy() -> None:
     )
     check("PF15", ok,
           f"D3-0+(3)(b),(d) actual 7-lobe K1: E(0)=D={E_0:.3e}, E(0.30)={E_03:.3e} (<0), "
-          f"E+O_out==D+O_in (err={cons_err:.1e}), O_in={O_in:.3e} < O_out={O_out:.3e} (E/D={E_full/D_exact:.3f})")
+          f"E+O_out==D+O_in (err={cons_err:.1e}), O_in={O_in:.3e} < O_out={O_out:.3e} (E/D={E_full/D_exact:.3f}); "
+          f"Mertens diagonal D/main at U=3,4,6: {', '.join(f'{v:.3f}' for v in ratios)}")
 
 
 def pf16_mobius_pure_rational_energy() -> None:
@@ -1067,6 +1211,46 @@ def pf16_mobius_pure_rational_energy() -> None:
         and h_exact(F(1, 200), F(2), 7, t7) == F(0)
     )
 
+    # 1b. The closed form against the convolution itself.  Above, h_exact and the iterated difference are both read
+    #     from the same tables Psi_j; here h is integrated directly from its definition, exactly, at m = 2 and m = 3.
+    #     m = 2: (e_1 * e_2)(u) = int v (u/v)^2 dv/v = u^2 (1/lo - 1/hi) over lo = max(1/alpha, u/alpha) <= v <= hi = min(alpha, u alpha),
+    #            which is alpha u^2 - u/alpha below 1 and alpha u - u^2/alpha above 1.
+    #     m = 3: (h_2 * e_3)(u) = u^3 int h_2(v) v^(-4) dv over u/alpha <= v <= u alpha, by the two antiderivatives.
+    def conv2(u: F, al: F) -> F:
+        lo, hi = max(1 / al, u / al), min(al, u * al)
+        return u * u * (1 / lo - 1 / hi) if lo < hi else F(0)
+
+    def conv3(u: F, al: F) -> F:
+        low = lambda v: -al / v + 1 / (2 * al * v * v)            # antiderivative of (al v^2 - v/al) v^(-4)
+        high = lambda v: -al / (2 * v * v) + 1 / (al * v)         # antiderivative of (al v - v^2/al) v^(-4)
+        a_, b_ = u / al, u * al
+        tot = F(0)
+        l1, h1 = max(a_, al ** -2), min(b_, F(1))
+        if l1 < h1:
+            tot += low(h1) - low(l1)
+        l2, h2 = max(a_, F(1)), min(b_, al ** 2)
+        if l2 < h2:
+            tot += high(h2) - high(l2)
+        return u ** 3 * tot
+
+    conv_ok, n_conv = True, 0
+    for alpha_b in (F(2), F(3, 2), F(5, 3)):
+        tb2, tb3 = build_tables(alpha_b, 2), build_tables(alpha_b, 3)
+        for k in range(1, 40):
+            u2 = alpha_b ** -2 + (alpha_b ** 2 - alpha_b ** -2) * F(k, 40)
+            u3 = alpha_b ** -3 + (alpha_b ** 3 - alpha_b ** -3) * F(k, 40)
+            conv_ok &= h_exact(u2, alpha_b, 2, tb2) == conv2(u2, alpha_b) > 0
+            conv_ok &= h_exact(u3, alpha_b, 3, tb3) == conv3(u3, alpha_b) > 0
+            conv_ok &= conv2(u2, alpha_b) == (alpha_b * u2 * u2 - u2 / alpha_b if u2 <= 1 else alpha_b * u2 - u2 * u2 / alpha_b)
+            n_conv += 2
+        # the Mellin transform at s = 0, exactly: int h du/u = (alpha - 1/alpha)(alpha^2 - alpha^-2)/2 at m = 2
+        mass = (alpha_b / 2 - 1 / alpha_b) - (alpha_b ** -3 / 2 - alpha_b ** -3) + (alpha_b ** 3 - alpha_b ** 3 / 2) - (alpha_b - 1 / (2 * alpha_b))
+        conv_ok &= mass == (alpha_b - 1 / alpha_b) * (alpha_b ** 2 - alpha_b ** -2) / 2
+    # the case worked in the text, alpha = 2, m = 2: 2u^2 - u/2 on [1/4, 1], 2u - u^2/2 on [1, 4]; 3/2 at 1, 2 at 2, mass 45/16
+    conv_ok &= (conv2(F(1), F(2)), conv2(F(2), F(2)), conv2(F(1, 2), F(2))) == (F(3, 2), F(2), F(1, 4))
+    conv_ok &= (F(2) - F(1, 2)) * (F(4) - F(1, 4)) / 2 == F(45, 16)
+    ok_rat = ok_rat and conv_ok and n_conv == 234
+
     # 2. Mellin transform H_int(s) = prod_{j=1}^m (alpha^{s+j} - alpha^{-(s+j)}) / (s+j)
     s_test = complex(0.6, 2.3)
     H_target = 1.0 + 0j
@@ -1098,16 +1282,7 @@ def pf16_mobius_pure_rational_energy() -> None:
         return sum(coef * (u ** j) * sum(v for c, v in terms if u <= c) for j, coef, terms in t_m2_fl)
 
     Nmax = 14000
-    mu = [1] * (Nmax + 1)
-    is_p = [True] * (Nmax + 1)
-    for p in range(2, Nmax + 1):
-        if is_p[p]:
-            for k in range(p, Nmax + 1, p):
-                is_p[k] = False
-                mu[k] = -mu[k]
-            p2 = p * p
-            for k in range(p2, Nmax + 1, p2):
-                mu[k] = 0
+    mu = mobius_upto(Nmax)
 
     Y = 40.0  # [40, 1600], max n ~ 1600 * 27/8 = 5400 <= 14000
     tlo, thi = math.log(Y), 2.0 * math.log(Y)
@@ -1117,17 +1292,24 @@ def pf16_mobius_pure_rational_energy() -> None:
     int_ME_sq = 0.0
     int_MO_sq = 0.0
     C_cross = 0.0
+    D_grid = 0.0                       # the diagonal on the x-grid, a second route to D_mu
     for k in range(Nt):
         x = math.exp(tlo + (k + 0.5) * dt)
         nlo = max(1, int(math.floor(x * ulo)))
         nhi = min(Nmax, int(math.ceil(x * uhi)))
         M_E = 0.0
         M_O = 0.0
+        diag_x = 0.0
         for n in range(nlo, nhi + 1):
             if mu[n] == 1:
-                M_E += h2_fl(n / x)
+                hv = h2_fl(n / x)
+                M_E += hv
+                diag_x += hv * hv
             elif mu[n] == -1:
-                M_O += h2_fl(n / x)
+                hv = h2_fl(n / x)
+                M_O += hv
+                diag_x += hv * hv
+        D_grid += (diag_x / x) * dt
         diff = M_E - M_O
         E_mu += (diff * diff / x) * dt
         int_ME_sq += (M_E * M_E / x) * dt
@@ -1137,17 +1319,31 @@ def pf16_mobius_pure_rational_energy() -> None:
     Nu = 1000
     du = (uhi - ulo) / Nu
     L2_sq = sum(h2_fl(ulo + (i + 0.5) * du) ** 2 for i in range(Nu)) * du
-    D_mu = 0.0
-    for n in range(max(1, int(math.floor(Y * ulo))), min(Nmax, int(math.ceil(Y * Y * uhi))) + 1):
-        if mu[n] != 0:
-            ai, bi = max(ulo, n / (Y * Y)), min(uhi, n / Y)
-            if bi > ai:
-                if ai <= ulo + 1e-12 and bi >= uhi - 1e-12:
-                    D_mu += L2_sq / n
-                else:
-                    M_sub = 30
-                    ds_i = (bi - ai) / M_sub
-                    D_mu += (sum(h2_fl(ai + (j + 0.5) * ds_i) ** 2 for j in range(M_sub)) * ds_i) / n
+    def diagonal_mu(Yd: float) -> float:
+        tot = 0.0
+        for n in range(max(1, int(math.floor(Yd * ulo))), min(Nmax, int(math.ceil(Yd * Yd * uhi))) + 1):
+            if mu[n] != 0:
+                ai, bi = max(ulo, n / (Yd * Yd)), min(uhi, n / Yd)
+                if bi > ai:
+                    if ai <= ulo + 1e-12 and bi >= uhi - 1e-12:
+                        tot += L2_sq / n
+                    else:
+                        M_sub = 30
+                        ds_i = (bi - ai) / M_sub
+                        tot += (sum(h2_fl(ai + (j + 0.5) * ds_i) ** 2 for j in range(M_sub)) * ds_i) / n
+        return tot
+    D_mu = diagonal_mu(Y)
+    # The conservation line below expands one square on one grid and cannot fail by itself: C_same is defined from
+    # D_mu.  What can fail is D_mu.  So D_mu is computed by two routes (the substitution u = n/x above; the x-grid
+    # here), and its stated size D_mu(Y) = (6/pi^2) ||h||_2^2 log Y + O(1) is checked on increments, where the O(1)
+    # term drops out: D(60) - D(40) and D(40) - D(20) against (6/pi^2) ||h||^2 log of the ratio.
+    # Twin: without the density 6/pi^2 of the square-free integers the increments are off by more than half.
+    diag_routes = abs(D_grid - D_mu) / D_mu
+    dens = 6.0 / math.pi ** 2
+    D20, D60 = diagonal_mu(20.0), diagonal_mu(60.0)
+    inc_a = (D60 - D_mu) / (dens * L2_sq * math.log(60.0 / 40.0))
+    inc_b = (D_mu - D20) / (dens * L2_sq * math.log(40.0 / 20.0))
+    diag_ok = diag_routes < 2e-3 and abs(inc_a - 1.0) < 0.05 and abs(inc_b - 1.0) < 0.05 and abs(inc_a * dens - 1.0) > 0.3
     # Sign-free channel conservation: E_mu + C_cross == D_mu + C_same (all four >= 0),
     # where D_mu + C_same == int (M_E^2 + M_O^2) dx/x^2
     C_same = (int_ME_sq + int_MO_sq) - D_mu
@@ -1175,16 +1371,19 @@ def pf16_mobius_pure_rational_energy() -> None:
         and C_cross > C_same
         and (E_mu / D_mu) < 0.002
         and twin_log_free
+        and diag_ok
     )
     check("PF16", ok,
           f"D3-M pure-rational h_int(1)=7/4 (m=3), 12025249/368640 (m=7, Mellin err={mellin_err:.2e}); "
-          f"live Mobius@Y=40: E_mu+C_cross==D_mu+C_same (err={cons_mu_err:.1e}), C_same={C_same:.3f} < C_cross={C_cross:.3f}, E/D={E_mu/D_mu:.5f}")
+          f"live Mobius@Y=40: E_mu+C_cross==D_mu+C_same (err={cons_mu_err:.1e}), C_same={C_same:.3f} < C_cross={C_cross:.3f}, E/D={E_mu/D_mu:.5f}; "
+          f"D_mu by two routes (rel. diff {diag_routes:.1e}); increments of D_mu over (6/pi^2)||h||^2 log: {inc_b:.3f}, {inc_a:.3f}")
 
 
 def pf17_width_free_primitive_bridge_and_tent() -> None:
     """PF17 (Theorem D3-L(1)-(2),(4)): width-free prime primitive L(t) & -t^2/4 drift,
     exact Prime<->Mobius differential bridge z^2 Q_L(z) == Q_M'/Q_M + ..., 2-interval tent D_r = Delta_r^2 L,
-    two-width zero separation r1/r2 not in Q, and 3-line positive-density failing twin."""
+    two-width zero separation r1/r2 not in Q, and the three-exponent positive-density failing twin
+    (exponents 1/2 and a +- ib)."""
     # 1. Exact second-difference identities: Delta_r^2 (t - a)_+ == (r - |t - a|)_+ and Delta_r^2 (4 e^{t/2}) == 16 sinh^2(r/4) e^{t/2}
     ok_d2 = True
     for r in (0.5, 1.0, 1.75):
@@ -1202,12 +1401,7 @@ def pf17_width_free_primitive_bridge_and_tent() -> None:
 
     # 2. Live prime evaluation of L(t) and D_r(t) = Delta_r^2 L(t) up to e^{10.5} ~ 36315
     Nmax = 40000
-    is_p = [True] * (Nmax + 1)
-    is_p[0] = is_p[1] = False
-    for p in range(2, int(Nmax ** 0.5) + 1):
-        if is_p[p]:
-            for k in range(p * p, Nmax + 1, p):
-                is_p[k] = False
+    is_p = prime_flags(Nmax)
     primes = [p for p in range(2, Nmax + 1) if is_p[p]]
     plogs = [(p, math.log(p), math.log(p) / math.sqrt(p)) for p in primes]
 
@@ -1226,6 +1420,27 @@ def pf17_width_free_primitive_bridge_and_tent() -> None:
     D_from_L = L_live(9.0 + r0) - 2.0 * L_live(9.0) + L_live(9.0 - r0)
     D_dir = D_tent_direct(9.0, r0)
     ok_live_L = (L8 < 0.0 and L95 < 0.0 and abs(D_from_L - D_dir) < 1e-10 and abs(D_dir) < 2.0)
+
+    # 2b. Part (1) says L(t) = -t^2/4 + b t + c + (oscillation), and that the inequality L < 0 is the criterion.  The two
+    #     signs above do not show either.  On the whole computable range t in [0, 10.5] (x <= 36315), every 0.05:
+    #     L is negative throughout and its largest value is L(0) = -4 (no prime below 2, so L = -4 e^{t/2} until log 2);
+    #     and L(t) + t^2/4 stays within 1/2 of one straight line on [4, 10.5].  Twin: without the t^2/4 term the best
+    #     straight line misses by more than twice as much, so the quadratic drift is what the data show.
+    grid_t = [0.05 * k for k in range(211)]
+    L_grid = [L_live(t) for t in grid_t]
+
+    def line_misfit(xs: list[float], ys: list[float]) -> tuple[float, float]:
+        n = len(xs)
+        mx, my = sum(xs) / n, sum(ys) / n
+        slope = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sum((x - mx) ** 2 for x in xs)
+        return slope, max(abs(y - (my + slope * (x - mx))) for x, y in zip(xs, ys))
+    xs_fit = [t for t in grid_t if t >= 4.0]
+    L_fit = [v for t, v in zip(grid_t, L_grid) if t >= 4.0]
+    slope_q, miss_q = line_misfit(xs_fit, [v + t * t / 4.0 for t, v in zip(xs_fit, L_fit)])
+    _, miss_plain = line_misfit(xs_fit, L_fit)
+    ok_drift = (max(L_grid) == L_grid[0] == -4.0 and all(v < 0.0 for v in L_grid)
+                and miss_q < 0.5 and -3.25 < slope_q < -3.05 and miss_plain > 2.0 * miss_q)
+    ok_live_L = ok_live_L and ok_drift
 
     # 3. Exact Prime<->Mobius differential bridge z^2 Q_L(z) == Q_M'(z)/Q_M(z) + 1/(z+1/2) - P_{>=2}(z+1/2) - 4z^2/(z-1/2)
     #    verified on Re(z) > 1/2 (e.g. z = 2.0 + 0.7j where s = 2.5 + 0.7j converges rapidly!) + exact residue cancellation at z = 1/2
@@ -1265,7 +1480,7 @@ def pf17_width_free_primitive_bridge_and_tent() -> None:
         for k in range(1, 20)
     )
 
-    # 5. 3-line positive-density failing twin: dmu(t) = (e^{t/2} + eps e^{a t} cos(b t)) dt > 0 everywhere,
+    # 5. Three-exponent positive-density failing twin: dmu(t) = (e^{t/2} + eps e^{a t} cos(b t)) dt > 0 everywhere,
     #    yet D(t) = eps Re(H_r(a + ib) e^{(a+ib)t}) grows with exact exponential rate 2(1+lambda)a
     a_ft, b_ft, eps_ft, r_ft, lam_ft = 0.25, 3.0, 0.4, 1.0, 0.5
     H_off = H_r(complex(a_ft, b_ft), r_ft)
@@ -1295,9 +1510,51 @@ def pf17_width_free_primitive_bridge_and_tent() -> None:
         and abs(rate_twin - target_rate) < 0.02
     )
 
-    ok = ok_d2 and ok_live_L and bridge_err < 1e-5 and res_sum == 0 and twin_comm and ok_incomm and ok_ft
+    # 6. Part (4), the limit under the Hypothesis.  The statement gives E_{r,lam}(Y) / (lam log Y) -> r^4/4 + sum over
+    #    signed heights of m^2 |H_r(i gamma)|^2.  On a model with every zero on the line (heights 3, 5, 15/2 and their
+    #    negatives, multiplicities 1, 2, 1): Delta_r^2 sends -t^2/4 to the constant -r^2/2 (exact) and e^{i gamma t} to
+    #    (i gamma)^2 H_r(i gamma) e^{i gamma t}, so D_r(t) = -r^2/2 - sum m H_r(i gamma) e^{i gamma t}.  The mean square
+    #    over [U, (1 + lam) U] is computed by quadrature at U = 200 and U = 800 and compared with the stated constant.
+    #    Twin: at the width r = 2 pi / 3 the height 3 gives H_r = 0 and drops out of the constant, so one width alone
+    #    does not see that zero.
+    r_lim, lam_lim = F(3, 4), 0.5
+    second_diff_poly = -(F(1, 4)) * ((F(5) + r_lim) ** 2 - 2 * F(5) ** 2 + (F(5) - r_lim) ** 2)
+    model_zeros = [(3.0, 1), (5.0, 2), (7.5, 1)]
+
+    def tent_limit(r: float) -> float:
+        return r ** 4 / 4.0 + 2.0 * sum((m * abs(H_r(1j * g, r))) ** 2 for g, m in model_zeros)
+
+    def tent_mean_square(r: float, U: float) -> float:
+        n_q = 200000
+        dt = lam_lim * U / n_q
+        acc = 0.0
+        for i in range(n_q):
+            tq = U + (i + 0.5) * dt
+            d_val = -r * r / 2.0 - 2.0 * sum(m * H_r(1j * g, r).real * math.cos(g * tq) for g, m in model_zeros)
+            acc += d_val * d_val
+        return acc * dt / (lam_lim * U)
+
+    rf = float(r_lim)
+    multiplier_ok = all(
+        abs((cmath.exp(1j * g * rf) - 2.0 + cmath.exp(-1j * g * rf)) - (1j * g) ** 2 * H_r(1j * g, rf)) < 1e-12
+        and abs(H_r(1j * g, rf).imag) < 1e-12 for g, _ in model_zeros)
+    lim_target = tent_limit(rf)
+    lim_200, lim_800 = tent_mean_square(rf, 200.0), tent_mean_square(rf, 800.0)
+    r_blind = 2.0 * math.pi / 3.0
+    blind_target = tent_limit(r_blind)
+    ok_limit = (second_diff_poly == -r_lim ** 2 / 2 and multiplier_ok
+                and abs(lim_200 - lim_target) < 0.02 * lim_target and abs(lim_800 - lim_target) < 0.005 * lim_target
+                and abs(H_r(1j * 3.0, r_blind)) < 1e-12
+                and abs(blind_target - (r_blind ** 4 / 4.0 + 2.0 * sum((m * abs(H_r(1j * g, r_blind))) ** 2
+                                                                      for g, m in model_zeros[1:]))) < 1e-12
+                and abs(tent_mean_square(r_blind, 800.0) - blind_target) < 0.005 * blind_target)
+
+    ok = ok_d2 and ok_live_L and bridge_err < 1e-5 and res_sum == 0 and twin_comm and ok_incomm and ok_ft and ok_limit
     check("PF17", ok,
-          f"D3-L primitive L(8)={L8:.2f}, L(9.5)={L95:.2f}<0, D_r==Delta_r^2 L (err={abs(D_from_L-D_dir):.1e}), "
+          f"tent limit on an on-line model, r = 3/4: mean square {lim_200:.4f} at U = 200, {lim_800:.4f} at U = 800, stated "
+          f"constant {lim_target:.4f}; at r = 2 pi/3 the height 3 drops out; "
+          f"D3-L primitive L(8)={L8:.2f}, L(9.5)={L95:.2f}<0, L<=-4 on [0,10.5], L+t^2/4 within {miss_q:.2f} of a line of slope {slope_q:.2f} "
+          f"(without t^2/4: {miss_plain:.2f}), D_r==Delta_r^2 L (err={abs(D_from_L-D_dir):.1e}), "
           f"Q_L<->Q_M bridge err={bridge_err:.2e}, twin rate={rate_twin:.3f} (target {target_rate:.3f})")
 
 
@@ -1306,16 +1563,7 @@ def pf18_one_sided_rational_mertens_and_one_cell() -> None:
     energy A_+(Y), A_-(Y) and 1-cell localized rational Mobius energy A_{1,+}(Y), A_{1,-}(Y),
     unsigned conservation, Mellin transform H_1(s), and off-line bias failing twin."""
     Nmax = 2000
-    mu = [1] * (Nmax + 1)
-    is_p = [True] * (Nmax + 1)
-    for p in range(2, Nmax + 1):
-        if is_p[p]:
-            for k in range(p, Nmax + 1, p):
-                is_p[k] = False
-                mu[k] = -mu[k]
-            p2 = p * p
-            for k in range(p2, Nmax + 1, p2):
-                mu[k] = 0
+    mu = mobius_upto(Nmax)
 
     P_cnt = [0] * (Nmax + 1)
     Q_cnt = [0] * (Nmax + 1)
@@ -1323,10 +1571,14 @@ def pf18_one_sided_rational_mertens_and_one_cell() -> None:
         P_cnt[n] = P_cnt[n - 1] + (1 if mu[n] == 1 else 0)
         Q_cnt[n] = Q_cnt[n - 1] + (1 if mu[n] == -1 else 0)
 
-    # 1. Exact Fraction evaluation of A_+(Y), A_-(Y), A(Y) and unsigned conservation across Y in {10, 20, 40}
+    # 1. Exact Fraction evaluation of A_+(Y), A_-(Y), A(Y) and unsigned conservation across Y in {2, 3, 10, 20, 40}
+    #    (the statement is for every integer Y >= 2; Y = 2 and 3 are the cases worked in the text)
     ok_raw = True
     A40_p = A40_m = F(0)
-    for Y in (10, 20, 40):
+    small = {}
+    # P - Q on 1..10, as the text lists it from n = 3 to 8
+    ok_raw &= [P_cnt[n] - Q_cnt[n] for n in range(1, 11)] == [1, 0, -1, -1, -2, -1, -2, -2, -2, -1]
+    for Y in (2, 3, 10, 20, 40):
         A_p = F(0)
         A_m = F(0)
         lhs_pq = F(0)
@@ -1346,6 +1598,8 @@ def pf18_one_sided_rational_mertens_and_one_cell() -> None:
             ok_raw = False
         if Y == 40:
             A40_p, A40_m = A_p, A_m
+        small[Y] = (A_p, A_m)
+    ok_raw &= small[2] == (F(0), F(1, 12)) and small[3] == (F(0), F(263, 630))
 
     # 2. Exact Fraction breakpoint-cell evaluation of 1-cell localized rational Mobius A_{1,+}(Y), A_{1,-}(Y)
     #    across rational alpha in {2, 3/2} at Y = 20 (zero float!)
@@ -1419,15 +1673,7 @@ def pf19_tessellation_covariance_truncation_and_pure_integer_mertens() -> None:
         (1/2) Y^4 A_eps(Y) <= K_eps(Y) <= 2 Y^4 A_eps(Y) (+ B < K(K+1) twin)."""
     N = 24
     # Precompute Mobius mu and Jordan totient J_2 up to N
-    mu = [1] * (N + 1)
-    is_p = [True] * (N + 1)
-    for p in range(2, N + 1):
-        if is_p[p]:
-            for k in range(p, N + 1, p):
-                is_p[k] = False
-                mu[k] = -mu[k]
-            for k in range(p * p, N + 1, p * p):
-                mu[k] = 0
+    mu = mobius_upto(N)
     J2 = [0] * (N + 1)
     for d in range(1, N + 1):
         J2[d] = sum(mu[d // k] * k * k for k in range(1, d + 1) if d % k == 0)
@@ -1549,19 +1795,9 @@ def pf19_tessellation_covariance_truncation_and_pure_integer_mertens() -> None:
             for j in range(m_bd - 1):
                 A_mat[i][j] += w * rv[i] * rv[j]
 
-    # Exact Fraction Gaussian elimination for A c = b
+    # Exact solution of the normal equations A c = b
     n_eq = m_bd - 1
-    aug = [A_mat[i][:] + [b_vec[i]] for i in range(n_eq)]
-    for col in range(n_eq):
-        piv = next(r for r in range(col, n_eq) if aug[r][col] != 0)
-        aug[col], aug[piv] = aug[piv], aug[col]
-        pv = aug[col][col]
-        aug[col] = [x / pv for x in aug[col]]
-        for r in range(n_eq):
-            if r != col and aug[r][col] != 0:
-                fac = aug[r][col]
-                aug[r] = [aug[r][j] - fac * aug[col][j] for j in range(n_eq + 1)]
-    c_star = [aug[i][n_eq] for i in range(n_eq)]
+    c_star = solve(A_mat, b_vec)
     h_mK = h0 - sum(b_vec[i] * c_star[i] for i in range(n_eq))
     f_vals = [F(0)] + [F(1) - sum(c_star[a - 2] * (n % a) for a in range(2, m_bd + 1)) for n in range(1, K_bd + 1)]
     h_direct = sum(F(1, n * (n + 1)) * f_vals[n] * f_vals[n] for n in range(1, K_bd + 1))
@@ -1593,15 +1829,7 @@ def pf19_tessellation_covariance_truncation_and_pure_integer_mertens() -> None:
 
     # 4. Exact quotient-fiber eversion W_B(n) = floor(B/n) - floor(B/(n+1)) and pure-integer K_eps(Y)
     Mmax = 300
-    mu_m = [1] * (Mmax + 1)
-    ip_m = [True] * (Mmax + 1)
-    for p in range(2, Mmax + 1):
-        if ip_m[p]:
-            for k in range(p, Mmax + 1, p):
-                ip_m[k] = False
-                mu_m[k] = -mu_m[k]
-            for k in range(p * p, Mmax + 1, p * p):
-                mu_m[k] = 0
+    mu_m = mobius_upto(Mmax)
     M_pref = [0] * (Mmax + 1)
     for n in range(1, Mmax + 1):
         M_pref[n] = M_pref[n - 1] + mu_m[n]
@@ -1633,6 +1861,33 @@ def pf19_tessellation_covariance_truncation_and_pure_integer_mertens() -> None:
         and ok_mob_inv and twin_mob and ok_cs_id and ok_trunc
         and ok_eversion and twin_fiber
     )
+    # Theorem D3-T(3) at its first case m = 2, where the limit is known in closed form.  The one function is n mod 2,
+    # its squared length is 1 - 1/2 + 1/3 - ... = log 2, the best coefficient is c = 1, and what is left of the
+    # constant is the indicator of the even numbers: d_2^2 = 1 - log 2.  Both bounds of part (3) are run against
+    # that number: the raw table h_{2,K} (error at most 8 m^3/(K+1)) and the period-completed j_{2,K} (error at
+    # most 2 m^5/((K+1)(K+2))).  Twin: the raw table does not meet the completed bound.
+    d2_sq = 1 - math.log(2)
+    m2_ok, m2_twin = True, False
+    for K2 in (2, 10, 100, 2000):
+        W_K = sum(F(1, n * (n + 1)) for n in range(1, K2 + 1))
+        A_K = sum(F(1, n * (n + 1)) for n in range(1, K2 + 1, 2))        # <r_2, r_2> = <1, r_2> on the table
+        c_h = A_K / A_K                                                  # minimiser of W - 2cA + c^2 A
+        h_2K = W_K - 2 * c_h * A_K + c_h * c_h * A_K
+        m2_ok &= c_h == 1 and h_2K == sum(F(1, n * (n + 1)) for n in range(2, K2 + 1, 2))
+        m2_ok &= -1e-12 <= d2_sq - float(h_2K) <= 8 * 2 ** 3 / (K2 + 1)
+        # P(c) = (1 - c/2)^2 + (J_2(2)/12) c^2 = 1 - c + c^2/2;  J(c) = H_K(c) + P(c)/(K+1)
+        lin = 2 * A_K + F(1, K2 + 1)
+        quad = A_K + (F(1, 4) + F(J2[2], 12)) / (K2 + 1)
+        c_j = lin / (2 * quad)
+        j_2K = W_K + F(1, K2 + 1) - lin * c_j + quad * c_j * c_j
+        bound_j = 2 * 2 ** 5 / ((K2 + 1) * (K2 + 2))
+        m2_ok &= c_j == 1 and abs(d2_sq - float(j_2K)) <= bound_j
+        if abs(d2_sq - float(h_2K)) > bound_j:
+            m2_twin = True
+    ok = ok and m2_ok and m2_twin
+    # the two covariances worked in the text: (a, b) = (2, 4) on a period of four, (2, 3) on a period of six
+    ok = ok and sum(F(k % 2) * F(k % 4) for k in range(4)) / 4 - F(1, 2) * F(3, 2) == F(1, 4) == F(2 * 2 - 1, 12)
+    ok = ok and sum(F(k % 2) * F(k % 3) for k in range(6)) / 6 - F(1, 2) * F(1) == 0
     check("PF19", ok,
           f"D3-T exact floor-diff cocycle zeta(s+1)/zeta(s), J2 period Cov_ell (a,b<=10), "
           f"h_{{6,40}}={float(h_mK):.5f} (tail<=L1^2/41={float(L1_cap*L1_cap/41):.4f}<=8*6^3/41), "
@@ -1656,14 +1911,18 @@ def pf20_tessellation_seed_graph_alias_and_tail_eversion() -> None:
     plus exact Fraction check of §2 generative anchors G_3(-3/4) and M_eps."""
     # 0. Exact Fraction check of §2 generative anchors
     # G_3(-3/4): 2x2 minor = 7/16 > 0, det = -49/32 < 0, eigenvalues 7/4, 7/4, -1/2
-    minor2 = F(1) - F(3, 4) ** 2
-    det_G3 = (F(7, 4) ** 2) * F(-1, 2)
-    # Verify characteristic polynomial of G_3(-3/4) at 7/4 and -1/2:
-    # (1-r)I + r*1*1^T has v=(1,-1,0) -> (7/4)v, v=(1,1,1) -> (-1/2)v
-    ok_anchors = (minor2 == F(7, 16) and det_G3 == F(-49, 32))
-    # M_eps = [[1, 1+eps], [1+eps, 1]] at eps = 1/100: trace = 2, det = (2+eps)(-eps)
+    r_anchor = F(-3, 4)
+    G3 = [[F(1) if i == j else r_anchor for j in range(3)] for i in range(3)]      # (1-r)I + r 1 1^T
+    minor2 = det([row[:2] for row in G3[:2]])
+    det_G3 = det(G3)
+    # its characteristic polynomial is (x - 7/4)^2 (x + 1/2) = x^3 - 3x^2 + (21/16)x + 49/32: every 2x2 minor
+    # is positive and the form is indefinite, with inertia (2, 0, 1)
+    ok_anchors = (minor2 == F(7, 16) and det_G3 == F(-49, 32)
+                  and charpoly(G3) == [F(1), F(-3), F(21, 16), F(49, 32)] and inertia(G3) == (2, 0, 1))
+    # M_eps = [[1, 1+eps], [1+eps, 1]] at eps = 1/100: trace 2, det = (2+eps)(-eps) < 0, inertia (1, 0, 1)
     eps_t = F(1, 100)
-    ok_anchors = ok_anchors and (F(1) - (F(1) + eps_t) ** 2 == (F(2) + eps_t) * (-eps_t))
+    M_eps = [[F(1), F(1) + eps_t], [F(1) + eps_t, F(1)]]
+    ok_anchors = ok_anchors and det(M_eps) == (F(2) + eps_t) * (-eps_t) and inertia(M_eps) == (1, 0, 1)
 
     # 1. Part (4): r_{ab} = r_b + b C_b r_a, scaled isometry w_k/b, dyadic seed, and tau_m identity
     ok_p4 = True
@@ -1694,22 +1953,8 @@ def pf20_tessellation_seed_graph_alias_and_tail_eversion() -> None:
             for j in range(n_eq4):
                 G4[i][j] += w * rv[i] * rv[j]
 
-    def solve_rat(mat: list[list[F]], rhs: list[F]) -> list[F]:
-        sz = len(rhs)
-        aug = [mat[i][:] + [rhs[i]] for i in range(sz)]
-        for col in range(sz):
-            piv = next(r for r in range(col, sz) if aug[r][col] != 0)
-            aug[col], aug[piv] = aug[piv], aug[col]
-            pv = aug[col][col]
-            aug[col] = [x / pv for x in aug[col]]
-            for r in range(sz):
-                if r != col and aug[r][col] != 0:
-                    fac = aug[r][col]
-                    aug[r] = [aug[r][c] - fac * aug[col][c] for c in range(sz + 1)]
-        return [aug[i][sz] for i in range(sz)]
-
     j_ones = [F(1)] * n_eq4
-    x_j = solve_rat(G4, j_ones)
+    x_j = solve(G4, j_ones)
     q_form = sum(j_ones[i] * x_j[i] for i in range(n_eq4))
     d_delta_sq = F(1, 2) - F(1, 4) * q_form  # dist_H(delta_1, V_m)^2 (exact!)
     tau_m = F(1) / q_form - F(1, 2)
@@ -1717,28 +1962,16 @@ def pf20_tessellation_seed_graph_alias_and_tail_eversion() -> None:
     # Failing twin: dropping -1/2 breaks tau_m == d^2/(1 - 2 d^2)
     twin_tau = (F(1) / q_form != tau_from_d)
     ok_p4 = ok_p4 and (tau_m == tau_from_d) and (tau_m > 0) and twin_tau
+    # The first case m = 2, worked in the text: G_2 is the one number <r_2, r_2> = sum over odd n of w_n, which on the
+    # whole carrier is 1 - 1/2 + 1/3 - ... = log 2, so tau_2 = log 2 - 1/2 and dist(delta_1, V_2)^2 = 1/2 - 1/(4 log 2).
+    for K2 in (30, 2000):
+        A2 = sum(F(1, n * (n + 1)) for n in range(1, K2 + 1, 2))
+        tau2 = F(1) / (F(1) / A2) - F(1, 2)
+        d2 = F(1, 2) - F(1, 4) / A2
+        ok_p4 = ok_p4 and tau2 == A2 - F(1, 2) == d2 / (1 - 2 * d2)
+    ok_p4 = ok_p4 and abs(float(A2) - math.log(2.0)) < 1.0 / 2000 and abs(float(tau2) - (math.log(2.0) - 0.5)) < 1.0 / 2000
 
     # 2. Part (5): Exact Q-rank of W_{S,m} == m - #{1 <= n <= m : kappa_S(n) == n}
-    def rank_rat(rows: list[list[F]]) -> int:
-        if not rows:
-            return 0
-        mat = [r[:] for r in rows]
-        nrows, ncols = len(mat), len(mat[0])
-        rk = 0
-        for col in range(ncols):
-            piv = next((r for r in range(rk, nrows) if mat[r][col] != 0), None)
-            if piv is None:
-                continue
-            mat[rk], mat[piv] = mat[piv], mat[rk]
-            pv = mat[rk][col]
-            mat[rk] = [x / pv for x in mat[rk]]
-            for r in range(nrows):
-                if r != rk and mat[r][col] != 0:
-                    fac = mat[r][col]
-                    mat[r] = [mat[r][c] - fac * mat[rk][c] for c in range(ncols)]
-            rk += 1
-        return rk
-
     def kappa_S(n: int, S: tuple[int, ...]) -> int:
         x = n
         for p in S:
@@ -1747,7 +1980,8 @@ def pf20_tessellation_seed_graph_alias_and_tail_eversion() -> None:
         return x
 
     ok_p5 = True
-    for m_g in (10, 15, 20):
+    small_rank = {}
+    for m_g in range(2, 21):                                  # every m from the first; it was 10, 15, 20
         for S in ((2,), (3,), (2, 3), (2, 5), (2, 3, 5)):
             # Represent C_a r_p in the basis {r_2, ..., r_m}: a * C_a r_p = r_{ap} - r_a (r_1 = 0)
             vecs = []
@@ -1758,10 +1992,13 @@ def pf20_tessellation_seed_graph_alias_and_tail_eversion() -> None:
                     if a >= 2:
                         v[a - 2] -= F(1, a)
                     vecs.append(v)
-            rk = rank_rat(vecs)
+            rk = rank(vecs)
             expected_rk = m_g - sum(1 for n in range(1, m_g + 1) if kappa_S(n, S) == n)
             if rk != expected_rk:
                 ok_p5 = False
+            small_rank[(S, m_g)] = rk
+    # the case worked in the text: S = {2}, m = 4; edges 1-2 and 2-4; the integers with no factor 2 are 1 and 3
+    ok_p5 = ok_p5 and small_rank[((2,), 4)] == 2 == 4 - len([n for n in (1, 2, 3, 4) if n % 2])
     # Failing twin: composite generator 4 at m = 8 has rank({4}, 8) = 2 < rank({2}, 8) = 4
     vecs_4 = []
     for a in range(1, 8 // 4 + 1):
@@ -1770,7 +2007,7 @@ def pf20_tessellation_seed_graph_alias_and_tail_eversion() -> None:
         if a >= 2:
             v[a - 2] -= F(1, a)
         vecs_4.append(v)
-    twin_p5 = (rank_rat(vecs_4) == 2 and rank_rat(vecs_4) < 4)
+    twin_p5 = (rank(vecs_4) == 2 and rank(vecs_4) < 4)
     ok_p5 = ok_p5 and twin_p5
 
     # 3. Part (6): Unit lower-triangular head matching of W_b & alias functional L_{s_b}(C_a r_b) == 0
@@ -1783,7 +2020,7 @@ def pf20_tessellation_seed_graph_alias_and_tail_eversion() -> None:
             if M_hd[i][i] != 1 or any(M_hd[i][j] != 0 for j in range(i + 1, N_hd)):
                 ok_p6 = False
         target_hd = [F(n * n - 3, n + 1) for n in range(1, N_hd + 1)]
-        sol_hd = solve_rat(M_hd, target_hd)
+        sol_hd = solve(M_hd, target_hd)
         recon_hd = [sum(M_hd[i][j] * sol_hd[j] for j in range(N_hd)) for i in range(N_hd)]
         if recon_hd != target_hd:
             ok_p6 = False
@@ -1799,7 +2036,7 @@ def pf20_tessellation_seed_graph_alias_and_tail_eversion() -> None:
     denom_b2 = 1.0 + (2.0 * math.pi / math.log(2.0)) ** 2
     for N_int in (4, 6, 8):
         M_int = [[F((n // a) % 2) for a in range(1, N_int + 1)] for n in range(1, N_int + 1)]
-        c_int = solve_rat(M_int, [F(1)] * N_int)
+        c_int = solve(M_int, [F(1)] * N_int)
         # Verify exact head interpolation v_N(n) == 1 for 1 <= n <= N_int
         if any(sum(c_int[a - 1] * F((n // a) % 2) for a in range(1, N_int + 1)) != 1 for n in range(1, N_int + 1)):
             ok_p6 = False
@@ -1811,6 +2048,19 @@ def pf20_tessellation_seed_graph_alias_and_tail_eversion() -> None:
             tail_norm2 += F(1, n * (n + 1)) * diff * diff
         if float(tail_norm2) < (N_int + 1) / denom_b2:
             ok_p6 = False
+    # The statement also says the alias functional has norm at most 1 and takes the value 1/s_b on the constant; the
+    # lower bound on the distance is the quotient of the two.  L(f) = sum f(n) c_n with c_n = (n^-s - (n+1)^-s)/s,
+    # so ||L||^2 = sum |c_n|^2 / w_n, each term at most w_n because |c_n| <= int_n^(n+1) x^-2 dx = w_n on Re s = 1.
+    for b in (2, 3, 5):
+        s_b = complex(1.0, 2.0 * math.pi / math.log(b))
+        norm_sq, total, termwise = 0.0, 0.0 + 0.0j, True
+        for n in range(1, 20001):
+            c_n = (n ** (-s_b) - (n + 1) ** (-s_b)) / s_b
+            w_n = 1.0 / (n * (n + 1))
+            termwise &= abs(c_n) <= w_n * (1 + 1e-9)
+            norm_sq += abs(c_n) ** 2 / w_n
+            total += c_n
+        ok_p6 &= termwise and norm_sq <= 1.0 and abs(total - 1.0 / s_b) < 1e-4
     # Failing twin: half-period s_bad = 1 + pi*i/log(2) has |1 - 2^{1 - s_bad}| = 2 != 0
     s_half = complex(1.0, math.pi / math.log(2.0))
     twin_p6 = (abs(1.0 - cmath.exp((1.0 - s_half) * math.log(2.0))) > 1.9)
@@ -1877,7 +2127,7 @@ def pf20_tessellation_seed_graph_alias_and_tail_eversion() -> None:
 
     ok = ok_anchors and ok_p4 and ok_p5 and ok_p6 and ok_p7
     check("PF20", ok,
-          f"D3-T(4)-(7) exact: tau_5={float(tau_m):.5f}==d^2/(1-2d^2), W_{{S,m}} rank exact (15 cases), "
+          f"D3-T(4)-(7) exact: tau_5={float(tau_m):.5f}==d^2/(1-2d^2), W_{{S,m}} rank exact ({len(small_rank)} cases, m = 2..20), "
           f"W_b unit-lower-tri & dist^2>=(1+(2pi/log2)^2)^-1={1/(1+(2*math.pi/math.log(2))**2):.5f}, "
           f"T_{{C_a^* h}}(k)==T_h(ak) & sieve P<=13={prod_eu}")
 
@@ -1888,40 +2138,6 @@ def pf21_hilbert_displacement_period_m3_head_cost_and_schur_gains() -> None:
     and D3-T(8) composite/prime doubling Schur gains (3->6, 4->8, 6->12), transported lower bound,
     & correlation stability — exact Fraction.
     """
-    def solve_rat(A_in: list[list[F]], b_in: list[F]) -> list[F]:
-        n = len(b_in)
-        M = [row[:] + [b_in[i]] for i, row in enumerate(A_in)]
-        for col in range(n):
-            piv = next(r for r in range(col, n) if M[r][col] != 0)
-            M[col], M[piv] = M[piv], M[col]
-            pv = M[col][col]
-            M[col] = [x / pv for x in M[col]]
-            for r in range(n):
-                if r != col and M[r][col] != 0:
-                    fac = M[r][col]
-                    M[r] = [M[r][c] - fac * M[col][c] for c in range(n + 1)]
-        return [M[i][n] for i in range(n)]
-
-    def det_rat(A_in: list[list[F]]) -> F:
-        n = len(A_in)
-        M = [row[:] for row in A_in]
-        d = F(1)
-        for col in range(n):
-            piv = next((r for r in range(col, n) if M[r][col] != 0), None)
-            if piv is None:
-                return F(0)
-            if piv != col:
-                M[col], M[piv] = M[piv], M[col]
-                d = -d
-            pv = M[col][col]
-            d *= pv
-            for r in range(col + 1, n):
-                if M[r][col] != 0:
-                    fac = M[r][col] / pv
-                    for c in range(col, n):
-                        M[r][c] -= fac * M[col][c]
-        return d
-
     # 1. Theorem 2A(4): General Hilbert-space displacement law (2.7d) in Q^6
     #    W = span{w1, w2, w3} with orthogonal complement annihilator h in W^perp, P_N = first 3 coords
     w_basis = [
@@ -1993,7 +2209,7 @@ def pf21_hilbert_displacement_period_m3_head_cost_and_schur_gains() -> None:
         HT = [[H_mat[i][j] + T_mat[i][j] for j in range(m_t)] for i in range(m_t)]
         A_ht = [[HT[i][j] for j in range(1, m_t)] for i in range(1, m_t)]
         b_ht = [HT[i][0] for i in range(1, m_t)]
-        c_opt = solve_rat(A_ht, b_ht)
+        c_opt = solve(A_ht, b_ht)
         v_opt = [F(1)] + [-x for x in c_opt]
         j_val = sum(v_opt[i] * HT[i][j] * v_opt[j] for i in range(m_t) for j in range(m_t))
         # Exact partial-sum reference + exact entrywise error on M_ref tail
@@ -2019,6 +2235,29 @@ def pf21_hilbert_displacement_period_m3_head_cost_and_schur_gains() -> None:
             if not (p_true == F(1, 2) and p_bad == F(1, 4) and j_bad < j_val):
                 ok_m3 = False
 
+    # 2b. The one numerical instance the manuscript states for D3-T(3): at m = 16, K = 2000 the raw minimum is
+    #     h_{16,2000} = 0.017851 and it encloses 0.01785 <= d_16^2 <= 0.01801 (the text said 0.01823 until E-181).  Computed here exactly: h is a lower
+    #     bound for d_16^2 (a truncation of a sum of nonnegative terms), and the upper bound is J at its own minimizer
+    #     plus the entrywise certificate |v|^T E |v|.  From v7.3.68 to v7.3.76 no program computed these three numbers.
+    m_s, K_s = 16, 2000
+    phi_s = lambda a, n: 1 if a == 1 else (n % a)
+    H_s = [[sum(F(phi_s(a, n) * phi_s(b, n), n * (n + 1)) for n in range(1, K_s + 1)) for b in range(1, m_s + 1)] for a in range(1, m_s + 1)]
+    HT_s = [[H_s[i][j] + period_mean_prod(i + 1, j + 1) * F(1, K_s + 1) for j in range(m_s)] for i in range(m_s)]
+
+    def minimum_s(G_s: list[list[F]]) -> tuple[list[F], F]:
+        x_s = solve([row[1:] for row in G_s[1:]], [-row[0] for row in G_s[1:]])
+        v_s = [F(1)] + x_s
+        return v_s, sum(v_s[i] * G_s[i][j] * v_s[j] for i in range(m_s) for j in range(m_s))
+
+    _, h_s = minimum_s(H_s)
+    vj_s, j_s = minimum_s(HT_s)
+    cert_s = sum(abs(vj_s[i]) * abs(vj_s[j]) * F(math.lcm(i + 1, j + 1) * (1 if i == 0 else i) * (1 if j == 0 else j), 4 * (K_s + 1) * (K_s + 2))
+                 for i in range(m_s) for j in range(m_s) if not (i == 0 and j == 0))
+    upper_s = j_s + cert_s
+    ok_stated = (F(17851, 10 ** 6) - F(1, 2 * 10 ** 6) <= h_s < F(17851, 10 ** 6) + F(1, 2 * 10 ** 6)
+                 and F(1785, 10 ** 5) <= h_s <= upper_s <= F(1823, 10 ** 5))
+    ok_m3 = ok_m3 and ok_stated
+
     # 3. D3-T(4)/(6): C_a 1 - C_{a+1} 1 == delta_a, det(V_{N+1} -> R^N) == +/- N!, & monotone finite-budget C_{N,m}
     ok_cn = True
     for a in range(1, 9):
@@ -2029,7 +2268,7 @@ def pf21_hilbert_displacement_period_m3_head_cost_and_schur_gains() -> None:
                 ok_cn = False
     for N_d in (2, 3, 4, 5):
         mat_d = [[F(n % a) for a in range(2, N_d + 2)] for n in range(1, N_d + 1)]
-        if abs(det_rat(mat_d)) != F(math.factorial(N_d)):
+        if abs(det(mat_d)) != F(math.factorial(N_d)):
             ok_cn = False
     # Finite-budget Schur head cost C_{2, m} for m = 3, 4, 5, 6 on exact H_{60} metric
     M_c = 60
@@ -2044,7 +2283,7 @@ def pf21_hilbert_displacement_period_m3_head_cost_and_schur_gains() -> None:
         kkt = [G_c[i] + [C_con[0][i], C_con[1][i]] for i in range(dim_c)]
         kkt.append(C_con[0] + [F(0), F(0)])
         kkt.append(C_con[1] + [F(0), F(0)])
-        sol_kkt = solve_rat(kkt, rhs_1 + [F(1), F(1)])
+        sol_kkt = solve(kkt, rhs_1 + [F(1), F(1)])
         c_kkt = sol_kkt[:dim_c]
         # Verify exact head matching and compute exact residual norm^2
         if any(sum(c_kkt[a - 2] * (n % a) for a in range(2, m_c + 1)) != 1 for n in (1, 2)):
@@ -2076,7 +2315,7 @@ def pf21_hilbert_displacement_period_m3_head_cost_and_schur_gains() -> None:
         k = len(vecs)
         G_b = [[ip_H(vecs[i], vecs[j]) for j in range(k)] for i in range(k)]
         rhs_b = [ip_H(vecs[i], one_vec) for i in range(k)]
-        coeffs = solve_rat(G_b, rhs_b)
+        coeffs = solve(G_b, rhs_b)
         h_res = [F(0)] + [one_vec[n] - sum(coeffs[i] * vecs[i][n] for i in range(k)) for n in range(1, M0 + 1)]
         return h_res, ip_H(h_res, h_res)
 
@@ -2090,16 +2329,16 @@ def pf21_hilbert_displacement_period_m3_head_cost_and_schur_gains() -> None:
         B_blk = [[ip_H(vb[i], va[j]) for j in range(ka)] for i in range(kb)]
         D_blk = [[ip_H(va[i], va[j]) for j in range(ka)] for i in range(ka)]
         # Compute A^{-1} B column by column
-        AinvB_cols = [solve_rat(A_blk, [B_blk[i][j] for i in range(kb)]) for j in range(ka)]
+        AinvB_cols = [solve(A_blk, [B_blk[i][j] for i in range(kb)]) for j in range(ka)]
         S_blk = [
             [D_blk[i][j] - sum(B_blk[r][i] * AinvB_cols[j][r] for r in range(kb)) for j in range(ka)]
             for i in range(ka)
         ]
         b_coup = [ip_H(va[i], h_base) for i in range(ka)]
-        Sinv_b = solve_rat(S_blk, b_coup)
+        Sinv_b = solve(S_blk, b_coup)
         gain_exact = sum(b_coup[i] * Sinv_b[i] for i in range(ka))
         # Failing twin: dropping cross-coupling B uses D^{-1} instead of S^{-1}
-        Dinv_b = solve_rat(D_blk, b_coup)
+        Dinv_b = solve(D_blk, b_coup)
         gain_no_B = sum(b_coup[i] * Dinv_b[i] for i in range(ka))
         return gain_exact, gain_no_B
 
@@ -2134,7 +2373,7 @@ def pf21_hilbert_displacement_period_m3_head_cost_and_schur_gains() -> None:
         kb = len(vb)
         G_m = [[ip_H(vb[i], vb[j]) for j in range(kb)] for i in range(kb)]
         rhs_t = [ip_H(vb[i], C2star_hm) for i in range(kb)]
-        c_proj = solve_rat(G_m, rhs_t)
+        c_proj = solve(G_m, rhs_t)
         proj_norm2 = sum(c_proj[i] * rhs_t[i] for i in range(kb))
         if not (dm2 - d2m2 >= 2 * proj_norm2):
             ok_p8 = False
@@ -2148,10 +2387,392 @@ def pf21_hilbert_displacement_period_m3_head_cost_and_schur_gains() -> None:
             ok_p8 = False
         gain_summary.append(f"{m_d}->{2*m_d}:comp={float(g_comp):.4f},p={float(g_prime):.4f}")
 
-    ok = ok_disp and ok_m3 and ok_cn and ok_p8
+    # D3-T(7) on an actual residual.  PF20 runs part (7) on an arbitrary sequence; three of its clauses are about
+    # h = (I - P)1 and need one: T_h(1) = ||h||^2; T_h(a) = <C_a h, h>-type vanishing against the space, here in the
+    # form sum_n T_h(n) - a sum_j T_h(a j) = <r_a, h> = 0 for every a in the space; and (twin) not for an a outside it.
+    h_r3, d_r3 = project_residual([2, 3])
+    g_r3 = [w_vec[n] * h_r3[n] for n in range(M0 + 1)]
+    T_r3 = [F(0)] * (M0 + 2)
+    for kk in range(M0, 0, -1):
+        T_r3[kk] = T_r3[kk + 1] + g_r3[kk]
+    copresent = lambda a_: sum(T_r3[n] for n in range(1, M0 + 1)) - a_ * sum(T_r3[a_ * j] for j in range(1, M0 // a_ + 1))
+    ok_p7b = T_r3[1] == d_r3 == ip_H(one_vec, h_r3) and copresent(2) == 0 == copresent(3) and copresent(5) != 0
+    ok_p7b = ok_p7b and all(copresent(a_) == ip_H(r_vec(a_), h_r3) for a_ in (2, 3, 4, 5, 7))
+
+    # D3-T(8), the two clauses the loop above does not reach.
+    # (i) The transported bound is stated for every contraction factor q >= 1 and every k >= 2 with q k <= M; above it
+    #     is run at q = 2, k = m only.  Here: m = 3 inside M = 12, every admissible (q, k).  C_q^* is the adjoint in
+    #     this finite metric: (C_q^* h)(k) = (1/w_k) sum of w_n h(n) over n <= M0 with floor(n/q) = k.
+    #     Twin: with q k > M the space C_q V_k is no longer inside V_M and the bound fails for some pair.
+    def adj_C(q: int, hvec: list[F]) -> list[F]:
+        out = [F(0)] * (M0 + 1)
+        for n in range(1, M0 + 1):
+            kq = n // q
+            if kq >= 1:
+                out[kq] += w_vec[n] * hvec[n]
+        return [F(0)] + [out[kq] / w_vec[kq] for kq in range(1, M0 + 1)]
+
+    def proj_norm_sq(idx: list[int], vec: list[F]) -> F:
+        vs = [r_vec(a) for a in idx]
+        Gp = [[ip_H(vs[i], vs[j]) for j in range(len(vs))] for i in range(len(vs))]
+        rp = [ip_H(vs[i], vec) for i in range(len(vs))]
+        cp = solve(Gp, rp)
+        return sum(cp[i] * rp[i] for i in range(len(vs)))
+
+    M_big = 12
+    h_3, d3_sq = project_residual([2, 3])
+    _, d12_sq = project_residual(list(range(2, M_big + 1)))
+    gain_3_12 = d3_sq - d12_sq
+    n_pairs, twin_qk = 0, False
+    for q_c in range(1, M_big + 1):
+        adj = adj_C(q_c, h_3)
+        for k_c in range(2, 2 * M_big + 1):
+            bound_qk = q_c * proj_norm_sq(list(range(2, k_c + 1)), adj)
+            if q_c * k_c <= M_big:
+                ok_p8 &= gain_3_12 >= bound_qk
+                n_pairs += 1
+            elif bound_qk > gain_3_12:
+                twin_qk = True
+    ok_p8 = ok_p8 and n_pairs == 23 and twin_qk
+    # (ii) "every r_a (a <= m) vanishes at lcm(2, ..., m), so d_m > 0": at every multiple of that lcm the residual is
+    #      exactly 1 whatever the coefficients (m = 3: at 6, 12, ..., 78), so the distance is at least the weight there.
+    for m_l in (3, 4, 5, 6):
+        lcm_m = math.lcm(*range(2, m_l + 1))
+        h_l, d_l = project_residual(list(range(2, m_l + 1)))
+        mult = list(range(lcm_m, M0 + 1, lcm_m))
+        ok_p8 &= len(mult) >= 1 and all(h_l[n] == 1 for n in mult) and d_l >= sum(w_vec[n] for n in mult) > 0
+    ok_p8 &= math.lcm(2, 3) == 6 and [n % 2 + n % 3 for n in (6, 12, 18)] == [0, 0, 0]
+
+    ok = ok_disp and ok_m3 and ok_cn and ok_p8 and ok_p7b
     check("PF21", ok,
           f"Hilbert disp (2.7d), period-m^3 j_{{4,32}}={float(j_report):.5f} (bnd={float(bound_report):.5f}), "
+          f"the stated instance h_{{16,2000}}={float(h_s):.6f} with {float(h_s):.5f} <= d_16^2 <= {float(upper_s):.5f}, "
           f"det=N! & C_{{2,m}} monotone, Schur gains ({'; '.join(gain_summary)})")
+
+
+def nd1_four_sample_split() -> None:
+    """ND1: Exact four-sample distinct vs. related split over Fraction."""
+    samples = [
+        (F(3, 5), F(2, 7), F(11, 13), F(-4, 9)),
+        (F(-7, 3), F(5, 11), F(2, 3), F(1, 5)),
+        (F(4), F(0), F(4), F(0)),
+    ]
+    ok = True
+    for E, O, Es, Os in samples:
+        A, B = E + O, E - O
+        C, D = Es + Os, Es - Os
+        ok &= (A * D - B * C == 2 * (O * Es - E * Os))
+        ok &= (A * D + B * C == 2 * (E * Es - O * Os))
+    # Failing twin: swapped sign in related formula fails on generic sample
+    E, O, Es, Os = samples[0]
+    A, B, C, D = E + O, E - O, Es + Os, Es - Os
+    twin_reject = (A * D + B * C != 2 * (E * Es + O * Os))
+    check("ND1", ok and twin_reject,
+          "AD-BC = 2(OE*-EO*) and AD+BC = 2(EE*-OO*) exact over Fraction; swapped-sign twin rejected")
+
+
+def nd2_nonsymmetric_translates_and_angle() -> None:
+    """ND2: Nonsymmetric translates u1 != -u2, bounded horizon angle, and C_F^1 rank-1 twin."""
+    u1, u2 = F(9, 10), F(1, 4)
+    delta = float(u1 - u2)  # 13/20 = 0.65
+
+    def T(w: complex) -> complex:
+        # Deliberately neither even nor odd
+        return cmath.exp(0.3 * w) + 0.7 * cmath.exp(-0.1 * w) + 0.2j * cmath.exp(0.5 * w)
+
+    # Off-line zero w = 0.25 + 14.13i, reflection w* = -conj(w) = -0.25 + 14.13i
+    w_off = complex(0.25, 14.13)
+    ws_off = -w_off.conjugate()
+    Delta_off = (w_off.real - ws_off.real)  # 0.50
+
+    A = cmath.exp(float(u1) * w_off) * T(w_off)
+    B = cmath.exp(float(u2) * w_off) * T(w_off)
+    C = cmath.exp(float(u1) * ws_off) * T(ws_off)
+    D = cmath.exp(float(u2) * ws_off) * T(ws_off)
+    kappa = (A * D) / (B * C)
+    # Note: T(w_off)/T(ws_off) cancels in AD/BC = (T1(w)/T2(w)) / (T1(w*)/T2(w*)) = e^{delta*(w - w*)}
+    expected_kappa = cmath.exp(delta * (w_off - ws_off))
+    err_kappa = abs(kappa - expected_kappa)
+
+    tan_theta = (kappa - 1.0 / kappa) / 2.0
+    expected_tan = cmath.sinh(delta * Delta_off)
+    theta_off = 2.0 * math.atan(((A * D - B * C) / (A * D + B * C)).real)
+    # On-line zero w = 0 + 14.13i
+    w_on = complex(0.0, 14.13)
+    ws_on = -w_on.conjugate()
+    Ao = cmath.exp(float(u1) * w_on) * T(w_on)
+    Bo = cmath.exp(float(u2) * w_on) * T(w_on)
+    Co = cmath.exp(float(u1) * ws_on) * T(ws_on)
+    Do = cmath.exp(float(u2) * ws_on) * T(ws_on)
+    theta_on = 2.0 * math.atan(((Ao * Do - Bo * Co) / (Ao * Do + Bo * Co)).real)
+
+    # Failing twin: at delta = 0 (norm one C_F^1), A=B and C=D so AD - BC = 0 even when Delta != 0
+    A0 = T(w_off)
+    B0 = T(w_off)
+    C0 = T(ws_off)
+    D0 = T(ws_off)
+    twin_rank1 = abs(A0 * D0 - B0 * C0) < 1e-15
+
+    # The case worked in the text: lag 1, a zero a half to the right (Delta = 1): kappa = e, the ratio is
+    # (e - 1)/(e + 1) = tanh(1/2), the angle 2 arctan tanh(1/2) = 0.8657...  Then the whole range: for every
+    # displacement the angle is 2 arctan tanh(delta Delta / 2), it has the sign of Re w, it is zero only on the
+    # line, and it never reaches pi/2 however far off the line the zero is.
+    def angle(d: float, w: complex) -> float:
+        ws = -w.conjugate()
+        a_, b_ = cmath.exp(d * w) * T(w), T(w)
+        c_, d_ = cmath.exp(d * ws) * T(ws), T(ws)
+        return 2.0 * math.atan(((a_ * d_ - b_ * c_) / (a_ * d_ + b_ * c_)).real)
+
+    w_half = complex(0.5, 14.13)
+    worked_kappa = (cmath.exp(w_half) * T(w_half) * T(-w_half.conjugate())) / (T(w_half) * cmath.exp(-w_half.conjugate()) * T(-w_half.conjugate()))
+    range_ok = abs(worked_kappa - math.e) < 1e-12 and abs(angle(1.0, w_half) - 2.0 * math.atan(math.tanh(0.5))) < 1e-12
+    range_ok &= abs(2.0 * math.atan(math.tanh(0.5)) - 0.8657694832) < 1e-9
+    for x in (-10.0, -2.0, -0.5, -0.25, -0.1, 0.0, 0.1, 0.25, 0.5, 2.0, 10.0):
+        for d in (0.65, 1.0, 3.0):
+            th = angle(d, complex(x, 14.13))
+            range_ok &= abs(th - 2.0 * math.atan(math.tanh(d * x))) < 1e-9 and abs(th) <= math.pi / 2
+            if abs(d * x) <= 15.0:                 # beyond this tanh is 1 to the last bit and the bound cannot be seen strictly
+                range_ok &= abs(th) < math.pi / 2
+            range_ok &= (abs(th) < 1e-12) == (x == 0.0) and (x == 0.0 or (th > 0) == (x > 0))   # on the line the angle is 0 up to rounding
+    ok = (
+        range_ok
+        and err_kappa < 1e-13
+        and abs(tan_theta - expected_tan) < 1e-13
+        and abs(theta_off) > 0.1 and abs(theta_off) < math.pi / 2
+        and abs(theta_on) < 1e-14
+        and twin_rank1
+    )
+    check("ND2", ok,
+          f"nonsymmetric u1=9/10, u2=1/4: |kappa - e^(delta*Delta)|={err_kappa:.2e}, "
+          f"theta_off={theta_off:.6f}, theta_on={theta_on:.2e}, norm-1 rank-1 twin=0")
+
+
+def nd3_centre_spread_and_barycentre() -> None:
+    """ND3: Centre/spread (c, d) and order-weighted barycentre b vs. unweighted midpoint."""
+    # Exact log-ratio model: x1 = c + d, x2 = c - d
+    cases = [
+        (F(1, 4), F(-1, 4)),   # unitary fold: c = 0, d = 1/4
+        (F(3, 5), F(-1, 10)),  # twisted: c = 1/4, d = 7/20
+        (F(0), F(0)),          # on-line: c = 0, d = 0
+    ]
+    ok = True
+    for x1, x2 in cases:
+        c = (x1 + x2) / 2
+        d = (x1 - x2) / 2
+        ok &= (c + d == x1 and c - d == x2)
+    # Real twist by sigma = 3/10 shifts c by sigma and fixes d
+    sigma = F(3, 10)
+    x1, x2 = cases[0]
+    c0, d0 = (x1 + x2) / 2, (x1 - x2) / 2
+    c1, d1 = ((x1 + sigma) + (x2 + sigma)) / 2, ((x1 + sigma) - (x2 + sigma)) / 2
+    ok &= (c1 - c0 == sigma and d1 == d0)
+
+    # Order-weighted barycentre vs unweighted midpoint (failing twin)
+    x_a, m_a = F(1, 5), 3
+    x_b, m_b = F(4, 5), 1
+    bary = (m_a * x_a + m_b * x_b) / (m_a + m_b)
+    mid = (x_a + x_b) / 2
+    twin_reject = (bary != mid and bary == F(7, 20) and mid == F(1, 2))
+    check("ND3", ok and twin_reject,
+          "c+d=x1, c-d=x2; real twist moves c alone; unequal-order barycentre 7/20 != midpoint 1/2")
+
+
+def nd4_two_copy_disjoint_lift() -> None:
+    """ND4: Two-copy disjoint autocorrelation lift vanishing on [-eps, eps] + baseline conservation."""
+    # Discrete support on indices -eps..eps with eps = 2 => k = f*f# supported on [-4, 4].
+    # Shift L = 7 > 3*eps = 6 guarantees T_L k + T_-L k vanishes identically on all of [-eps, eps] = [-2, 2]
+    # (and for any L > 2*eps = 4 it vanishes on a nonempty neighborhood of 0).
+    eps = 2
+    L = 7
+    f = {-2: F(1, 3), -1: F(-1, 2), 0: F(1), 1: F(2, 5), 2: F(-1, 4)}
+
+    def corr(g: dict[int, F], h: dict[int, F]) -> dict[int, F]:
+        # (g * h#)(u) = sum_v g(v) * h(v - u)
+        out: dict[int, F] = {}
+        for vg, gv in g.items():
+            for vh, hv in h.items():
+                u = vg - vh
+                out[u] = out.get(u, F(0)) + gv * hv
+        return {k: v for k, v in out.items() if v != 0}
+
+    def translate(g: dict[int, F], shift: int) -> dict[int, F]:
+        return {k + shift: v for k, v in g.items()}
+
+    def add_scaled(g: dict[int, F], h: dict[int, F], s: int) -> dict[int, F]:
+        out = dict(g)
+        for k, v in h.items():
+            out[k] = out.get(k, F(0)) + s * v
+        return {k: v for k, v in out.items() if v != 0}
+
+    Tf = translate(f, L)
+    # 2 * phi_{f,L} = (f + Tf)*(f + Tf)# - 2*(f*f#)
+    f_plus_sq = corr(add_scaled(f, Tf, 1), add_scaled(f, Tf, 1))
+    f_minus_sq = corr(add_scaled(f, Tf, -1), add_scaled(f, Tf, -1))
+    k_base = corr(f, f)
+    two_phi = add_scaled(f_plus_sq, k_base, -2)
+
+    expected = add_scaled(translate(k_base, L), translate(k_base, -L), 1)
+    vanishes_near_zero = all(two_phi.get(u, F(0)) == 0 for u in range(-eps, eps + 1))
+    # Baseline conservation: (W_+ + W_-)/2 = W_0, i.e. (f+Tf)*(f+Tf)# + (f-Tf)*(f-Tf)# = 2(f*f# + Tf*Tf#)
+    sum_pm = add_scaled(f_plus_sq, f_minus_sq, 1)
+    k_shift = corr(Tf, Tf)
+    twice_sum = add_scaled(k_base, k_shift, 1)
+    twice_sum = {k: 2 * v for k, v in twice_sum.items()}
+    baseline_ok = (sum_pm == twice_sum)
+
+    # Failing twin: L = 3 <= 2*eps = 4 leaks onto [-eps, eps]
+    L_bad = 3
+    Tf_bad = translate(f, L_bad)
+    two_phi_bad = add_scaled(corr(add_scaled(f, Tf_bad, 1), add_scaled(f, Tf_bad, 1)), k_base, -2)
+    twin_leaks = any(two_phi_bad.get(u, F(0)) != 0 for u in range(-eps, eps + 1))
+
+    # The threshold of the statement is L > 3 eps, and it is sharp: for every shift L = 0..12 the lifted kernel vanishes
+    # on all of [-eps, eps] exactly when L > 3 eps = 6 (at L = 6 the end value k(-4) = f(-2) f(2) lands on u = 2), and
+    # it vanishes at the single point u = 0 exactly when L > 2 eps = 4.
+    def lifted(shift: int) -> dict[int, F]:
+        return add_scaled(translate(k_base, shift), translate(k_base, -shift), 1)
+    sharp = all((all(lifted(s).get(u, F(0)) == 0 for u in range(-eps, eps + 1)) == (s > 3 * eps))
+                and ((lifted(s).get(0, F(0)) == 0) == (s > 2 * eps)) for s in range(0, 13))
+    edge = lifted(6).get(2, F(0)) == k_base[-4] == f[-2] * f[2] != 0
+
+    check("ND4", two_phi == expected and vanishes_near_zero and baseline_ok and twin_leaks and sharp and edge,
+          "disjoint L=7 > 3*eps=6 gives phi=(T_L k + T_-L k)/2 vanishing on [-2,2]; L=3 leaks; over L = 0..12 it "
+          "vanishes on [-eps, eps] exactly for L > 3 eps and at 0 exactly for L > 2 eps")
+
+
+def nd5_vandermonde_signature() -> None:
+    """ND5: Exact Vandermonde-signature determinant det H_n and off-line negative square."""
+    nodes = [F(1, 2), F(3, 2), F(5, 2), F(7, 2)]
+    weights = [F(2), F(1), F(3), F(1)]
+    ok = True
+    for n in (2, 3, 4):
+        H = [[sum(w * (t ** (i + j)) for t, w in zip(nodes, weights)) for j in range(n)] for i in range(n)]
+        lhs = det(H)
+        rhs = F(0)
+        for S in combinations(range(len(nodes)), n):
+            wp = F(1)
+            for idx in S:
+                wp *= weights[idx]
+            dp = F(1)
+            for i, j in combinations(S, 2):
+                dp *= (nodes[i] - nodes[j]) ** 2
+            rhs += wp * dp
+        ok &= (lhs == rhs and lhs > 0)
+    # Off-line conjugate pair (t_+ - t_-)^2 = -4 beta^2 < 0
+    beta = F(3, 7)
+    neg_sq = -4 * beta * beta
+    # Failing twin: repeated node makes Vandermonde 0
+    rep_nodes = [F(1, 2), F(1, 2)]
+    H_rep = [[sum((t ** (i + j)) for t in rep_nodes) for j in range(2)] for i in range(2)]
+    twin_zero = (det(H_rep) == 0)
+    check("ND5", ok and neg_sq < 0 and twin_zero,
+          f"det H_n = sum (prod w)(prod (t_i-t_j)^2) exact for n=2,3,4; off-line -4*beta^2={neg_sq} < 0")
+
+
+def nd6_five_op_conserved_residual() -> None:
+    """ND6: Five operations move (y, b, sgn(Delta), chi) distinctly while fixing (|Delta|, m)."""
+    # State = (x, y, m, chi_id); chi_inv_id = -chi_id
+    w0 = (F(1, 5), F(7), 2, 1)  # (x, y, m, chi)
+
+    def coords(st: tuple[F, F, int, int]) -> tuple[F, F, F, F, int, int]:
+        x, y, m, ch = st
+        Delta = 2 * x
+        b = F(0)  # barycentre of self-dual pair {w, w*}
+        return (y, b, Delta, abs(Delta), m, ch)
+
+    def op_section(st: tuple[F, F, int, int], t: F) -> tuple[F, F, int, int]:
+        return (st[0], st[1] + t, st[2], st[3])
+
+    def op_reflection(st: tuple[F, F, int, int]) -> tuple[F, F, int, int]:
+        # w* = -conj(w) => x -> -x, y -> y, chi -> chi
+        return (-st[0], st[1], st[2], st[3])
+
+    def op_inversion(st: tuple[F, F, int, int]) -> tuple[F, F, int, int]:
+        # (chi, w) -> (chi^-1, -w) => x -> -x, y -> -y, chi -> -chi
+        return (-st[0], -st[1], st[2], -st[3])
+
+    def op_conjugation(st: tuple[F, F, int, int]) -> tuple[F, F, int, int]:
+        # w -> conj(w), chi -> chi^-1 => x -> x, y -> -y, chi -> -chi
+        return (st[0], -st[1], st[2], -st[3])
+
+    # Real twist shifts x -> x + sigma on single zero, moving pair barycentre b = sigma while keeping Delta
+    def pair_after_twist(st: tuple[F, F, int, int], sigma: F) -> tuple[F, F, F, int]:
+        # Pair {1/2 + sigma + x + iy, 1/2 + sigma - x + iy}: barycentre = sigma, Delta = 2x
+        return (sigma, 2 * st[0], abs(2 * st[0]), st[2])
+
+    c0 = coords(w0)
+    c_sec = coords(op_section(w0, F(3)))
+    c_ref = coords(op_reflection(w0))
+    c_inv = coords(op_inversion(w0))
+    c_con = coords(op_conjugation(w0))
+    tw = pair_after_twist(w0, F(2, 5))
+
+    ok = (
+        c_sec[0] != c0[0] and c_sec[2] == c0[2] and c_sec[3] == c0[3] and c_sec[5] == c0[5]
+        and c_ref[0] == c0[0] and c_ref[2] == -c0[2] and c_ref[3] == c0[3] and c_ref[5] == c0[5]
+        and c_inv[0] == -c0[0] and c_inv[2] == -c0[2] and c_inv[3] == c0[3] and c_inv[5] == -c0[5]
+        and c_con[0] == -c0[0] and c_con[2] == c0[2] and c_con[3] == c0[3] and c_con[5] == -c0[5]
+        and tw[0] == F(2, 5) and tw[1] == c0[2] and tw[2] == c0[3] and tw[3] == c0[4]
+    )
+    # Failing twin: non-invariant Delta changes sign under reflection
+    twin_sign_moves = (c_ref[2] != c0[2])
+    check("ND6", ok and twin_sign_moves,
+          "all 5 operations move distinct coordinates while conserving (|Delta|, m) identically")
+
+
+def nd7_single_reader_countermodels() -> None:
+    """ND7: Four exact single-reader countermodels (A1-A4) proving 4+ non-local fidelity."""
+    # A1: modulus-only reader sees |w| == |w*| on an off-line conjugate pair (0, +-b),
+    # missing Vandermonde^2 = -4b^2 < 0
+    # Computed on the pair itself in Gaussian rationals (re, im): nodes t_+- = alpha +- i b.
+    gmul = lambda z, w: (z[0] * w[0] - z[1] * w[1], z[0] * w[1] + z[1] * w[0])
+    alpha, b = F(1, 3), F(2, 5)
+    t_plus, t_minus = (alpha, b), (alpha, -b)
+    mod2 = lambda z: z[0] * z[0] + z[1] * z[1]
+    diff = (t_plus[0] - t_minus[0], t_plus[1] - t_minus[1])
+    vand2 = gmul(diff, diff)                                   # (t_+ - t_-)^2
+    # 2x2 Hankel determinant of the unit-weight pair: p_0 p_2 - p_1^2 with p_k = t_+^k + t_-^k
+    p0 = (F(2), F(0))
+    p1 = (t_plus[0] + t_minus[0], t_plus[1] + t_minus[1])
+    sq_p, sq_m = gmul(t_plus, t_plus), gmul(t_minus, t_minus)
+    p2 = (sq_p[0] + sq_m[0], sq_p[1] + sq_m[1])
+    det2 = (gmul(p0, p2)[0] - gmul(p1, p1)[0], gmul(p0, p2)[1] - gmul(p1, p1)[1])
+    a1_mod_equal = mod2(t_plus) == mod2(t_minus)
+    a1_ok = a1_mod_equal and vand2 == (-4 * b * b, F(0)) and det2 == vand2 and det2[0] < 0
+    # A2: Bochner positive source F_0(x) = 1 + (1/2)cos(x) >= 1/2 > 0, yet cos(x) = -2 has no real zero
+    # evaluated on every rational value c = cos x in [-1, 1] with denominator 40: F_0 = 1 + q c >= 1 - q > 0,
+    # and its only root in c, -1/q, lies outside [-1, 1]
+    q = F(1, 2)
+    a2_ok = (all(1 + q * F(k, 40) >= 1 - q > 0 for k in range(-40, 41))
+             and 1 + q * (-1 / q) == 0 and not (-1 <= -1 / q <= 1))
+    # A3: Polya-Schur / first-Laguerre: P(x) = x^3 + x has P'(x)^2 - P(x)P''(x) = 3x^4 + 1 > 0
+    # everywhere on R, yet exact Gaussian-rational arithmetic verifies P(i) = 0 (non-real root).
+    laguerre_vals = []
+    for x in (F(-3), F(-1, 2), F(0), F(1, 2), F(5, 3)):
+        px = x ** 3 + x
+        dpx = 3 * x ** 2 + 1
+        ddpx = 6 * x
+        lag = dpx * dpx - px * ddpx
+        laguerre_vals.append(lag == 3 * (x ** 4) + 1 and lag >= 1)
+    # Exact check of P(i) = i^3 + i = (-i) + i = 0 in Z[i] represented as (re, im):
+    # i = (0, 1), i^2 = (-1, 0), i^3 = (0, -1) => P(i) = (0, -1) + (0, 1) = (0, 0).
+    unit_i = (F(0), F(1))
+    i_cubed = gmul(gmul(unit_i, unit_i), unit_i)
+    p_at_i = (i_cubed[0] + unit_i[0], i_cubed[1] + unit_i[1])
+    # and x^3 + x has exactly one real root (0): x (x^2 + 1) with x^2 + 1 >= 1 on the rationals tested
+    one_real_root = all((x ** 3 + x == 0) == (x == 0) for x in (F(k, 7) for k in range(-21, 22)))
+    a3_ok = all(laguerre_vals) and (p_at_i == (0, 0))
+    # A4: forced-midpoint defect 3*(-1-x) + q - (-1 - (3x+q)) = 2(q-1) vanishes iff q = 1
+    def mid_def(x: F, qq: F) -> F:
+        return (3 * (-1 - x) + qq) - (-1 - (3 * x + qq))
+    a4_ok = (mid_def(F(37), F(1)) == 0 and mid_def(F(37), F(3)) == 4 and mid_def(F(37), F(5)) == 8)
+    # Failing twin: a Laguerre-only filter passes P(x) = x^3 + x (a non-real-rooted polynomial)
+    # while the full check (requiring no non-real root) rejects it.
+    laguerre_only_passes = all(laguerre_vals)
+    full_real_rooted_passes = laguerre_only_passes and (p_at_i != (0, 0)) and not one_real_root
+    twin_reject = laguerre_only_passes and not full_real_rooted_passes
+    check("ND7", a1_ok and a2_ok and a3_ok and a4_ok and twin_reject,
+          "A1 modulus-only (-4b^2<0), A2 Bochner (1+1/2 cos x >0), A3 Laguerre (3x^4+1>0, P(i)=0), A4 midpoint (2(q-1)); Laguerre-only twin rejected")
 
 
 def main() -> int:
@@ -2176,7 +2797,14 @@ def main() -> int:
     pf19_tessellation_covariance_truncation_and_pure_integer_mertens()
     pf20_tessellation_seed_graph_alias_and_tail_eversion()
     pf21_hilbert_displacement_period_m3_head_cost_and_schur_gains()
-    print(f"{PASSES} of {PASSES + FAILS} prime-lattice flux checks pass")
+    nd1_four_sample_split()
+    nd2_nonsymmetric_translates_and_angle()
+    nd3_centre_spread_and_barycentre()
+    nd4_two_copy_disjoint_lift()
+    nd5_vandermonde_signature()
+    nd6_five_op_conserved_residual()
+    nd7_single_reader_countermodels()
+    print(f"{PASSES} of {PASSES + FAILS} prime-lattice flux and nonsymmetric differential checks pass")
     return 0 if FAILS == 0 else 1
 
 

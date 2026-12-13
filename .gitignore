@@ -2,7 +2,7 @@
 __pycache__/
 *.pyc
 build/
-# Written by every run of verify_all.py / verify_review.py; never committed.
+# Written by every run of verify.py and verify_all.py; never committed.
 witnesses/
 
 # Third-party primary sources are NOT redistributed in this repository.

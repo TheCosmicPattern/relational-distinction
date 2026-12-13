@@ -3,11 +3,13 @@
 
 Proves universal quantifier-free theorems (`unsat` for negation) over unbounded reals/integers
 and auto-synthesizes minimal counterexamples (`sat`) for failing twins:
-  1. Z3-1: Theorem 8A(a)-(b) V4 quadratic syzygy P_{-,-}(t) = -2 P_{+,-}(rho) P_{-,+}(rho),
-           J_amb = 0 <-> (a = 1/2 or b = 0), and real-axis failing twin (b = 0, a != 1/2).
+  1. Z3-1: Theorem 8A(a)-(b) V4 quadratic syzygy P_{-,-}(t) = -2 P_{+,-}(rho) P_{-,+}(rho); the compatibility
+           functional J_amb vanishes at every point of the strip; J_pair = 16 (a - 1/2)^2 b^2 = 0 <-> (a = 1/2 or
+           b = 0); and the real-axis twin (b = 0, a != 1/2), which is why Theorem 8A(b) states it for b != 0.
   2. Z3-2: Universal affine commutator & suffix scaling, plus quadratic nonlinear failing twin.
-  3. Z3-3: 3-reader circulant Gram holonomy threshold r <= 1/2, plus minimal failing twin for
-           the naive phase-free threshold 1 - 3r^2 > 0 (1/2 < r < 1/sqrt(3)).
+  3. Z3-3: 3-reader circulant Gram holonomy threshold: det >= 0 at every phase when r <= 1/2, and negative at the
+           phase cos = -1 when r > 1/2 (both directions); plus minimal failing twin for the naive phase-free
+           threshold 1 - 3r^2 > 0 (1/2 < r < 1/sqrt(3)).
   4. Z3-4: Equicorrelation Gram G_4 4-reader blindness (-1/2 < r < -1/3).
   5. Z3-5: Proposition 5A(a) involution duality T_{3,q} + V T_{3,q} V = 2I (q = 1) and
            q != 1 counterexample synthesis + affine conservation gamma + gamma_- = Gamma.
@@ -71,21 +73,26 @@ def main():
     prod_re = pPM_re * pMP_re - pPM_im * pMP_im
     prod_im = pPM_re * pMP_im + pPM_im * pMP_re
     pMM_t_re, pMM_t_im = RealVal(0), -2 * (a - Q(1, 2)) * b
+    # Theorem 8A(b): the readings of a point of the strip, Pi(rho) = (y1, y2, y3, y4) = (a - 1/2, b, -2b(a - 1/2), 1/2).
+    # J_amb(y) = (y4 - 1/2)^2 + (y3 + 2 y1 y2)^2 asks whether four numbers are the readings of one point; it vanishes
+    # at every rho.  J_pair = 16 y1^2 y2^2 = -det H_2({t, conj t}) asks whether that point is on the line.
+    y1, y2, y3, y4 = a - Q(1, 2), b, -2 * b * (a - Q(1, 2)), Q(1, 2)
+    J_amb = (y4 - Q(1, 2)) ** 2 + (y3 + 2 * y1 * y2) ** 2
     prove_unsat(
         "Z3-1a",
-        And(pMM_t_re == -2 * prod_re, pMM_t_im == -2 * prod_im),
-        "Theorem 8A(a) V4 quadratic syzygy P_{-,-}(t) = -2 P_{+,-}(rho) P_{-,+}(rho) over unbounded R",
+        And(pMM_t_re == -2 * prod_re, pMM_t_im == -2 * prod_im, J_amb == 0),
+        "Theorem 8A(a) V4 quadratic syzygy P_{-,-}(t) = -2 P_{+,-}(rho) P_{-,+}(rho), and 8A(b) J_amb(Pi(rho)) = 0 at every point, over unbounded R",
     )
-    J_amb = -((4 * (a - Q(1, 2)) * b) ** 2)
+    J_pair = (4 * y1 * y2) ** 2
     prove_unsat(
         "Z3-1b",
-        (J_amb == 0) == Or(a == Q(1, 2), b == 0),
-        "Theorem 8A(b) J_amb = 0 iff Re(rho) = 1/2 or Im(rho) = 0 over unbounded R",
+        (J_pair == 0) == Or(a == Q(1, 2), b == 0),
+        "Theorem 8A(b) J_pair = 16 (a - 1/2)^2 b^2 = 0 iff Re(rho) = 1/2 or Im(rho) = 0 over unbounded R",
     )
     synth_sat(
         "Z3-1_twin",
-        And(J_amb == 0, a != Q(1, 2)),
-        "twin: synthesized real-axis off-line point where J_amb = 0 yet Re(rho) != 1/2",
+        And(J_pair == 0, a != Q(1, 2)),
+        "twin: synthesized real-axis off-line point where J_pair = 0 yet Re(rho) != 1/2 (hence b != 0 in the theorem)",
     )
 
     # Z3-2: Universal affine commutator & suffix scaling
@@ -119,8 +126,9 @@ def main():
     det_G3 = 1 - 3 * r * r + 2 * (r ** 3) * c_ph
     prove_unsat(
         "Z3-3a",
-        Implies(And(0 <= r, r <= Q(1, 2), -1 <= c_ph, c_ph <= 1), det_G3 >= 0),
-        "3-reader circulant Gram det G3 >= 0 for all phases iff r <= 1/2",
+        And(Implies(And(0 <= r, r <= Q(1, 2), -1 <= c_ph, c_ph <= 1), det_G3 >= 0),
+            Implies(r > Q(1, 2), 1 - 3 * r * r - 2 * (r ** 3) < 0)),
+        "3-reader circulant Gram det G3 >= 0 for all phases iff r <= 1/2 (for r > 1/2 the phase cos = -1 gives (1+r)^2 (1-2r) < 0)",
     )
     synth_sat(
         "Z3-3_twin",

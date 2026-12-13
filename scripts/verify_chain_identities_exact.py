@@ -15,14 +15,30 @@ Each check has a deliberately broken twin.  A check counts as passed only if the
 broken twin fails; the script prints one PASS/FAIL line per check, then "ALL EXACT CHECKS PASSED", and exits
 nonzero if any line fails.
 
+The PASS tags follow the extract's numbering (P = Proposition, T = Theorem, C = Corollary, R = Remark).  In the
+monograph the same statements are section 5.4:
+    Proposition 5.4.1  one chain for both towers                       P1a-P1d, R2
+    Theorem 5.4.2      bond-flux conservation, isolated negative flux  T3i-T3iv, C4
+    Theorem 5.4.3      Sturm count, atom limit, parity-tower step      T5, T6, P7abc, P7d, P7e
+    Theorem 5.4.4      reciprocal fluxes, weight defect, site cut      P8a, P8b, T9, P10a, P10c, P10d, T11a, T11b, C12a, C12b
+    Theorem 5.4.5      the chain of Xi (its finite, exact part)        T15rec, T15i, T15iii, T15iv, T15v, R16
+                       where a zero's multiplicity sits on the chain   M1, M2
+    Proposition 5.4.7  the base point of the chain is a convention     B17
+    Proposition 5.5.3  the two towers on the heat plane                H18
+    Proposition 5.5.4  the unsplit pointwise form                      K19
+
 Run:  python3 -B verify_chain_identities_exact.py        (a few seconds; prints only, writes nothing)
 """
 import sys
 from fractions import Fraction as Fr
 from math import isqrt
+import os
 
 if not __debug__:
     raise SystemExit("verify_chain_identities_exact.py: refusing to run under python -O")
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from verify_obstruction_transfer_exact import det, solve, inverse, matmul  # noqa: E402  (the one exact algebra)
 
 RESULTS = []
 
@@ -35,51 +51,6 @@ def report(tag, true_holds, twin_holds, msg):
 
 
 # ------------------------------------------------------------------ exact linear algebra and polynomials
-def det(M):
-    A = [row[:] for row in M]
-    n = len(A)
-    d = Fr(1)
-    for c in range(n):
-        p = next((r for r in range(c, n) if A[r][c] != 0), None)
-        if p is None:
-            return Fr(0)
-        if p != c:
-            A[c], A[p] = A[p], A[c]
-            d = -d
-        d *= A[c][c]
-        for r in range(c + 1, n):
-            m = A[r][c] / A[c][c]
-            if m:
-                for k in range(c, n):
-                    A[r][k] -= m * A[c][k]
-    return d
-
-
-def solve(M, rhs):
-    n = len(M)
-    A = [M[i][:] + [rhs[i]] for i in range(n)]
-    for c in range(n):
-        p = next(r for r in range(c, n) if A[r][c] != 0)
-        A[c], A[p] = A[p], A[c]
-        piv = A[c][c]
-        A[c] = [v / piv for v in A[c]]
-        for r in range(n):
-            if r != c and A[r][c] != 0:
-                m = A[r][c]
-                A[r] = [vr - m * vc for vr, vc in zip(A[r], A[c])]
-    return [A[i][n] for i in range(n)]
-
-
-def inverse(M):
-    n = len(M)
-    cols = [solve(M, [Fr(1 if i == j else 0) for i in range(n)]) for j in range(n)]
-    return [[cols[j][i] for j in range(n)] for i in range(n)]
-
-
-def matmul(A, B):
-    return [[sum(A[i][k] * B[k][j] for k in range(len(B))) for j in range(len(B[0]))] for i in range(len(A))]
-
-
 def pev(p, t):
     v = Fr(0)
     for c in reversed(p):
@@ -509,6 +480,52 @@ def c_no_step_on_atom(broken=False):
     return True
 
 
+def c_parity_towers(broken=False):
+    """What P7abc leaves to be said, in site populations: q_(k+2) - q_k = s_(k+1) = a^2 pi_(k+1)(a)^2 / h_(k+1) >= 0,
+    so each parity tower is nondecreasing; hence the other tower fails at n* + 1 + 2 j*, j* the least j >= 0 with
+    q_(n*+1) + s_(n*+2) + ... + s_(n*+2j) >= 1; and past n* one of two consecutive q is >= 1 (the transit-node
+    form).  P7abc reads the same orders from leading minors; here they are read from the populations, on a finer
+    grid of places.  Twin: 'the other tower always fails at n* + 1', refuted on the eight-pair chain."""
+    cases = apart = 0
+    offsets = {}
+    grid = [Fr(k, 1000) for k in range(101, 334)]
+    for ch in (EIGHT, UNIT, GEN, MULT):
+        for a in grid + PROBES + (EIGHT_PROBES if ch is EIGHT else []):
+            if not nonvanishing(ch, a):
+                continue
+            f, s = ch.flux(a), ch.site(a)
+            q = [Fr(0)]
+            for k in range(1, len(f)):
+                q.append(q[-1] + f[k])
+            if any(q[k + 2] - q[k] != s[k + 1] or s[k + 1] < 0 for k in range(len(q) - 2)):
+                return False
+            ns = next((n for n in range(1, len(q)) if q[n] >= 1), None)
+            if ns is None or ns + 1 >= len(q):
+                continue
+            cases += 1
+            actual = next((n for n in range(ns + 1, len(q), 2) if q[n] >= 1), None)
+            acc, predicted = q[ns + 1], None
+            for j in range(0, (len(q) - ns) // 2 + 1):
+                if j:
+                    if ns + 2 * j >= len(s):
+                        break
+                    acc += s[ns + 2 * j]
+                if acc >= 1:
+                    predicted = ns + 1 + 2 * j
+                    break
+            if broken:
+                predicted = ns + 1
+            if predicted != actual:
+                return False
+            if any(max(q[n - 1], q[n]) < 1 for n in range(ns + 1, len(q))):
+                return False
+            apart += actual is not None and actual > ns + 1
+            if actual is not None:
+                offsets[actual - ns] = offsets.get(actual - ns, 0) + 1
+    c_parity_towers.counts = (cases, dict(sorted(offsets.items())), apart)
+    return cases > 1000 and apart > 0
+
+
 # ------------------------------------------------------------------ Propositions 8, 10, Theorem 9: reciprocal fluxes
 def c_second_kind(broken=False):
     """rho_n from the recurrence = integral of (pi_n(z) - pi_n(t))/(z - t); Wronskian pi_(n-1) rho_n - pi_n rho_(n-1) = h_(n-1)."""
@@ -758,6 +775,76 @@ def c_first_site_zero(broken=False):
     return True
 
 
+# ------------------------------------------------------------------ where a multiplicity sits on the chain
+# A scalar chain has simple spectrum: its operator lists each ordinate once (P1c, P10c).  The multiplicity m_j of
+# an ordinate is the mass w_j = m_j x_j^2 / 2 that the first site's spectral measure puts on the pair +-x_j, in
+# units of x_j^2 / 2.  M1 and M2 state P10a, P10d, T9 and P10c with m_j written out, on three atoms carrying
+# multiplicities 2, 1, 3, on the same atoms simple, and on a weight of 3/2 units.
+SEAT_ATOMS = [Fr(1, 2), Fr(1, 3), Fr(1, 5)]
+SEAT_CASES = [(SEAT_ATOMS, (2, 1, 3)), (SEAT_ATOMS, (1, 1, 1)), (SEAT_ATOMS[:2], (Fr(3, 2), 1))]
+
+
+def seat_chain(atoms, mults):
+    return Chain(atoms, [m * x * x / 2 for x, m in zip(atoms, mults)])
+
+
+def c_multiplicity_meter(broken=False):
+    """Sum-rule defect h_0 - sum_n b_n = sum_j (m_j - 1) x_j^2, and the meter: q at an atom, at full order, in both
+    towers, is 1 / m_j, integer or not (3/2 units read 2/3).  Twin: every atom counted once.
+    Before either, on these same chains: the terminating polynomial has degree 2M and vanishes at the distinct
+    atoms, whatever the multiplicities (P1c on the chains that carry a multiplicity)."""
+    seen = {}
+    for atoms, mults in SEAT_CASES:
+        ch = seat_chain(atoms, mults)
+        top = ch.pi[2 * ch.M]
+        if len(top) != 2 * ch.M + 1 or any(pev(top, x) != 0 or pev(top, -x) != 0 for x in atoms):
+            return False
+        counted = [1] * len(mults) if broken else mults
+        defect = ch.h[0] - sum(ch.b[1:])
+        if defect != sum((m - 1) * x * x for x, m in zip(atoms, counted)):
+            return False
+        for x, m in zip(atoms, counted):
+            if any(ch.q_hankel(x, n) != Fr(1) / m for n in (2 * ch.M - 1, 2 * ch.M)):
+                return False
+        seen[mults] = defect
+    c_multiplicity_meter.counts = seen
+    return seen[(2, 1, 3)] > 0 and seen[(1, 1, 1)] == 0
+
+
+def c_multiplicity_forms(broken=False):
+    """Two readings of the same chain at a place a.  The reciprocal fluxes, a first-site matrix element, sum to
+    sum_j m_j x_j^2 / (a^2 - x_j^2): multiplicity counted.  The trace form (a/2) pi'(a)/pi(a) - M of the
+    terminating polynomial gives sum_j x_j^2 / (a^2 - x_j^2): each atom once (it is -(T/2) D'(T)/D(T) for
+    D(T) = det(I - (T / 2 pi) J) at a = 2 pi / T, read from the chain itself and not from the list of atoms).  They differ by the excess, and
+    det(I - J/a) = pi_(2M)(a) / a^(2M) is the product over distinct atoms, which times
+    prod (1 - x_j^2/a^2)^(m_j - 1) is the full product.  Twin: 'the two readings agree'."""
+    a = Fr(7, 3)
+    for atoms, mults in SEAT_CASES[:2]:
+        ch = seat_chain(atoms, mults)
+        top = ch.pi[2 * ch.M]
+        total = sum(1 / v for v in ch.flux(a)[1:])
+        weighted = sum(m * x * x / (a * a - x * x) for x, m in zip(atoms, mults))
+        once_each = sum(x * x / (a * a - x * x) for x in atoms)
+        trace_form = (a / 2) * pev(pderiv(top), a) / pev(top, a) - ch.M
+        if broken:
+            if total != trace_form:
+                return False
+            continue
+        if total != weighted or trace_form != once_each:
+            return False
+        if total - trace_form != sum((m - 1) * x * x / (a * a - x * x) for x, m in zip(atoms, mults)):
+            return False
+        distinct, excess, full = Fr(1), Fr(1), Fr(1)
+        for x, m in zip(atoms, mults):
+            distinct *= 1 - x * x / (a * a)
+            excess *= (1 - x * x / (a * a)) ** (m - 1)
+            full *= (1 - x * x / (a * a)) ** m
+        chain_det = pev(top, a) / a ** (2 * ch.M)
+        if chain_det != distinct or chain_det * excess != full:
+            return False
+    return True
+
+
 # ------------------------------------------------------------------ the coefficient reading of the same removed atom
 def c_partial_products(broken=False):
     """Coefficient k of prod_j (1 + X_j z)/(1 + Y z) = (-Y)^k times the k-th partial sum of
@@ -785,6 +872,378 @@ def c_partial_products(broken=False):
     return True
 
 
+# ------------------------------------------------------------------ Theorem 5.4.5(1): moments from coefficients alone
+def moments_from_coefficients(e, count, broken=False):
+    """mu_0 .. mu_(count-1) from e_0 .. by (k+1) e_(k+1) = sum_(i<=k) (-1)^i mu_i e_(k-i), e_0 = 1."""
+    get = lambda k: e[k] if k < len(e) else Fr(0)
+    mu = []
+    for k in range(count):
+        rest = sum((1 if broken else (-1) ** i) * mu[i] * get(k - i) for i in range(k))
+        mu.append(((k + 1) * get(k + 1) - rest) * (1 if broken else (-1) ** k))
+    return mu
+
+
+def c_moment_recursion(broken=False):
+    """The recursion returns the power sums mu_k = sum_j X_j^(k+1) of E(x) = prod_j (1 + X_j x) from the
+    coefficients e_k alone, for X_j of either sign; and the first link h_0 = mu_0 is positive, zero or negative
+    with no knowledge of the X_j.  Twin: the alternating sign left out."""
+    cases = [[Fr(1)], [Fr(1, 4), Fr(1, 9)], [Fr(1, 4), Fr(1, 9), Fr(1, 25)], [Fr(1, 4), Fr(-1, 9)], [Fr(-2), Fr(1, 3), Fr(5, 7)]]
+    for X in cases:
+        e = [Fr(1)]
+        for v in X:
+            e = [(e[i] if i < len(e) else 0) + (v * e[i - 1] if i >= 1 else 0) for i in range(len(e) + 1)]
+        mu = moments_from_coefficients(e, 2 * len(X) + 2, broken)
+        if mu != [sum(v ** (k + 1) for v in X) for k in range(len(mu))]:
+            return False
+    # the two smallest, as the text gives them: E = 1 + x (one positive X) and E = 1 + x^2 (the pair X = +-i)
+    if moments_from_coefficients([Fr(1), Fr(1)], 4, broken) != [1, 1, 1, 1]:
+        return False
+    return moments_from_coefficients([Fr(1), Fr(0), Fr(1)], 4, broken) == [0, -2, 0, 2]
+
+
+def _cmul(a, b):
+    return (a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0])
+
+
+def _cinv(a):
+    d = a[0] * a[0] + a[1] * a[1]
+    return (a[0] / d, -a[1] / d)
+
+
+def base_point_moments(real_atoms, pairs, u, count):
+    """mu_k(u) = sum_j m_j Y_j^(k+1), Y = X/(1 - u X), over real atoms (X, m) and conjugate pairs ((re, im), m)."""
+    ys = [((X / (1 - u * X), Fr(0)), m, 1) for X, m in real_atoms]
+    ys += [(_cmul(X, _cinv((1 - u * X[0], -u * X[1]))), m, 2) for X, m in pairs]
+    mu = []
+    for k in range(count):
+        tot = Fr(0)
+        for y, m, mult in ys:
+            p = (Fr(1), Fr(0))
+            for _ in range(k + 1):
+                p = _cmul(p, y)
+            tot += mult * m * p[0]
+        mu.append(tot)
+    return mu
+
+
+def negative_index(M):
+    """Number of negative eigenvalues of a nonsingular symmetric matrix whose leading minors are all nonzero
+    (Jacobi: the sign changes of 1, D_1, ..., D_n); None when a leading minor vanishes."""
+    prev, neg = Fr(1), 0
+    for k in range(1, len(M) + 1):
+        d = det([r[:k] for r in M[:k]])
+        if d == 0:
+            return None
+        neg += (d < 0) != (prev < 0)
+        prev = d
+    return neg
+
+
+def c_base_point(broken=False):
+    """Proposition 5.4.7 on finite models.  At base u the atoms are Y = X/(1 - u X).  Tower 0 (weights m Y) has one
+    negative direction for each real atom with u X > 1 and one for each conjugate pair; tower 1 (weights m Y^2) has one
+    for each conjugate pair and none else, at every u.  Dilation: Y(X/k^2, u) = Y(X, u/k^2)/k^2.
+    Twin: tower 1 predicted to move with the base point as tower 0 does."""
+    models = [
+        ([(Fr(1), 1), (Fr(1, 4), 1)], []),
+        ([(Fr(1), 2), (Fr(1, 3), 1), (Fr(1, 7), 3)], []),
+        ([(Fr(1, 2), 1), (Fr(1, 5), 1), (Fr(1, 9), 2), (Fr(1, 20), 1)], []),
+        ([(Fr(1), 1), (Fr(1, 4), 1)], [((Fr(1, 3), Fr(1, 5)), 1)]),
+        ([(Fr(1, 2), 1)], [((Fr(0), Fr(1)), 1), ((Fr(1, 6), Fr(1, 2)), 2)]),
+        ([], [((Fr(0), Fr(1)), 1)]),
+    ]
+    bases = [Fr(0), Fr(1, 2), Fr(3, 2), Fr(5, 2), Fr(7, 2), Fr(6), Fr(8), Fr(13), Fr(30)]
+    used = 0
+    for real_atoms, pairs in models:
+        n = len(real_atoms) + 2 * len(pairs)
+        for u in bases:
+            if any(u * X == 1 for X, _ in real_atoms):
+                continue
+            mu = base_point_moments(real_atoms, pairs, u, 2 * n + 1)
+            t0 = negative_index([[mu[i + j] for j in range(n)] for i in range(n)])
+            t1 = negative_index([[mu[i + j + 1] for j in range(n)] for i in range(n)])
+            if t0 is None or t1 is None:
+                continue
+            below = sum(1 for X, _ in real_atoms if u * X > 1)
+            if t0 != below + len(pairs) or t1 != (below + len(pairs) if broken else len(pairs)):
+                return False
+            used += 1
+    # the dilation law, as an identity of rational functions on a grid
+    for X in (Fr(1), Fr(1, 4), Fr(2, 7)):
+        for k in (2, 3, 5):
+            for u in (Fr(0), Fr(1, 2), Fr(5, 2)):
+                if (X / k ** 2) / (1 - u * X / k ** 2) != (X / (1 - (u / k ** 2) * X)) / k ** 2:
+                    return False
+    c_base_point.used = used
+    return used >= 40
+
+
+def _h_mul(a, b):
+    out = [Fr(0)] * (len(a) + len(b) - 1)
+    for i, x in enumerate(a):
+        for j, y in enumerate(b):
+            out[i + j] += x * y
+    return out
+
+
+def _h_der(a):
+    return [k * a[k] for k in range(1, len(a))] or [Fr(0)]
+
+
+def heat_poly(f, tau):
+    """f_tau = exp(-tau d^2/dx^2) f, for a polynomial f (coefficients low to high)."""
+    out, term, k = [Fr(0)] * len(f), f[:], 0
+    while any(term):
+        for i, v in enumerate(term):
+            out[i] += v
+        k += 1
+        term = [(-tau) * v / k for v in _h_der(_h_der(term))]
+        term += [Fr(0)] * (len(f) - len(term))
+        if len(_h_der(_h_der(f))) == 0:
+            break
+    return out
+
+
+def in_z(f):
+    assert all(f[k] == 0 for k in range(1, len(f), 2)), "even polynomials only"
+    return f[0::2]
+
+
+def _h_ev(a, x):
+    v = Fr(0)
+    for c in reversed(a):
+        v = v * x + c
+    return v
+
+
+def _h_rem(a, b):
+    a = a[:]
+    while len(a) >= len(b) and any(a):
+        if a[-1] == 0:
+            a.pop(); continue
+        f = a[-1] / b[-1]
+        for i in range(len(b)):
+            a[len(a) - len(b) + i] -= f * b[i]
+        a.pop()
+    while len(a) > 1 and a[-1] == 0:
+        a.pop()
+    return a or [Fr(0)]
+
+
+def sturm_count(q, lo=None, hi=None):
+    """Number of distinct real roots of q in (lo, hi]; None = -infinity / +infinity."""
+    chain = [q, _h_der(q)]
+    while any(chain[-1]) and len(chain[-1]) > 1:
+        chain.append([-v for v in _h_rem(chain[-2], chain[-1])])
+    if not any(chain[-1]):
+        chain.pop()
+    def var(x):
+        if x is None:
+            raise ValueError
+        s = [_h_ev(p, x) for p in chain]
+        s = [v for v in s if v != 0]
+        return sum(1 for i in range(len(s) - 1) if (s[i] < 0) != (s[i + 1] < 0))
+    def var_inf(sign):
+        s = [(p[-1] if sign > 0 or (len(p) - 1) % 2 == 0 else -p[-1]) for p in chain]
+        s = [v for v in s if v != 0]
+        return sum(1 for i in range(len(s) - 1) if (s[i] < 0) != (s[i + 1] < 0))
+    a = var_inf(-1) if lo is None else var(lo)
+    b = var_inf(+1) if hi is None else var(hi)
+    return a - b
+
+
+def towers_at(q, z0):
+    """Negative indices of the two Hankel towers of q at base z0, from the Taylor coefficients of q at z0 alone:
+    -(q'/q)(z0 + w) = sum_k s_k w^k, towers (s_(i+j)) and (s_(i+j+1)) of size deg q."""
+    n = len(q) - 1
+    c = q[:]                                   # shift to w = z - z0 by repeated synthetic division
+    for i in range(n):
+        for j in range(n - 1, i - 1, -1):
+            c[j] += z0 * c[j + 1]
+    s = []
+    for k in range(2 * n + 1):
+        ck1 = c[k + 1] if k + 1 <= n else Fr(0)
+        s.append((-(k + 1) * ck1 - sum(s[i] * (c[k - i] if k - i <= n else Fr(0)) for i in range(k))) / c[0])
+    t0 = negative_index([[s[i + j] for j in range(n)] for i in range(n)])
+    t1 = negative_index([[s[i + j + 1] for j in range(n)] for i in range(n)])
+    return t0, t1
+
+
+def _h_predicted(q, z0):
+    n = len(q) - 1
+    real = sturm_count(q)
+    pairs = (n - real) // 2
+    return pairs + sturm_count(q, None, z0), pairs
+
+
+def c_heat_towers(broken=False):
+    """Proposition 5.5.3 on polynomial heat flows.  (a) at every (z0, tau): tower 1 = number of conjugate pairs of
+    z-zeros, tower 0 = that + number of real z-zeros below z0, both read from Taylor coefficients at z0.
+    (b) through an m-fold meeting at z* (backward in tau): tower 1 rises by floor(m/2); tower 0 rises by floor(m/2)
+    if z* > z0 and falls by floor(m/2) if z* < z0.  Twin: tower 0 predicted to rise on both sides."""
+    one = [Fr(-1), Fr(0), Fr(1)]               # x^2 - 1
+    def power(p, m):
+        out = [Fr(1)]
+        for _ in range(m):
+            out = _h_mul(out, p)
+        return out
+    models = [   # (f at tau = 0, m, z*): an m-fold meeting at x = +-1, other zeros simple and far
+        (_h_mul(power(one, 2), [Fr(-16), Fr(0), Fr(1)]), 2, Fr(1)),
+        (_h_mul(power(one, 2), _h_mul([Fr(-9), Fr(0), Fr(1)], [Fr(-36), Fr(0), Fr(1)])), 2, Fr(1)),
+        (_h_mul(power(one, 3), [Fr(-25), Fr(0), Fr(1)]), 3, Fr(1)),
+        (_h_mul(power(one, 4), [Fr(-49), Fr(0), Fr(1)]), 4, Fr(1)),
+        (_h_mul(power([Fr(-4), Fr(0), Fr(1)], 2), [Fr(-1, 4), Fr(0), Fr(1)]), 2, Fr(4)),
+    ]
+    eps = Fr(1, 1000)
+    used = jumps = 0
+    for f, m, zs in models:
+        for z0 in (Fr(1, 10), Fr(1, 2), Fr(2), Fr(3), Fr(6), Fr(12), Fr(30)):
+            got = {}
+            for tau in (eps, -eps):
+                q = in_z(heat_poly(f, tau))
+                if _h_ev(q, z0) == 0:
+                    break
+                t = towers_at(q, z0)
+                if None in t or t != _h_predicted(q, z0):
+                    return False
+                got[tau] = t
+                used += 1
+            if len(got) < 2:
+                continue
+            d0, d1 = got[-eps][0] - got[eps][0], got[-eps][1] - got[eps][1]
+            beyond = zs > z0
+            want0 = (m // 2) if (beyond or broken) else -(m // 2)
+            if d1 != m // 2 or d0 != want0:
+                return False
+            jumps += 1
+    c_heat_towers.used = (used, jumps)
+    return used >= 50 and jumps >= 25
+
+
+_CZ = (Fr(0), Fr(0))
+
+
+def _cq(x, y=0):
+    return (Fr(x), Fr(y))
+
+
+def _cadd(a, b): return (a[0] + b[0], a[1] + b[1])
+def _csub(a, b): return (a[0] - b[0], a[1] - b[1])
+def _cmul2(a, b): return (a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0])
+def _cconj(a): return (a[0], -a[1])
+def _cdiv(a, b):
+    d = b[0] * b[0] + b[1] * b[1]
+    return ((a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d)
+
+
+def _cpev(p, w):
+    v = _CZ
+    for coef in reversed(p):
+        v = _cadd(_cmul2(v, w), (coef, Fr(0)))
+    return v
+
+
+def pick_matrix(f, pts):
+    """[(S(w_a) - conj S(w_b)) / (w_a - conj w_b)] for S = -f'/f, exact Gaussian rationals."""
+    df = _h_der(f)
+    S = [_cdiv(_csub(_CZ, _cpev(df, w)), _cpev(f, w)) for w in pts]
+    return [[_cdiv(_csub(S[a], _cconj(S[b])), _csub(pts[a], _cconj(pts[b]))) for b in range(len(pts))] for a in range(len(pts))]
+
+
+def _cdet(M):
+    M = [r[:] for r in M]; n = len(M); d = (Fr(1), Fr(0))
+    for k in range(n):
+        p = next((i for i in range(k, n) if M[i][k] != _CZ), None)
+        if p is None:
+            return _CZ
+        if p != k:
+            M[k], M[p] = M[p], M[k]; d = _csub(_CZ, d)
+        d = _cmul2(d, M[k][k])
+        for i in range(k + 1, n):
+            fct = _cdiv(M[i][k], M[k][k])
+            for j in range(k, n):
+                M[i][j] = _csub(M[i][j], _cmul2(fct, M[k][j]))
+    return d
+
+
+def hermitian_negative_index(M):
+    """Sign changes of 1, D_1, ..., D_n (leading minors of a Hermitian matrix are real); None if one vanishes."""
+    prev, neg = Fr(1), 0
+    for k in range(1, len(M) + 1):
+        d = _cdet([r[:k] for r in M[:k]])
+        assert d[1] == 0
+        if d[0] == 0:
+            return None
+        neg += (d[0] < 0) != (prev < 0)
+        prev = d[0]
+    return neg
+
+
+def from_roots(real, pairs):
+    """f = prod (x - r)^m * prod ((x - a)^2 + b^2)^m; returns f, number of distinct zeros, number of conjugate pairs."""
+    f = [Fr(1)]
+    for r, m in real:
+        for _ in range(m):
+            f = _h_mul(f, [-Fr(r), Fr(1)])
+    for (a, b), m in pairs:
+        for _ in range(m):
+            f = _h_mul(f, [Fr(a) * a + Fr(b) * b, -2 * Fr(a), Fr(1)])
+    return f, len(real) + 2 * len(pairs), len(pairs)
+
+
+def c_pick_form(broken=False):
+    """Proposition 5.5.4.  For n >= (number of distinct zeros) points in the upper half-plane the Pick matrix of
+    -f'/f has exactly as many negative eigenvalues as f has conjugate pairs of nonreal zeros, whatever the points;
+    for an even f = q(x^2) that number is the sum of the two tower indices of q at base point 0.
+    Twin: tower 1 alone predicted to carry the count."""
+    models = [
+        ([(0, 1)], [((0, 1), 1)]),                       # x^3 + x: Laguerre holds on the whole axis, one pair
+        ([], [((0, 1), 1)]),
+        ([(1, 1), (-1, 1), (3, 2)], []),
+        ([(1, 1), (-1, 1)], [((0, 2), 1)]),              # even: a pair on the imaginary axis
+        ([(2, 1), (-2, 1)], [((1, 1), 1), ((-1, 1), 1)]),  # even: one conjugate pair in z = x^2
+        ([(1, 2), (5, 1)], [((3, 2), 2)]),
+        ([], [((0, 1), 1), ((0, 3), 1)]),                # even: two pairs on the imaginary axis
+        ([(1, 1), (-1, 1)], [((0, 1), 1), ((2, 1), 1), ((-2, 1), 1)]),
+    ]
+    grids = [
+        [_cq(Fr(1, 3) + k, Fr(1, 2) + Fr(k, 7)) for k in range(-4, 6)],
+        [_cq(Fr(-7, 2) + Fr(3 * k, 4), Fr(2, 5) + Fr((k * k) % 5, 3)) for k in range(10)],
+        [_cq(Fr(k, 9), Fr(1 + k, 4)) for k in range(10)],
+    ]
+    used = even_used = 0
+    for real, pairs in models:
+        f, d, P = from_roots(real, pairs)
+        even = all(f[k] == 0 for k in range(1, len(f), 2))
+        for pts in grids:
+            for n in (d, d + 1):
+                idx = hermitian_negative_index(pick_matrix(f, pts[:n][:d])) if n == d else None
+                if n > d:
+                    continue                                # singular beyond d points: rank d (asserted below)
+                if idx is None:
+                    continue
+                want = P
+                if even:
+                    t0, t1 = towers_at(in_z(f), Fr(0)) if in_z(f)[0] != 0 else (None, None)
+                    if t0 is not None:
+                        if t0 + t1 != P:
+                            return False
+                        even_used += 1
+                        if broken:
+                            want = t1
+                if idx != want:
+                    return False
+                used += 1
+            if _cdet(pick_matrix(f, pts[:d + 1])) != _CZ:   # d + 1 points: the form has rank d
+                return False
+            if d >= 2:                                    # fewer points than zeros: never more than P negative directions
+                few = hermitian_negative_index(pick_matrix(f, pts[:d - 1]))
+                if few is not None and few > P:
+                    return False
+    c_pick_form.used = (used, even_used)
+    return used >= 20 and even_used >= 8
+
+
 CHECKS = [
     ("P1a", c_factorization, "full Hankel determinant = product of the two tower determinants (sizes ceil, floor)"),
     ("P1b", c_norms, "pi_n is orthogonal, of parity (-1)^n, with norm h_n = pivots of towers 0 and 1 taken alternately"),
@@ -801,8 +1260,11 @@ CHECKS = [
     ("T6", c_count_atoms, "reversals never exceed, and at the end equal, the number of atoms above a"),
     ("P7abc", c_step, "step and the order at which each tower fails, against exact leading minors"),
     ("P7d", c_no_step_on_atom, "no step when the removed unit pair sits on an atom of unit weight"),
+    ("P7e", c_parity_towers, "each parity tower is nondecreasing (q_(k+2) - q_k = s_(k+1)); the other tower's order read from the "
+                             "site populations; past n* one of two consecutive q is >= 1"),
     ("P8a", c_second_kind, "second-kind polynomials and the Wronskian pi_(n-1) rho_n - pi_n rho_(n-1) = h_(n-1)"),
     ("P8b", c_reciprocal_partial, "sum of reciprocal fluxes through n = rho_n(a) / (a pi_n(a))"),
+    ("T15rec", c_moment_recursion, "(k+1) e_(k+1) = sum (-1)^i mu_i e_(k-i) returns the power sums from the coefficients alone, either sign of X"),
     ("T9/T15i", c_reciprocal_total, "sum of all reciprocal fluxes = (1/a) Stieltjes transform, masses (multiplicities) included"),
     ("P10a", c_gauss_node, "at a zero of pi_n: q_(n-1) = q_n = (z^2/2) / Gauss weight"),
     ("P10d/T15iii", c_node_masses, "sum of z^2 over nodes = 2 sum b_k; sum of all b_k = sum x_j^2; equals h_0 only for unit weights"),
@@ -812,7 +1274,12 @@ CHECKS = [
     ("C12a", c_first_site_zero, "numerator of the reciprocal-flux total = characteristic polynomial of the chain without its first site"),
     ("C12b", c_cauchy_schwarz, "above the support: all fluxes positive and step <= ceil(sqrt(L))"),
     ("T15v", c_resolvent_trace, "resolvent trace of the even block = sum 1/(X0 - x_j^2), each atom once"),
+    ("M1", c_multiplicity_meter, "multiplicity is a mass: sum-rule defect = sum (m_j - 1) x_j^2; q at an atom, full order, both towers = 1 / m_j"),
+    ("M2", c_multiplicity_forms, "reciprocal fluxes count multiplicity, the trace form counts each atom once; det(I - J/a) is the distinct product"),
     ("R16", c_partial_products, "coefficients of prod(1 + X_j z)/(1 + Y z) are (-Y)^k times partial sums of prod(1 - X_j/Y)"),
+    ("B17", c_base_point, "base point u: tower 0 gains one negative direction per real atom with uX > 1, tower 1 none; a conjugate pair counts once in each; dilation moves u to u/k^2"),
+    ("H18", c_heat_towers, "heat flow: through an m-fold meeting tower 1 rises by floor(m/2); tower 0 rises by it if the meeting is beyond the base point and falls by it if behind"),
+    ("K19", c_pick_form, "the unsplit pointwise form: with as many points as zeros its negative index is the number of conjugate pairs, whatever the points; for even f it is the sum of the two tower indices at base point 0"),
 ]
 
 if __name__ == "__main__":
@@ -823,8 +1290,100 @@ if __name__ == "__main__":
     if st:
         print(f"   P7abc detail: {st[0]} places with a step; towers fail at consecutive orders at {st[1]}, apart at {st[2]}"
               f" (orders between the two failures, where the second is within the chain: {st[3]})")
+    pt = getattr(c_parity_towers, "counts", None)
+    if pt:
+        print(f"   P7e detail: {pt[0]} (chain, place) cases; orders from n* to the other tower's failure {pt[1]}; "
+              f"{pt[2]} cases fail later than n* + 1")
+    mm = getattr(c_multiplicity_meter, "counts", None)
+    if mm:
+        print("   M1 detail: sum-rule defect " + "; ".join(f"{d} at multiplicities {', '.join(str(m) for m in ms)}" for ms, d in mm.items()))
     if sc:
         print(f"   T11a detail: {sc[0]} place-order combinations; site bit 1 at {sc[1]}")
+    # The smallest chain, worked in the text: unit masses at +1 and -1.  h_0 = h_1 = 2, so a probe at a has
+    # f_1 = a^2/2 and f_2 = a^2 (a^2 - 1)/2: the second flux is negative exactly when the probe is below the mass
+    # (one reversal, one mass above), and probing at the mass itself gives q_1 = q_2 = 1/2 < 1: nothing fails.
+    ONE = Chain([Fr(1)], [Fr(1)])
+    assert ONE.h[:2] == [2, 2]
+    for a in (Fr(1, 3), Fr(1, 2), Fr(9, 10), Fr(1), Fr(11, 10), Fr(2)):
+        f, s = ONE.flux(a), ONE.site(a)
+        assert f[1] == a * a / 2 == s[0] and f[2] == a * a * (a * a - 1) / 2 and f[1] + f[2] == s[1]
+        assert (f[2] < 0) == (a < 1) == (ONE.K(a) == 1) and (roots_above(ONE.pi[2], a) == 1) == (a < 1)
+        assert ONE.q_hankel(a, 1) == f[1] and ONE.q_hankel(a, 2) == f[1] + f[2]
+    assert ONE.q_hankel(Fr(1), 1) == ONE.q_hankel(Fr(1), 2) == Fr(1, 2)
+    # Proposition 5.4.1 on the same chain: every even moment is 2.  The matrix of all moments of size 2 is diag(2, 2),
+    # determinant 4 = 2 * 2, one factor from each tower; at size 3 it is singular (the chain has ended);
+    # pi_2 = t^2 - 1 = A_1(t^2) with A_1(x) = x - 1; the one link has b_1 = 1, so J = [[0, 1], [1, 0]] and J^2 = I.
+    full = lambda m: [[(ONE.mu[(i + j) // 2] if (i + j) % 2 == 0 else Fr(0)) for j in range(m)] for i in range(m)]
+    assert ONE.mu[:3] == [2, 2, 2] and full(2) == [[2, 0], [0, 2]] and det(full(2)) == 4 == ONE.D[0][1] * ONE.D[1][1]
+    assert det(full(3)) == 0 == det(ONE.tower(0, 2)) and ONE.pi[2] == [Fr(-1), Fr(0), Fr(1)] and ONE.b[1] == 1
+    assert matmul([[Fr(0), Fr(1)], [Fr(1), Fr(0)]], [[Fr(0), Fr(1)], [Fr(1), Fr(0)]]) == [[1, 0], [0, 1]]
+    # Theorem 5.4.4 on the same chain.  (1) 2/a^2 + 2/(a^2 (a^2 - 1)) = 2/(a^2 - 1).  (2) the node 1 has Gauss weight 1:
+    # by weight 2/(a^2 - 1), by position 1/(a^2 - 1), and 2*1 - 1^2 = 1 = h_0 - b_1.  (3) cut at site 1: no zero of pi_1
+    # above a positive probe, nothing to the right, G_1 = a/(a^2 - 1), and the bit [G_1 < 0] is the whole count.
+    assert ONE.b[1] == 1 and 2 * ONE.w[0] - ONE.x[0] ** 2 == 1 == ONE.h[0] - ONE.b[1]
+    for a in (Fr(1, 3), Fr(1, 2), Fr(9, 10), Fr(11, 10), Fr(2)):
+        f = ONE.flux(a)
+        assert 1 / f[1] + 1 / f[2] == 2 / (a * a - 1) == pev(ONE.rho[2], a) / (a * pev(ONE.pi[2], a))
+        assert (a / 2) * pev(pderiv(ONE.pi[2]), a) / pev(ONE.pi[2], a) - 1 == 1 / (a * a - 1)
+        assert green(ONE, 1, a) == a / (a * a - 1) == a * pev(ONE.pi[1], a) ** 2 / ONE.h[1] / f[2]
+        assert roots_above(ONE.pi[1], a) == 0 and right_block_count(ONE, 1, a) == 0
+        assert ONE.K(a) == (1 if green(ONE, 1, a) < 0 else 0)
+    # Theorem 5.4.3(1) by Law 4, as the text now proves it: eliminating the sites of a - J_n in order gives pivots
+    # d_k = pi_k(a)/pi_(k-1)(a), and the number of negative pivots is the number of zeros of pi_n above a.
+    # The matrix is eliminated here as a matrix (monic form: a on the diagonal, -1 above, -b_k below; same pivots).
+    n_piv = 0
+    for ch in POSITIVE.values():
+        for a in PROBES:
+            if a in ch.x or not nonvanishing(ch, a):
+                continue
+            n = 2 * ch.M
+            Mx = [[(a if i == j else (Fr(-1) if j == i + 1 else (-ch.b[i] if j == i - 1 else Fr(0)))) for j in range(n)] for i in range(n)]
+            piv = []
+            for k in range(n):
+                piv.append(Mx[k][k])
+                if k + 1 < n:
+                    f_el = Mx[k + 1][k] / Mx[k][k]
+                    for j in range(k, n):
+                        Mx[k + 1][j] -= f_el * Mx[k][j]
+            assert piv == [pev(ch.pi[k], a) / pev(ch.pi[k - 1], a) for k in range(1, n + 1)]
+            assert sum(1 for d in piv if d < 0) == roots_above(ch.pi[n], a) == sum(1 for v in ch.flux(a)[1:] if v < 0)
+            n_piv += 1
+    assert n_piv > 40
+    print(f"   Theorem 5.4.3(1) by elimination: pivots of a - J are pi_k(a)/pi_(k-1)(a) and their negatives count the zeros above a ({n_piv} chain-probe pairs)")
+    print("   the smallest chain (unit masses at +1 and -1): fluxes, the one reversal below the mass, no failure at the mass, "
+          "and the three parts of Theorem 5.4.4, asserted")
+    # Proposition 5.4.7, the smallest cases as the text gives them: X = 1 and 1/4 with unit masses.
+    mu2 = base_point_moments([(Fr(1), 1), (Fr(1, 4), 1)], [], Fr(2), 4)
+    assert mu2 == [Fr(-1, 2), Fr(5, 4), Fr(-7, 8), Fr(17, 16)]
+    assert det([[mu2[0], mu2[1]], [mu2[1], mu2[2]]]) == Fr(-9, 8) and det([[mu2[1], mu2[2]], [mu2[2], mu2[3]]]) == Fr(9, 16)
+    mu5 = base_point_moments([(Fr(1), 1), (Fr(1, 4), 1)], [], Fr(5), 4)
+    assert mu5[0] == Fr(-5, 4) and det([[mu5[0], mu5[1]], [mu5[1], mu5[2]]]) == Fr(9, 64) and det([[mu5[1], mu5[2]], [mu5[2], mu5[3]]]) == Fr(9, 256)
+    assert base_point_moments([], [((Fr(0), Fr(1)), 1)], Fr(0), 4) == [0, -2, 0, 2]
+    assert base_point_moments([], [((Fr(0), Fr(1)), 1)], Fr(1), 4) == [-1, 0, Fr(1, 2), Fr(-1, 2)]
+    assert (Fr(1) / 4) / (1 - Fr(1, 2) * Fr(1) / 4) == Fr(2, 7) and (Fr(1) / (1 - Fr(1, 2))) / 4 == Fr(1, 2)
+    print(f"   Proposition 5.4.7: {c_base_point.used} (model, base point) cases; the smallest cases at u = 2 and u = 5 and the pair X = +-i at u = 0, 1, asserted")
+    # Proposition 5.5.3, the smallest cases as the text gives them: f = (x^2 - 1)^2 at tau = +-1/8, and x^2 at tau = +-1/2.
+    _sq = _h_mul([Fr(-1), Fr(0), Fr(1)], [Fr(-1), Fr(0), Fr(1)])
+    _qp, _qm = in_z(heat_poly(_sq, Fr(1, 8))), in_z(heat_poly(_sq, Fr(-1, 8)))
+    assert _qp == [Fr(27, 16), Fr(-7, 2), Fr(1)] and _qm == [Fr(11, 16), Fr(-1, 2), Fr(1)]
+    assert sturm_count(_qp) == 2 and sturm_count(_qm) == 0
+    assert towers_at(_qp, Fr(1, 2)) == (0, 0) and towers_at(_qm, Fr(1, 2)) == (1, 1)
+    assert towers_at(_qp, Fr(3)) == (2, 0) and towers_at(_qm, Fr(3)) == (1, 1)
+    _op, _om = in_z(heat_poly([Fr(0), Fr(0), Fr(1)], Fr(1, 2))), in_z(heat_poly([Fr(0), Fr(0), Fr(1)], Fr(-1, 2)))
+    assert _op == [Fr(-1), Fr(1)] and _om == [Fr(1), Fr(1)]
+    assert towers_at(_op, Fr(3)) == towers_at(_om, Fr(3)) == (1, 0) and towers_at(_op, Fr(0)) == (0, 0) and towers_at(_om, Fr(0)) == (1, 0)
+    print(f"   Proposition 5.5.3: {c_heat_towers.used[0]} (model, base point, time) cases and {c_heat_towers.used[1]} meetings crossed; (x^2 - 1)^2 at tau = +-1/8 and x^2 at tau = +-1/2, asserted")
+    # Proposition 5.5.4, the case the text gives: f = x^3 + x.  One point reads a positive number at i/2 and at 2 + i;
+    # the three points 2 + i, -2 + i, i/2 have leading minors 9/20, -41/400, -289/900: one negative direction.
+    _f3, _d3, _P3 = from_roots([(0, 1)], [((0, 1), 1)])
+    assert _f3 == [0, 1, 0, 1] and (_d3, _P3) == (3, 1)
+    assert pick_matrix(_f3, [_cq(0, Fr(1, 2))])[0][0] == (Fr(4, 3), 0) and pick_matrix(_f3, [_cq(2, 1)])[0][0] == (Fr(9, 20), 0)
+    _M3 = pick_matrix(_f3, [_cq(2, 1), _cq(-2, 1), _cq(0, Fr(1, 2))])
+    assert [_cdet([r[:k] for r in _M3[:k]]) for k in (1, 2, 3)] == [(Fr(9, 20), 0), (Fr(-41, 400), 0), (Fr(-289, 900), 0)]
+    assert hermitian_negative_index(_M3) == 1
+    _fe, _de, _Pe = from_roots([(1, 1), (-1, 1)], [((0, 2), 1)])
+    assert _Pe == 1 and towers_at(in_z(_fe), Fr(0)) == (1, 0)
+    print(f"   Proposition 5.5.4: {c_pick_form.used[0]} (polynomial, point set) cases, {c_pick_form.used[1]} of them even with the tower sum compared; x^3 + x at one point and at three, asserted")
     print(f"{sum(RESULTS)} of {len(RESULTS)} checks pass (each = statement holds and its broken twin fails)")
     if all(RESULTS):
         print("ALL EXACT CHECKS PASSED")

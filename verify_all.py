@@ -2,8 +2,19 @@
 """Core verification suite (B1..B15; invoked by verify.py).
 
 Runs B1..B9 and B13..B15 on the Python 3 standard library alone.  When mpmath >= 1.3 is importable it also
-runs B10..B12: the 320-digit staircase for N = 2..40, the surgical tiles, and Theorem 4's Chebyshev bounds
-(computed at 40 digits from 100 zeros, with the infinite tails bounded -- a computation, not an enclosure).
+runs B10..B12 through scripts/tiles.py: the 320-digit staircase for N = 2..40, the four mixed tiles, and Theorem 4's
+Chebyshev bounds (computed at 40 digits from 100 zeros, with the infinite tails bounded -- a computation, not an
+enclosure).
+
+Section 2's one repeating structure is checked here on five settings: the split D_s into a displayed part and a
+retained residual, with its 2-cocycle kappa_s, (2.1)-(2.2); the nested section law (NW) and the mean identity, the
+two halves of (2.3); and the invariance of the residual law under a change of section (a coboundary).
+    B8        the disk laws themselves: D_s, the coboundary invariance under T_h, (NW) nesting, the conservation identity
+    B3        base p: nested (NW) gives Legendre's digit-sum carry and the height-2 formal-group gain
+    B4, B5, B6  the character-excess coboundary and Remark 4.1 (worked CM model and mu_max slope counterexample): zero sum over translates in any finite group, the linear carry, the 2/3 fork
+    B11       the nested voids of section 5: smallest void m_min = 4 against 5 against 7
+    B9        Collatz (Remark 5.1): (NW) from scope 1 to scope 2 (28 scope-1 non-cycle fails, 0 scope-2), the Midy digit and the floor-free dial
+    B14       Constructive Detection & Scene-Completeness (Theorem 6, section 6B): D1-D4 (signed-measure cavitation, Loewner, Chebyshev M*, heat law)
 
 Some assertions here are identities that hold for every input (for example the cocycle relation of B8); they
 check that the code implements the formula, and are not evidence for the formula.  Checks that could otherwise
@@ -53,7 +64,39 @@ def check_B1() -> dict:
     assert abs(eta - 0.982477) < 1e-5
     assert c < bound < 0.00888 and not (0.009 < bound)   # twin: c = 0.009 would exceed the log bound
     assert sig_min < 252
-    return {"eta": round(eta, 6), "log_bound": round(bound, 6), "c": c, "sigma_min": round(sig_min, 3)}
+    # Theorem 1' and Corollary 1.1 (balanced placement): a(lam) = ln(1+lam)/lam, c(lam) = a - 1 - ln a,
+    # both window endpoints at the same rate I(v) = v - 1 - ln v, and the abscissa sigma > (e^c - theta)/(e^c - 1).
+    lam = 0.5
+    a_bal = log(1 + lam) / lam
+    I = lambda v: v - 1 - log(v)
+    c_bal = I(a_bal)
+    assert abs(a_bal - 0.81093) < 1e-5 and abs(c_bal - 0.020503) < 1e-6
+    assert abs(I(a_bal) - I((1 + lam) * a_bal)) < 1e-12                  # the two endpoints are balanced
+    assert abs(I(0.9 * a_bal) - I((1 + lam) * 0.9 * a_bal)) > 1e-3       # twin: any other placement is unbalanced
+    sig = lambda theta: (exp(c_bal) - theta) / (exp(c_bal) - 1)
+    # The corollary says "sigma > 49.3" and "sigma > 25.14" SUFFICE, so each stated figure must lie at or above the
+    # computed abscissa (49.2739 and 25.1369), and close to it.  A two-sided tolerance of 0.05 hid that the figure
+    # 25.1 printed until E-154 lies below the abscissa: twin.
+    assert sig(0.0) <= 49.3 < sig(0.0) + 0.05 and sig(0.5) <= 25.14 < sig(0.5) + 0.005
+    assert 25.1 < sig(0.5)                                               # twin: 25.1 is not sufficient
+    # The balanced placement maximises the rate outside the window.  Outside [a', (1 + lam) a'] the least value of I is
+    # min(I(a'), I((1 + lam) a')) when the peak v = 1 lies inside the window, and 0 when it does not (I(1) = 0 is then
+    # outside).  Twin: the bare minimum of the two endpoint values, without that condition, is larger at a/2 for
+    # lam = 1/2, so the condition is part of the statement.
+    for lam_t in (0.1, 0.5, 1.0, 3.0):
+        a_t = log(1 + lam_t) / lam_t
+        outside = lambda a_: min(I(a_), I((1 + lam_t) * a_)) if a_ <= 1 <= (1 + lam_t) * a_ else 0.0
+        assert a_t < 1 < (1 + lam_t) * a_t
+        assert all(outside(a_t * f) < outside(a_t) for f in (0.3, 0.5, 0.9, 0.99, 1.01, 1.1, 2.0, 4.0))
+    assert min(I(0.5 * a_bal), I(1.5 * 0.5 * a_bal)) > c_bal and not (0.5 * a_bal <= 1 <= 1.5 * 0.5 * a_bal)
+    assert abs((sig(0.0) - 1) * lam ** 2 - 12.1) < 0.05 and abs((sig(0.5) - 1) * lam ** 2 - 6.0) < 0.05
+    assert c_bal > 2 * bound                                             # the balanced rate beats the unbalanced one
+    for small in (1e-2, 1e-3):                                           # c(lam) = lam^2/8 + O(lam^3)
+        a_s = log(1 + small) / small
+        assert abs(I(a_s) / small ** 2 - 0.125) < small
+    return {"eta": round(eta, 6), "log_bound": round(bound, 6), "c": c, "sigma_min": round(sig_min, 3),
+            "balanced_a": round(a_bal, 5), "balanced_c": round(c_bal, 6),
+            "sigma_all_theta": round(sig(0.0), 2), "sigma_theta_half": round(sig(0.5), 2)}
 
 
 # ---------------------------------------------------------------------------
@@ -137,7 +180,7 @@ def check_B2() -> dict:
 
 
 # ---------------------------------------------------------------------------
-# B3: Exact base-p Legendre digit-sum carry (4.1) & base-p periodic split
+# B3: Exact base-p Legendre digit-sum carry (Proposition 3(1), section 4A; formerly (4.1)) & base-p periodic split
 # ---------------------------------------------------------------------------
 def check_B3(PR: list[int]) -> dict:
     def digsum(n: int, p: int) -> int:
@@ -168,6 +211,18 @@ def check_B3(PR: list[int]) -> dict:
         assert abs(l1 - r1) < 1e-8
     lt, rt = sides(n0, n0 + 1)                        # failing twin: the digit sums of n0 + 1
     assert abs(lt - rt) > 1e-3
+    # the same identity in exact integers (Legendre): sum_j floor(n/p^j) * (p - 1) = n - s_p(n)
+    for p in (2, 3, 5, 7, 11):
+        for n in (1, 17, 100, 5000):
+            q, acc = p, 0
+            while q <= n:
+                acc += n // q
+                q *= p
+            assert acc * (p - 1) == n - digsum(n, p)
+            # twin: with the digit sum of n + 1 the identity fails, except where adding 1 leaves the digit sum
+            # unchanged (base 2, one carry: n = 1)
+            assert (acc * (p - 1) == n - digsum(n + 1, p)) == (digsum(n + 1, p) == digsum(n, p))
+    assert digsum(101, 2) != digsum(100, 2)                # so the twin bites at p = 2, n = 100
     for p in (2, 3, 5, 7, 11, 13):
         assert Fraction(1, p - 1) - Fraction(1, p * p - 1) == Fraction(p, p * p - 1)
         # Exact height-2 to height-1 valuation gain ratio: (p/(p^2-1)) / (p/(p-1)) == 1/(p+1)
@@ -214,6 +269,8 @@ def check_B4(PR: list[int]) -> dict:
     cols = [1, 3, 5, 7]
     col = lambda r: min(r % 16, 16 - (r % 16))
 
+    split = {(-1, -1): 0.0, (1, -1): 0.0, (0, 0): 0.0}   # (chi_3, chi_23) classes of the prime powers in P_[1]
+
     def P_of(u_col: int) -> float:
         tot = 0.0
         for p in PR:
@@ -228,6 +285,8 @@ def check_B4(PR: list[int]) -> dict:
                     t = a_ord / q - w
                     if t > 0:
                         tot += coef * t
+                        if u_col == 1:
+                            split[(chi3(q), -1) if chi23(q) == -1 else (0, 0)] += coef * t
                 q *= p
         return tot
 
@@ -252,6 +311,11 @@ def check_B4(PR: list[int]) -> dict:
     other = mean_exc - dist
 
     assert abs(Ps[1] - 95461.6156) < 5e-4
+    # Remark 4.1's three parts: chi_23 = -1 with chi_3 = -1, chi_23 = -1 with chi_3 = +1, and the ramified powers of 23
+    assert abs(split[(-1, -1)] - 51234.4133) < 5e-4 and abs(split[(1, -1)] - 42833.7633) < 5e-4
+    assert abs(split[(0, 0)] - 1393.4390) < 5e-4 and abs(sum(split.values()) - Ps[1]) < 1e-6
+    # failing twin: splitting by chi_3 alone (ramified powers folded in) does not give the printed parts
+    assert abs((split[(-1, -1)] + split[(0, 0)]) - 51234.4133) > 1.0
     assert abs(M_main - 95444.4636) < 5e-4
     for u, target in zip(cols, (17.1520, 368.2081, -129.2546, -204.6531)):
         assert abs(exc[u] - target) < 5e-4
@@ -288,11 +352,13 @@ def check_B5() -> dict:
 
 
 # ---------------------------------------------------------------------------
-# B6: mu_max counterexample, linear-carry cancellation (4.6), & 2/3 vs 1/2 fork
+# B6: mu_max counterexample for the slope inequality of Remark 4.1, & the 2/3 vs 1/2 fork of Proposition 3(2)
 # ---------------------------------------------------------------------------
 def check_B6() -> dict:
     # A worked two-dimensional example in exact arithmetic, not a search: it exhibits one lattice pair on which
-    # (4.5a) holds with equality and (4.5b), applied to unequal ranks, is violated.
+    # the slope inequality of Remark 4.1 (with mu_max(M); formerly (4.5a)) holds with equality and the same
+    # inequality with mu(M) in place of mu_max(M) (formerly (4.5b)), applied to unequal ranks, is violated.
+    # The example is stated in Remark 4.1: L = Z, M = Z + c^-1 Z, T(1) = p^e (0, c^-1).
     # Slopes are computed from covolumes, in units of log c (exact rationals):
     # mu(L) = -(1/rank) log covol(L), and covol = c^(-k) gives mu = (k/rank) log c.
     def slope(k: int, rank: int) -> Fraction:
@@ -302,14 +368,14 @@ def check_B6() -> dict:
     mu_M = slope(1, 2)            # M = Z + c^-1 Z, covolume 1/c
     mu_max_M = max(slope(1, 1), slope(0, 1), mu_M)   # sublattices c^-1 Z, Z, and M itself
     gap = mu_max_M - mu_M
-    assert gap == Fraction(1, 2)                      # section 4.2: mu_max(M) - mu(M) = (1/2) log c
+    assert gap == Fraction(1, 2)                      # Remark 4.1: mu_max(M) - mu(M) = (1/2) log c
     # T(1) = p^e (0, c^-1): log||T||^2 = 2e log p - 2 log c, and T(L) lies in p^e M, so the
-    # left side of (4.5) is 2e log p.  In units of log c, after cancelling 2e log p:
+    # left side of the slope inequality is 2e log p.  In units of log c, after cancelling 2e log p:
     norm_term = Fraction(-2)
-    rhs_general = norm_term + 2 * (mu_max_M - mu_L)   # (4.5a)
-    rhs_equal_rank = norm_term + 2 * (mu_M - mu_L)    # (4.5b), wrongly applied to unequal ranks
-    assert rhs_general == 0                           # (4.5a) holds, with equality
-    assert rhs_equal_rank < 0                         # (4.5b) is violated: the counterexample
+    rhs_general = norm_term + 2 * (mu_max_M - mu_L)   # with mu_max(M)
+    rhs_equal_rank = norm_term + 2 * (mu_M - mu_L)    # with mu(M), wrongly applied to unequal ranks
+    assert rhs_general == 0                           # the bound holds, with equality
+    assert rhs_equal_rank < 0                         # the mu(M) form is violated: the counterexample
     # failing twin: with the top slope replaced by mu(M) the general bound would fail too
     twin_rejected = not (norm_term + 2 * (mu_M - mu_L) >= 0)
     assert twin_rejected
@@ -332,7 +398,8 @@ def check_B7() -> dict:
 
 
 # ---------------------------------------------------------------------------
-# B8: Disk epimorphism continuation laws (D_s, T_h, kappa_s, (NW), the conservation identity of (2.3))
+# B8: Disk epimorphism continuation laws (D_s, T_h, kappa_s, and both halves of (2.3): the nesting law
+#     Phi_{mn}(u)(h + mk) = Phi_n(Phi_m(u)(h))(k), called (NW) in this code, and the conservation identity)
 # ---------------------------------------------------------------------------
 def check_B8() -> dict:
     phi = lambda m, u, h: (u + h) // m
@@ -372,7 +439,7 @@ def check_B8() -> dict:
 
 
 # ---------------------------------------------------------------------------
-# B9: Theorem 5 — Unconditional Scope-2 Collatz (NW) continuation (F_4..F_18 & L<=1029)
+# B9: Theorem 5(2) and Remark 5.1 — Scope-2 Collatz continuation by the nesting law (NW) of (2.3) (F_4..F_18 & L<=1029)
 # ---------------------------------------------------------------------------
 def check_B9() -> dict:
     def fc_words(L: int):
@@ -426,6 +493,12 @@ def check_B9() -> dict:
                     m2_noncyc += 1
                 checks += 1
     assert m1_noncyc == 28 and m2_noncyc == 0
+    # failing twin (E-30): dropping the non-cycle guard (mu | q*C) fails strict D2 > 0 at q=5, word 11100 (mu=5, C=19)
+    W_t, M_t, C_t, q_t = 32, 27, 19, 5
+    mu_t = W_t - M_t
+    u2_t = (-q_t * C_t * (W_t + M_t) * pow(M_t * M_t, -1, W_t * W_t)) % (W_t * W_t)
+    v2_t = (M_t * M_t * u2_t + q_t * C_t * (W_t + M_t)) >> 10
+    assert (q_t * C_t) % mu_t == 0 and u2_t - v2_t == 0
 
     min_ratio = 1e99
     for k in range(2, 650):
@@ -513,169 +586,178 @@ def check_B13() -> dict:
 
 
 # ---------------------------------------------------------------------------
-# B14: Constructive Detection & Scene-Completeness (Theorem 6, §6B) — runs the actual verifier
+# B14: Constructive Detection & Scene-Completeness (Theorem 6, §6B; D1-D4)
 # ---------------------------------------------------------------------------
 def check_B14() -> dict:
-    script = ROOT / "scripts" / "verify_detection_scene.py"
-    r = subprocess.run([sys.executable, str(script)], capture_output=True, text=True, cwd=str(ROOT))
-    assert r.returncode == 0, f"verify_detection_scene.py failed: {r.stderr}"
-    assert "ALL DETECTION/SCENE CHECKS PASSED (D1-D4)." in r.stdout, r.stdout
-    return {"script": script.name, "parts": "D1 net-weight<=>PSD+witness, D2 Loewner, D3 Chebyshev M*, D4 heat g'+4Rg=2", "status": "PASS"}
+    import math
+    Fr = Fraction
+
+    def hankel(moments, n):
+        return [[moments[i + j] for j in range(n)] for i in range(n)]
+
+    def chol_pd(A):
+        n = len(A)
+        M = [row[:] for row in A]
+        for k in range(n):
+            if M[k][k] <= 0:
+                return False
+            piv = M[k][k]
+            for i in range(k + 1, n):
+                f = M[i][k] / piv
+                for j in range(k, n):
+                    M[i][j] -= f * M[k][j]
+        return True
+
+    def moments_of(atoms):
+        N = 2 * len(atoms) + 6
+        return [sum(w * x ** m for (x, w) in atoms) for m in range(N)]
+
+    # D1: Signed-measure cavitation (Theorem 6)
+    pos = [(Fr(1), Fr(2)), (Fr(1, 2), Fr(3)), (Fr(1, 2), Fr(-1)), (Fr(1, 3), Fr(3)), (Fr(1, 5), Fr(1))]
+    assert all(chol_pd(hankel(moments_of(pos), n)) for n in range(1, 5)), "net-nonneg should be PD"
+    neg = [(Fr(1), Fr(2)), (Fr(1, 2), Fr(1)), (Fr(1, 3), Fr(3)), (Fr(1, 5), Fr(-1))]
+    assert any(not chol_pd(hankel(moments_of(neg), n)) for n in range(1, 7)), "net-negative should fail PD"
+    neg_coinc = [(Fr(1), Fr(2)), (Fr(1, 2), Fr(1)), (Fr(1, 2), Fr(-3)), (Fr(1, 3), Fr(3))]
+    assert any(not chol_pd(hankel(moments_of(neg_coinc), n)) for n in range(1, 6)), "coincident net-negative should fail PD"
+    a_d1 = Fr(1, 4)
+    pos_above = [x for (x, w) in neg if w > 0 and x > a_d1]
+
+    def P_d1(x):
+        r = Fr(1)
+        for xi in pos_above:
+            r *= (x - xi)
+        return r
+
+    form_d1 = sum(w * P_d1(x) ** 2 for (x, w) in neg)
+    assert form_d1 < 0
+
+    # D2: Collective finite-rank criterion H_+ - v v^T PSD <=> v^T H_+^{-1} v <= 1
+    Hp = [[Fr(4), Fr(1)], [Fr(1), Fr(3)]]
+    det_hp = Hp[0][0] * Hp[1][1] - Hp[0][1] * Hp[1][0]
+    Hinv = [[Hp[1][1] / det_hp, -Hp[0][1] / det_hp], [-Hp[1][0] / det_hp, Hp[0][0] / det_hp]]
+    for v in ([Fr(1), Fr(1)], [Fr(2), Fr(1)], [Fr(1), Fr(0)], [Fr(2), Fr(2)]):
+        A = [[Hp[i][j] - v[i] * v[j] for j in range(2)] for i in range(2)]
+        psd = chol_pd(A) or (A[0][0] >= 0 and A[1][1] >= 0 and (A[0][0] * A[1][1] - A[0][1] * A[1][0]) >= 0)
+        q = sum(v[i] * Hinv[i][j] * v[j] for i in range(2) for j in range(2))
+        assert psd == (q <= 1), (v, psd, q)
+
+    # D3: Chebyshev threshold inversion (exact recurrence over Fraction + failing twin one order earlier)
+    def T_exact(M, x):
+        t0, t1 = Fr(1), x
+        for _ in range(M):
+            t0, t1 = t1, 2 * x * t1 - t0
+        return t0
+
+    for b, D, C in ((Fr(3), Fr(1), Fr(50)), (Fr(3), Fr(1), Fr(1, 2)), (Fr(3), Fr(1), Fr(1)),
+                    (Fr(5, 4), Fr(2), Fr(1000)), (Fr(17, 8), Fr(3), Fr(289, 64) * 3)):
+        M_cross = next(M for M in range(0, 200) if D * T_exact(M, b) ** 2 > C)
+        if C < D:
+            predicted = 0
+        else:
+            Mstar = math.acosh(math.sqrt(float(C / D))) / math.acosh(float(b))
+            exact_hit = next((M for M in range(0, 200) if D * T_exact(M, b) ** 2 == C), None)
+            predicted = exact_hit + 1 if exact_hit is not None else math.floor(Mstar) + 1
+        assert M_cross == predicted, (b, D, C, M_cross, predicted)
+        assert M_cross == 0 or not (D * T_exact(M_cross - 1, b) ** 2 > C)  # twin: one order earlier does not fire
+    a_cut, Y = Fr(3, 2), Fr(2)
+    form_d3 = lambda M: 4 * T_exact(M, 2 * Fr(1) / a_cut - 1) ** 2 - T_exact(M, 2 * Y / a_cut - 1) ** 2
+    assert 2 * Y / a_cut - 1 == Fr(5, 3) and [form_d3(M) for M in range(3)] == [Fr(3), Fr(-7, 3), Fr(-55, 3)]
+    assert next(M for M in range(9) if T_exact(M, Fr(5, 3)) ** 2 > 4) == 2
+    assert T_exact(1, Fr(5, 3)) ** 2 == Fr(25, 9) and T_exact(2, Fr(5, 3)) ** 2 == Fr(1681, 81)
+    assert math.floor(math.acosh(2.0) / math.acosh(5 / 3)) + 1 == 2
+
+    # D4: Evolving-residual heat law g' + 4R g = 2 (numerical check + 2R failing twin)
+    R = lambda t: 0.05 + 0.01 * math.cos(t)
+    g0 = 1.0
+    T_end = 2.5
+    N_grid = 200000
+    h = T_end / N_grid
+    Agrid = [0.0] * (N_grid + 1)
+    for i in range(N_grid):
+        Agrid[i + 1] = Agrid[i] + 4 * 0.5 * (R(i * h) + R((i + 1) * h)) * h
+    Igrid = [0.0] * (N_grid + 1)
+    for i in range(N_grid):
+        Igrid[i + 1] = Igrid[i] + 0.5 * (math.exp(Agrid[i]) + math.exp(Agrid[i + 1])) * h
+
+    def g_heat(t):
+        k = max(0, min(N_grid, round(t / h)))
+        return math.exp(-Agrid[k]) * (g0 + 2 * Igrid[k])
+
+    worst, twin_ode = 0.0, 1e9
+    for t in (0.5, 1.0, 2.0):
+        dt = 1e-4
+        gp = (g_heat(t + dt) - g_heat(t - dt)) / (2 * dt)
+        worst = max(worst, abs(gp + 4 * R(t) * g_heat(t) - 2))
+        twin_ode = min(twin_ode, abs(gp + 2 * R(t) * g_heat(t) - 2))  # failing twin: 2R in place of 4R
+    assert worst < 1e-6 and twin_ode > 1e-2
+    return {
+        "parts": "D1 net-weight<=>PSD+witness, D2 Loewner, D3 Chebyshev M*, D4 heat g'+4Rg=2",
+        "d4_max_residual": float(f"{worst:.2e}"),
+        "d4_twin_miss": float(f"{twin_ode:.2e}"),
+        "status": "PASS",
+    }
 
 
 # ---------------------------------------------------------------------------
-# B15: All-scope Collatz (NW) continuation (Theorem 5) — runs the actual verifier
+# B15: All-scope Collatz continuation by the nesting law (NW) of (2.3) (Theorem 5) — runs the actual verifier
 # ---------------------------------------------------------------------------
 def check_B15() -> dict:
-    script = ROOT / "scripts" / "verify_allscope_collatz.py"
-    r = subprocess.run([sys.executable, str(script)], capture_output=True, text=True, cwd=str(ROOT))
-    assert r.returncode == 0, f"verify_allscope_collatz.py failed: {r.stderr}"
+    script = ROOT / "scripts" / "verify_collatz_duality_and_order_exact.py"
+    r = subprocess.run([sys.executable, str(script), "--allscope"], capture_output=True, text=True, cwd=str(ROOT))
+    assert r.returncode == 0, f"verify_collatz_duality_and_order_exact.py --allscope failed: {r.stderr}"
     assert "896 (word,q,r) cases exact, 0 fail" in r.stdout, r.stdout
-    return {"script": script.name, "cases": 896, "claims": "A-D", "status": "PASS"}
+    return {"script": script.name, "cases": 896, "claims": "A-F", "status": "PASS"}
 
 
 # ---------------------------------------------------------------------------
 # B10..B12: High-precision mpmath suite (320 dps staircase, surgical cavitation, Theorem 4)
 # ---------------------------------------------------------------------------
 def check_B10_B12_mpmath() -> dict:
+    """The tile towers and Theorem 4's first-stated bound, through scripts/tiles.py: one table of orders, one kernel
+    rule, one certificate.  (These three checks used to carry their own copies of all three.)"""
     try:
         import mpmath as mp
     except ImportError:
         return {"skipped": True, "reason": "mpmath is not importable in this Python interpreter (pip install mpmath)"}
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import tiles
 
-    # --- 320-dps trapezoid moments up to MAX_N = 40 ---
-    mp.mp.dps = 320
     MAX_N = 40
-    h = mp.mpf("0.0065")
-    npts = int(mp.mpf("6.0") / h)
-    pts = [i * h for i in range(npts + 1)]
-    kvals = []
-    for t in pts:
-        e2 = mp.exp(2 * t)
-        e25 = mp.exp(mp.mpf("2.5") * t)
-        e45 = mp.exp(mp.mpf("4.5") * t)
-        s = mp.mpf(0)
-        for n in range(1, 35):
-            n2 = n * n
-            arg = mp.pi * n2 * e2
-            if arg > 800:
-                break
-            s += (4 * mp.pi ** 2 * n2 * n2 * e45 - 6 * mp.pi * n2 * e25) * mp.exp(-arg)
-        kvals.append(s)
-    req = 2 * MAX_N + 3
-    p2 = [p * p for p in pts]
-    cur = list(kvals)
-    even_m = []
-    for o in range(req + 1):
-        tot = (mp.mpf("0.5") * cur[0] if o == 0 else mp.mpf(0)) + mp.fsum(cur[1:])
-        even_m.append(2 * h * tot)
-        if o < req:
-            cur = [cur[i] * p2[i] for i in range(npts + 1)]
-    coeffs = [even_m[o] / (mp.factorial(2 * o) * even_m[0]) for o in range(req + 1)]
-    moments = []
-    for o in range(req):
-        prior = mp.fsum(((-1) ** idx) * moments[idx] * coeffs[o - idx] for idx in range(o))
-        moments.append(((-1) ** o) * ((o + 1) * coeffs[o + 1] - prior))
-    scale_moments = [moments[o] * (4 * mp.pi ** 2) ** (o + 1) / mp.zeta(2 * o + 2) for o in range(req)]
+    m = tiles.zeta_moments(MAX_N, 320, step="0.0065", top="6.0", limit=800)[0]      # 320 digits, fixed trapezoid step
 
-    def first_nonpos_pivot(seq, N):
-        M = [[seq[r + c] for c in range(N)] for r in range(N)]
-        for k in range(N):
-            piv = M[k][k]
-            if piv <= 0:
-                return k + 1, float(piv)
-            inv_p = 1 / piv
-            row_k = M[k]
-            for i in range(k + 1, N):
-                f = row_k[i] * inv_p
-                if f != 0:
-                    row_i = M[i]
-                    for j in range(i, N):
-                        row_i[j] -= f * row_k[j]
-        return None, float(M[N - 1][N - 1])
+    def order(tile, s):
+        bad, piv = tiles.tile_order(m, tile, s, MAX_N)
+        return bad, float(piv[-1])
 
-    # B10: Full staircase N=2..40
+    # B10: the native towers stay positive through N = 40; the staged tiles fail at the table's orders
     for s in (0, 1):
-        bad, _ = first_nonpos_pivot([scale_moments[m + s] * mp.zeta(2 * (m + s + 1)) for m in range(2 * MAX_N)], MAX_N)
-        assert bad is None
-    sq = {1: [mp.mpf(1)] * req}
-    eu = {1: [mp.mpf(1)] * req}
-    prev = 1
-    for p in (2, 3, 5):
-        sq[p] = [sq[prev][m] * (1 + mp.mpf(p) ** (-2 * (m + 1))) for m in range(req)]
-        eu[p] = [eu[prev][m] / (1 - mp.mpf(p) ** (-2 * (m + 1))) for m in range(req)]
-        prev = p
-
-    expected_b10 = {
-        (1, "sqfree", 0): 7, (1, "sqfree", 1): 7,
-        (1, "full_Euler", 0): 7, (1, "full_Euler", 1): 7,
-        (2, "sqfree", 0): 16, (2, "sqfree", 1): 15,
-        (2, "full_Euler", 0): 16, (2, "full_Euler", 1): 16,
-        (3, "sqfree", 0): 26, (3, "sqfree", 1): 26,
-        (3, "full_Euler", 0): 34, (3, "full_Euler", 1): 33,
-        (5, "sqfree", 0): 26, (5, "sqfree", 1): 26,
-        (5, "full_Euler", 0): None, (5, "full_Euler", 1): None,
-    }
+        assert order(None, s)[0] is None
+    stages = {1: (), 2: (2,), 3: (2, 3), 5: (2, 3, 5)}
     b10 = {}
-    for stage in (1, 2, 3, 5):
-        for mname, tbl in (("sqfree", sq), ("full_Euler", eu)):
+    for stage, ps in stages.items():
+        for mname, tile in (("sqfree", ((), ps)), ("full_Euler", (ps, ()))):
             for s in (0, 1):
-                bad, lp = first_nonpos_pivot([scale_moments[m + s] * tbl[stage][m + s] for m in range(2 * MAX_N)], MAX_N)
-                assert bad == expected_b10[(stage, mname, s)]
+                bad, lp = order(tile, s)
+                assert bad == tiles.expected(tile, s, MAX_N)
                 b10[f"S<={stage}_{mname}_s{s}"] = {"N_jump": bad, "pivot": lp}
+    assert b10["S<=2_sqfree_s1"]["N_jump"] != b10["S<=2_full_Euler_s1"]["N_jump"]   # twin: the two kinds of tile differ
 
-    # B11: Surgical cavitation (A, D, B, C)
-    surg_tests = [
-        ("A_sqfree_2_3_5", [(1 + mp.mpf(2)**(-2*(m+1))) * (1 + mp.mpf(3)**(-2*(m+1))) * (1 + mp.mpf(5)**(-2*(m+1))) for m in range(req)], (26, 26)),
-        ("D_sqfree2_euler35", [(1 + mp.mpf(2)**(-2*(m+1))) / ((1 - mp.mpf(3)**(-2*(m+1))) * (1 - mp.mpf(5)**(-2*(m+1)))) for m in range(req)], (26, 26)),
-        ("B_euler2_sqfree3", [(1 / (1 - mp.mpf(2)**(-2*(m+1)))) * (1 + mp.mpf(3)**(-2*(m+1))) for m in range(req)], (34, 33)),
-        ("C_euler2_sqfree35", [(1 / (1 - mp.mpf(2)**(-2*(m+1)))) * (1 + mp.mpf(3)**(-2*(m+1))) * (1 + mp.mpf(5)**(-2*(m+1))) for m in range(req)], (None, None)),
-    ]
+    # B11: the four mixed tiles (section 2's nested-void instance: smallest void 4, 4, 5, 7)
+    surgical = {"A_sqfree_2_3_5": ((), (2, 3, 5)), "D_sqfree2_euler35": ((3, 5), (2,)),
+                "B_euler2_sqfree3": ((2,), (3,)), "C_euler2_sqfree35": ((2,), (3, 5))}
     b11 = {}
-    for name, mult, exp_pair in surg_tests:
-        got = []
-        for s in (0, 1):
-            bad, _ = first_nonpos_pivot([scale_moments[m + s] * mult[m + s] for m in range(2 * MAX_N)], MAX_N)
-            got.append(bad)
-        assert tuple(got) == exp_pair
+    for name, tile in surgical.items():
+        got = [order(tile, s)[0] for s in (0, 1)]
+        assert got == [tiles.expected(tile, s, MAX_N) for s in (0, 1)]
         b11[name] = got
 
-    # B12: Theorem 4 constructive Chebyshev cavitation upper bounds (all infinite secondary k terms included!)
+    # B12: Theorem 4 as first stated (r = l = 0), with the secondary term bounded through max(X_i, X_1/k_+^2)
     mp.mp.dps = 40
-    gammas = [mp.im(mp.zetazero(j)) for j in range(1, 101)]
-    Xs = [4 * mp.pi ** 2 / (g * g) for g in gammas]
-    s100 = mp.fsum(1 / (g * g) for g in gammas)
-    log_xi = lambda s: mp.log(mp.mpf("0.5") * s * (s - 1) * mp.pi ** (-s / 2) * mp.gamma(s / 2) * mp.zeta(s))
-    exact_sum_inv_g2 = mp.diff(log_xi, mp.mpf("0.5"), 2) / 2
-    assert exact_sum_inv_g2 > s100
-    sum_2X_all = 8 * mp.pi ** 2 * exact_sum_inv_g2
-    rem_2X_100 = 8 * mp.pi ** 2 * (exact_sum_inv_g2 - s100)
-
-    expected_b12 = {2: 10, 3: 29, 4: 39, 5: 63, 7: 99}
+    gam, X, TOT, REM = tiles.scene(100)
     b12 = {}
     for m_min in (2, 3, 4, 5, 7):
-        Y = Xs[0] / (m_min * m_min)
-        K = sum(1 for g in gammas if g < m_min * gammas[0])
-        k_pos_min = m_min * (m_min + 1)
-        a_tail = max(Xs[K], Xs[0] / (k_pos_min * k_pos_min))
-        assert a_tail == Xs[K] < Y
-        prod_Y = mp.mpf(1)
-        prod_0 = mp.mpf(1)
-        for i in range(K):
-            prod_Y *= (Y - Xs[i])
-            prod_0 *= Xs[i]
-        neg_base = 2 * Y * prod_Y * prod_Y
-        C_k1 = mp.mpf(0)
-        for j in range(K, len(Xs)):
-            pj = mp.mpf(1)
-            for i in range(K):
-                pj *= (Xs[j] - Xs[i])
-            C_k1 += 2 * Xs[j] * pj * pj
-        C_tot = C_k1 + rem_2X_100 * prod_0 * prod_0 + (mp.mpf(1) / (k_pos_min - 1)) * sum_2X_all * prod_0 * prod_0
-        uY = 2 * Y / a_tail - 1
-        M_star = next(M for M in range(150) if neg_base * mp.chebyt(M, uY) ** 2 > C_tot)
-        upper_N = K + M_star + 1
-        assert upper_N == expected_b12[m_min], f"m_min={m_min}: got {upper_N}"
+        K, upper_N, M_star, margin, _ = tiles.t4_certify(gam, X, TOT, REM, m_min, 0, 0)
+        assert upper_N == tiles.T4_BASELINE[m_min] and margin > 1, f"m_min={m_min}: got {upper_N}"
         b12[str(m_min)] = {"K": K, "M_star": M_star, "strict_upper_N": upper_N}
 
     return {"B10_staircase_N40": b10, "B11_surgical_cavitation": b11, "B12_theorem4_chebyshev_bounds": b12}

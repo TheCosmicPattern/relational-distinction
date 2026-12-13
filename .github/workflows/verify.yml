@@ -41,55 +41,25 @@ jobs:
       - name: High-precision checks (B10-B12) — a skipped suite is a failure here
         run: python3 verify_all.py --strict
 
-      - name: The suite refuses to run with assertions disabled
+      # Each exact suite's own refusal is checked by verify.py --exact below.
+      - name: The runners and the gate refuse to run with assertions disabled
         run: |
           if python3 -O verify.py; then echo "verify.py ran under -O"; exit 1; fi
           if python3 -O verify_all.py; then echo "verify_all.py ran under -O"; exit 1; fi
-          if python3 -O scripts/honda_height_h_exact.py; then echo "honda script ran under -O"; exit 1; fi
-          if python3 -O scripts/verify_collatz_duality_and_order_exact.py; then echo "collatz duality script ran under -O"; exit 1; fi
-          if python3 -O scripts/verify_obstruction_calculus_exact.py; then echo "obstruction calculus script ran under -O"; exit 1; fi
-          if python3 -O scripts/verify_sharp_displacement_exact.py; then echo "sharp displacement script ran under -O"; exit 1; fi
-          if python3 -O scripts/verify_relational_arithmetic.py; then echo "relational arithmetic script ran under -O"; exit 1; fi
-          if python3 -O scripts/verify_nonsymmetric_differential_exact.py; then echo "nonsymmetric differential script ran under -O"; exit 1; fi
-          if python3 -O scripts/verify_prime_lattice_flux_exact.py; then echo "prime lattice flux script ran under -O"; exit 1; fi
           if python3 -O scripts/audit_consistency.py; then echo "audit_consistency script ran under -O"; exit 1; fi
 
-      # Exact-arithmetic verifiers, each invoked on its own so a regression in any one
-      # fails CI (each exits nonzero on failure).
+      # The exact suites are listed once, in verify.py; this runs each of them and then each under -O,
+      # where it must refuse.  Any failure fails CI.
       - name: Exact verifiers (standard library only)
-        run: |
-          python3 scripts/verify_matrix_inverse_continuation_exact.py
-          python3 scripts/honda_height_h_exact.py
-          python3 scripts/adversarial_regression.py
-          python3 scripts/verify_obstruction_transfer_exact.py
-          python3 scripts/verify_notes_exact.py
-          python3 scripts/verify_transfer_direction_exact.py
-          python3 scripts/verify_chain_identities_exact.py
-          python3 scripts/verify_exclusions_and_cycles_exact.py
-          python3 scripts/verify_scene_relations_exact.py
-          python3 scripts/verify_sharpenings_exact.py
-          python3 scripts/verify_continuity_laws.py
-          python3 scripts/multiway_closure.py
-          python3 scripts/verify_multiplicity_seat_exact.py
-          python3 scripts/verify_index_differentials_exact.py
-          python3 scripts/verify_collatz_duality_and_order_exact.py
-          python3 scripts/verify_obstruction_calculus_exact.py
-          python3 scripts/verify_sharp_displacement_exact.py
-          python3 scripts/verify_relational_arithmetic.py
-          python3 scripts/verify_nonsymmetric_differential_exact.py
-          python3 scripts/verify_prime_lattice_flux_exact.py
-          python3 scripts/run_exact_audit.py
-
-      - name: Unified epimorphism instances (mpmath)
-        run: python3 scripts/verify_unified_epimorphism.py
+        run: python3 verify.py --exact
 
       - name: Heat error-propagation law; Theorem 4's sharpened degrees; field complement closure (mpmath)
         run: |
-          python3 scripts/verify_heat_propagation.py
-          python3 scripts/verify_theorem4_family.py --strict
-          python3 scripts/verify_theorem4_situational.py --strict
-          python3 scripts/verify_theorem4_joined.py --strict
-          python3 scripts/field_not_closure.py
+          python3 scripts/heat_plane.py propagation
+          python3 scripts/tiles.py bound
+          python3 scripts/tiles.py witness
+          python3 scripts/tiles.py ratio
+          python3 scripts/abscissa.py field
 
       # The manuscript's TeX is generated; nothing may be dropped in generation.
       - name: Manuscript to TeX — counts of headings, equations, tables and rows match
@@ -101,8 +71,8 @@ jobs:
       # A runner must not report success when it ran nothing.
       - name: Runner guard — an unknown review group is rejected
         run: |
-          if python3 -B verify_review.py no_such_group; then
-            echo "verify_review.py accepted an unknown group"; exit 1
+          if python3 verify.py --review no_such_group; then
+            echo "verify.py --review accepted an unknown group"; exit 1
           fi
 
       - name: Report well-formed — all 15 checks present, zero skips
@@ -133,14 +103,12 @@ jobs:
         with:
           python-version: "3.12"
       - run: python3 -m pip install "mpmath>=1.3"   # the only third-party package any script uses
-      - name: Review developments (mpmath)
-        run: |
-          python3 scripts/developments_second.py
-          python3 scripts/developments_third.py
+      - name: Companion examples by subject (exact; three checks in mpmath)
+        run: python3 scripts/developments.py
       - name: Lemma A.0 measured (the mean of zeta along a vertical progression)
-        run: python3 scripts/verify_progression_mean.py --strict
+        run: python3 scripts/tiles.py progression
       - name: Review checks (sections 2, 3, 5, and 6A)
-        run: python3 -B verify_review.py
+        run: python3 verify.py --review
 
   independent_toolchains:
     runs-on: ubuntu-latest
@@ -153,11 +121,11 @@ jobs:
         run: python3 -m pip install z3-solver python-flint
       - name: Z3 SMT adversarial referee (21/21)
         run: python3 scripts/verify_z3_adversarial.py --strict
-      - name: Arb ball-arithmetic enclosures (21/21)
-        run: python3 scripts/verify_arb_certified.py --strict
+      - name: Arb ball-arithmetic enclosures (22/22)
+        run: python3 scripts/verify_arb_certified.py --full --strict
       - uses: leanprover/lean-action@v1
         with:
           lake-package-directory: lean
           build: false
-      - name: Lean 4 formal kernel (78 headline theorems, zero sorry)
+      - name: Lean 4 formal kernel (139 headline theorems, zero sorry)
         run: cd lean && lake build && lake exe check

@@ -8,9 +8,12 @@
 \newtheorem{proposition}[theorem]{Proposition}
 \theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
 \theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newtheorem*{inwords}{In words}
 \newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}
 \DeclareMathOperator{\re}{Re}
 \title[Three kinds of obstruction and the Gram-phase threshold]{Three kinds of obstruction, the Gram-phase threshold $r\le\tfrac12$,\\ and exact inertia under signed updates}
+\author{TheCosmicPattern}
+\date{2026-12-12}
 \begin{document}
 \begin{abstract}
 An obstruction to assembling local data is not one kind of thing. We separate three kinds by
@@ -20,12 +23,18 @@ by exact examples that a nonzero class does not force negative inertia. For thre
 positivity requirement is a joint threshold in the common modulus $r$ of their inner products
 and the phase of their product: every phase is admissible exactly when $r\le\tfrac12$. For $n$
 vectors there are Gram data for which every $n-1$ are jointly realizable and all $n$ are
-not. Two exact inertia laws complete the picture: the negative index of a positive form after
+not. Two exact inertia laws complete the spectral picture: the negative index of a positive form after
 a signed update, and the transfer of a negative direction through a nonnegative combination of
-congruences. Everything is elementary and unconditional; each statement carries its standing in
-its statement line.
+congruences. Finally, Theorem~\ref{thm:8B} links relative synchronized $v$-torsion under a change of bound ($P\subseteq H$, without assuming flatness) directly to negative inertia with an explicit rational margin $\varepsilon=p_+/2$ and finite stopping bound $D_*$, establishes binary parity order-reversal $\ell_j(T)=n_-(H_{W-j})$, proves the dual-coset persistence balance for binary linear codes, characterizes odd-cycle inversion across coefficient rings, and separates arbitrary minimal-arity circuit obstructions and Gorenstein/socle duality from Hilbert profiles. Everything is elementary and unconditional; each statement carries its standing in its statement line.
 \end{abstract}
 \maketitle
+
+\section*{What this note shows, and what it does not}
+When local pieces of data refuse to fit together, the refusal can be of three different kinds, and they are often confused. This note separates them and proves, with exact examples, the feature of the third kind that matters most: it can be present in a whole collection and absent from every proper part of it.
+
+The smallest example is three quantities that are to be equally and negatively correlated, each pair with correlation $-\tfrac34$. Any two of them can be realized, since $1-(\tfrac34)^2>0$. All three cannot: the matrix with ones on the diagonal and $-\tfrac34$ elsewhere has eigenvalues $\tfrac74,\tfrac74,-\tfrac12$. Nothing is wrong with any pair. What fails is the three together (Theorem~\ref{equi}). The same happens with phases in place of signs: three unit vectors with pairwise overlaps of modulus $\tfrac47$ are realizable for some values of the total phase around the triangle and not for others (Theorem~\ref{gram3}), and for readings of a finite set (Theorem~\ref{indep}).
+
+The last section gives two counting rules: how many negative directions appear when a piece is subtracted from a positive form (Theorem~\ref{update}), and in which direction a negative direction can be carried from one form to another (Theorem~\ref{T}). The note makes no claim about any particular function; it is the general theory used in the monograph \emph{Relational Distinction}, of which it is an extract, and can be read without it.
 
 \section{Three kinds of obstruction}
 \begin{definition}
@@ -51,6 +60,10 @@ abelian group the commutator pairing $c(g,h)/c(h,g)$ depends only on the class o
 trivial for a coboundary; here it is $-1$ on the pair $(X,Z)$.
 \end{proof}
 
+\begin{inwords}
+Three situations must be kept apart. A phase mismatch between operators may be removable by rescaling each one (repairable). It may be impossible to remove and still be consistent (displaceable): the Pauli matrices anticommute, no rescaling cures that, and yet they are perfectly realizable, with a positive Gram matrix. Or the prescribed data may be impossible to realize at all (incompatible), which shows as a negative direction. Only the third is tested against positivity, and the proposition shows the second does not imply it.
+\end{inwords}
+
 \section{The Gram-phase threshold}
 \begin{theorem}[unconditional, exact]\label{gram3}
 Let $G$ be Hermitian $3\times3$ with unit diagonal and $g_{12}=a$, $g_{23}=b$, $g_{31}=c$.
@@ -64,6 +77,10 @@ $r\le\tfrac12$.
 Expand the determinant. $1-3r^2-2r^3=(1+r)^2(1-2r)$. The $2\times2$ minors are $1-r^2>0$ for
 $r<1$, so positivity is decided by the determinant.
 \end{proof}
+
+\begin{inwords}
+Three unit vectors have three pairwise inner products. Each vector may be multiplied by a phase of its own, and doing so changes the three inner products but not the phase of their product; that one phase $\theta$ is controlled by no single vector. If the common modulus $r$ is at most $\tfrac12$, every $\theta$ is realizable. Above $\tfrac12$ some are not, although every pair still is.
+\end{inwords}
 \begin{corollary}[exact]
 At $r=\tfrac47$, $\theta=\pi$: $\det G=-\tfrac{121}{343}<0$, although $r<1/\sqrt3$ (where the
 phase-free part $1-3r^2$ vanishes) and every pair is realizable. At $r=\tfrac34$ the admissible phases are exactly $\cos\theta\ge\tfrac{22}{27}$.
@@ -89,6 +106,10 @@ So in the band $\tfrac12<r<\frac1{2\cos(\pi/n)}$ every $n-1$ of the vectors are 
 loop is realizable for some phases and not for others, and the phase --- not any magnitude ---
 decides. Theorem~\ref{gram3} is the case $n=3$.
 
+\begin{inwords}
+Put $n$ observers in a ring, each overlapping its two neighbours by the same amount $r$ with some phase. Re-choosing the observers' own phases removes every phase but one, the total $\theta$ around the ring. If $r\le\tfrac12$ every value of $\theta$ is consistent. Above $\tfrac12$ some loop phases cannot be realized. Up to a second threshold, $r<1/(2\cos(\pi/n))$, any $n-1$ of the observers, who form an open chain with no loop, remain consistent whatever the phases; in that band the inconsistency belongs to the closed ring and to no part of it. For three observers the second threshold is $1$; for four it is $1/\sqrt2$, and at overlap $\tfrac34$ three in a row already fail, with determinant $-\tfrac18$.
+\end{inwords}
+
 \begin{theorem}[an $n$-body defect no $n-1$ bodies see; unconditional]\label{equi}
 Let $n\ge3$, $G_n(\rho)=(1-\rho)I_n+\rho J_n$, $J_n$ the all-ones matrix. Its eigenvalues are $1-\rho$
 with multiplicity $n-1$ and $1+(n-1)\rho$. For
@@ -103,14 +124,18 @@ $1+(n-2)\rho>0$; and $1+(n-1)\rho<0$.
 So positivity of every proper sub-family does not give positivity of the whole: the negative
 direction lies in the relation among all $n$ and is absent from every reading that omits one.
 
+\begin{inwords}
+Ask for $n$ quantities that are all equally and negatively correlated. Between any two there is no difficulty, nor among any $n-1$ when the common correlation lies in the stated band. All $n$ at once is impossible. For $n=3$ the band is $-1<\rho<-\tfrac12$, and $\rho=-\tfrac34$ is the example of the opening section.
+\end{inwords}
+
 The same fact has a combinatorial skeleton, which also separates two kinds of exclusion that a
-family of readings $\Pi=(\pi_1,\dots,\pi_n):K\to\prod_iS_i$, $S_i=\pi_i(K)$, can carry:
-\emph{indistinguishability} ($\Pi$ not injective) and \emph{incompatibility}
-($\Pi(K)\subsetneq\prod_iS_i$).
+family of readings $\mathbf{q}=(q_1,\dots,q_n):K\to\prod_iS_i$, $S_i=q_i(K)$, can carry:
+\emph{indistinguishability} ($\mathbf{q}$ not injective) and \emph{incompatibility}
+($\mathbf{q}(K)\subsetneq\prod_iS_i$).
 \begin{theorem}[the two exclusions are independent; unconditional, exact]\label{indep}
 (a) Neither exclusion implies the other. (b) Incompatibility can be invisible to every proper
 subfamily at any base $b\ge2$: for every $n\ge2$ and $b\ge2$, there are readings in which every $n-1$ readers attain the whole product of their
-marginals ($b^{n-1}$) while all $n$ attain only $1/b$ of it (half at $b=2$). (c) $\Pi$ is a bijection of $K$ onto $\prod_iS_i$ if
+marginals ($b^{n-1}$) while all $n$ attain only $b^{n-1}$ of the $b^n$ points of $(\mathbb Z/b\mathbb Z)^n$, a fraction $1/b$ (half at $b=2$). (c) $\mathbf{q}$ is a bijection of $K$ onto $\prod_iS_i$ if
 and only if both exclusions are empty.
 \end{theorem}
 \begin{proof}
@@ -122,6 +147,10 @@ is the first exclusion empty; surjectivity onto the product is the second.
 In particular the two are not two names for one thing: identifying an incidence-absent tuple with a
 lost distinction needs a map that preserves and reflects the obstruction, as the moment form does
 in Section~3 between a negative atom and a negative inertia index.
+
+\begin{inwords}
+There are two different ways a set of readings can fall short. They can fail to tell two things apart, or they can fail to produce some combination of values that each allows separately. Neither implies the other. The smallest case of (b) is three bits whose sum is even: any two of the bits take all four combinations, so no two readings show any restriction, yet the three together take only four of the eight. The restriction exists only at the level of all three; it is the parity check of coding theory, read as a statement about what readings can and cannot show.
+\end{inwords}
 
 \section{Exact inertia under a signed update}
 \begin{theorem}[unconditional]\label{update}
@@ -142,6 +171,10 @@ first $N$ with $K_N(y)\ge1$; with equality the form is singular and still semide
 strictly negative direction appears when $K_N(y)>1$. Several removed atoms act together
 through the eigenvalues of $V^{\top}H^{-1}V$, not one at a time.
 
+\begin{inwords}
+Take a positive form and subtract a piece of rank $k$. The number of negative directions that appear is exactly the number of eigenvalues of a small $k\times k$ matrix that exceed one, and the number of directions that become degenerate is the number equal to one. For a single vector this is one comparison with one: the number $v^{\top}H^{-1}v$ measures how much of the form the vector uses up, and the form survives the subtraction exactly when that is at most everything.
+\end{inwords}
+
 \begin{theorem}[transfer of an obstruction; unconditional]\label{T}
 Let $A=\sum_kw_kT_k^{\top}BT_k$, $A,B$ real symmetric, $w_k\ge0$, $W=\sum_kw_k\|T_k\|^2<\infty$ (operator norm). Then
 $B\succeq0\Rightarrow A\succeq0$; if $\lambda_{\min}(A)=-\varepsilon<0$ then
@@ -161,11 +194,58 @@ incompatible obstruction persists under refinement of the form it was averaged f
 bounded magnitude and a witness found by a search that halts.
 \end{remark}
 
+\begin{inwords}
+Suppose one form is a sum, with nonnegative weights, of copies of another, each copy seen through some linear change of variables. Then positivity passes from the second to the first, since a sum of nonnegative terms is nonnegative. A negative direction passes the other way: if the sum is negative on some vector, at least one term is, and that term names a vector on which the second form is negative. With a bound on the weights the term can be found among the first $K$, for an explicit $K$. Nothing passes in the remaining two directions.
+\end{inwords}
+
+\section{Relative torsion--inertia comparison, parity order-reversal, code persistence, and circuit/duality obstructions}
+\begin{theorem}[unconditional, exact]\label{thm:8B}
+\begin{enumerate}
+\item[(1)] \emph{Relative synchronized $v$-torsion exact sequence, computable spectral margin, and finite stopping bound (no flatness assumed):} Let $\varnothing\ne P\subseteq H$ be finite sets with separating scalar readings $x_1,\dots,x_r$ over a field $k$ and positive integer weights $m_1,\dots,m_r$. Put $R:=k[t_1,\dots,t_r]$, $B_Z:=R[t_1x_1|_Z,\dots,t_rx_r|_Z]\subseteq R\otimes_k k^Z$ ($Z\in\{P,H\}$), and $T_Z:=\ker(B_Z\otimes_R D\to D[v^{m_i}x_i|_Z])$ along $D=k[v]$ ($t_i\mapsto v^{m_i}$). In weighted degree $d\ge 0$, let $M_d$ be the space of formal monomials $X^\beta$ ($m\cdot\beta\le d$), $R_Z(d):=\ker(M_d\to k^Z)$, and $L_Z(d)\subseteq R_Z(d)$ the span of relations supported in single multidegree boxes $\beta\le\alpha$ ($m\cdot\alpha\le d$) vanishing on $Z$. Then $(T_Z)_d=R_Z(d)/L_Z(d)$, and with $C:=R_P(d)/R_H(d)$ and $A:=L_P(d)/(L_P(d)\cap R_H(d))$,
+\[ 0\longrightarrow (L_P\cap R_H)/L_H\longrightarrow (T_H)_d\longrightarrow (T_P)_d\longrightarrow C/A\longrightarrow 0 \]
+is exact. Over $\R$, on $V_d(H):=M_d/R_H(d)$ with Gram matrices $G$ of $Q_H(f)=\sum_{y\in H}f(y)^2$ and $A_0\preceq G$ of $Q_P(f)=\sum_{y\in P}f(y)^2$, let $p_+>0$ be the coefficient of $z^{\dim C}$ in $\det(A_0+zG)/\det G$. Then $\varepsilon:=p_+/2\in(0,\lambda_{\min}^+(G^{-1}A_0))$ makes $Q_\varepsilon:=Q_P-\varepsilon Q_H$ satisfy
+\[ n_-(Q_\varepsilon)=\dim C=\dim\operatorname{coker}\bigl((T_H)_d\to(T_P)_d\bigr)+\dim A. \]
+For $d\ge D_*:=\sum_{i=1}^r m_i(|x_i(H)|-1)$, $(T_H)_d=(T_P)_d=0$ while $n_-(Q_\varepsilon)=|H|-|P|$ persists. (For $H=\{(0,0,0),(1,0,1),(0,1,1)\}$, $P=H[:2]$, $m=(1,1,1)$: $d=1$ gives $\dim A=1$ and $d=2$ kills the old $H$-torsion class in the relative comparison while it remains nonzero for $H$ itself.)
+\item[(2)] \emph{Binary parity cross-domain order-reversal:} Keep the even-parity half-cube $P=\{x\in\{-1,1\}^r:\prod_{i=1}^r x_i=1\}$ (Theorem~\ref{indep}(b)) strictly distinct from the \emph{full} cube $Q=\{-1,1\}^r$ with signed density $\rho_c(x):=1+c\chi_{[r]}(x)$ ($c>1$, every proper marginal $+1>0$). For weights $m_i>0$, $W:=\sum_i m_i$, $w_S:=\sum_{i\in S}m_i$, $a_S:=\min(w_S,W-w_S)$, and $b_S:=W-a_S$, the path torsion layers $\ell_j(T):=\#\{[S]:a_S\ge j\}$ on $P$ and negative inertias $n_-(H_d)=\#\{[S]:b_S\le d\}$ on $Q$ obey
+\[ \ell_j(T)=n_-(H_{W-j})\quad(1\le j\le W),\qquad \operatorname{length}(T)=\sum_{[S]}a_S=\sum_{d=0}^{W-1}n_-(H_d). \]
+\item[(3)] \emph{General binary linear code persistence reduction:} For any binary linear code $L\le\mathbb F_2^r$ with dual cosets $A\in\mathbb F_2^r/L^\perp$ and signed density $1+c\sum_{0\ne u\in L^\perp}\chi_u$ ($c>1$), let $\Gamma_A(d)$ be the graph on $V_A(d):=\{S\in A:w_S\le d\}$ ($q_A(d):=|V_A(d)|$) with edges $(S,T)$ whenever $w_{S\cup T}\le d$ and $g_A(d)$ connected components. Then elder-rule mergers give every elementary torsion exponent and
+\[ \dim_k(T_L)_d=\sum_A\bigl(g_A(d)-\mathbf 1_{q_A(d)>0}\bigr),\qquad n_-(H_d)=\dim_k(T_L)_d+\sum_A\bigl(q_A(d)-g_A(d)\bigr). \]
+\item[(4)] \emph{Odd-cycle inverse and coefficient-ring sensitivity:} For cyclic pairwise sums $b_k:=z_k+z_{k+1}$ (indices mod $n$) over a commutative ring $R$, odd $n=2m+1$ gives $2z_i=\sum_{j=0}^{2m}(-1)^j b_{i+j}$ (unique inverse when $2\in R^\times$; constant kernel in $\operatorname{char}2$), whereas even $n=2(m+1)$ carries the alternating kernel $z_k=(-1)^k$ over every $R$.
+\item[(5)] \emph{Koszul-cube flatness, arbitrary minimal-arity circuit, and Gorenstein/socle duality:} For finite $P\subset k^r$ over any field $k$, $K_j(\alpha):=\bigoplus_{|S|=j}F_{\alpha-1_S}$ computes $\operatorname{Tor}_j^R(B_P,k)_\alpha$ in $0\le\alpha_i<|x_i(P)|$ with Euler telescope $\mu-|P|=\sum_{j\ge 1}(-1)^{j+1}\sum_\alpha\dim H_j(K(\alpha))$ ($B_P$ flat $\iff \mu=|P|$). On the circuit $P=\{0,e_1,\dots,e_{r-1}\}$ with $x_r=\sum_{i<r}x_i$, every proper subfamily is flat while the full family specializes along $t_i=u_iv^{m_i}$ ($M=\max m_i$, $e=\sum m_i-M$) to $D/(v^e)\cdot L$ with $L^2=-v^ML$ (nilpotence index $1+\lceil e/M\rceil$) and $\operatorname{Tor}_1^R(B_P,D)=0$. Over $\mathbb Q$, the square $\{(0,0),(1,0),(0,1),(1,1)\}$ and collinear triple $\{(0,0),(1,0),(2,0),(0,1)\}$ share Hilbert profile $(1,3,4)$ (so on each the four functions are first reached at degrees $(0,1,1,2)$) yet have distinct separator/conductor valuations $(2,2,2,2)$ vs.\ $(2,2,2,1)$ and socle pairing ranks $2$ (Gorenstein) vs.\ $1$ (non-Gorenstein).
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(1)~Right exactness of $-\otimes_R D$ on the multigraded presentation of $B_Z$ identifies $(T_Z)_d=R_Z(d)/L_Z(d)$ without flatness; $R_H\subseteq R_P$ and $L_H\subseteq L_P$ give kernel $(L_P\cap R_H)/L_H$ and cokernel $R_P/(R_H+L_P)\cong C/A$. Since $0\preceq A_0\preceq G\succ 0$, all eigenvalues of $G^{-1}A_0$ lie in $[0,1]$, so $p_+\le\lambda_{\min}^+(G^{-1}A_0)$ and $n_-(A_0-\varepsilon G)=\dim C$. Reducing coordinatewise by the monic polynomial with roots $x_i(H)$ proves vanishing of torsion for $d\ge D_*$.
+
+(2)--(4)~Averaging $\chi_{[r]}$ over any coordinate vanishes on $Q$; $H_d$ decomposes into $1\times 1$ blocks $(1)$ and $2\times 2$ blocks $\bigl(\begin{smallmatrix}1&c\\c&1\end{smallmatrix}\bigr)$, and $a_S+b_S=W$ gives $a_S\ge j\iff b_S\le W-j$. In~(3), pair syzygies identify connected components of $\Gamma_A(d)$, while $(1-c)I+cJ$ has $q_A(d)-1$ negative eigenvalues. In~(4), telescoping $\sum_{j=0}^{2m}(-1)^j(z_{i+j}+z_{i+j+1})=2z_i$ gives the odd-cycle inverse.
+
+(5)~Mapping-cone acyclicity for $\alpha_i\ge|x_i(P)|$ bounds the Koszul cube; direct presentation gives the one relation $q=\sum_{i<r}t^{\mathbf 1-e_i}X_i-t^{\mathbf 1-e_r}X_r$ among the generators $1,X_1,\dots,X_r$ ($X_i:=t_ix_i$), so $0\to R(-\mathbf 1)\to R^{r+1}\to B_P\to 0$ is a free resolution. Tensoring with $D$ leaves the map $1\mapsto(0,v^{W-m_1},\dots,v^{W-m_{r-1}},-v^{W-m_r})$ out of $D$ ($W:=\sum m_i$), nonzero and hence injective because $D$ is a domain: $\operatorname{Tor}_j^R(B_P,D)=0$ for every $j\ge1$ in every weight. Its least exponent is $W-M=e$, and dividing by $v^e$ gives $L$, so the torsion is exactly $D/(v^e)\cdot L$; $L^2=-v^ML$ follows from $X_iL=0$ ($i<r$) and $X_rL=t_rL$. The two 4-point conductor/socle calculations are direct.
+\end{proof}
+
+\begin{inwords}
+Five bridges connect algebraic obstructions to spectral inertia:
+(1)~Comparing an attained set $P$ inside a looser bound $H$ links synchronized torsion to negative inertia without assuming $H$ is flat, tracking both old $H$-torsion killed by the comparison and relations already available inside independent boxes; past $D_*$, torsion disappears while $n_-(Q_\varepsilon)=|H|-|P|$ remains.
+
+(2)--(4)~On the parity scene of Theorem~\ref{indep}(b), torsion on the half-cube and negative inertia on the full cube are the same distribution in reverse order; on any binary linear code, their gap is the spanning-forest rank of the dual-coset relation graph; and cycle inversion depends jointly on parity and whether $2$ is invertible.
+
+(5)~Flatness of a finite configuration is decided in a finite box of exponents. The smallest case that is not flat: the points $0$, $(1,0,1)$, $(0,1,1)$, whose third reading is the sum of the first two. No two readings satisfy a relation; the three satisfy exactly one, $t_2t_3X_1+t_1t_3X_2-t_1t_2X_3=0$. Along the path $t_i=v$ it becomes $v^2(X_1+X_2-X_3)=0$: $L=X_1+X_2-X_3$ is nonzero, killed by $v^2$, with $L^2=-vL\ne0$ and $L^3=0$. That one relation is the whole list, which is why $\operatorname{Tor}_1$ vanishes in every weight. With $r$ readings the same construction gives an obstruction no $r-1$ of them show. Last, two four-point sets can share a Hilbert profile while differing in Gorenstein duality.
+\end{inwords}
+
 \section*{Verification}
+To run the checks, from the repository root with Python~3 and no further packages:
+\begin{center}\texttt{python3 scripts/verify\_notes\_exact.py}\\ \texttt{python3 scripts/verify\_obstruction\_calculus\_exact.py}\end{center}
+A \emph{failing twin}, a nearby false statement that the same code must reject, accompanies \texttt{G2}--\texttt{G5}, \texttt{X3}, \texttt{D2}--\texttt{D4}, and \texttt{OC20}--\texttt{OC21}; \texttt{G1}, \texttt{G6}, \texttt{X1}, \texttt{X2}, \texttt{X4} and \texttt{D1} are direct computations.
+
 Exact rational arithmetic, no floating point: \path{scripts/verify_notes_exact.py}
-(Theorem~\ref{gram3} and its corollary; the cycle formula of Theorem~\ref{gramn} for $3\le n\le8$,
-also in \path{scripts/verify_sharpenings_exact.py}, S4, with its twin;
-Theorem~\ref{equi} for $4\le n\le8$; Theorem~\ref{update} on rational instances),
-\path{scripts/verify_exclusions_and_cycles_exact.py} (Theorem~\ref{indep}, $n=3,\dots,7$ and
-base-$b$ zero-sum hyperplanes $b=2,\dots,5$, 9/9 with failing twins), and \path{scripts/verify_obstruction_transfer_exact.py} (Theorem~\ref{T}).
+(Theorem~\ref{gram3} and its corollary; the cycle formula of Theorem~\ref{gramn} for $3\le n\le8$ on six moduli and four phases,
+the singular loop at $r=\tfrac12$, and two twins;
+Theorem~\ref{equi} for $3\le n\le8$; Theorem~\ref{update} on rational instances;
+Theorem~\ref{indep}, $n=2,\dots,7$ and base-$b$ zero-sum hyperplanes $b=2,\dots,5$, with a failing twin; the three index differentials \texttt{D1}--\texttt{D4}; 61/61), \path{scripts/verify_obstruction_transfer_exact.py} (Theorem~\ref{T}), and \path{scripts/verify_obstruction_calculus_exact.py} (\texttt{OC20}--\texttt{OC21}, Theorem~\ref{thm:8B} with failing twins) (cf.\ \cite{HornJohnson,Johnson,LaurentVarvitsiotis,MacLane}).
+
+\begin{thebibliography}{9}
+\bibitem{HornJohnson} R.~A.~Horn and C.~R.~Johnson, \emph{Matrix Analysis}, 2nd ed., Cambridge Univ.\ Press, 2013.
+\bibitem{Johnson} C.~R.~Johnson, \emph{Matrix completion problems: a survey}, Proc.\ Sympos.\ Appl.\ Math.\ \textbf{40} (1990), 171--198.
+\bibitem{LaurentVarvitsiotis} M.~Laurent and A.~Varvitsiotis, \emph{Positive semidefinite matrix completion, universal rigidity and the strong Arnold property}, Linear Algebra Appl.\ \textbf{452} (2014), 292--317.
+\bibitem{MacLane} S.~Mac~Lane, \emph{Homology}, Grundlehren Math.\ Wiss.\ 114, Springer, 1963.
+\end{thebibliography}
 \end{document}

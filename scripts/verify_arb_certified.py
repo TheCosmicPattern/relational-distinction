@@ -12,7 +12,7 @@ Provides independent C/Arb interval-ball enclosures for:
           (col 0 pivot ~ -7.22e-507, col 1 pivot ~ -6.65e-507; undec = None; confirming Theorem 4's <= 128),
         - Native zeta towers enclosed positive through 96 in both columns.
   3. A13: Rigorous Krawczyk interval-Newton existence & local uniqueness boxes for all 10
-         stored section 5 heat-plane folds (meeting_set.json and folds_60_100.json), plus
+         stored section 5 heat-plane folds (heat_plane.json), plus
          a shifted-box failing twin.
   4. A14-A16: Theorem E(c) Euler-cocycle superposition fold enclosure, native Cauchy-circle
          Hankel pivots, and fourth rival D_{1/4}(s) = zeta(s-1/4)zeta(s+1/4).
@@ -351,21 +351,12 @@ def heat_jets_arb(x, tau, inv_du=300):
 
 def verify_krawczyk_folds():
     ctx.dps = 120
-    ms = json.load(open(os.path.join(HERE, "meeting_set.json")))
-    f6 = json.load(open(os.path.join(HERE, "folds_60_100.json")))
-    # Deduplicate (13, 14) which appears in both files
-    folds = []
-    seen = set()
-    for h_s, t_s in ms:
-        key = (round(float(h_s), 6), round(float(t_s), 6))
-        if key not in seen:
-            seen.add(key)
-            folds.append(("ms", arb(h_s), arb(t_s)))
-    for lbl, h_s, t_s in f6:
-        key = (round(float(h_s), 6), round(float(t_s), 6))
-        if key not in seen:
-            seen.add(key)
-            folds.append((f"z{lbl}", arb(h_s), arb(t_s)))
+    # The ten stored folds, each under the label of its two (the index of the lower zero): one file, heat_plane.json,
+    # regenerated from zeta and the theta kernel by `heat_plane.py rebuild`.  (Before the stored heat-plane data was
+    # joined into one file this read two lists, and the fold of zeros 13, 14 was in both.)
+    stored = json.load(open(os.path.join(HERE, "heat_plane.json")))["folds"]
+    folds = [(f"z{label}", arb(h_s), arb(t_s)) for label, (h_s, t_s) in sorted(stored.items(), key=lambda kv: int(kv[0]))]
+    assert len(folds) == len({(str(h), str(t)) for _, h, t in folds}), "a fold is stored twice"
 
     eps = arb("1e-42")
     all_ok = True

@@ -5,7 +5,7 @@ Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 Scope of the licence:
 The Apache-2.0 grant covers the software in this repository — `verify.py`,
-`verify_all.py`, `verify_review.py`, `lean/`, and everything under `scripts/` and
+`verify_all.py`, `lean/`, and everything under `scripts/` and
 `bin/` — and the prose of the manuscript, its companion pages and the notes under
 `shipping_pack/` as a copyrightable work. It grants no claim over
 the mathematics itself, which is published openly as permanent public prior art
@@ -22,7 +22,7 @@ licenses, relicenses or redistributes those works; any reader wanting them
 should obtain them from their authors.
 
 Standing of the mathematics:
-See the manuscript's Main Results table, OPEN_STATEMENTS.md, and
+See the manuscript's Main Results table, RESULTS.md, and
 PROVENANCE_AND_STANDING.md. Every proved theorem in this repository stands
 unconditionally on classical textbook mathematics alone. External November 2026
 developments (Alpöge–Claude and Masullo) are cited strictly as historical and

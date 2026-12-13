@@ -490,8 +490,8 @@ f710 = [10 * pow(10, j, 7) // 7 for j in range(6)]
 fh710 = [mp.fsum(f710[j] * w6 ** (-k * j) for j in range(6)) / 6 for k in range(6)]
 ok("J8g", A_ * B_ * C_ * D_ == 999999 and abs(fh710[0] - mp.mpf(A_) / 2) < 1e-25 and abs(fh710[3] + mp.mpf(B_) / 6) < 1e-25
    and abs(fh710[2]) < 1e-25 and abs(fh710[4]) < 1e-25 and abs(fh710[1] * fh710[5] - mp.mpf(13) / 9) < 1e-25 and D_ == 7 * 13,
-   "(7,10): 999999 = 9 * 11 * 111 * 91 sector by sector: mean = 9/2; half-turn mode = -11 h(-7)/6; the order-3 modes (factor 111) vanish; "
-   "the two order-6 modes multiply to 13/9 = (91/7)(4/36): the 7 in 91 = 7 * 13 cancels against the conductor")
+   f"(7,10): {A_ * B_ * C_ * D_} = {A_} * {B_} * {C_} * {D_} sector by sector: mean = {A_}/2; half-turn mode = -{B_} h(-7)/6; the order-3 modes (factor {C_}) vanish; "
+   f"the two order-6 modes multiply to 13/9 = ({D_}/7)(4/36): the 7 in {D_} = 7 * {D_ // 7} cancels against the conductor")
 # J8f scoped.  Domain: a full-period prime (p, b) = (7, 10), L = p - 1 = 6: the repetend read from the computed digit profile f_j,
 # times p, is b^L - 1 = (b^(L/2) - 1)(b^(L/2) + 1), and the complement law f_j + f_(j+L/2) = b - 1 holds.  Edge: (13, 10), where 10 is
 # not a primitive root (order 6 < 12): over L = p - 1 = 12 positions the profile repeats with period 6, so f_j + f_(j+6) = 2 f_j and the

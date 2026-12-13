@@ -156,6 +156,47 @@ theorem j_pair_separates_real_axis (u v : Int) (hv : v ≠ 0) :
   · intro h; rcases h with hu | hv0; exact hu; exact False.elim (hv hv0)
   · intro hu; exact Or.inl hu
 
+/-- Mutual-NOT exclusion on `V4Tuple`: no single projector component excludes
+    an off-line / non-real witness on its own (`opPM` vanishes at `(0, 1)`,
+    `opMP` vanishes at `(1, 0)`, and `opMM` vanishes at both `(1, 0)` and `(0, 1)`),
+    whereas jointly `opPM ≠ 0` and `opMP ≠ 0` force `opMM ≠ 0` (so `opMM = 0`
+    together with `opMP ≠ 0` forces `opPM = 0`, i.e. `u = 0`). -/
+theorem v4_mutual_not_exclusion :
+    (let rhoRe0 : V4Tuple := (1 + 0, 1 - 0, 1 + 0, 1 - 0)
+     let rhoIm1 : V4Tuple := (1, -1, -1, 1)
+     let tIm10  : V4Tuple := (0, 0, 0, 0)
+     (opPM rhoRe0).1 = 0 ∧ (opMP rhoIm1).1 ≠ 0 ∧ (opMM tIm10).1 = 0) ∧
+    (let rhoRe1 : V4Tuple := (1 + 1, 1 - 1, 1 + 1, 1 - 1)
+     let rhoIm0 : V4Tuple := (0, 0, 0, 0)
+     let tIm01  : V4Tuple := (0, 0, 0, 0)
+     (opPM rhoRe1).1 ≠ 0 ∧ (opMP rhoIm0).1 = 0 ∧ (opMM tIm01).1 = 0) ∧
+    (∀ u v : Int,
+      let rhoRe : V4Tuple := (1 + u, 1 - u, 1 + u, 1 - u)
+      let rhoIm : V4Tuple := (v, -v, -v, v)
+      let tIm   : V4Tuple := (-2 * u * v, -2 * u * v, 2 * u * v, 2 * u * v)
+      ((opMM tIm).1 = 0 ∧ (opMP rhoIm).1 ≠ 0 → (opPM rhoRe).1 = 0 ∧ u = 0)) := by
+  refine ⟨?_, ?_, ?_⟩
+  · simp [opPM, opMP, opMM]
+  · simp [opPM, opMP, opMM]
+  · intro u v
+    dsimp only [opPM, opMP, opMM]
+    rintro ⟨hmm, hmp⟩
+    have hv0 : v ≠ 0 := by
+      intro hv
+      subst hv
+      simp at hmp
+    have huv : -8 * u * v = 0 := by grind
+    have h8uv : 8 * (u * v) = 0 := by
+      have ha : -8 * u * v = (-8) * (u * v) := Int.mul_assoc (-8) u v
+      omega
+    have hu : u = 0 := by
+      rcases Int.mul_eq_zero.mp h8uv with h8 | huv0
+      · cases h8
+      · rcases Int.mul_eq_zero.mp huv0 with hu0 | hv'
+        · exact hu0
+        · exact False.elim (hv0 hv')
+    refine ⟨by omega, hu⟩
+
 /-- Theorem 8(a): Injectivity and surjectivity onto product of marginals are independent. -/
 theorem exclusions_independent_inj_not_surj :
     let Pi : Bool -> Bool × Bool := fun x => (x, x)
@@ -181,13 +222,30 @@ theorem exclusions_independent_surj_not_inj :
     have h2 := congrArg Prod.snd h
     cases h2
 
-/-- Theorem 8(c): `Pi` is a bijection iff both exclusions are empty. -/
+/-- Theorem 8(c): `Pi` is a bijection iff both exclusions are empty: no two distinct points collide,
+    and no target is missed. -/
 def Bijective {A B : Type} (f : A -> B) : Prop :=
   Function.Injective f ∧ Function.Surjective f
 
 theorem bijection_iff_both_empty {A B : Type} (f : A -> B) :
-    Bijective f ↔ (Function.Injective f ∧ Function.Surjective f) :=
-  Iff.rfl
+    Bijective f ↔ ((¬ ∃ a b : A, a ≠ b ∧ f a = f b) ∧ (¬ ∃ y : B, ¬ ∃ x : A, f x = y)) := by
+  constructor
+  · rintro ⟨hinj, hsurj⟩
+    refine ⟨?_, ?_⟩
+    · rintro ⟨a, b, hne, hab⟩
+      exact hne (hinj hab)
+    · rintro ⟨y, hy⟩
+      exact hy (hsurj y)
+  · rintro ⟨hcol, hom⟩
+    refine ⟨?_, ?_⟩
+    · intro a b hab
+      by_cases h : a = b
+      · exact h
+      · exact absurd ⟨a, b, h, hab⟩ hcol
+    · intro y
+      by_cases h : ∃ x : A, f x = y
+      · exact h
+      · exact absurd ⟨y, h⟩ hom
 
 /-- XOR sum over `Fin n -> Bool`. -/
 def xorPrefix (n : Nat) (f : Nat -> Bool) : Bool :=

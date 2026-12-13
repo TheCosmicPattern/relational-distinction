@@ -1,5 +1,5 @@
-# Python 3.9+ standard library suffices for all 20 exact-arithmetic verifiers,
-# `python3 scripts/run_exact_audit.py`, `python3 scripts/audit_consistency.py`,
+# Python 3.9+ standard library suffices for every exact-arithmetic verifier,
+# `python3 verify.py --exact`, `python3 scripts/audit_consistency.py`,
 # and `python3 verify_all.py` (12/12 pure-Python checks).
 # Reference release environment uses `mpmath==1.3.0` (`mpmath>=1.3` supported) for
 # `python3 verify_all.py --strict` (15/15) and the high-precision interval/heat-plane scripts.

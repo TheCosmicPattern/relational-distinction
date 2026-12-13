@@ -5,61 +5,57 @@ title: "Residual Continuation, Residual Homotopy, and Constructive Obstruction: 
 authors:
   - name: "TheCosmicPattern"
 abstract: >-
-  Reading an object through a quotient exposes some distinctions and leaves a
-  remainder; that remainder is carried as a residual by the object's own fibers
-  and continuations, and across enough refined readings within one scene it
-  becomes measurable. This manuscript develops that framework and draws from it
-  constructive consequences: explicit finite-order obstructions to spectral
-  positivity, exact continuation laws for arithmetic words, and collective
-  balance identities for zero-motion dynamics. Every result carries its standing
-  in its statement line, and the core algebraic layer is machine-checked across
-  78 zero-sorry Lean 4 headline theorems alongside exact rational, Arb interval,
-  Z3 SMT, and PARI/GP verifiers.
-  Proved unconditionally: a balanced-window criterion giving a zero-free
-  half-plane; a constructive Chebyshev cavitation bound at an explicit finite
-  order (from the native positive carrier, which section 8.1 closes, with an adaptive finite certificate needing neither hypothesis); the unconditional exclusion of every fixed Euler, square-free or mixed
-  tile, with no input beyond classical textbook facts (its progression step is the limit of the mean of zeta along a vertical
-  arithmetic progression, Lemma A.0), with a general positive-congruence transfer theorem that carries an
-  obstruction order for order with a bounded magnitude and a witness found by a
-  halting search; the recognition of complex atoms of a positive moment tower,
-  Theorems T, R, C, and N; exact height-h Honda valuation; Theorem F;
-  Collatz continuation at every scope along repeated words, involution duality,
-  universal square settling, elementary B=1 anchor descent, and downward
-  inversion uniqueness (Theorem 5, Proposition 5A); persistence trichotomy and
-  Gram-phase threshold r <= 1/2; independence of indistinguishability and
-  incompatibility (Theorem 8); index differentials across fold, puncture, and
-  split norm; heat error-propagation law; and Stieltjes-Jacobi chain identities.
-  For the Riemann Hypothesis, the manuscript organizes its architecture around
-  five stages (Compatibility, Detection, Transfer, Closure, Reconstruction) and
-  an open-arity Global Compatibility Potential on an ambient class of completed
-  Dirichlet-spectral pairs whose four-predicate realization (F1)-(F4)
-  simultaneously excludes all four named rival classes; establishes the
-  unconditional 7-way equivalence, quantitative reflection-defect bound
-  (Corollary 8A.1), and finite-witness closure; proves Theorems 2A(1)-(4)
-  (including set/relational fiber-pair packing and unsigned omitted-target
-  composition, rectangular-square transport, graded cochain Leibniz, G-averaged
-  inner-product orthogonality and multiplicative character convolution for
-  dynamic-base splitting, Level-3 quantitative obstruction transport,
-  compositional Schur elimination, and sharp joint Hilbert displacement
-  (2.7d)), Lemma D0, Prop. D1, and Theorems A+, E,
-  D3-L, D3-0+, D3-M, D3-T, P1, P2, P2+, and N+; and organizes prime/Mobius analytic
-  closure into a scale-native confinement ladder from the width-free prime
-  primitive L(t), Prime-Mobius differential bridge, and one-sided pure-rational
-  Mertens energy A_eps(Y) / pure-integer K_eps(Y), S_eps(m,k) (Rung 0) and minimal two-interval tent D_r / one-cell
-  A_{1,eps}(Y) (Rung 1, Theorem D3-L), through the reference-free polynomial-
-  scale sign-free channel conservation E(U) + O_out(U) = D(U) + O_in(U)
-  (RH iff O_in(U) <= O_out(U), Theorem D3-0+), log/exp/sqrt/sign-free smooth
-  seked iterated-difference Mobius conservation E_mu(Y) + C_cross(Y) = D_mu(Y)
-  + C_same(Y) for all m >= 2 (RH iff E_mu(Y)^k <= Y for all k >= 3; C_same <=
-  C_cross sufficient, Theorem D3-M, Rung 2), and tessellating floor-difference
-  cocycle zeta(s+1)/zeta(s), J_2 period covariance, and finite-table rational
-  Baez-Duarte RH (period-completed j_{m,m^3} -> 0, 0-vs-infinity head-cost
-  dichotomy C_N, and cumulative Schur gains sum theta_j = infinity,
-  Theorem D3-T), alongside their equivalent global coupling targets, unified under
-  four-law Residual Homotopy and sign-free continuum comparisons.
+  Reading an object through a quotient leaves a remainder that is carried as a
+  structured residual by the object's fibers and continuations; across enough
+  readings within one scene, that residual becomes measurable. This self-standing
+  monograph develops a four-law residual homotopy and self-homologous operator
+  calculus (Theorems 2A-2G: set/relational packing, four-face exact tetrad,
+  flat additivity defect K_{G'} = -kappa_s and universal Mac Lane 2-cocycle,
+  G-invariant dynamic-base splitting with coefficient-invertibility guard and
+  modular nilpotent filtration, strict residual homotopy 2-category Ho(Ret)
+  with Godement interchange and 4-corner Hilbert Pythagorean plaquette
+  conservation, residual-circuit complementarity and zoom-induced collision
+  isolation, dynamic-base interaction-order annihilation, unbounded planar
+  binary-tree tessellation with delayed observation and dynamic self-feedback,
+  sharp joint Hilbert displacement, compositional Schur elimination, six
+  holistic foundational laws covering implicit locality lenses P_s + Q_s = I,
+  flat delta-cancellation Gamma_m, cascade cavitation and lensing aliasing,
+  non-topographic lens-change splits and directed preorders, non-erasure
+  pi-dissolution eta = 22/7 - pi with radix/radian separation, and
+  cleave-and-debt conservation with nonsymmetric eversion, and transitive
+  operator-family transport and complement closure) and applies it
+  across ten domains. On the Riemann zeta function, unconditional theorems
+  establish the balanced-window Landau criterion (Theorem 1'), finite-order
+  cavitation of every fixed prime tile (Theorems 4, A, A+, Cor. A.3, with
+  Theorem 4 on the native positive carrier equated to RH in section 8.1), the
+  zero-gcd divisor-poset resolvent and height-independent hyperbolic
+  even-channel floor (Theorem E), a four-theorem scale-native confinement
+  ladder across primes, prime pairs, smooth seked Mobius sums, and
+  period-completed Baez-Duarte tables (Lemma D0, Prop. D1, Theorems D3-L,
+  D3-0+, D3-M, D3-T), constructive polynomial witnesses and negative-index
+  saturation (Theorems T, C, R, N, N+), and the V_4 reflection-defect bound,
+  terminal log-slope universality, Three-Layer Comparison Standard, and 7-way
+  equivalence (Theorem 8A, Cor. 8A.1), while isolating the open global
+  prime-side coupling step in section 7. Full inline proofs likewise cover
+  height-h Honda formal-group valuations (Lemma 2), oriented phase-index
+  Gamma_R(s) lift, cycle Laplacian det'(H_L) = L^2, Bost-Connes Toeplitz
+  quotient, and all-order chi_3^2 theta-cell flux (Theorems P1-P2+), the
+  Stieltjes-Jacobi bond-flux chain, heat-plane folds and Krawczyk enclosures,
+  all-scope Collatz continuation, odd-a involution duality, all-map pure-order
+  uniqueness, and cone-free partial-order virtual-lens seam collapse (Theorems
+  5, 5B, Props. 5A, 5C; global termination open), base-free minimal packing, rank-free
+  horizon chart H_infty, self-expanding cookie-cutter H_{r+1}, Universal
+  Complement-Carry 2-Adic Ruler Theorem, and Mod-24 fold-cocycle intertwiner
+  (Prop. 6A.1, Theorem 6A.2), n-reader loop holonomy (r <= 1/2), relative
+  torsion-inertia comparison, binary parity order-reversal, Koszul-cube
+  flatness, arbitrary-arity circuits, and Gorenstein socle duality
+  (Theorem 8B), and Dirichlet
+  L-function tiles. All finite algebraic identities and enclosures are verified
+  across 139 zero-sorry Lean 4 theorems, the stdlib exact suites, Arb ball
+  enclosures, Z3 SMT, PARI/GP, and 18 measured-record checks.
 license: "Apache-2.0"
-version: "7.3.74"
-date-released: "2026-12-06"
+version: "7.3.76"
+date-released: "2026-12-09"
 repository-code: "https://github.com/TheCosmicPattern/relational-distinction"
 url: "https://github.com/TheCosmicPattern"
 keywords:

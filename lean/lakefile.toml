@@ -1,6 +1,9 @@
 name = "residual_obstruction"
-version = "7.3.74"
+version = "7.3.76"
 defaultTargets = ["ResidualObstruction", "check"]
+
+[leanOptions]
+warningAsError = true
 
 [[lean_lib]]
 name = "ResidualObstruction"

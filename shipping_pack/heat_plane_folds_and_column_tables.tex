@@ -7,14 +7,22 @@
 \newtheorem{corollary}[theorem]{Corollary}
 \newtheorem{proposition}[theorem]{Proposition}
 \theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newtheorem*{inwords}{In words}
 \newcommand{\Z}{\mathbb Z}\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}
 \DeclareMathOperator{\re}{Re}\DeclareMathOperator{\im}{Im}
 \title[Heat-plane differential laws, fold enclosures, and column tables]{Heat-plane differential laws, error-propagation enclosures,\\ collective Hermite unfolding, and certified fold tables}
+\author{TheCosmicPattern}
+\date{2026-12-12}
 \begin{document}
 \begin{abstract}
 We collect the self-contained dynamical differential laws, exact error-propagation enclosures, stationary row continuation, epimorphic lap ledger, collective moment closure, Hermite unfolding, and Arb/Krawczyk-certified fold and heat-tower column tables for the de~Bruijn--Newman heat flow $\partial_\tau F=-\partial_{xx}F$ of the completed Riemann $\Xi$-function ($F(x,\tau)=\int\Phi(u)e^{\tau u^2+ixu}\,du$, $x_j=2\gamma_j$). Under this $1$-parameter homotopy on $\tau\in[0,\tau_0]$, isolated double collisions obey the one-way seam $dg/d\tau=2-4gR=2(1-e)$ ($dg/d\tau|_{g=0}=2>0$), while $m$-fold collisions unfold via $c\,h^{m/2}H_m(y/2)$ raising the Sylvester negative index by $\lfloor m/2\rfloor$. Comparing true and model rests yields an exact error-propagation inequality certifying the sign of $g_1(\tau)$ from heat-time-$0$ data. All ten primary folds below $\gamma=101$ are Krawczyk-certified strictly at $\tau_*<0$ (contraction $\le 1.24\times 10^{-15}$), and at $\tau=0$ through $-0.375$ no Hankel column fails through order $105$.
 \end{abstract}
 \maketitle
+
+\section*{What this note shows, and what it does not}
+Let the completed zeta function evolve under a heat equation with parameter $\tau$; at $\tau=0$ it is the function itself. Its zeros then move like particles on a line, each pushed by every other with a force of two over the distance. Going backward in $\tau$, neighbouring real zeros approach, meet, and leave the real axis as a conjugate pair; such a meeting is called a \emph{fold}. The Riemann Hypothesis is the statement that no fold lies at positive $\tau$. It is \emph{not} established in this note. What is established is the exact law of a fold, exact bounds for locating one from data at $\tau=0$, and a certified table of the first ten.
+
+The smallest case shows the law whole. For two zeros alone, $F(x,\tau)=x^2-2\tau-c$ solves the heat equation, its zeros are $\pm\sqrt{2\tau+c}$, and the squared half-gap is $g=2\tau+c$: it grows at rate exactly $2$, and the zeros meet at $\tau=-c/2$. Theorem~\ref{thm:gap} says that with any number of other zeros present the rate at the instant of meeting is still exactly $2$, so two zeros that meet always separate as $\tau$ increases. Theorem~\ref{thm:coll} treats an exactly solvable infinite row, the total over all pairs, and the meeting of $m$ zeros at once. The tables at the end are computed, with certified enclosures. The note is an extract of the monograph \emph{Relational Distinction}; it can be read without it.
 
 \section{Pairwise gap ODE, one-way seam, and error-propagation enclosures}
 
@@ -42,6 +50,10 @@ which for real constant $R_1\equiv R_0>0$, $\Delta g(0)=0$, and $|g_2|\le g_0$ s
 (2)--(3) Integrating factors $e^{A(\tau)}$ and $e^{A_1(\tau)}$ integrate $g'+4Rg=2$ and $\Delta g'+4R_1\Delta g=-4(R_1-R_2)g_2$ directly; taking moduli gives the error-propagation bound. Expanding $D_v D_u - S_v S_u=(D_v-S_v)D_u+S_v(D_u-S_u)$ gives the composition zipper.
 \end{proof}
 
+\begin{inwords}
+For two neighbouring zeros, the square of half their gap obeys $dg/d\tau=2-4gR$: the $2$ is the two pushing each other apart, and $-4gR$ is everything else. (1)~At the instant of contact the gap is zero, the second term vanishes whatever the others are doing, and the rate is exactly $2$. Run backward, the two leave the real axis as a conjugate pair. (2)~When the rest $R$ is known the equation is solved in closed form, and when $R$ is only known between two bounds the meeting time is enclosed between two explicit values. (3)~An error of at most $\delta$ in $R$ produces an error in the gap bounded by an explicit multiple of $\delta$, so a model can certify the true sign of $g$.
+\end{inwords}
+
 \section{Stationary row law, lap ledger, and collective Hermite unfolding}
 
 \begin{theorem}[Stationary row law, collective closure, and Hermite unfolding; unconditional]\label{thm:coll}\mbox{}
@@ -63,7 +75,14 @@ In rescaled coordinates $(\theta=\vartheta/\pi,\ \sigma=\tau(\pi\rho)^2)$, every
 (3) For any triple $a<b<c$, $\frac{(b-a)^2}{(a-c)(b-c)}+\frac{(c-b)^2}{(b-a)(c-a)}+\frac{(c-a)^2}{(a-b)(c-b)}=-3$, so dividing by $4$ gives $-\tfrac34\binom n3$ and $\frac{d}{d\tau}\sum_{i<j}g_{ij}=2\binom n2+3\binom n3=\frac{n^2(n-1)}{2}$. Expanding $F(x_*+\sqrt h\,y,\tau_*+h)$ in Taylor series of $\partial_\tau=-\partial_{xx}$ gives the Hermite polynomial $c\,h^{m/2}H_m(y/2)$ with $m$ real roots for $h>0$ and $m\bmod 2$ real roots plus $\lfloor m/2\rfloor$ conjugate pairs for $h<0$.
 \end{proof}
 
+\begin{inwords}
+(1)~One arrangement can be solved exactly: an endless row of equally spaced pairs. It gives a single relation, $\cos(\pi\rho s)\cosh(\pi\rho\varepsilon)=1$, between how far apart a pair is on the axis before it meets and how far off the axis it is after, at the same distance in heat time on either side of the meeting. In rescaled units every meeting falls on one curve; the last two columns of the first table compare the certified folds with it. (2)~Two bookkeeping devices: each gap between zeros, measured in units of the local spacing, is one plus the change in a residual, so the gaps telescope; and at a maximum or minimum of $F$ the same law holds for a single point instead of a pair. (3)~Summed over every pair, the terms contributed by ``the others'' cancel to a constant, so the total of all squared gaps grows at the fixed rate $n^2(n-1)/2$. When $m$ zeros meet at once they separate along the zeros of a Hermite polynomial; backward in time they become one real zero or none, with the remainder going off the axis in $\lfloor m/2\rfloor$ pairs.
+\end{inwords}
+
 \section{Certified fold ledger and heat-tower columns}
+
+\emph{How to read the two tables.} In the first, each row is one fold: the two zeros that meet, the height at which they meet, their normalized gap $\delta$ at $\tau=0$, the meeting time predicted from data at $\tau=0$ with the other zeros held still, the certified meeting time, and the same time in rescaled units beside the value the exactly solvable row gives. Every certified time is negative. In the second, each column is a heat time and the entry is the first order at which a positivity test built from that heat time fails; at $\tau=0$ and $\tau=-0.375$ no failure occurs through the highest order computed, and the more negative $\tau$ is, the earlier the failure.
+
 
 All ten primary folds below $\gamma=101$ are Krawczyk-certified in Arb strictly at $\tau_*<0$ (contraction $\le 1.24\times 10^{-15}$), matching both frozen-rest $\tau_*=\frac{g}{2e}\ln(1-e)$ (within $1.2\%$, $4.4\%$ for $2,3$) and $\ln\cos(\pi\delta/2)$ (within $4.8\%$); second-generation $17,18$ folds at $\tau_*=-7.3140$ after $15,16$ and $19,20$ leave:
 
@@ -102,5 +121,14 @@ Range $s=0\dots 6$ (or $20$) & $>105$ & $>105$ & 63..60 & 51..48 & 45..42 & 25..
 \end{center}
 
 \section*{Verification}
-Verified by \path{scripts/verify_heat_propagation.py} (5/5), \path{scripts/heat_plane_generate.py} (15/15), \path{scripts/heat_tower_columns.py} (8/8), \path{scripts/verify_index_differentials_exact.py} (8/8 Hermite $\lfloor m/2\rfloor$ inertia), and Arb Krawczyk enclosures in \path{scripts/verify_arb_certified.py} (\texttt{A13}, \texttt{A13\_twin}).
+Verified by \path{scripts/heat_plane.py} (groups \texttt{propagation}, 5/5, and \texttt{rebuild}, 16/16), \path{scripts/tiles.py} (group \texttt{columns}, 8/8), \path{scripts/verify_notes_exact.py} (\texttt{D1}, \texttt{D2}: Hermite $\lfloor m/2\rfloor$ inertia), and Arb Krawczyk enclosures in \path{scripts/verify_arb_certified.py} (\texttt{A13}, \texttt{A13\_twin}) (cf.\ \cite{deBruijn,CSV,Polymath,RodgersTao,PlattTrudgian,Szego}).
+
+\begin{thebibliography}{9}
+\bibitem{deBruijn} N.~G.~de~Bruijn, \emph{The roots of trigonometric integrals}, Duke Math.\ J.\ \textbf{17} (1950), 197--226.
+\bibitem{CSV} G.~Csordas, W.~Smith, and R.~S.~Varga, \emph{Level sets of real entire functions and the Riemann hypothesis}, Constr.\ Approx.\ \textbf{10} (1994), 107--129.
+\bibitem{PlattTrudgian} D.~Platt and T.~Trudgian, \emph{The Riemann hypothesis is true up to $3\cdot 10^{12}$}, Bull.\ London Math.\ Soc.\ \textbf{53} (2021), 792--797.
+\bibitem{Polymath} D.~H.~J.~Polymath, \emph{Effective approximation of heat flow evolution of the Riemann $\xi$ function, and a new upper bound for the de Bruijn--Newman constant}, Res.\ Math.\ Sci.\ \textbf{6} (2019), art.~31.
+\bibitem{RodgersTao} B.~Rodgers and T.~Tao, \emph{The De Bruijn--Newman constant is non-negative}, Forum Math.\ Pi \textbf{8} (2020), e6.
+\bibitem{Szego} G.~Szeg\H{o}, \emph{Orthogonal Polynomials}, 4th ed., Amer.\ Math.\ Soc., 1975.
+\end{thebibliography}
 \end{document}

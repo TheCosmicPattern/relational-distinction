@@ -1,42 +1,30 @@
-# Provenance, External Standing, and Revision History
+# Revision Lineage, Retired Draft Tags, and Historical Archive
 
-> **Draft Products for Whole Assessment (`v7.3.74`, `2026-12-06`):** [`README.md`](README.md) · [`RH_UNIFIED_MANUSCRIPT.md`](RH_UNIFIED_MANUSCRIPT.md) ([PDF](https://github.com/TheCosmicPattern/relational-distinction/releases/latest)) · [`shipping_pack/`](shipping_pack/) (`7` standalone `.tex` papers) · [`lean/`](lean/) (`78` zero-`sorry` Lean 4 theorems) · [`VERIFICATION_LEDGER.md`](VERIFICATION_LEDGER.md) (`python3 verify.py`) · [`OPEN_STATEMENTS.md`](OPEN_STATEMENTS.md) · [`ERRATA.md`](ERRATA.md)
+**Archive note for earlier draft conventions.** Mathematical front doors ([`README.md`](README.md), [`RESULTS.md`](RESULTS.md), [`FOR_REVIEWERS.md`](FOR_REVIEWERS.md), [`NOTATION.md`](NOTATION.md), and [`RH_UNIFIED_MANUSCRIPT.md`](RH_UNIFIED_MANUSCRIPT.md)) present the mathematics, exact theorem standings, and verification commands directly. This file preserves pre-`v7.3.54` claim-tag translations, retired comparative-digest notes, and pre-`v7` revision milestones so readers inspecting older commits or archived tags can map them cleanly onto the current repository (alongside [`CHANGELOG.md`](CHANGELOG.md), [`ERRATA.md`](ERRATA.md), [`REFERENCES.md`](REFERENCES.md), and [`AI_USE.md`](AI_USE.md)).
 
-**Single provenance sink for this repository.** All historical comparator context, external standing notes, retired pre-`v7.3.54` claim tags, and pre-`v7` revision history live here (together with [`AI_USE.md`](AI_USE.md), [`ERRATA.md`](ERRATA.md), and [`CHANGELOG.md`](CHANGELOG.md)). Mathematical files (`RH_UNIFIED_MANUSCRIPT.md`, `shipping_pack/*.tex`, `NOTATION.md`) and concise pointer guides (`README.md`, `FOR_REVIEWERS.md`, `OPEN_STATEMENTS.md`, `ORIGINAL_RESULTS.md`, `OUTSIDE_REPORTS.md`, `CONTRIBUTING.md`) carry mathematics and direct pointers only.
+## 1. Current Warrant Convention and Non-Imported Historical Context
 
-Which command verifies which result — and the authoritative per-suite check inventory — lives in [`VERIFICATION_LEDGER.md`](VERIFICATION_LEDGER.md) and Appendix A of [`RH_UNIFIED_MANUSCRIPT.md`](RH_UNIFIED_MANUSCRIPT.md). Every cited work, with its public identifier and what was read, is in [`REFERENCES.md`](REFERENCES.md).
+- **Direct statement-line warrants.** Every mathematical result in [`RH_UNIFIED_MANUSCRIPT.md`](RH_UNIFIED_MANUSCRIPT.md) and [`RESULTS.md`](RESULTS.md) carries its classical mathematical warrant (`unconditional`, `unconditional, exact`, `conditional` on an explicitly named hypothesis, or `measured`) directly on its statement line, backed by executable verification (`python3 verify.py --full`) and formal Lean 4 proofs (`lean/`). Tooling disclosure lives in [`AI_USE.md`](AI_USE.md).
+- **Non-imported November 2026 historical comparators.** Drafts `v3`–`v7.3.47` carried comparative digests of two November 2026 external preprints/announcements: (1) the **Alpöge–Claude** Lean 4 announcement and accompanying study guides (November 2026), and (2) **A. M. Masullo**, *The Music of the Primes* (20 November 2026). Both digests were retired from the monograph body in `v7.3.48`–`v7.3.52` and are cataloged strictly as bibliographic records in [`REFERENCES.md`](REFERENCES.md); neither work is imported by any definition, lemma, or theorem in this repository.
 
-## 1. Repository Boundaries and External Standing
+## 2. Retired Claim Tags (Pre-`v7.3.54` Translation Table)
 
-- **Authorship and review status.** The manuscript is an AI-assisted mathematical development (see [`AI_USE.md`](AI_USE.md)) and has not undergone journal peer review. Every theorem proved in the manuscript stands on classical mathematics alone; open analytic closure targets are stated explicitly in §4, §5.2–§5.2A, §7 item 6, §8.1, and [`OPEN_STATEMENTS.md`](OPEN_STATEMENTS.md).
-- **Historical comparators (not imported by any proof).** Earlier drafts (`v3`–`v7.3.47`) included comparative digests of two November 2026 external developments. Those digests were retired from the manuscript body by `v7.3.48`/`v7.3.52` so the manuscript presents its native mathematics directly; both works remain cited in [`REFERENCES.md`](REFERENCES.md) strictly as historical context:
-  1. **Alpöge–Claude (November 2026).** A Lean 4 development of RH and GRH for Dirichlet $L$-functions, with a public written guide (version 1 of 21 November 2026; condensed edition 25 November 2026). Independent kernel checks were reported by the Lean FRO / Mathlib Initiative (21 November 2026) and A. Sutherland; the written guide notes that it does not itself prove its main inequality (tagged `(M)` in early drafts here), and community mathematical review is ongoing. Neither the Lean development nor `(M)` is imported by any theorem in this repository.
-  2. **A. M. Masullo, *The Music of the Primes* (20 November 2026).** Referenced historically for comparison on the prime-dial quotient face; its author describes the posted draft as unfinished (`REFERENCES.md`). Not imported by any theorem in this repository.
+Prior to `v7.3.54`, theorem headers and working notes used five internal dossier tags and one shorthand, `(M)`:
 
-## 2. Retired Claim Tags (Pre-`v7.3.54` Archive)
+- **`DERIVED`** — proved inline in the manuscript (now `unconditional` or `unconditional, exact`).
+- **`MEASUREMENT`** — computed to stated precision on finite inputs (now `measured`).
+- **`SOURCE-P` / `SOURCE-L` / `(M)`** — line references to the external November 2026 study guide and Lean archive above (retired in `v7.3.45`–`v7.3.48`).
+- **`LEAD`** — an open or conditional analytic direction (now stated explicitly in `§7` and [`RESULTS.md`](RESULTS.md)).
 
-Prior to `v7.3.54`, theorem headers and companion notes carried five dossier tags:
+## 3. Pre-`v7` Revision Milestones
 
-- **`DERIVED`** — proved in the manuscript (and checked by a script on finite instances).
-- **`MEASUREMENT`** — computed at stated precision.
-- **`SOURCE-P`** — quoted with line citations from the cited Alpöge–Claude written guide (retired in `v7.3.48`).
-- **`SOURCE-L`** — quoted from the cited Lean development (retired in `v7.3.48`).
-- **`LEAD`** — a stated direction, not proved.
-- **`(M)`** — shorthand tag for the external Alpöge–Claude Main Inequality (retired in `v7.3.45`–`v7.3.48`).
+Annotated releases from `v7.3.4` onward are recorded in [`CHANGELOG.md`](CHANGELOG.md), and every defect or footing refinement is preserved permanently in [`ERRATA.md`](ERRATA.md). Prior milestones:
 
-From `v7.3.54` onward, every mathematical statement carries its standing directly in plain mathematical words (`unconditional`, `unconditional, exact`, `conditional`, or `measured`; see [`NOTATION.md`](NOTATION.md)), and verification provenance is indexed centrally in Appendix A of `RH_UNIFIED_MANUSCRIPT.md` and [`VERIFICATION_LEDGER.md`](VERIFICATION_LEDGER.md).
-
-## 3. Pre-`v7` Revision History
-
-Releases from `v7.3.4` onward are annotated git tags recorded in [`CHANGELOG.md`](CHANGELOG.md); defects and footing corrections are preserved permanently in [`ERRATA.md`](ERRATA.md). Before `v7`, newest first:
-
-- **Version 6 (29 November 2026).** Theorem A made independent of the native positive carrier by the matrix-level inverse continuation $A_Z^{(N)} = \sum_k d(k)k^{-2}D_kA_{M_S}^{(N)}D_k$; Corollary A.2; the heat countermodel $1 + qe^{\tau}\cos x$; the compactness example corrected to both hypotheses.
-- **Version 5 (28 November 2026).** The general height-$h$ Honda valuation proved; the footing restated as the combination of readings.
-- **Version 4 (27 November 2026).** Theorem A (then conditional) and Theorem F added, the latter replacing an erroneous double-pole model ($F$ is holomorphic at $s = 1$ with a simple pole at $s = 0$); the Gram threshold corrected to $r \le \tfrac12$ (not $1/\sqrt3$); the affine trade law.
-- **Version 3 (27 November 2026).** Theorem 5 made independent of Rhin's bound by the offset bound $C_w < W^2$; the extension class and the signature kept as distinct invariants; the exact spectral inertia and interlacing.
-
-The footing of the main theorem changed more than once across these early versions; [`ERRATA.md`](ERRATA.md) (`E-05`, `E-13`, `E-38`, `E-40`) preserves the complete record.
+- **Version 6 (29 November 2026).** `Theorem A` made independent of the native positive carrier via the matrix-level inverse continuation $A_Z^{(N)} = \sum_k d(k)k^{-2}D_k A_{M_S}^{(N)} D_k$; `Corollary A.2`; heat countermodel $1 + q e^\tau \cos x$.
+- **Version 5 (28 November 2026).** General height-$h$ Honda valuation (`Lemma 2`) proved in exact closed form.
+- **Version 4 (27 November 2026).** `Theorem F` (uniform vertical radius, replacing an early double-pole model) and sharp $n$-reader Gram threshold $r \le \tfrac12$ established.
+- **Version 3 (27 November 2026).** `Theorem 5` made independent of Rhin's irrationality measure via $C_w < W^2$; Level-1 $H^2$ extension class separated from Level-3 Sylvester negative inertia $n_-$.
 
 ---
 
-*Draft working release · `v7.3.74` · Last updated: `2026-12-06` · Canonical repository: [`TheCosmicPattern/relational-distinction`](https://github.com/TheCosmicPattern/relational-distinction)*
+*Historical archive record · Canonical repository: [`TheCosmicPattern/relational-distinction`](https://github.com/TheCosmicPattern/relational-distinction)*

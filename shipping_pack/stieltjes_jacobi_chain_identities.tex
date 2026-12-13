@@ -7,9 +7,12 @@
 \newtheorem{corollary}[theorem]{Corollary}
 \newtheorem{proposition}[theorem]{Proposition}
 \theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newtheorem*{inwords}{In words}
 \newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}\newcommand{\cL}{\mathcal L}
 \DeclareMathOperator{\Tr}{Tr}\DeclareMathOperator{\spec}{spec}\DeclareMathOperator{\supp}{supp}
 \title[The Stieltjes--Jacobi chain of a symmetric measure]{The Stieltjes--Jacobi chain of a symmetric measure:\\ bond-flux identities, a Sturm count, and the determinant and trace readings for $\Xi$}
+\author{TheCosmicPattern}
+\date{2026-12-12}
 \begin{document}
 \begin{abstract}
 A symmetric moment functional has two Hankel sequences, one for its even part and one for the even
@@ -28,6 +31,13 @@ explicit hypothesis. The determinant and trace forms need simple zeros in additi
 without it. Each statement carries its standing in its statement line.
 \end{abstract}
 \maketitle
+
+\section*{What this note shows, and what it does not}
+A symmetric collection of masses on the line is the same data as a \emph{chain}: sites numbered $0,1,2,\dots$, each joined to the next by a bond of strength $\beta_n$. This note studies one operation on such a chain. \emph{Probe} it at a point $a$ by removing a unit pair of masses at $\pm a$, and ask at which order what remains stops being positive. Three quantities do the bookkeeping: $q_m$, the running total of what the removal has cost through order $m$ (the test fails when it reaches one); the \emph{flux} $f_m$ on bond $m$; and the \emph{population} $s_m$ of site $m$. They obey a conservation law, and the fluxes can be read three ways: summed, reciprocals summed, and signs counted.
+
+The smallest case shows what the test means. Put mass $w$ at each of $\pm1$ and probe at $a=1$. The unit pair has mass $\tfrac12$ at each of $\pm1$, so removing it leaves $w-\tfrac12$. The formula gives $q_1=1/(2w)$, and $q_1<1$ exactly when $w>\tfrac12$: the test passes exactly when there was at least a unit there to remove.
+
+The application is to Riemann's function $\Xi$, whose chain can be written down from its Taylor coefficients at the origin with no knowledge of any zero. The algebraic identities hold for that chain unconditionally. Every bond of it is positive exactly when the Riemann Hypothesis holds (Proposition~\ref{PRH}); that positivity is \emph{not} established in this note. It is named as hypothesis (P), and each result that uses it says so in its statement line. Under (P), probing at height $T$ reads off the logarithmic derivative of $\Xi$ at $T$ and the number of zeros below $T$. The note is an extract of the monograph \emph{Relational Distinction}; it can be read without it.
 
 \section{One chain, two Hankel sequences}
 Let $(\mu_k)_{k\ge0}$ be real numbers and let $\cL$ be the linear functional on $\R[t]$ with
@@ -78,6 +88,10 @@ $\cL(tB(t^2)\,t^{2i+1})$ is the pairing in tower $1$. (c) Apply the recurrence t
 $P_{2k}(\sqrt X)$ are orthonormal for tower $0$ and $P_{2k+1}(\sqrt X)/\sqrt X$ for tower $1$, and the
 displayed relation is their three-term recurrence in $X$.
 \end{proof}
+
+\begin{inwords}
+The two Hankel sequences are not two objects. Sorting the powers of $t$ into even and odd turns one matrix into two blocks, one for each sequence, so their determinants multiply, and the single three-term recurrence of the chain produces the orthogonal polynomials of both at once: the even-numbered sites are one tower and the odd-numbered sites the other.
+\end{inwords}
 \begin{remark}[classical]\label{Sfrac}
 By Stieltjes' theory of continued fractions \cite{Wall}, the generating series of tower $0$ has the
 expansion
@@ -119,6 +133,10 @@ for $m$ and $m-1$ added. (iv) $\det(H-c\,uu^{\top})=\det H\,(1-c\,u^{\top}H^{-1}
 In the positive case (iii) is the Christoffel--Darboux formula evaluated at the pair $(a,-a)$,
 namely $\sum_{j<m}(-1)^jP_j(a)^2=\sum_{j<m}P_j(a)P_j(-a)=(-1)^{m-1}\beta_mP_m(a)P_{m-1}(a)/a$; and
 $q_m+q_{m-1}=a^2\sum_{j<m}P_j(a)^2$ is $a^2$ times the Christoffel--Darboux kernel on the diagonal.
+
+\begin{inwords}
+A conservation law runs along the chain. The running total grows by exactly one flux at each order, and the population of every site is the sum of the fluxes on its two bonds, as with current through a junction. Removing the unit pair multiplies each determinant by $1-q_m$, so the towers stay positive exactly while the running total stays below one. Nothing here needs the chain to be positive: these are identities of the recurrence.
+\end{inwords}
 
 \begin{corollary}[positive chain; unconditional]\label{pos}
 Let $\cL$ be positive through order $n$ and $a>0$. For $m\le n+1$:
@@ -183,6 +201,10 @@ are polynomials $p_1,\dots,p_K$ on whose span $B$ is positive definite. For $n$ 
 $J_n-a$ has at least $K$ positive eigenvalues. The last two claims follow: $Z_n(x_k)\le k-1$ and
 $Z_n(a)\ge k$ eventually for every $a<x_k$; and Theorem~\ref{sturm}.
 \end{proof}
+
+\begin{inwords}
+Count the reversals. Their number through order $n$ equals the number of zeros of the $n$-th polynomial lying above the probe (Theorem~\ref{sturm}), and as $n$ grows this settles at the number of masses above the probe (Theorem~\ref{atoms}). So the \emph{signs} of the fluxes count the masses on one side of any point, with no reference to their sizes.
+\end{inwords}
 
 \section{The step, and when the two towers fail apart}
 Let every $h_n>0$ and $a>0$. The \emph{step} is $n^*=\min\{m\ge1:q_m\ge1\}$, when this set is not empty.
@@ -249,6 +271,10 @@ second is the symmetry of $\tau$.
 \end{proof}
 The masses $w_j$ enter $L(a)$: an atom of twice the weight is counted twice. The series is not
 claimed to converge absolutely.
+
+\begin{inwords}
+The same fluxes read a second way. Their partial sums locate the failing order; the sum of their \emph{reciprocals} is the Stieltjes transform of the whole measure at the probe, each mass counted with its weight. One family of numbers therefore carries both where the masses are, through its signs, and how heavy they are, through its reciprocals.
+\end{inwords}
 
 \begin{proposition}[the nodes of a truncation; positive chain]\label{nodes}
 Let every $h_k>0$, let $n$ be even, and let $z_1>\dots>z_{n/2}>0$ be the positive zeros of $\pi_n$,
@@ -375,6 +401,10 @@ every $c_X>0$, so $X>0$ and $\gamma$ is real.
 (P) is used below as a hypothesis and is not proved in this note. It does not imply that the zeros
 are simple.
 
+\begin{inwords}
+The chain belonging to $\Xi$ can be computed without knowing a single zero, and every bond of it is positive exactly when all the zeros are real. So the Riemann Hypothesis is a statement about an explicit sequence of numbers $b_1,b_2,\dots$ computed from the Taylor coefficients of $\Xi$: that none of them is negative or zero. Remark~\ref{meas} reports that the first $139$ are positive; that is a measurement and proves nothing about the rest.
+\end{inwords}
+
 \begin{theorem}[the readings for $\Xi$; under hypothesis (P)]\label{Xi}
 Assume (P). Let $T>0$ with $\Xi(T)\ne0$, $a=2\pi/T$, and suppose $\pi_k(a)\ne0$ for all $k$. Let
 $\Xi^{\flat}(T)=\prod_j(1-T^2/\gamma_j^2)$, the product over the \emph{distinct} zeros.
@@ -452,20 +482,28 @@ In terms of the Stieltjes quotient--difference coefficients $(q_k,e_k)$ ($\beta_
 Together, the vertical ladder $F(s-z)$, heat flow $\tau$, and ordered zero flow $\dot x_j=2\sum_{k\ne j}(x_j-x_k)^{-1}$ share the single critical-line threshold $\sup_\rho\operatorname{Re}\rho=\tfrac12$, closed only when the arithmetic kernel joins the positive source.
 \end{remark}
 
+\begin{inwords}
+The remark is a list of shortcuts that do not work, each with an explicit example. A function can be positive and even and still have zeros off the real axis. A fixed amount of smoothing hides zeros above a certain height. And four tests that each look at one local quantity (a modulus, a logarithm, one higher-order inequality, a forced midpoint) each pass or fail on examples where the truth is the opposite. The positive statements of this note use the whole chain.
+\end{inwords}
+
 \section*{Verification}
+To run the exact checks, from the repository root with Python~3 and no further packages: \texttt{python3 scripts/verify\_chain\_identities\_exact.py}. Each check is paired with a \emph{failing twin}, a nearby false statement that the same code must reject.
+
 {\raggedright
 Exact rational arithmetic, no floating point:
 \texttt{scripts/\allowbreak verify\_chain\_identities\_exact.py} checks
 Proposition~\ref{chain}, Remark~\ref{Sfrac}, Theorem~\ref{flux}, Corollary~\ref{pos},
 Theorems~\ref{sturm} and~\ref{atoms}, Propositions~\ref{step},~\ref{recip} and~\ref{nodes},
 Theorems~\ref{limit} and~\ref{cut}, Corollary~\ref{above}, Remark~\ref{coeff}, and the finite forms of
-parts (i), (iii), (iv), (v) of Theorem~\ref{Xi}, including the behaviour at a multiple atom, on
+parts (i), (iii), (iv), (v) of Theorem~\ref{Xi}, the recursion that returns its moments from the coefficients alone (\texttt{T15rec}), including the behaviour at a multiple atom, on
 finite symmetric rational measures (atoms such as $\pm\tfrac12,\pm\tfrac13,\pm\tfrac15,\dots$ with
 rational weights; on a finite measure the chain terminates and every limit is a finite sum):
-twenty-seven checks, each with a failing twin; \texttt{verify\_multiplicity\_seat\_exact.py} checks the multiplicity statements of Theorem~\ref{Xi}(iii) the same way. The limit statements in Theorems~\ref{atoms}, \ref{limit} and~\ref{Xi} and
+thirty-one checks, each with a failing twin; two of them (\texttt{M1}, \texttt{M2}) are the multiplicity statements of Theorem~\ref{Xi}(iii). The limit statements in Theorems~\ref{atoms}, \ref{limit} and~\ref{Xi} and
 Proposition~\ref{PRH} are analytic and are checked by reading. The numbers of Remark~\ref{meas} are
-printed by the multi-precision scripts \texttt{scripts/\allowbreak prct\_flux\_sexton.py},
-\texttt{prct\_flux\_whole.py}, \texttt{prct\_flux\_timing.py} and \texttt{prct\_flux\_trace.py}.
+printed by the multi-precision program \texttt{scripts/\allowbreak chain.py}: the bonds, their sum and $h_0$ by its group
+\texttt{chain}; the steps and reversals at $T=c\gamma_1$ by \texttt{probes}; the $308$ further heights by \texttt{sturm};
+the finer search by \texttt{exceptions}; and the two sides of Theorem~\ref{Xi}(i) and the determinant by \texttt{reciprocal}
+(\texttt{python3 scripts/chain.py} followed by a group name).
 \par}
 
 \begin{thebibliography}{9}

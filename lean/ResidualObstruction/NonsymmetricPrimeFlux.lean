@@ -74,7 +74,8 @@ theorem vandermonde_2x2_signature (w1 w2 t1 t2 : Int) :
     simp only [Int.mul_sub]
   omega
 
-/-- Conjugate-pair Vandermonde square `(t_+ - t_-)^2 = -4 b^2 < 0` for `b ≠ 0`. -/
+/-- For a conjugate pair `t_± = a ± i b` the Vandermonde square `(t_+ - t_-)^2` is `-4 b^2`; this is
+    the sign of that value: `-4 b^2 < 0` for `b ≠ 0`. -/
 theorem conjugate_pair_neg_square (b : Int) (hb : b ≠ 0) : -(4 * b * b) < 0 := by
   have hsq : 0 < b * b := by
     rcases Int.lt_trichotomy b 0 with hlt | heq | hgt

@@ -320,8 +320,8 @@ theorem psd_cone_closed_under_addition {V : Type} (Qf Qg : V -> Int)
   omega
 
 /-- Algebraic core of the 4-line max-ratio fold theorem:
-    if `f < 0`, `g > 0`, `den > 0`, and `num * (g - f) > (-f) * den`,
-    then `(den - num) * f + num * g > 0`. -/
+    if `num * (g - f) > (-f) * den`, then `(den - num) * f + num * g > 0`.
+    (The theorem is used with `f < 0`, `g > 0`, `den > 0`; the inequality alone is what the step needs.) -/
 theorem non_interlacing_fold_sign_flip (f g num den : Int)
     (hgt : num * (g - f) > (-f) * den) :
     (den - num) * f + num * g > 0 := by

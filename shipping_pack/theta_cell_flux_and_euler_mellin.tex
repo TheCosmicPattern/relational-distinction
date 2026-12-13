@@ -7,14 +7,30 @@
 \newtheorem{corollary}[theorem]{Corollary}
 \newtheorem{proposition}[theorem]{Proposition}
 \theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newtheorem*{inwords}{In words}
 \newcommand{\Z}{\mathbb Z}\newcommand{\Q}{\mathbb Q}\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}\newcommand{\F}{\mathbb F}\newcommand{\E}{\mathbb E}
 \DeclareMathOperator{\re}{Re}\DeclareMathOperator{\im}{Im}\DeclareMathOperator{\ord}{ord}
 \title[Radix-cycle Euler--Mellin junction and all-order theta-cell flux]{Radix-cycle Euler--Mellin recovery, local-positivity no-go,\\ and all-order theta-cell $\chi_3^2$ flux positivity}
+\author{TheCosmicPattern}
+\date{2026-12-12}
 \begin{document}
 \begin{abstract}
-We establish three unconditional prime-lattice and theta-cell flux theorems. First, for any prime $p$ and coprime base $b$ of multiplicative order $L=\ord_p(b)$ ($c=(p-1)/L$ cycles), the radix-cycle permutation operator $U_{p,b}$ on $(\Z/p\Z)^\times$ satisfies $\det(I-zU_{p,b})=(1-z^L)^c$, recovering the local Euler factor $(1-p^{-s})^{-1}$ independently of $b$; conversely, single-prime $2\times 2$ blocks have strictly negative determinant ($-p^{-2s}<0$ and $-1<0$), proving that positivity cannot be established one prime at a time. We also verify top-prime peeling for reciprocal Euler masses and $S_3$ Frobenius splitting in Dedekind's non-monogenic cubic $x^3+x^2-2x+8=0$. Second, for every order $r\ge 1$, the $r\times r$ theta-cell alternant $A_r(a_1,\dots,a_r;X)=\det\bigl((-1)^k a_i^{k-1}(2k+1-2a_i X)\bigr)$ factors identically as $\prod_{1\le i<j\le r}(a_i-a_j)\,P_r(a;X)$ via a four-line row-multilinearity proof. Third, normalizing $Q_r(a;X):=P_r(a;X)/\bigl((2X)^r\prod a_i\bigr)$ yields uniform positivity $Q_r(a;X)\ge 1-\pi^2/(4X)>0$ for all $r\ge 1$, $a_i\ge i^2$, $X>\pi^2/4$; the exact $\chi_3^2$ expectation identity $Q_r(a;X)=\E[\prod_{i=1}^r(1-Y/(2Xa_i))]$; the exact limit $Q_\infty(X)=e^{-\pi^2/(4X)}>0$ for every $X>0$; and non-asymptotic and $O(1/r)$ error bounds. Finally, we prove the single-cell $\tau$-uniform $\mathrm{rTP}_2$ identity and record its scope guard separating cell positivity from global spectral positivity.
+We establish three unconditional prime-lattice and theta-cell flux theorems.
+First, for any prime $p$ and coprime base $b$ of multiplicative order $L=\ord_p(b)$ ($c=(p-1)/L$ cycles), the radix-cycle permutation operator $U_{p,b}$ on $(\Z/p\Z)^\times$ satisfies $\det(I-zU_{p,b})=(1-z^L)^c$, recovering the local Euler factor $(1-p^{-s})^{-1}$ independently of $b$; on the same operator, the oriented phase-index $N_L=\sum_{j=0}^{L-1}j P_{L,j}$ recovers $\Gamma_{\R}(s)$ along unbounded prime orders $L_p\to\infty$, the cycle Laplacian obeys $\det'(H_L)=L^2$, and each $U_L$ sits as the unitary boundary-symbol quotient of the Bost--Connes unilateral shift $S$ ($I-SS^*=P_0$). Conversely, single-prime $2\times 2$ blocks have strictly negative determinant ($-p^{-2s}<0$ and $-1<0$), proving that positivity cannot be established one prime at a time (accompanied by top-prime peeling for reciprocal Euler masses and $S_3$ Frobenius splitting in Dedekind's non-monogenic cubic $x^3+x^2-2x+8=0$).
+
+Second, for every order $r\ge 1$, the $r\times r$ theta-cell alternant $A_r(a_1,\dots,a_r;X)=\det\bigl((-1)^k a_i^{k-1}(2k+1-2a_i X)\bigr)$ factors identically as $\prod_{1\le i<j\le r}(a_i-a_j)\,P_r(a;X)$ via a four-line row-multilinearity proof.
+Third, normalizing $Q_r(a;X):=P_r(a;X)/\bigl((2X)^r\prod a_i\bigr)$ yields uniform positivity $Q_r(a;X)\ge 1-\pi^2/(4X)>0$ for all $r\ge 1$, $a_i\ge i^2$, $X>\pi^2/4$; the exact $\chi_3^2$ expectation identity $Q_r(a;X)=\E[\prod_{i=1}^r(1-Y/(2Xa_i))]$; the exact limit $Q_\infty(X)=e^{-\pi^2/(4X)}>0$ for every $X>0$; and non-asymptotic and $O(1/r)$ error bounds, paired with the single-cell $\tau$-uniform $\mathrm{rTP}_2$ identity and its scope guard separating cell positivity from global spectral positivity.
 \end{abstract}
 \maketitle
+
+\section*{What this note shows, and what it does not}
+Two separate questions are answered exactly, and one limit on what a single isolated prime or isolated theta cell can decide is proved. While rival-class elimination on the completed Dirichlet--spectral scene $\mathcal{A}$ is developed in the full monograph, single-object discharge of the Riemann Hypothesis on $\zeta$ alone is not claimed in this note.
+
+\emph{First question: where does the factor of a prime come from?} Multiplying by a base $b$ permutes the nonzero residues modulo a prime $p$ in cycles of equal length. Modulo $7$, multiplication by $10$ is one cycle of length six and multiplication by $2$ is two cycles of length three; either way the characteristic polynomial returns the same Euler factor $(1-7^{-s})^{-1}$ (Theorem~\ref{thm:P1}(1)). The factor belongs to the prime, not to the base. The same theorem shows that one prime taken alone always produces a block with negative determinant, so positivity cannot be assembled one prime at a time.
+
+\emph{Second question: do the terms of the theta kernel keep a fixed sign pattern?} The kernel is a sum of terms, one for each $n$; call each a \emph{cell}. The determinant that tests $r$ cells factors as a Vandermonde product times one explicit polynomial (Theorem~\ref{thm:P2}), and that polynomial, suitably normalized, is bounded below by a positive margin that does not shrink with $r$ (Theorem~\ref{thm:P2p}). The smallest case is $r=1$: $Q_1(a;X)=1-3/(2Xa)$, which at $a=1$, $X=4$ is $5/8$, above the uniform margin $1-\pi^2/16\approx 0.383$.
+
+\emph{The limit.} The cell statement holds equally at heat times where the full function is known to have zeros off the real axis (Remark~\ref{rem:P21}). So it is a true statement that cannot, alone, decide where the zeros are. The note is an extract of the monograph \emph{Relational Distinction}; it can be read without it.
 
 \section{Radix-cycle Euler--Mellin junction and local-positivity no-go}
 
@@ -26,6 +42,9 @@ independently of the base $b$.
 \item[(2)] \emph{Local $p$-adic positivity no-go.} For real $s$, the unnormalized local $2\times 2$ real-symmetric block $\bigl(\begin{smallmatrix}1&p^{-s}\\ p^{-s}&0\end{smallmatrix}\bigr)$ has determinant $-p^{-2s}<0$, and the normalized radix-cycle indicator block $Q_{b,p}^{(2)}=\bigl(\begin{smallmatrix}0&1\\ 1&0\end{smallmatrix}\bigr)$ (from $q(j)=\mathbf{1}_{L\nmid j}$ on $\Z/L\Z$, $L\ge 2$) has determinant $-1<0$ and Fourier modes $-1/L<0$; hence local prime factors cannot be proved positive one prime at a time.
 \item[(3)] \emph{Reciprocal Euler mass peeling.} Truncated Euler reciprocals obey $\prod_{p\le P}(1-p^{-s})=\sum_{d\mid\prod_{p\le P}p}(-1)^{\omega(d)}\mu^2(d)\,d^{-s}$ identically, and the reciprocal Euler mass $M(S)=\prod_{p\in S}\frac{p}{p-1}$ determines every finite prime set $S$ injectively by top-prime peeling.
 \item[(4)] \emph{Number-field $S_3$ Frobenius lift and Dedekind cubic splitting.} Over the non-abelian $S_3$ Galois closure and Dedekind's non-monogenic cubic $x^3+x^2-2x+8=0$, the Frobenius conjugacy classes $(1^3),(1,2),(3)$ govern Dedekind zeta local factors, and $\mathcal O_K/2\mathcal O_K$ splits into three pairwise-orthogonal $\F_2$ idempotents summing to $1$ despite $x^3+x^2-2x+8\equiv x^2(x+1)\pmod 2$.
+\item[(5)] \emph{Oriented phase-index $\Gamma_{\R}(s)$ lift, cycle Laplacian $\det'(H_L)=L^2$, and Bost--Connes Toeplitz quotient.} On any directed $L$-cycle of $U_{p,b}$ with eigenprojections $P_{L,j}$ at $e^{2\pi ij/L}$ ($0\le j<L$), put $N_L:=\sum_{j=0}^{L-1}j\,P_{L,j}$ and $H_L:=2I-U_L-U_L^{-1}$. Then $\det(sI+N_L)=\prod_{j=0}^{L-1}(s+j)$ and $\det'(H_L):=\prod_{k=1}^{L-1}4\sin^2(\pi k/L)=L^2$. Along primes with unbounded orders $L_p=\ord_p(b)\to\infty$,
+\[ \Gamma_{\R}(s)\;=\;\pi^{-s/2}\lim_{L_p\to\infty}\frac{(L_p-1)!(L_p-1)^{s/2}}{\det(\frac{s}{2}I+N_{L_p})}\qquad(s\notin 2\Z_{\le 0}), \]
+while each $U_L$ is the unitary boundary-symbol quotient of the unilateral shift $S$ ($S^*S=I$, rank-1 boundary defect $I-SS^*=P_0$).
 \end{enumerate}
 \end{theorem}
 
@@ -34,7 +53,12 @@ independently of the base $b$.
 (2) Direct $2\times 2$ determinant expansion gives $\det\bigl(\begin{smallmatrix}1&p^{-s}\\ p^{-s}&0\end{smallmatrix}\bigr)=-p^{-2s}<0$ and $\det Q_{b,p}^{(2)}=-1<0$.
 (3) Expanding $\prod_{p\le P}(1-p^{-s})$ generates every square-free divisor $d\mid\prod_{p\le P}p$ with sign $(-1)^{\omega(d)}$. Since every denominator factor $q-1$ for $q\in S$ satisfies $q-1<\max S$, the largest prime dividing the reduced numerator of $M(S)$ is $\max S$, recovering $S$ inductively.
 (4) Direct ring multiplication in $\mathcal O_K/2\mathcal O_K$ verifies the three pairwise-orthogonal idempotents summing to $1$.
+(5) Diagonalizing $U_L$ gives $\det(sI+N_L)=\prod_{j=0}^{L-1}(s+j)$ and Gauss's limit at $z=s/2$ yields $\Gamma_{\R}(s)$ along $L_p\to\infty$; Kirchhoff's matrix-tree theorem gives $(0,0)$-cofactor $L$ and $\det'(H_L)=L^2$; and on $\ell^2(\Z_{\ge 0})$, $Se_n=e_{n+1}$ gives $S^*S=I$ and $I-SS^*=P_0$.
 \end{proof}
+
+\begin{inwords}
+(1)~For any permutation, $\det(I-zU)$ is the product over its cycles of $1-z^{\text{length}}$; here that is $(1-z^L)^c$, and choosing $z$ with $z^L=p^{-s}$ gives the Euler factor of $p$. The base enters only through $L$ and $c$, and cancels. (2)~Take one prime alone: its natural $2\times 2$ block has a negative determinant. If a positivity statement about $\zeta$ holds, it holds between primes. (3)~The number $\prod_{p\in S}p/(p-1)$ determines the finite set $S$: the largest prime in its numerator is the largest prime of $S$, and removing that factor and repeating recovers the rest. (4)~Dedekind's cubic is the classical warning: read through one generator, the prime $2$ appears to have a repeated factor, while the ring itself splits into three distinct pieces. One reading of the ring has lost what the ring holds. (5)~The same cycle, read by which eigenvalue instead of by which element, has $\det(sI+N_L)=s(s+1)\cdots(s+L-1)$. As the cycle length grows this is Gauss's product for the Gamma function, so the factor of $\zeta$ at the real place appears as a limit of objects built at finite primes.
+\end{inwords}
 
 \section{All-order theta-cell alternant factorization and $\chi_3^2$ limit}
 
@@ -51,6 +75,10 @@ Write $v_m:=(a_1^m,\dots,a_r^m)$ for the Vandermonde row of degree $m$, so row $
 \[ (-1)^{\sum_{k=1}^m k+\sum_{k=m+1}^r(k-1)}(2m+1)!!(2X)^{r-m} \;=\; (-1)^{m+r(r-1)/2}(2m+1)!!(2X)^{r-m} \]
 times $\det(v_0,\dots,\widehat{v_m},\dots,v_r)=e_{r-m}(a)\prod_{i<j}(a_j-a_i)=(-1)^{r(r-1)/2}e_{r-m}(a)\prod_{i<j}(a_i-a_j)$. The signs $(-1)^{r(r-1)/2}$ cancel identically; setting $k:=r-m$ yields the theorem for every $r\ge 1$.
 \end{proof}
+
+\begin{inwords}
+The determinant looks complicated, but every row is a combination of just two neighbouring rows of a Vandermonde matrix. Expanding, exactly one power is left out in each surviving term, and the whole determinant is the Vandermonde product times one explicit polynomial $P_r$. All the arithmetic content is in $P_r$. For $r=1$ it is $P_1=2aX-3$.
+\end{inwords}
 
 \begin{theorem}[All-order positivity, $\chi_3^2$ expectation, exact limit, and $O(1/r)$ rate; unconditional]\label{thm:P2p}
 Let $Q_r(a;X):=\frac{P_r(a;X)}{(2X)^r\prod_{i=1}^r a_i}$ and $Q_r(X):=Q_r((1^2,\dots,r^2);X)$.
@@ -76,16 +104,32 @@ for every $0\le j<r$. Thus $b_0>b_1>\cdots>b_r>0$, so alternating pairing yields
 (3) With $U_r(y):=\prod_{i=1}^r(1-\frac{y}{2Xi^2})$ and $T_r(y):=\prod_{i>r}(1-\frac{y}{2Xi^2})$, $Q_r(X)-e^{-c}=\E[U_r(Y)(1-T_r(Y))]$. Telescoping gives $|U_r(y)(1-T_r(y))|\le\frac{s_r R^2}{2X}\frac{\sinh(aR)}{aR}$; differentiating $a\E[\frac{\sinh(aR)}{aR}]=a e^{a^2/2}$ twice in $a$ yields $\E[R^2\frac{\sinh(aR)}{aR}]=(3+2c)e^c$, proving the non-asymptotic bound. Similarly $1-T_r(Y)=\frac{s_r Y}{2X}+O_X(Y^2/r^2)$ and $\E[R^2\frac{\sin(aR)}{aR}]=(3-2c)e^{-c}$ yield the $O(1/r)$ asymptotic via $s_r=1/r+O(r^{-2})$.
 \end{proof}
 
-\begin{remark}[Single-cell $\mathrm{rTP}_2$ identity, finite observations, and scope guard]\label{rem:P21}
+\begin{inwords}
+Divide $P_r$ by its leading term. (1)~What remains is at least $1-\pi^2/(4X)$, a positive margin that does not shrink as more cells are taken. (2)~It is in fact an average: the expected value of $\prod_i(1-Y/(2Xa_i))$ when $Y$ is the squared length of a standard Gaussian vector in three dimensions. That distribution appears because its moments are the odd double factorials $1,3,15,105,\dots$, which are exactly the coefficients of $P_r$. With $a_i=i^2$ the product inside is a partial product of Euler's formula for the sine, and the average converges to $e^{-\pi^2/(4X)}$. (3)~The distance from the limit is at most a constant over $r$, with the constant given.
+\end{inwords}
+
+\begin{remark}[Single-cell $\mathrm{rTP}_2$ identity, finite observations, and scope guard]\label{rem:P21}\mbox{}
 \begin{enumerate}
 \item[(1)] For the heat-evolved theta cell $p_{\tau,n}(u):=e^{\tau u^2+u}X_n(2X_n-3)e^{-X_n}$ ($X_n:=\pi n^2 e^{4u}$, $X:=\pi e^{4u}>\tfrac32$), the $\tau$-factor cancels identically in $p_{\tau,n}(u)/p_{\tau,m}(u)$ ($n>m\ge 1$), giving
 \[ \partial_u\log\!\left(\frac{p_{\tau,n}(u)}{p_{\tau,m}(u)}\right)\;=\;-4X(n^2-m^2)\!\left(1+\frac{6}{(2m^2X-3)(2n^2X-3)}\right)\;<\;0\qquad(\forall\tau\in\R), \]
-so every $2\times 2$ cell determinant $p_{\tau,n}(u)p_{\tau,m}(v)-p_{\tau,m}(u)p_{\tau,n}(v)$ ($u<v, n>m$) is strictly positive uniformly in $\tau$.
+so every $2\times 2$ cell determinant $p_{\tau,n}(u)p_{\tau,m}(v)-p_{\tau,m}(u)p_{\tau,n}(v)$ ($u<v, n>m$) is strictly positive uniformly in $\tau$ (total positivity of order two with the order of one index reversed; for the notion see \cite{Karlin}).
 \item[(2)] Three finite-model observations corroborate this geometry: prefix-annihilated finite exponential sums retain nonzero tail sums invertible by M\"obius inversion; the Flag--Abel identity $V_m=r_m U_m+\sum_{j<m}\delta_j U_j$ forces at least $3$ lobes for a zero-mass, zero-score crossing packet; and the Euler-dilation cell derivative $-\partial_u p_{\tau,n}+2\tau u\,p_{\tau,n}$ factors out the $\tau$-independent quadratic $Q(X_n)=8X_n^2-30X_n+15$ (negative at $X_1(0)=\pi$, positive for $X_n\ge 4$).
 \item[(3)] \emph{Scope guard.} Because (1) holds uniformly for every $\tau\in\R$ --- including $\tau<0$, where $F_\tau$ has nonreal zeros --- cell-level positivity alone cannot certify spectral positivity: global control must incorporate all-places off-diagonal interaction.
 \end{enumerate}
 \end{remark}
 
+\begin{inwords}
+The ratio of two cells decreases steadily, and the heat parameter $\tau$ cancels out of it altogether. So every $2\times 2$ determinant of cells is positive at every heat time, including the negative heat times at which the full function has zeros off the real axis. A test that passes equally when the zeros are real and when they are not cannot tell which is the case. Positivity of the cells, however complete, leaves the question out; what holds it is the coupling between cells and across primes.
+\end{inwords}
+
 \section*{Verification}
-Standard-library verification with explicit failing twins: \path{scripts/verify_prime_lattice_flux_exact.py} (\texttt{PF1}--\texttt{PF11} of 21, including pure-rational \texttt{Fraction} verification of Theorem~\ref{thm:P2} and Theorem~\ref{thm:P2p}(1) in \texttt{PF10}, $Q_\infty(4)=e^{-\pi^2/16}$, and the $O(1/r)$ bound) and Lean~4 \path{lean/ResidualObstruction/NonsymmetricPrimeFlux.lean}.
+To run the checks, from the repository root with Python~3 and no further packages: \texttt{python3 scripts/verify\_prime\_lattice\_flux\_exact.py}. Each check is paired with a \emph{failing twin}, a nearby false statement that the same code must reject.
+
+Standard-library verification with explicit failing twins: \path{scripts/verify_prime_lattice_flux_exact.py} (28/28 checks across \texttt{PF1}--\texttt{PF21} and \texttt{ND1}--\texttt{ND7}, including pure-rational \texttt{Fraction} verification of Theorem~\ref{thm:P2} and Theorem~\ref{thm:P2p}(1) in \texttt{PF10}, $Q_\infty(4)=e^{-\pi^2/16}$, and the $O(1/r)$ bound), \path{scripts/verify_obstruction_calculus_exact.py} (133/133, including \texttt{OC16e}: oriented phase-index $N_L$, Kirchhoff cycle Laplacian $\det'(H_L)=L^2$, and Toeplitz boundary defect), and Lean~4 \path{lean/ResidualObstruction/NonsymmetricPrimeFlux.lean} (cf.\ \cite{deBruijn,Titchmarsh}).
+
+\begin{thebibliography}{9}
+\bibitem{deBruijn} N.~G.~de~Bruijn, \emph{The roots of trigonometric integrals}, Duke Math.\ J.\ \textbf{17} (1950), 197--226.
+\bibitem{Karlin} S.~Karlin, \emph{Total Positivity}, Vol.~I, Stanford Univ.\ Press, 1968.
+\bibitem{Titchmarsh} E.~C.~Titchmarsh, \emph{The Theory of the Riemann Zeta-function}, 2nd ed., Oxford Univ.\ Press, 1986.
+\end{thebibliography}
 \end{document}

@@ -7,9 +7,12 @@
 \newtheorem{corollary}[theorem]{Corollary}
 \newtheorem{proposition}[theorem]{Proposition}
 \theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newtheorem*{inwords}{In words}
 \newcommand{\Z}{\mathbb Z}\newcommand{\Q}{\mathbb Q}\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}
 \DeclareMathOperator{\re}{Re}\DeclareMathOperator{\im}{Im}
 \title[An exact Honda valuation and the exclusion of fixed tiles]{An exact $p$-adic valuation for height-$h$ Honda formal groups,\\ and the exclusion of every fixed Euler tile}
+\author{TheCosmicPattern}
+\date{2026-12-12}
 \begin{document}
 \begin{abstract}
 Two unconditional results. (1) For the Honda formal group of height $h$ over $\Z_p$, the
@@ -23,6 +26,15 @@ progression that it needs follows directly from the limit of the mean of $\zeta$
 Each statement carries its standing in its statement line.
 \end{abstract}
 \maketitle
+
+\section*{What this note shows, and what it does not}
+The note has two halves, one $p$-adic and one about the zeros of $\zeta$. Neither establishes the Riemann Hypothesis, and the second half is careful to use it in neither direction.
+
+\emph{First half: an exact count of factors of $p$.} A certain power series, the Honda logarithm, is inverted, and the question is how many times $p$ divides the coefficients of the inverse. The smallest case that shows anything is $p=2$, height $h=2$: the logarithm begins $X+X^4/2$, its inverse begins $z-z^4/2$, and $4!\cdot(-\tfrac12)=-12$ is divisible by $2$ exactly twice. Theorem~\ref{honda} gives the exact power for every coefficient, every prime and every height. Results of this kind are usually inequalities; this one is an equality because one term of the expansion is divisible by a strictly smaller power of $p$ than every other term, so nothing can cancel it.
+
+\emph{Second half: every finite approximation to $\zeta$ by primes fails a positivity test.} From the zeros of $\zeta$ one forms a sequence of moments and, at each order $N$, an $N\times N$ matrix. If the Riemann Hypothesis holds, all these matrices are positive. Now replace $\zeta$ by a \emph{tile}: the Euler product over a fixed finite set of primes. Theorem~\ref{A} proves that the tile's matrices are \emph{not} all positive: at some finite order a negative direction appears. This is proved outright. What the tile left out, the primes outside the set, is exactly what returns to break it. The Riemann Hypothesis is then equivalent to the statement that the failing order grows without bound as the tile fills in (Corollary~\ref{cor:div}), and the last section tabulates that order for nine multipliers.
+
+The note is an extract of the monograph \emph{Relational Distinction}; it can be read without it.
 
 \section{The height-$h$ valuation}
 Let $p$ be prime, $h\ge1$, $q=p^h-1$, and let $l_h(X)=\sum_{j\ge0}X^{p^{hj}}/p^{j}$ be the
@@ -57,6 +69,10 @@ $p/(p^2-1)$ per unit of degree. The unique least term $(-1)^m(mp^h)!/(m!\,p^m)$ 
 leading digit: removing one factor of $p$ per level by Wilson's theorem,
 $c_{1+mq}/p^{m(p^h-p)/(p-1)}\equiv(-1)^{m(h+1)}\pmod p$ for odd $p$, and $\equiv1\pmod 2$ for $p=2$.
 
+\begin{inwords}
+The Honda logarithm of height $h$ has only the terms $X^{p^{hj}}/p^j$. Invert it and multiply the coefficient of $z^a$ by $a!$. The theorem says three things about the resulting integers. They vanish unless $a$ is one more than a multiple of $p^h-1$. When they do not vanish, the power of $p$ dividing them is exactly $m(p^h-p)/(p-1)$. And the first digit after that power is $\pm1$, with the sign given. At height one the exponent is zero and nothing is gained; the gain starts at height two. In the example above $a=4=1+1\cdot 3$, $m=1$, and the exponent is $(4-2)/(2-1)=2$.
+\end{inwords}
+
 \begin{corollary}[composition bound; unconditional]\label{comp}
 For $f\in\Z_p[[X]]$ and $a\ge1$,
 \[ v_p\Bigl(a!\,[z^a]\,f\bigl(U_h(z)\bigr)\Bigr)\;\ge\;a\Bigl(\frac1{p-1}-\frac1{p^h-1}\Bigr)-\frac{s_p(a)}{p-1}. \]
@@ -75,16 +91,24 @@ For any $f\in\Z_p[[X]]$ and $a\ge1$,
 Induction on $a\ge1$ gives $v_p([z^a]U_2)\ge-(a-1)/(p^2-1)$, since dividing $U_2^{p^{2j}}$ by $p^j$ costs $j\le(p^{2j}-1)/(p^2-1)$; multiplying by $a!$ adds $v_p(a!)=\tfrac{a}{p-1}-\tfrac{s_p(a)}{p-1}$, leaving $a\tfrac{p}{p^2-1}-O(1+\log_p a)$ (matching Corollary~\ref{comp} at $h=2$, where Legendre's digit mask $0.\overline{1}_p=\tfrac{1}{p-1}$ splits into odd-power inert gain $0.\overline{10}_p=\tfrac{p}{p^2-1}$ plus even-power suppression $0.\overline{01}_p=\tfrac{1}{p^2-1}$).
 \end{proof}
 
+\begin{inwords}
+Compose any power series with $p$-adic integer coefficients with the inverse Honda series, and the derivatives at the origin are divisible by a power of $p$ that grows linearly with the order. At height two the rate is $p/(p^2-1)$ per order. Written as repeating digits in base $p$, the classical rate $1/(p-1)=0.111\ldots$ of Legendre's formula splits into $0.1010\ldots$, which is this gain, and $0.0101\ldots$, which is what is given up.
+\end{inwords}
+
 \begin{remark}[CM arithmetic core: Bargmann--Fock lock, Chowla--Selberg coboundary, error-split fork, ramification-aware target bound, and worked model]
 In the CM height-$2$ realization over $E_{\mathrm{field}}=\Q(\zeta_{4n}+\zeta_{4n}^{-1},\sqrt{-q},\sqrt{-d})$ ($n=2^e$, $v=\mathrm{rd}_E/2$, $c_\chi=L'(1,\chi)/L(1,\chi)$):
 \begin{enumerate}
-\item[(i)] \emph{Nested carry, Bargmann--Fock lock, and lattice slopes.} Legendre's carry exposes $\sum_{r\le n}\Lambda(r)\{n/r\}=\sum_{p\le n}\log p\bigl(\frac{s_p(n)}{p-1}-\sum_{p^h>n}\frac{n}{p^h}\bigr)$. The Bargmann--Fock norm $\|z^a\|_F^2=a!$ yields $|P(\partial)\Theta(0)|^2\le\|P\|_F^2\sum_{\nu\in\operatorname{supp}P}\nu!|c_\nu|^2$ (locking $a\log a$ against inert primes' half-density $\sum_{p\ \mathrm{inert}}2\tfrac ap\log p=a\log a+O(a)$), while an injective CM lattice map $T_{\mathrm{map}}:\mathcal L\to\mathcal M$ ($T_{\mathrm{map}}(\mathcal L)\subset p^{e_p}\mathcal M$, slope $\mu(\mathcal L)=-\tfrac1{\operatorname{rank}\mathcal L}\log\operatorname{covol}(\mathcal L)$) obeys $\sum_p 2e_p\log p\le\log\|T_{\mathrm{map}}\|^2+2(\mu_{\max}(\mathcal M)-\mu(\mathcal L))$ (with $\mu_{\max}(\mathcal M)=\mu(\mathcal M)$ at equal rank).
-\item[(ii)] \emph{Chowla--Selberg coboundary and error-split fork.} Local constants $\log\pi,\log v$ cancel identically across Stirling, Chowla--Selberg ($\log\Omega_E=\gamma+\log\pi-\log v-c_{\chi_d}$), and Siegel mass $\times$ Weyl dimension ($-\langle\log w_{u,j}\rangle-\log v+\log\pi$), leaving $\log a_t-1-\gamma+c_{\chi_d}-\langle\log w_{u,j}\rangle$. Balancing $m$ height-$2$ lifts ($x/m+m^\alpha$ at $m=x^{1/(1+\alpha)}$) yields the unconditional scaling model $\theta=\alpha/(1+\alpha)$ ($\alpha=1\mapsto\tfrac12$; $\alpha=2\mapsto\tfrac23$, Proposition~3).
+\item[(i)] \emph{Nested carry, Bargmann--Fock lock, and lattice top-slope bound.} Legendre's carry exposes $\sum_{r\le n}\Lambda(r)\{n/r\}=\sum_{p\le n}\log p\bigl(\frac{s_p(n)}{p-1}-\sum_{p^h>n}\frac{n}{p^h}\bigr)$. The Bargmann--Fock norm $\|z^a\|_F^2=a!$ yields $|P(\partial)\Theta(0)|^2\le\|P\|_F^2\sum_{\nu\in\operatorname{supp}P}\nu!|c_\nu|^2$ (locking $a\log a$ against inert primes' half-density $\sum_{p\ \mathrm{inert}}2\tfrac ap\log p=a\log a+O(a)$), while an injective CM lattice map $T_{\mathrm{map}}:\mathcal L\to\mathcal M$ ($T_{\mathrm{map}}(\mathcal L)\subset (\prod_p p^{e_p})\mathcal M$, slope $\mu(\mathcal L)=-\tfrac1{\operatorname{rank}\mathcal L}\log\operatorname{covol}(\mathcal L)$) unconditionally obeys $\sum_p 2e_p\log p\le\log\|T_{\mathrm{map}}\|^2+2(\mu_{\max}(\mathcal M)-\mu(\mathcal L))$ (sharp and not weakenable to $\mu(\mathcal M)$ at unequal rank, e.g.\ $\mathcal L=\Z$, $\mathcal M=\Z\oplus c^{-1}\Z$, $T_{\mathrm{map}}(1)=p^e(0,c^{-1})$ for $c>1$).
+\item[(ii)] \emph{Chowla--Selberg section-change coboundary and error-split fork.} Local constants $\log\pi,\log v$ cancel identically as an exact section-change gauge shift $\eta:=-\log\pi+\log v$ across Stirling ($\log a_t-1$), subtracted Chowla--Selberg ($-\log\Omega_E=-\gamma+c_{\chi_d}+\eta$), and Siegel mass $\times$ Weyl dimension ($-\langle\log w_{u,j}\rangle-\eta$), leaving $\log a_t-1-\gamma+c_{\chi_d}-\langle\log w_{u,j}\rangle$. Balancing $m$ height-$2$ lifts ($x/m+m^\alpha$ at $m=(\alpha^{-1}x)^{1/(1+\alpha)}$) yields the unconditional error-split scaling law $\theta=\alpha/(1+\alpha)$ ($\alpha=1\mapsto\tfrac12$; $\alpha=2\mapsto\tfrac23$).
 \item[(iii)] \emph{Orbit averaging, ramification-aware filter, and conditional target bound.} Orbit averaging removes nontrivial characters on any finite group $H_{\mathrm{col}}$, and the ramification-aware idempotent $I_{q,d}(p)=\frac{\chi_q(p)^2+\chi_q(p)}{2}\frac{\chi_d(p)^2-\chi_d(p)}{2}$ equals $1$ iff $\chi_q(p)=+1\wedge\chi_d(p)=-1$ and $0$ on every ramified prime $p\mid qd$. Off $p\mid qd$, $I_{q,d}$ agrees with $\tfrac14(1+\chi_q-\chi_d-\chi_q\chi_d)$ (at ramified $p\mid qd$, prime powers in $S(x)$ contribute a linear mismatch $\frac{\log p}{p-1}x-O_p(\log x)=O_{q,d}(x)$ that must be subtracted explicitly). \emph{Conditional} on uniform CM minor and denominator bounds realizing $\alpha=1$, the normalized character combination obeys the target bound
 \[ \tfrac14 R_{q,d}(x):=\tfrac14\bigl(G(x)+G_{\chi_q}(x)-G_{\chi_d}(x)-G_{\chi_q\chi_d}(x)\bigr)\;\le\;x^{1/2+C'\varepsilon}+O_{q,d,\varepsilon}(1+\log x). \]
 \item[(iv)] \emph{Worked numerical model ($q=3,d=23,N=16,x=1000,b=10,a=10^4,w'=0.05$).} $c_{\chi_3}=0.368282$, $c_{\chi_{23}}=-0.422120948038$, $c_\eta=0.056523$, $P_{[1]}=95461.6156=51234.4133+42833.7633+1393.4390$, $M_{\mathrm{main}}=95444.4636$, mean excess $=12.863118=8.679631\text{ (dist)}+4.183488\text{ (other)}$.
 \end{enumerate}
 \end{remark}
+
+\begin{inwords}
+The remark records where the valuation would be used, and what is and is not proved there. (i)~A sum of fractional parts over prime powers equals a sum of base-$p$ digit sums: the part one reading leaves out is the carry count of another. A second inequality bounds a derivative of a series by a weighted norm of its coefficients. (ii)~Three constants that enter by three different routes cancel exactly, which is why the comparison can be made at all. If two error terms are $x/m$ and $m^\alpha$ and $m$ is free, the best choice gives a total of size $x^{\alpha/(1+\alpha)}$; the exponent $\tfrac12$ needs $\alpha=1$, and $\alpha=2$ gives $\tfrac23$. (iii)~To select the primes at which one quadratic character is $+1$ and another is $-1$, the usual product of two-valued factors is wrong at the finitely many primes where a character is $0$; the corrected selector treats the three values separately, and the contribution of the third is computed and subtracted. The displayed target bound is \emph{conditional}: it assumes bounds that would realize $\alpha=1$, and those are not proved. (iv)~One model computed in full, so that each term of (i)--(iii) can be seen with its size.
+\end{inwords}
 
 \section{The inverse of a tile}
 A \emph{tile} is a pair of disjoint finite sets of primes $(S_{\mathrm{full}},S_{\mathrm{sqf}})$
@@ -107,6 +131,10 @@ $\{v_p\ \text{even}\}$ is $(1-\tfrac1p)\sum_{e\ \mathrm{even}}p^{-e}=\tfrac p{p+
 $\equiv1\pmod Q$ is prime to every tile prime.
 \end{proof}
 
+\begin{inwords}
+A tile keeps some primes and omits the rest. Dividing the tile by $\zeta$ leaves a product over what was omitted, and the reciprocal of that product is a sum over the integers that can be built from the omitted pieces. The lemma identifies those integers, counts their density, and notes that they include every integer of the form $1+nQ$. That progression is what the main theorem will use.
+\end{inwords}
+
 \section{Transfer and recognition}
 \begin{theorem}[positive-congruence transfer; unconditional]\label{T}
 Let $A=\sum_kw_kT_k^{\top}BT_k$ with $A,B$ real symmetric, $w_k\ge0$,
@@ -124,6 +152,10 @@ third, the terms with $k>K$ sum to less than $\varepsilon$ in absolute value.
 The converse fails: a negative direction of $B$ need not survive the average
 (Theorem~\ref{A} supplies forms $B$ that fail while $A$ may be positive).
 
+\begin{inwords}
+Suppose one form is a sum, with nonnegative weights, of copies of another, each seen through a linear change of variables. Positivity passes from the second to the first, since a sum of nonnegative terms is nonnegative. A negative direction passes the other way: if the sum is negative on some vector, at least one term is, and that term names a vector on which the second form is negative, found among the first $K$ terms for an explicit $K$. Nothing passes in the other two directions.
+\end{inwords}
+
 \begin{theorem}[constructive witness and index; unconditional]\label{CN}
 Let $a_m=\sum_jc_jz_j^{m}$ be real for all $m\ge0$, with distinct $z_j\in\C\setminus\{0\}$, $c_j\ne0$, $\sum_j|c_j|<\infty$, $L=\sup_j|z_j|<\infty$, and the $z_j$ accumulating only at $0$. Let $z_0$ be an atom that is nonreal, or real with $c_0<0$. Fix $0<r<|z_0|$ with no atom on $|z|=r$; let $E$ be the monic polynomial with roots the atoms of modulus $>r$ other than $z_0,\bar z_0$ ($E$ has real coefficients: on $|z|>L$, $R(z)=\sum_jc_j/(z-z_j)=\sum_ma_mz^{-m-1}=\overline{R(\bar z)}$, hence $R(z)=\overline{R(\bar z)}$ on the connected complement of $\{0\}\cup\{z_j\}\cup\{\bar z_j\}$ by the identity theorem, so the atoms and weights are closed under conjugation), $E_{\max}=\prod(r+|z_j|)$ over those atoms, and $V_r=\sum_{|z_j|<r}|c_j|$. Choose $\omega$ with $c_0\omega^2=-|c_0|$ and real $\alpha,\beta$ with $\alpha z_0+\beta=\omega/(z_0^ME(z_0))$ ($\alpha=0$ for real $z_0$). Then $P_M=X^ME(X)(\alpha X+\beta)$ satisfies
 \[ \sum_jc_jP_M(z_j)^2\le-n_0|c_0|+V_r\kappa^2(r/|z_0|)^{2M},\qquad
@@ -134,6 +166,10 @@ with $n_0=2$ ($n_0=1$, $\kappa=E_{\max}/|E(z_0)|$, $\alpha=0$ for real $z_0$). C
 \begin{proof}
 $P_M(z_0)=\omega$, so the atom and its conjugate contribute $-n_0|c_0|$; the other outer atoms are roots of $E$; and for $|z|\le r$, with $w=\alpha z_0+\beta$ one has $(\alpha z+\beta)\im z_0=\im w\,(z-\re z_0)+\re w\,\im z_0$, so by Cauchy--Schwarz $|\alpha z+\beta|\le|w|(|z_0|+r)/|\im z_0|$; and $|z^ME(z)|\le r^ME_{\max}$. For the index: the form is a positive semidefinite form plus one form of negative index $\le1$ per negative atom and per conjugate pair, which bounds it above. Below, for $p$ negative atoms and $q$ pairs take $P=X^ME\cdot R$ with $R$ the real interpolant of degree $<p+2q$ prescribing real values at the atoms and values on the negative line $t\omega_i$, $t\in\R$, at the pairs; on this $(p+q)$-dimensional space the chosen atoms give a negative definite form and the inner atoms contribute $O((r/\rho)^{2M})$ times its size, $\rho$ the least chosen modulus, with a constant independent of $M$ (the Lagrange basis and $E$ are).
 \end{proof}
+
+\begin{inwords}
+A moment sequence is a sum of powers of points $z_j$ with weights $c_j$. Tested against a real polynomial $P$, a positive weight at a real point gives a square, which helps; a negative weight at a real point gives minus a square, which hurts; and a pair of conjugate nonreal points gives twice the real part of $c\,P(z)^2$, which can be given either sign by choosing the phase of $P$ at $z$. The theorem writes down a polynomial that makes a chosen bad point decisive, and each factor has one job: a high power of $X$ suppresses every point nearer the origin, by the factor $(r/|z_0|)^{2M}$; the polynomial $E$ vanishes at every point farther out; and one last linear factor sets the phase at $z_0$ so that its contribution is as negative as possible. The number of independent failing directions is then exactly the number of bad points, a conjugate pair counting once.
+\end{inwords}
 
 \begin{theorem}[direct recognition of complex atoms; unconditional]\label{Rz}
 Under the standing hypotheses of Theorem~\ref{CN}, if every Hankel matrix $(a_{i+k})_{i,k<N}$ is positive semidefinite then every $z_j$ is real and every $c_j>0$.
@@ -165,6 +201,10 @@ with $|m-X_k|<1$ form a fixed sequence with $\sum m^{-1/2}<\infty$, each term te
 sum tends to $0$ by dominated convergence.
 \end{proof}
 
+\begin{inwords}
+Average $\zeta$ on the critical line over equally spaced heights. The average does not tend to zero: it tends to an explicit number of size at least $2-\sqrt2$. In particular $\zeta$ cannot vanish at every point of an arithmetic progression of heights. The reason is that the term $m=1$ of the series contributes $1$ at every height and never averages away, while a term $m^{-s}$ averages away unless the spacing is tuned to $\log m$, and by unique factorization at most the powers of a single integer can be so tuned.
+\end{inwords}
+
 \begin{theorem}[unconditional; classical inputs only]\label{A}
 For every tile $S$, splitting $B_S^{(N)}=B_{S,\mathrm{even}}^{(N)}-B_{S,\mathrm{odd}}^{(N)}$ into its retained even-generator channel ($c_S(k)=+1$) and omitted odd-generator channel ($c_S(k)=-1$), some finite Hankel form $B_S^{(N)}$ fails positivity: there exists a vector $v$ with $v^\top B_{S,\mathrm{even}}^{(N)}v < v^\top B_{S,\mathrm{odd}}^{(N)}v$ (equivalently $v^\top B_S^{(N)}v<0$). No hypothesis is made
 on the location or simplicity of the zeros.
@@ -176,6 +216,10 @@ $\sum_kd_S(k)k^{-2}=C_S(2)^{-1}<\infty$; by Theorem~\ref{T} every $A^{(N)}\succe
 (ii) By Theorem~\ref{Rz} (contrapositive of Theorem~\ref{CN}) with atoms $X$ and net weights $2m_XX\ne0$, every $X$ is real and $2m_XX>0\implies X>0$ directly (no $\zeta<0$ on $(0,1)$ is needed here), so every $\gamma$ is real. (iii) The tile tower has moments $b_m=\sum_y c_S^{\mathrm{net}}(y)\,y^m$ with distinct nonzero atoms $y=X/k^2\in\R_{>0}$ (accumulating only at $0$, absolutely summable weights) and net weight $c_S^{\mathrm{net}}(y)=2y\,\eta_S(\{2\pi/\sqrt{y}\})$, where $\eta_S=\sum_k c_S(k)(\delta_k)_*\eta$ ($\delta_k(h)=kh$, $\eta$ the zero-counting measure on heights, $c_S$ the coefficients of $C_S$). Applying Theorem~\ref{Rz} directly gives $c_S^{\mathrm{net}}(y)>0$ for every surviving $y$, hence $\eta_S\ge0$, with lowest atom at $\gamma_1$ of mass $m_1>0$. Inverting, $\eta=\sum_kd_S(k)(\delta_k)_*\eta_S$, so $\eta(\{k\gamma_1\})\ge d_S(k)m_1>0$ when $d_S(k)=1$: every $\gamma_1(1+nQ)$ is an ordinate, and every block mean of $\zeta$ along that progression is $0$,
 against Lemma~\ref{prog} with $\alpha=Q\gamma_1$, $\beta=\gamma_1$. (Discrete vertical first-moment asymptotics are classical, e.g.\ Steuding 2012; Li and Radziwi\l\l, arXiv:1208.2684, Theorem~4, prove more: nonvanishing for a proportion $\ge\tfrac13+o(1)$.)
 \end{proof}
+
+\begin{inwords}
+Suppose a tile passed the test at every order. Putting the missing primes back is a sum with nonnegative coefficients $d_S(k)$, so the full form would be a positive combination of rescaled copies of the tile's form and would pass as well (step~i). Moments that pass at every order come from positive masses at real points, so every zero would lie on the line (step~ii). The same recognition applied to the tile says that the tile's own masses are positive, with a positive mass at the lowest ordinate $\gamma_1$. But the zeros of $\zeta$ are those masses spread out by the same coefficients: a positive mass at $\gamma_1$ forces a zero of $\zeta$ at height $k\gamma_1$ for every $k$ with $d_S(k)=1$, and these include every $k=1+nQ$. So $\zeta$ would vanish along a whole arithmetic progression of heights (step~iii), which Lemma~\ref{prog} forbids. The argument uses the Riemann Hypothesis in neither direction.
+\end{inwords}
 \begin{corollary}[order, magnitude and witness transfer; unconditional]
 If $A^{(N)}$ has $\lambda_{\min}=-\varepsilon<0$ then $\lambda_{\min}(B_S^{(N)})\le-\varepsilon\,C_S(2)$,
 and for $v^{\top}A^{(N)}v=-\varepsilon$ some $D_kv$ with $d_S(k)=1$,
@@ -190,8 +234,9 @@ the line is one conjugate pair $X,\bar X$.
 
 \begin{remark}[direct critical-line progression witness]
 Let $\eta_{\mathrm{line}}$ count positive ordinates of critical-line zeros with multiplicity and let $\gamma_1$ be the least positive critical-line ordinate (classical). Because off-line zeros give nonreal $X$ and hypothetical real zeros in $(0,1)$ give $X<0$, positive dilation $k^2$ cannot mix them with positive real locations $X=4\pi^2/h^2>0$. Hence the inversion $\eta_{\mathrm{line}}=\sum_{j\ge1}d_S(j)(\delta_j)_*\eta_S$ restricts purely to critical-line ordinates: for any $k=1+nQ$ with $\zeta(\tfrac12+ik\gamma_1)\ne0$ (Lemma~\ref{prog} guarantees infinitely many),
-\[ 0 = \eta_{\mathrm{line}}(\{k\gamma_1\}) = \sum_{j\mid k} d_S(j)\,\eta_S(\{k\gamma_1/j\}). \]
-Since $d_S(k)=1$, $d_S(j)\ge0$, and the $j=k$ term is $\eta_S(\{\gamma_1\})=m_1>0$, some proper divisor $j\mid k$ ($j<k$) satisfies $\eta_S(\{k\gamma_1/j\})<0$, unconditionally exposing a strictly net-negative real tile atom within height $k\gamma_1$, so Theorem~\ref{CN} yields an unconditional finite witness.
+\[ 0 = \eta_{\mathrm{line}}(\{k\gamma_1\}) = \sum_{j\le k} d_S(j)\,\eta_S(\{k\gamma_1/j\}), \]
+the sum over every $j\le k$ whether or not $j$ divides $k$ (a term with $j\nmid k$ is present exactly when $k\gamma_1/j$ is an integer multiple of another ordinate), stopping at $k$ because $\eta_S$ has no atom below $\gamma_1$.
+Since $d_S(k)=1$, $d_S(j)\ge0$, and the $j=k$ term is $\eta_S(\{\gamma_1\})=\eta_{\mathrm{line}}(\{\gamma_1\})=m_1>0$ (the multiplicity of the lowest zero), some $j<k$ satisfies $\eta_S(\{k\gamma_1/j\})<0$, unconditionally exposing a strictly net-negative real tile atom within height $k\gamma_1$, so Theorem~\ref{CN} yields an unconditional finite witness.
 \end{remark}
 
 \begin{corollary}[monotone tile cavitation, divergence, operator margin, and Weyl inertia stability; unconditional]\label{cor:div}
@@ -204,8 +249,15 @@ with $K_N:=(\sum_{i,j=0}^{N-1} a_{i+j}^2)^{1/2}$ (so $1-C_S(2m+2)\le (m_{\min}(S
 Since $\mathcal G_S\subseteq\Z_{\ge m_{\min}}$ and $0<g^{-s}<1$, Weierstrass's product inequality gives $0\le 1-\prod_{g\in\mathcal G_S}(1-g^{-s})\le\sum_{g\in\mathcal G_S}g^{-s}\le\sum_{k\ge m_{\min}}k^{-s}\le\int_{m_{\min}-1}^\infty x^{-s}\,dx=(m_{\min}-1)^{1-s}/(s-1)$. At $s=2(i+j)+2\ge2$, $|(B_S^{(N)}-A^{(N)})_{ij}|=(1-C_S(2(i+j)+2))|a_{i+j}|\le|a_{i+j}|/(m_{\min}-1)$, giving $\|B_S^{(N)}-A^{(N)}\|_2\le\|B_S^{(N)}-A^{(N)}\|_F\le K_N/(m_{\min}-1)$. By Weyl's eigenvalue perturbation theorem for real symmetric matrices, $|\lambda_k(B_S^{(N)})-\lambda_k(A^{(N)})|<\sigma_{\min}(A^{(N)})$ whenever $m_{\min}(S)>1+K_N/\sigma_{\min}(A^{(N)})$, so no eigenvalue crosses $0$ and the full Sylvester inertia $(n_+,n_-)$ persists (giving the exact wall-avoidance radius for the monotone tile-refinement homotopy $S\preceq T$). ($\Rightarrow$) Under RH, every $A^{(N)}\succ0$ ($\sigma_{\min}=\lambda_{\min}>0$), so $B_S^{(N)}\succ0$ and $N_{\mathrm{jump}}(S)>N$ for all $m_{\min}(S)>1+K_N/\lambda_{\min}(A^{(N)})$. ($\Leftarrow$) If RH fails, Theorem~\ref{Rz} gives a finite $N_*$ with $A^{(N_*)}\not\succeq0$, and the corollary above forces $N_{\mathrm{jump}}(S)\le N_*$ for every finite tile $S$.
 \end{proof}
 
+\begin{inwords}
+Every tile fails at some finite order, whether or not the Riemann Hypothesis holds; the hypothesis is about how late. A tile that omits less fails no earlier. The tile's form differs from the true form by an explicit amount that shrinks as the smallest omitted generator grows, and once that amount is below the smallest singular value of the true form, the two have the same numbers of positive and negative directions. So if the true forms are all positive, the failing order of a tile tends to infinity as the tile fills in; and if some true form is not positive, every tile has failed by that order.
+\end{inwords}
+
 \section{Explicit Chebyshev cavitation bounds and Arb-enclosed tile orders}
-On the native positive carrier (every $X_j>0$, $m_{\min}\gamma_1\ne\gamma_j$), put $K:=N_\zeta(m_{\min}\gamma_1)$, $Y_-:=X_1/m_{\min}^2$, and $a:=\max(X_{K+1},X_1/(m_{\min}(m_{\min}+1))^2)<Y_-$. The explicit Chebyshev test polynomial $P_{K,M}(X):=T_M(2X/a-1)\prod_{i=1}^K(X-X_i)$ (sharpened via $X^\ell T_M((2X-a_r-b)/(a_r-b))\prod_{i=1}^{K+r}(X-X_i)$ on $[b,a_r]$ with exact quadratic cap $(\ell^2-M^2)x^2-\ell^2(a_r+b)x+\ell^2 a_r b=0$) yields an explicit finite cavitation bound $N_{\mathrm{jump}}(S)\le K+M_*+1$ matching the Arb-certified interval enclosures (3200 digits through order $96$, zero zero-location assumption):
+
+\emph{How to read the table.} Each row is one tile. $m_{\min}$ is its smallest omitted generator and $K$ the number of zeros of $\zeta$ below height $m_{\min}\gamma_1$. The fourth column is the order at which the tile's form first fails, for the two moment towers, computed with certified interval arithmetic and using nothing about where the zeros lie. The fifth is the upper bound on that order given by an explicit test polynomial, in a sharpened and a basic form. The last is the negative pivot that certifies the failure. Reading down, the smallest omitted generator grows and the failure comes later, in line with Corollary~\ref{cor:div}.
+
+On the native positive carrier (every $X_j>0$, $m_{\min}\gamma_1\ne\gamma_j$), put $K:=N_\zeta(m_{\min}\gamma_1)$ (the number of zero ordinates below $m_{\min}\gamma_1$), $Y_-:=X_1/m_{\min}^2$, and $a:=\max(X_{K+1},X_1/(m_{\min}(m_{\min}+1))^2)<Y_-$. The explicit Chebyshev test polynomial $P_{K,M}(X):=T_M(2X/a-1)\prod_{i=1}^K(X-X_i)$ (sharpened via $X^\ell T_M((2X-a_r-b)/(a_r-b))\prod_{i=1}^{K+r}(X-X_i)$ on $[b,a_r]$ with exact quadratic cap $(\ell^2-M^2)x^2-\ell^2(a_r+b)x+\ell^2 a_r b=0$) yields an explicit finite cavitation bound $N_{\mathrm{jump}}(S)\le K+M_*+1$ ($M_*$ the least Chebyshev degree at which the single negative atom at $Y_-$ outweighs the rest) matching the Arb-certified interval enclosures (3200 digits through order $96$, zero zero-location assumption):
 \begin{center}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -227,14 +279,20 @@ Full Euler $\{2,3,5,7\}$ & 11 & 55 & $92/91$ (PD $\le 68$) & $\le 128$; $\le 306
 \end{center}
 
 \section*{Verification}
-Exact rational arithmetic, no floating point: \path{scripts/honda_height_h_exact.py}
-(Theorem~\ref{honda}, its support and both identities of the proof, over twelve pairs $(p,h)$),
-\path{scripts/verify_obstruction_transfer_exact.py} and \path{scripts/verify_transfer_direction_exact.py}
-(the indicator of Lemma~\ref{dS} for $k\le3000$ on four tiles; Theorems~\ref{T},~\ref{CN} on model instances, with failing twins),
-\path{scripts/verify_matrix_inverse_continuation_exact.py} (step (i) of Theorem~\ref{A}),
-\path{scripts/verify_sharpenings_exact.py} (the leading digit, and the constant $\kappa$ on the test divisor),
-\path{scripts/verify_arb_certified.py} (Section~5 Arb-certified tile enclosures including $92/91$),
-\path{scripts/verify_pari_arithmetic.gp} (independent PARI/GP Honda valuation check), and
-\path{scripts/verify_progression_mean.py} (Lemma~\ref{prog} measured at $N=400$, in floating point).
-Theorem~\ref{Rz} is a one-line contrapositive of Theorem~\ref{CN}; Lemma~\ref{prog} and steps (ii)--(iii) are analytic and are checked by reading.
+To run the exact checks, from the repository root with Python~3 and no further packages:
+\begin{center}\texttt{python3 scripts/honda\_height\_h\_exact.py}\\ \texttt{python3 scripts/verify\_obstruction\_transfer\_exact.py}\end{center}
+Each check is paired with a \emph{failing twin}, a nearby false statement that the same code must reject. The interval enclosures need the additional packages named in the repository's \texttt{CONTRIBUTING.md}.
+\begin{itemize}
+\item \emph{Exact rational and integer arithmetic (stdlib):} \path{scripts/honda_height_h_exact.py} (leading digit; Theorem~\ref{honda}, support and both proof identities over twelve pairs $(p,h)$; the composition bound on five pairs and four series), \path{scripts/verify_obstruction_transfer_exact.py} (Lemma~\ref{dS} for $k\le 3000$ on four tiles; Theorems~\ref{T},~\ref{CN} with failing twins, the constant $\kappa$ in both forms; and, in its checks \texttt{L1}--\texttt{L5}, step (i) of Theorem~\ref{A} on a rational model), and \path{scripts/verify_pari_arithmetic.gp} (independent PARI/GP Honda valuation check).
+\item \emph{Certified interval enclosures and multi-precision measurements:} \path{scripts/verify_arb_certified.py} (Section~5 Arb-certified tile enclosures including $92/91$) and \path{scripts/tiles.py} (group \texttt{enclosed}: interval-enclosed tile pivots; group \texttt{progression}: Lemma~\ref{prog} measured at $N=400$ in \texttt{mpmath}).
+\end{itemize}
+Theorem~\ref{Rz} is a one-line contrapositive of Theorem~\ref{CN}; Lemma~\ref{prog} and steps (ii)--(iii) of Theorem~\ref{A} are analytic and are checked by reading (cf.\ \cite{Putnam,Steuding,LiRadziwill,Stanley,Titchmarsh}).
+
+\begin{thebibliography}{9}
+\bibitem{LiRadziwill} X.~Li and M.~Radziwi\l\l, \emph{The Riemann zeta function on vertical arithmetic progressions}, Int.\ Math.\ Res.\ Not.\ IMRN \textbf{2015}, no.~2, 325--354.
+\bibitem{Putnam} C.~R.~Putnam, \emph{On the non-periodicity of the zeros of the Riemann zeta-function}, Amer.\ J.\ Math.\ \textbf{76} (1954), 97--99.
+\bibitem{Stanley} R.~P.~Stanley, \emph{Enumerative Combinatorics}, Vol.~2, Cambridge Univ.\ Press, 1999.
+\bibitem{Steuding} J.~Steuding, \emph{The Riemann Zeta Function on Arithmetic Progressions}, in \emph{Experimental Mathematics}, 2012.
+\bibitem{Titchmarsh} E.~C.~Titchmarsh, \emph{The Theory of the Riemann Zeta-function}, 2nd ed., Oxford Univ.\ Press, 1986.
+\end{thebibliography}
 \end{document}
