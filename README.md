@@ -87,7 +87,7 @@ Pick the area closest to your field — each pairs a self-contained paper or sec
 | **4. Theta-Cell Flux & Radix Euler–Mellin** *(Special Functions & Modular Forms)* | Radix-cycle unitary-permutation recovery of Euler factors, oriented phase-index $`\Gamma_{\mathbb{R}}(s)`$ lift, cycle Laplacian $`\det'(H_L) = L^2`$, Bost–Connes Toeplitz quotient, $`S_3`$ Dedekind cubic splitting, all $r$ theta-cell alternant with exact $`\chi_3^2`$ limit $`Q_\infty(X) = e^{-\pi^2/(4X)}`$, and $\tau$-uniform single-cell $`\mathrm{rTP}_2`$ scope guard (`Theorems P1, P2, P2+`, `Remark P2.1`). | [`theta_cell_flux_and_euler_mellin.tex`](shipping_pack/theta_cell_flux_and_euler_mellin.tex) · `§5.2B` · [`NonsymmetricPrimeFlux.lean`](lean/ResidualObstruction/NonsymmetricPrimeFlux.lean) · `scripts/verify_prime_lattice_flux_exact.py` |
 | **5. Stieltjes–Jacobi Chains & Spectral Detectors** *(Orthogonal Polynomials)* | Bond-flux identities, Sturm count, parity-tower step, site-cut self-energy, prefix/tail Wronskian continued-fraction criteria (`Prop. 5.4.6`), and constructive polynomial witnesses / negative-index saturation (`Theorems T, C, R, N, N+`). | [`stieltjes_jacobi_chain_identities.tex`](shipping_pack/stieltjes_jacobi_chain_identities.tex) · `§5.3–§5.4` · [`PositiveTransfer.lean`](lean/ResidualObstruction/PositiveTransfer.lean) · `scripts/verify_chain_identities_exact.py` · `scripts/verify_obstruction_transfer_exact.py` |
 | **6. Heat-Plane Zero Folds & Interval Enclosures** *(Complex Dynamics & Rigorous Numerics)* | Pairwise zero-collision ODE under backward heat flow, $m$-fold Hermite unfolding, error-propagation bounds, and Krawczyk interval-Newton existence & uniqueness boxes for all stored folds. | [`heat_plane_folds_and_column_tables.tex`](shipping_pack/heat_plane_folds_and_column_tables.tex) · `§5.5` · `scripts/heat_plane.py` · `scripts/verify_arb_certified.py` |
-| **7. Collatz Continuation, Order Uniqueness, & Virtual-Lens Collapse** *(Discrete Dynamics)* | All-scope continuation along repeated words, strict scope-2 descent off cycles, generalized odd $a$ mirror duality ($2q = a - 1$, homogeneous uniquely at $(3,1)$), all-map pure-order downward inversion uniqueness of $`T_{3,1}`$, zero-remainder scene-floor elimination of alternate rules, zero-carry quotient recurrence, & cone-free partial-order virtual-lens seam collapse $`L(y) \sqsubseteq L(R(y)) \iff L \equiv \bot`$ equating $`\mathcal{M}^\circ(T_{3,1}) = \varnothing`$ to $`[y] \sqsubseteq [R(y)]`$ on $`\mathcal{Q}_0(T_{3,1})`$ (with downstream shadow $`b_{6k+4} \le 0 \iff b_{24i+16} \le 0`$, `Prop. 5C`), Universal Complement-Carry $2$-Adic Ruler Theorem (uniform `-2` defect), and one-residue-per-necklace cycle reduction (`Theorems 5, 5B, 6A.2`, `Props. 5A, 5C`). Start-free variable-word trajectory target isolated in `§6`. | [`collatz_continuation_duality_and_order.tex`](shipping_pack/collatz_continuation_duality_and_order.tex) · `§6` · [`CollatzOrder.lean`](lean/ResidualObstruction/CollatzOrder.lean) · `scripts/verify_collatz_duality_and_order_exact.py` (`25/25`) |
+| **7. Collatz Continuation, Order Uniqueness, & Virtual-Lens Collapse** *(Discrete Dynamics)* | All-scope continuation along repeated words, strict scope-2 descent off cycles, generalized odd $a$ mirror duality ($2q = a - 1$, homogeneous uniquely at $`(3,1)`$), all-map pure-order downward inversion uniqueness of $`T_{3,1}`$, zero-remainder scene-floor elimination of alternate rules, zero-carry quotient recurrence, & cone-free partial-order virtual-lens seam collapse $`L(y) \sqsubseteq L(R(y)) \iff L \equiv \bot`$ equating $`\mathcal{M}^\circ(T_{3,1}) = \varnothing`$ to $`[y] \sqsubseteq [R(y)]`$ on $`\mathcal{Q}_0(T_{3,1})`$ (with downstream shadow $`b_{6k+4} \le 0 \iff b_{24i+16} \le 0`$, `Prop. 5C`), Universal Complement-Carry $2$-Adic Ruler Theorem (uniform `-2` defect), and one-residue-per-necklace cycle reduction (`Theorems 5, 5B, 6A.2`, `Props. 5A, 5C`). Start-free variable-word trajectory target isolated in `§6`. | [`collatz_continuation_duality_and_order.tex`](shipping_pack/collatz_continuation_duality_and_order.tex) · `§6` · [`CollatzOrder.lean`](lean/ResidualObstruction/CollatzOrder.lean) · `scripts/verify_collatz_duality_and_order_exact.py` (`25/25`) |
 | **8. $n$-Reader Loop Holonomy & Base-Free Packing** *(Operator Theory & Coding Theory)* | Sharp universal $n$-reader phase threshold $r \le \frac{1}{2}$, persistence trichotomy, independence of indistinguishability vs. incompatibility on $(\mathbb{Z}/b\mathbb{Z})^n$ (`Theorems 6–8`), base-free offset-pinned syndromes (`Prop. 6A.1`), rank-free horizon chart $`H_\infty`$, self-expanding cookie-cutter $`H_{r+1}`$, nonlinear $`E_{\min}`$ ($42$ Fano additivity defects), nonsymmetric $\mathbb{Z}/7$ cross-incidence $`BB^\top = 4I + 11J`$, & Mod-24 fold-cocycle intertwiner (`Theorem 6A.2`). | [`obstruction_persistence_and_gram_phase.tex`](shipping_pack/obstruction_persistence_and_gram_phase.tex) · `§6A–§6B` · `scripts/verify_notes_exact.py` (`61/61`) · `verify_all.py` (`B14`) |
 
 ---
@@ -102,37 +102,37 @@ Three rules hold across every transition (`§2`):
 
 Four two-line calculations force the four-law shape of `Theorem 2A`:
 
-1. **Cancellation without disappearance (Genesis):**
+**1. Cancellation without disappearance (Genesis):**
 
-   ```math
-   (b - a) + (c - b) \;=\; c - a, \qquad \Delta_u \Delta_v F(x) \;=\; F(x + u + v) - F(x + u) - F(x + v) + F(x).
-   ```
+```math
+(b - a) + (c - b) \;=\; c - a, \qquad \Delta_u \Delta_v F(x) \;=\; F(x + u + v) - F(x + u) - F(x + v) + F(x).
+```
 
-   Three points carry two independent steps: $b$ cancels from the sum without leaving the geometry, while two commuting shifts produce the four-corner contrast.
+Three points carry two independent steps: $b$ cancels from the sum without leaving the geometry, while two commuting shifts produce the four-corner contrast.
 
-2. **Pairwise valid, globally impossible (Collective conflict):**
+**2. Pairwise valid, globally impossible (Collective conflict):**
 
-   ```math
-   G \;=\; \begin{pmatrix} 1 & -3/4 & -3/4 \\ -3/4 & 1 & -3/4 \\ -3/4 & -3/4 & 1 \end{pmatrix}
-   ```
+```math
+G \;=\; \begin{pmatrix} 1 & -3/4 & -3/4 \\ -3/4 & 1 & -3/4 \\ -3/4 & -3/4 & 1 \end{pmatrix}
+```
 
-   Every $1 \times 1$ minor ($1$) and $2 \times 2$ minor ($\frac{7}{16}$) is positive, yet $\det G = -\frac{49}{32} < 0$ (eigenvalues $\frac{7}{4}, \frac{7}{4}, -\frac{1}{2}$). Nothing fails between any two coordinates; the conflict lives strictly in their joint scene (`§6B`).
+Every $1 \times 1$ minor ($1$) and $2 \times 2$ minor ($\frac{7}{16}$) is positive, yet $\det G = -\frac{49}{32} < 0$ (eigenvalues $\frac{7}{4}, \frac{7}{4}, -\frac{1}{2}$). Nothing fails between any two coordinates; the conflict lives strictly in their joint scene (`§6B`).
 
-3. **Exactness is not enough (The stability margin):**
+**3. Exactness is not enough (The stability margin):**
 
-   ```math
-   M_\varepsilon \;=\; \begin{pmatrix} 1 & 1 + \varepsilon \\ 1 + \varepsilon & 1 \end{pmatrix}
-   ```
+```math
+M_\varepsilon \;=\; \begin{pmatrix} 1 & 1 + \varepsilon \\ 1 + \varepsilon & 1 \end{pmatrix}
+```
 
-   has eigenvalues $2 + \varepsilon$ and $-\varepsilon$. Any $\varepsilon > 0$ crosses positivity, so exact identities must carry explicit stability margins (`Corollary A.3`) and tail bounds (`Theorem D3-T`).
+has eigenvalues $2 + \varepsilon$ and $-\varepsilon$. Any $\varepsilon > 0$ crosses positivity, so exact identities must carry explicit stability margins (`Corollary A.3`) and tail bounds (`Theorem D3-T`).
 
-4. **Turning the action back onto the test (Eversion):**
+**4. Turning the action back onto the test (Eversion):**
 
-   ```math
-   (GF)^{\ast} Q (GF) \;=\; F^{\ast}(G^{\ast} Q G)F.
-   ```
+```math
+(GF)^{\ast} Q (GF) \;=\; F^{\ast}(G^{\ast} Q G)F.
+```
 
-   Fold the action backward onto the measurement form $Q$ itself, converting hidden spectral locations into finite-order matrix witnesses and direct arithmetic bounds (`Theorem T`, `Theorem D3-T(7)`).
+Fold the action backward onto the measurement form $Q$ itself, converting hidden spectral locations into finite-order matrix witnesses and direct arithmetic bounds (`Theorem T`, `Theorem D3-T(7)`).
 
 ---
 
@@ -140,22 +140,25 @@ Four two-line calculations force the four-law shape of `Theorem 2A`:
 
 In `§2`, those four anchors become **Theorem 2A**:
 
-- **Law 1 (Packing & Composition):** On arbitrary sets — with no linearity or dimension assumed — joint readings $`\mathbf{q} = (q_1, \dots, q_n): X \to \prod_i S_i`$ (reserving $\pi$ exclusively for the real constant) track both which inputs share a shadow ($`E_{\mathbf{q}} = \bigcap_i E_{q_i}`$) and which target combinations never occur ($`O_{\mathbf{q}} = \prod_i S_i \setminus \mathbf{q}(X)`$). Under composition $X \xrightarrow{f} Y \xrightarrow{g} Z$, omitted targets split disjointly:
+**Law 1 (Packing & Composition):** On arbitrary sets — with no linearity or dimension assumed — joint readings $`\mathbf{q} = (q_1, \dots, q_n): X \to \prod_i S_i`$ (reserving $\pi$ exclusively for the real constant) track both which inputs share a shadow ($`E_{\mathbf{q}} = \bigcap_i E_{q_i}`$) and which target combinations never occur ($`O_{\mathbf{q}} = \prod_i S_i \setminus \mathbf{q}(X)`$). Under composition $X \xrightarrow{f} Y \xrightarrow{g} Z$, omitted targets split disjointly:
 
-  ```math
-  Z \setminus (gf)(X) \;=\; \bigl(Z \setminus g(Y)\bigr) \;\sqcup\; \bigl(g(Y) \setminus g(f(X))\bigr),
-  ```
+```math
+Z \setminus (gf)(X) \;=\; \bigl(Z \setminus g(Y)\bigr) \;\sqcup\; \bigl(g(Y) \setminus g(f(X))\bigr),
+```
 
-  recovering linear $\ker$, $\mathrm{coker}$, dimension counts, and the 6-term exact sequence as a special case.
-- **Law 2 (Rectangular Comparison):** Mismatches around composed squares obey an exact product rule ($`\delta_{GF} = \delta_G F + G'\delta_F + \mathcal{K}_{G'}(F'S, \delta_F)`$, graded $\delta^2 = 0$), giving section-change conjugation $`\mathcal{T}'_f = U(h_Y)\mathcal{T}_f U(h_X)^{-1}`$ and operator intertwiner bounds in one line.
-- **Law 3 (Dynamic-Base Splitting):** Whenever commuting finite-order symmetries of bases $`\mathbf{d} = (d_1, \dots, d_k)`$ have each $d_j$ invertible in the active coefficient ring (passing to a nilpotent augmentation filtration when $p \mid d_j$), averaging splits an object into mutually orthogonal channels under the averaged inner product, and multiplication convolves channels identically: $`P_\eta(xy) = \sum_{\chi\psi=\eta} x_\chi y_\psi`$.
-- **Law 4 (Eversion, Sharp Joint Displacement, & Elimination):** Compositional Schur elimination $`S_y(S_x(M)) = S_{x,y}(M)`$, quantitative obstruction transport, and the **sharp joint Hilbert displacement equality** `(2.7d)`:
+recovering linear $\ker$, $\mathrm{coker}$, dimension counts, and the 6-term exact sequence as a special case.
 
-  ```math
-  C(P) \;:=\; \inf\bigl\{\lVert f - v\rVert_{\mathcal{H}}^2 : v \in W,\ P(f - v) = 0\bigr\} \;=\; \sup_{h \in W^\perp} \frac{\lvert\langle f, h\rangle\rvert^2}{\lVert(I - P)h\rVert_{\mathcal{H}}^2}.
-  ```
+**Law 2 (Rectangular Comparison):** Mismatches around composed squares obey an exact product rule ($`\delta_{GF} = \delta_G F + G'\delta_F + \mathcal{K}_{G'}(F'S, \delta_F)`$, graded $\delta^2 = 0$), giving section-change conjugation $`\mathcal{T}'_f = U(h_Y)\mathcal{T}_f U(h_X)^{-1}`$ and operator intertwiner bounds in one line.
 
-  Holding the entire annihilator scene together — never collapsing it to one witness — yields exact equality (finiteness $\iff$ exact-head feasibility even at infinite rank), a computable finite Gram/Schur certificate $`C(P) \ge b^{\ast} G^\dagger b`$ retaining off-diagonal mutual relations, and **exact Pythagorean conservation** $`C(P_j) - C(P_i) = \lVert e_j - e_i\rVert_{\mathcal{H}}^2`$ across nested scopes $`P_i \mathcal{H} \subseteq P_j \mathcal{H}`$.
+**Law 3 (Dynamic-Base Splitting):** Whenever commuting finite-order symmetries of bases $`\mathbf{d} = (d_1, \dots, d_k)`$ have each $d_j$ invertible in the active coefficient ring (passing to a nilpotent augmentation filtration when $p \mid d_j$), averaging splits an object into mutually orthogonal channels under the averaged inner product, and multiplication convolves channels identically: $`P_\eta(xy) = \sum_{\chi\psi=\eta} x_\chi y_\psi`$.
+
+**Law 4 (Eversion, Sharp Joint Displacement, & Elimination):** Compositional Schur elimination $`S_y(S_x(M)) = S_{x,y}(M)`$, quantitative obstruction transport, and the **sharp joint Hilbert displacement equality** `(2.7d)`:
+
+```math
+C(P) \;:=\; \inf\bigl\{\lVert f - v\rVert_{\mathcal{H}}^2 : v \in W,\ P(f - v) = 0\bigr\} \;=\; \sup_{h \in W^\perp} \frac{\lvert\langle f, h\rangle\rvert^2}{\lVert(I - P)h\rVert_{\mathcal{H}}^2}.
+```
+
+Holding the entire annihilator scene together — never collapsing it to one witness — yields exact equality (finiteness $\iff$ exact-head feasibility even at infinite rank), a computable finite Gram/Schur certificate $`C(P) \ge b^{\ast} G^\dagger b`$ retaining off-diagonal mutual relations, and **exact Pythagorean conservation** $`C(P_j) - C(P_i) = \lVert e_j - e_i\rVert_{\mathcal{H}}^2`$ across nested scopes $`P_i \mathcal{H} \subseteq P_j \mathcal{H}`$.
 
 | Vignette | Paired actions | What cancels identically | Surviving relational distinction |
 |---|---|---|---|
