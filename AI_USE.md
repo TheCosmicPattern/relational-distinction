@@ -16,4 +16,4 @@ revision lineage are archived in [`PROVENANCE_AND_STANDING.md`](PROVENANCE_AND_S
 
 ---
 
-*Draft working release · `v7.3.76` · Last updated: `2026-12-12` · Canonical repository: [`TheCosmicPattern/relational-distinction`](https://github.com/TheCosmicPattern/relational-distinction)*
+*Draft working release · `v7.3.76` · Last updated: `2026-12-13` · Canonical repository: [`TheCosmicPattern/relational-distinction`](https://github.com/TheCosmicPattern/relational-distinction)*

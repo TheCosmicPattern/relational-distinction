@@ -43,7 +43,7 @@ abstract: >-
   Stieltjes-Jacobi bond-flux chain, heat-plane folds and Krawczyk enclosures,
   all-scope Collatz continuation, odd-a involution duality, all-base pure-order
   uniqueness, post-duality multi-way inward coalescence and dyadic adjacent-coalescence
-  towers, and cone-free partial-order virtual-lens seam collapse (Theorems
+  towers, cone-free partial-order virtual-lens collapse, and zero-seam odd/even (u, 3u+1) pair collapse (Theorems
   5, 5B, Props. 5A, 5C; global termination open), base-free minimal packing, rank-free
   horizon chart H_infty, self-expanding cookie-cutter H_{r+1}, Universal
   Complement-Carry 2-Adic Ruler Theorem, and Mod-24 fold-cocycle intertwiner
