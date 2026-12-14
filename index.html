@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Relational Distinction — Interactive Reader &amp; Papers</title>
-  <meta name="description" content="Try the core idea in 2 minutes (carrying in 47 + 38, the mod 4 / mod 6 scene), browse 7 standalone PDFs, and filter every proved result and open problem by standing." />
+  <title>Relational Distinction — What One Reading Leaves Unresolved</title>
+  <meta name="description" content="Explore three everyday structural mechanisms (marginal blindness, coordinate-invariant carry, local-agreement/global-impossibility), download 8 compiled PDFs, and inspect 147 zero-sorry Lean 4 theorems." />
   <style>
     :root {
       --bg: #0d1117;
@@ -98,15 +98,15 @@
     .lead {
       font-size: 1.08rem;
       color: var(--muted);
-      max-width: 68ch;
+      max-width: 70ch;
       margin: 0 0 1.15rem;
     }
 
     .formula-pill {
       display: inline-block;
       font-family: var(--mono);
-      font-size: 0.9rem;
-      padding: 0.38rem 0.8rem;
+      font-size: 0.89rem;
+      padding: 0.38rem 0.82rem;
       background: var(--accent-soft);
       border: 1px solid rgba(88, 166, 255, 0.35);
       border-radius: 999px;
@@ -169,7 +169,7 @@
       color: var(--muted);
       margin: 0 0 1.2rem;
       font-size: 0.95rem;
-      max-width: 72ch;
+      max-width: 74ch;
     }
 
     .btn-row {
@@ -278,7 +278,7 @@
 
     .banner {
       margin-top: 1rem;
-      padding: 0.85rem 1rem;
+      padding: 0.88rem 1rem;
       border-radius: 8px;
       font-size: 0.92rem;
       border: 1px solid var(--border);
@@ -288,6 +288,49 @@
     .banner.ok { background: var(--ok-soft); border-color: rgba(63, 185, 80, 0.45); }
     .banner.warn { background: var(--warn-soft); border-color: rgba(210, 153, 34, 0.45); }
     .banner.bad { background: var(--bad-soft); border-color: rgba(248, 81, 73, 0.45); }
+
+    /* 2x2 Marginal-Blindness Checkerboard */
+    .board-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 52px;
+      gap: 6px;
+      max-width: 240px;
+      margin: 0.65rem auto 0;
+      font-family: var(--mono);
+    }
+
+    .b-cell {
+      height: 54px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.08s ease;
+    }
+
+    .b-cell:hover { transform: scale(1.04); }
+    .b-cell.on { background: var(--accent-soft); border-color: rgba(88, 166, 255, 0.65); color: var(--text); }
+    .b-cell.off { background: var(--surface-2); color: var(--muted); }
+    .b-cell.diag-hi { outline: 2px solid var(--ok); outline-offset: 1px; }
+
+    .b-sum {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.84rem;
+      color: var(--muted);
+      background: var(--surface);
+      border-radius: 6px;
+      padding: 0.25rem;
+    }
+
+    .b-sum.highlight { color: var(--ok); font-weight: 700; border: 1px solid rgba(63, 185, 80, 0.45); }
+    .b-sum.blind { color: var(--warn); font-weight: 700; border: 1px solid rgba(210, 153, 34, 0.45); }
 
     /* Mod 4 x Mod 6 interactive grid */
     .clock-grid {
@@ -357,17 +400,8 @@
       gap: 0.75rem;
     }
 
-    .paper-card h3 {
-      margin: 0 0 0.3rem;
-      font-size: 0.98rem;
-      line-height: 1.3;
-    }
-
-    .paper-card p {
-      margin: 0;
-      font-size: 0.86rem;
-      color: var(--muted);
-    }
+    .paper-card h3 { margin: 0 0 0.3rem; font-size: 0.98rem; line-height: 1.3; }
+    .paper-card p { margin: 0; font-size: 0.86rem; color: var(--muted); }
 
     .paper-meta {
       display: flex;
@@ -385,11 +419,7 @@
       align-items: center;
     }
 
-    .result-list {
-      display: flex;
-      flex-direction: column;
-      gap: 0.6rem;
-    }
+    .result-list { display: flex; flex-direction: column; gap: 0.6rem; }
 
     .result-row {
       background: var(--bg);
@@ -416,11 +446,7 @@
       font-size: 0.95rem;
     }
 
-    .result-desc {
-      font-size: 0.87rem;
-      color: var(--muted);
-      margin: 0;
-    }
+    .result-desc { font-size: 0.87rem; color: var(--muted); margin: 0; }
 
     .frontier-grid {
       display: grid;
@@ -453,11 +479,7 @@
       gap: 1rem;
     }
 
-    .footer-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 1rem;
-    }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 1rem; }
   </style>
 </head>
 <body>
@@ -466,73 +488,107 @@
       <a href="https://thecosmicpattern.github.io/TheCosmicPattern/">&larr; TheCosmicPattern Workshop</a>
       <div class="topbar-links">
         <a href="https://github.com/TheCosmicPattern/relational-distinction">Repository</a>
-        <a href="https://github.com/TheCosmicPattern/relational-distinction/wiki">Plain-English Wiki</a>
+        <a href="https://github.com/TheCosmicPattern/relational-distinction/blob/main/lean/README.md">Lean 4 Ledger</a>
+        <a href="https://github.com/TheCosmicPattern/relational-distinction/wiki">Wiki</a>
         <a href="https://github.com/TheCosmicPattern/relational-distinction/discussions">Discussions</a>
         <a href="https://github.com/TheCosmicPattern/relational-distinction/issues">Issues</a>
       </div>
     </div>
 
     <header class="hero">
-      <div class="eyebrow">Relational Distinction &middot; Interactive Reader (v7.3.76)</div>
-      <h1>What Gets Left Out Still Obeys Rules</h1>
+      <div class="eyebrow">Relational Distinction &middot; Interactive Research Reader</div>
+      <h1>What One Reading Leaves Unresolved</h1>
       <p class="lead">
-        Read a number by its last digit and you leave out the tens; test the Riemann zeta function on a finite set of primes and you leave out the rest.
-        What gets dropped does not disappear &mdash; it obeys exact rules when readings change or combine.
+        A summary, a marginal total, a coordinate chart, or a pairwise check is real &mdash; yet it is never the whole object.
+        Two opposite states can produce identical readings, and passing every local check can conceal a global impossibility.
+        Relational Distinction derives the exact laws governing how readings restrict one another, how remainders transform when you change frame, and when an obstruction cannot be removed by changing coordinates.
       </p>
-      <div class="formula-pill">whole = reading + remainder &nbsp;&middot;&nbsp; &Vert;r&Vert;&sup2; = kept + lost</div>
+      <div class="formula-pill">object &rarr; reading + unresolved fiber &nbsp;&middot;&nbsp; &Vert;r&Vert;&sup2; = kept + lost</div>
 
       <div class="door-bar">
         <div class="door">
-          <strong>Curious? (2 minutes)</strong>
-          <span>Try the two live examples below &mdash; no math background, no installs, no jargon.</span>
+          <strong>Three Structural Mechanisms (2 min)</strong>
+          <span>Inspect marginal blindness, coordinate-invariant carry, and pairwise-valid global impossibility directly below.</span>
         </div>
         <div class="door">
-          <strong>Mathematician? (10 minutes)</strong>
-          <span>Jump to the <a href="#papers">7 standalone PDFs</a>, filter <a href="#results">what is proved vs. open</a>, or read <a href="https://github.com/TheCosmicPattern/relational-distinction/blob/main/FOR_REVIEWERS.md">FOR_REVIEWERS.md</a>.</span>
+          <strong>Papers &amp; Formal Core (10 min)</strong>
+          <span>Read any of the <a href="#papers">7 standalone PDFs</a>, audit the <a href="https://github.com/TheCosmicPattern/relational-distinction/blob/main/lean/README.md">147-theorem Lean 4 ledger</a>, or open <a href="https://github.com/TheCosmicPattern/relational-distinction/blob/main/FOR_REVIEWERS.md">FOR_REVIEWERS.md</a>.</span>
         </div>
         <div class="door">
-          <strong>Want to test or break it? (1 min)</strong>
-          <span>Run <code>python3 scripts/worked_example.py</code> locally, or open a 3-field <a href="https://github.com/TheCosmicPattern/relational-distinction/issues/new/choose">Issue</a>.</span>
+          <strong>Verify or Challenge (1 min)</strong>
+          <span>Run <code>python3 verify.py</code> (stdlib only) or submit a counterexample or standing-label challenge in <a href="https://github.com/TheCosmicPattern/relational-distinction/issues/new/choose">Issues</a>.</span>
         </div>
       </div>
     </header>
 
     <nav class="toc">
-      <a href="#carry">1. The Carry You Can't Erase</a>
-      <a href="#scene">2. Two Readings Together</a>
-      <a href="#papers">3. Seven Standalone Papers &amp; Lean 4</a>
-      <a href="#results">4. Proved vs. Open (Filterable)</a>
-      <a href="#open">5. Three Open Frontiers</a>
+      <a href="#marginal">1. Same Totals, Opposite Tables</a>
+      <a href="#carry">2. Changing Frame Moves the Carry</a>
+      <a href="#scene">3. Every Pair Passes, Whole Fails</a>
+      <a href="#papers">4. Papers &amp; Lean 4 Ledger</a>
+      <a href="#results">5. Proved vs. Open</a>
+      <a href="#open">6. Open Frontiers</a>
     </nav>
 
-    <!-- TOY 1: CARRY IN 47 + 38 -->
-    <section class="card" id="carry">
-      <h2>1. The Carry You Can't Erase (<code>47 + 38</code>)</h2>
+    <!-- MECHANISM 1: 2x2 MARGINAL BLINDNESS (R2-011) -->
+    <section class="card" id="marginal">
+      <h2>1. Same Row Totals, Same Column Totals, Opposite Realities</h2>
       <p class="subtitle">
-        Look only at the last digit of two numbers. Adding them leaves a <strong>carry</strong>.
-        Switch between everyday digits (<code>0&hellip;9</code>) and balanced digits (<code>&minus;5&hellip;4</code>):
-        changing how you write digits moves <em>which</em> sums carry, but the total carry never disappears.
+        Any report, audit, or dashboard that keeps only row totals and column totals cannot distinguish the two tables below &mdash; every marginal reading is <code>(1, 1; 1, 1)</code>.
+        Toggle a third reading below: adding the <em>right</em> cut resolves the two states immediately, while adding another reading that lives inside the same blind spot resolves nothing.
+        (Click any cell in either table to test your own state.)
+      </p>
+
+      <div class="btn-row">
+        <button id="mBtnNone" class="active" onclick="setExtraReading('none')">Rows &amp; Columns Only</button>
+        <button id="mBtnDiag" onclick="setExtraReading('diag')">+ Add 3rd Reading: Main Diagonal (&searr;)</button>
+        <button id="mBtnTotal" onclick="setExtraReading('total')">+ Add 3rd Reading: Grand Total (Still Blind)</button>
+        <button onclick="resetBoards()">Reset Opposite Pair</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div style="text-align:center; font-size:0.86rem; color:var(--muted);">State A <span id="boardAExtra"></span></div>
+          <div class="board-grid" id="boardA"></div>
+        </div>
+        <div class="panel">
+          <div style="text-align:center; font-size:0.86rem; color:var(--muted);">State B <span id="boardBExtra"></span></div>
+          <div class="board-grid" id="boardB"></div>
+        </div>
+      </div>
+
+      <div class="banner" id="marginalExplain"></div>
+    </section>
+
+    <!-- MECHANISM 2: COORDINATE-INVARIANT CARRY (47 + 38) -->
+    <section class="card" id="carry">
+      <h2>2. Changing Coordinates Moves an Obstruction; It Cannot Erase It</h2>
+      <p class="subtitle">
+        Read integers by their last digit. Adding <code>47 + 38</code> produces a carry of <code>+10</code>.
+        Switch between standard digits (<code>0&hellip;9</code>) and balanced digits (<code>&minus;5&hellip;4</code>):
+        <code>47 + 38</code> stops carrying, <code>11 + 14</code> starts carrying, and the total carry across <code>1 + 0&hellip;9</code> remains locked at <code>10 mod 100</code>.
+        The carry belongs to the relation between the whole and its projection, not to the digit system chosen.
       </p>
 
       <div class="btn-row">
         <button class="primary" onclick="setCarryPreset(47, 38, 'std')">47 + 38 (Standard 0..9)</button>
         <button onclick="setCarryPreset(47, 38, 'bal')">47 + 38 (Balanced &minus;5..4)</button>
-        <button onclick="setCarryPreset(11, 14, 'bal')">11 + 14 (Balanced carries here!)</button>
-        <button onclick="setCarryPreset(30, 0, 'std')">30 + 0 (Reading 0 deletes nothing)</button>
+        <button onclick="setCarryPreset(11, 14, 'bal')">11 + 14 (Carries under balanced)</button>
+        <button onclick="setCarryPreset(30, 0, 'std')">30 + 0 (Zero reading &ne; empty object)</button>
       </div>
 
       <div class="grid-2">
         <div class="panel">
           <div class="slider-group">
             <div class="slider-label">
-              <span>First number (<strong>a</strong>)</span>
+              <span>First value (<strong>a</strong>)</span>
               <strong id="carryAVal">47</strong>
             </div>
             <input type="range" id="carryA" min="10" max="99" value="47" oninput="updateCarry()" />
           </div>
           <div class="slider-group">
             <div class="slider-label">
-              <span>Second number (<strong>b</strong>)</span>
+              <span>Second value (<strong>b</strong>)</span>
               <strong id="carryBVal">38</strong>
             </div>
             <input type="range" id="carryB" min="0" max="99" value="38" oninput="updateCarry()" />
@@ -544,7 +600,7 @@
         </div>
 
         <div class="panel">
-          <div style="font-size:0.84rem; color:var(--muted); margin-bottom:0.45rem;">Split each number into <code>reading (digit) + remainder (tens)</code>:</div>
+          <div style="font-size:0.84rem; color:var(--muted); margin-bottom:0.45rem;">Decomposition <code>whole = reading + remainder</code>:</div>
           <div id="carrySplit" style="font-family:var(--mono); font-size:0.88rem; line-height:1.75;"></div>
           <div style="margin-top:0.6rem; padding-top:0.6rem; border-top:1px solid var(--border); font-size:0.83rem; color:var(--muted);" id="carryInvariant"></div>
         </div>
@@ -552,17 +608,17 @@
 
       <div class="metric-row">
         <div class="metric">
-          <div class="k">If You Drop the Carry</div>
+          <div class="k">Without Carry</div>
           <div class="v" id="carryWrong">75</div>
           <span class="badge bad" id="carryDropBadge">OFF BY 10</span>
         </div>
         <div class="metric">
-          <div class="k">The Carry (Remainder Step)</div>
+          <div class="k">Composition Cocycle</div>
           <div class="v" id="carryVal">+10</div>
-          <span class="badge warn" id="carryStatusBadge">CARRY ACTIVE</span>
+          <span class="badge warn" id="carryStatusBadge">NONZERO</span>
         </div>
         <div class="metric">
-          <div class="k">Keeping the Carry</div>
+          <div class="k">With Carry Retained</div>
           <div class="v" id="carryRight">85</div>
           <span class="badge ok">EXACT</span>
         </div>
@@ -571,29 +627,29 @@
       <div class="banner" id="carryExplain"></div>
     </section>
 
-    <!-- TOY 2: TWO CLOCKS & PAIRWISE-GREEN MATRIX -->
+    <!-- MECHANISM 3: LOCAL AGREEMENT, GLOBAL IMPOSSIBILITY -->
     <section class="card" id="scene">
-      <h2>2. Two Readings Together See What Neither Sees Alone</h2>
+      <h2>3. Every Local Check Passes While the Joint Scene Is Impossible</h2>
       <p class="subtitle">
-        Read the numbers <code>0&hellip;11</code> by two clocks: remainder <strong>mod 4</strong> and remainder <strong>mod 6</strong>.
-        Click any cell in the 24-pair grid below &mdash; only 12 pairs can happen, because both clocks share even/odd parity.
+        Two separate clocks (<code>mod 4</code> and <code>mod 6</code>) each take all of their values, yet half of all 24 pairs correspond to no integer because both clocks share parity.
+        Switch to Tab B for the continuous version: every bilateral pair in a 3-body correlation matrix remains strictly positive all the way to <code>r = 1</code>, while the global 3-way determinant flips negative right at <code>r = 0.50</code>.
       </p>
 
       <div class="btn-row">
-        <button id="tabClocks" class="active" onclick="switchSceneTab('clocks')">A. Two Clocks (mod 4 &amp; mod 6)</button>
-        <button id="tabMatrix" onclick="switchSceneTab('matrix')">B. Every Pair Passes, Whole Scene Breaks (3&times;3 Matrix)</button>
+        <button id="tabClocks" class="active" onclick="switchSceneTab('clocks')">A. Joint Constraints (mod 4 &amp; mod 6)</button>
+        <button id="tabMatrix" onclick="switchSceneTab('matrix')">B. Pairwise Valid, Globally Impossible (3&times;3 Matrix)</button>
       </div>
 
       <div id="sceneClocks">
         <div class="grid-2">
           <div class="panel">
-            <div style="font-size:0.84rem; color:var(--muted); margin-bottom:0.3rem;">Click any <code>(mod 4, mod 6)</code> pair:</div>
+            <div style="font-size:0.84rem; color:var(--muted); margin-bottom:0.3rem;">Select any <code>(mod 4, mod 6)</code> coordinate:</div>
             <div class="clock-grid" id="clockGrid"></div>
           </div>
           <div class="panel" style="display:flex; flex-direction:column; justify-content:space-between;">
             <div id="clockDetail" style="font-size:0.93rem;"></div>
             <div style="margin-top:0.85rem; padding-top:0.75rem; border-top:1px solid var(--border); font-size:0.84rem; color:var(--muted);">
-              Same idea in the monograph: no finite set of primes sees all of &zeta;(s) (<strong>Theorem A</strong>), and an <em>n</em>-reader loop can pass every local check while failing globally (<strong>Theorem 8</strong>).
+              In the monograph, this exact structure is why every finite prime tile loses Hankel positivity at finite order (<strong>Theorem A</strong>) and why merging and missing targets are independent obstructions (<strong>Theorem 8</strong>).
             </div>
           </div>
         </div>
@@ -602,38 +658,38 @@
       <div id="sceneMatrix" style="display:none;">
         <div class="btn-row">
           <button class="primary" onclick="setMatrixR(0.75)">Monograph witness (r = 0.75)</button>
-          <button onclick="setMatrixR(0.50)">Exact boundary (r = 0.50)</button>
+          <button onclick="setMatrixR(0.50)">Exact threshold (r = 0.50)</button>
           <button onclick="setMatrixR(0.35)">Globally valid (r = 0.35)</button>
         </div>
         <div class="grid-2">
           <div class="panel">
             <div class="slider-group" style="margin-bottom:0.5rem;">
               <div class="slider-label">
-                <span>Pairwise coupling <code>r</code> in <code>G</code> (1 on diagonal, <code>&minus;r</code> off-diagonal)</span>
+                <span>Pairwise coupling <code>r</code> (diagonal <code>1</code>, off-diagonal <code>&minus;r</code>)</span>
                 <strong id="matRVal">0.75</strong>
               </div>
               <input type="range" id="matR" min="0.05" max="0.95" step="0.01" value="0.75" oninput="updateMatrix()" />
             </div>
             <div style="font-family:var(--mono); font-size:0.84rem; color:var(--muted);">
-              Every 1&times;1 check: <code>1 &gt; 0</code><br />
-              Every 2&times;2 pair: <code>1 &minus; r&sup2;</code><br />
-              Whole 3&times;3 scene: <code>det(G) = (1 + r)&sup2;(1 &minus; 2r)</code>
+              Any 1&times;1 check: <code>1 &gt; 0</code><br />
+              Any 2&times;2 pair: <code>1 &minus; r&sup2;</code> (positive for all <code>r &lt; 1</code>)<br />
+              Full 3&times;3 scene: <code>det(G) = (1 + r)&sup2;(1 &minus; 2r)</code>
             </div>
           </div>
           <div class="panel">
             <div class="metric-row" style="margin-top:0;">
               <div class="metric">
-                <div class="k">Any 2-Way Pair</div>
+                <div class="k">Every 2-Way Pair</div>
                 <div class="v" id="matMinor2">+0.438</div>
                 <span class="badge ok" id="matBadge2">POSITIVE</span>
               </div>
               <div class="metric">
-                <div class="k">Whole 3-Way Det</div>
+                <div class="k">Full 3-Way Det</div>
                 <div class="v" id="matDet3">&minus;1.531</div>
                 <span class="badge bad" id="matBadge3">NEGATIVE</span>
               </div>
               <div class="metric">
-                <div class="k">Threshold</div>
+                <div class="k">Loop Limit</div>
                 <div class="v">r = 0.50</div>
                 <span class="badge warn">THM 6B.2</span>
               </div>
@@ -644,30 +700,29 @@
       </div>
     </section>
 
-    <!-- SECTION 3: PAPERS & LEAN 4 -->
+    <!-- SECTION 4: PAPERS & LEAN 4 -->
     <section class="card" id="papers">
-      <h2>3. Pick One Standalone Paper (or Run the Verifiers)</h2>
+      <h2>4. Seven Standalone Papers &amp; the Lean 4 Formal Core</h2>
       <p class="subtitle">
-        You do not have to read the entire monograph to check an area you care about.
-        Each standalone PDF below opens with its scope, works its smallest case with explicit numbers, and pairs with an isolated Python script.
+        Each standalone PDF below isolates one mathematical domain, states its exact scope up front, works its smallest witness with explicit numbers, and pairs with a zero-dependency verifier.
       </p>
 
       <div class="hub-strip">
         <div class="hub-box">
-          <strong>Full Monograph PDF (v7.3.76)</strong>
-          <p>Unified monograph across all 8 areas, with plain-language <em>In words</em> summaries after every proof.</p>
-          <a href="https://github.com/TheCosmicPattern/relational-distinction/releases/download/v7.3.76/RH_UNIFIED_MANUSCRIPT.pdf">Download PDF</a> &middot;
+          <strong>Unified Monograph PDF (Latest Release)</strong>
+          <p>All eight areas in one volume, with plain-language <em>In words</em> accounts immediately following every proof.</p>
+          <a href="https://github.com/TheCosmicPattern/relational-distinction/releases/latest/download/RH_UNIFIED_MANUSCRIPT.pdf">Download PDF</a> &middot;
           <a href="https://github.com/TheCosmicPattern/relational-distinction/blob/main/RH_UNIFIED_MANUSCRIPT.md">Markdown</a>
         </div>
         <div class="hub-box">
-          <strong>Lean 4 Formal Core (147 Theorems)</strong>
-          <p>Zero <code>sorry</code>, zero Mathlib &mdash; builds directly over Lean 4 <code>Init</code>.</p>
-          <a href="https://github.com/TheCosmicPattern/relational-distinction/blob/main/lean/Main.lean">lean/Main.lean</a> &middot;
-          <a href="https://github.com/TheCosmicPattern/relational-distinction/tree/main/lean/ResidualObstruction">Modules</a>
+          <strong>Lean 4 Proposition Ledger (147 Theorems)</strong>
+          <p>Zero <code>sorry</code>, zero Mathlib (bare <code>Init</code>). Maps every module to its exact manuscript theorems and scope.</p>
+          <a href="https://github.com/TheCosmicPattern/relational-distinction/blob/main/lean/README.md">Proposition Ledger</a> &middot;
+          <a href="https://github.com/TheCosmicPattern/relational-distinction/blob/main/lean/Main.lean">Main.lean</a>
         </div>
         <div class="hub-box">
-          <strong>Run Everything Locally (Stdlib Only)</strong>
-          <p>Core checks, all 8 exact suites + 10 <code>-O</code> guards, and 16 consistency gates (~1 min).</p>
+          <strong>Reproduce Locally (Stdlib Only)</strong>
+          <p>15/15 core, 8/8 exact suites + 10 <code>-O</code> guards, and 16/16 consistency gates (~2 min).</p>
           <button class="copy-btn" onclick="copyCmd(this, 'python3 verify.py')">Copy: python3 verify.py</button>
         </div>
       </div>
@@ -675,12 +730,12 @@
       <div class="paper-grid" id="paperGrid"></div>
     </section>
 
-    <!-- SECTION 4: FILTERABLE RESULTS -->
+    <!-- SECTION 5: FILTERABLE RESULTS -->
     <section class="card" id="results">
-      <h2>4. What Is Proved vs. What Is Open</h2>
+      <h2>5. What Is Proved vs. What Is Open</h2>
       <p class="subtitle">
-        Every statement in the repository carries its standing directly on its statement line.
-        Filter below to separate unconditional theorems from conditional reductions, certified measurements, and open frontiers.
+        Every statement carries its warrant directly on its statement line.
+        Filter below to inspect unconditional theorems, conditional reductions, certified enclosures, and open frontiers separately.
       </p>
 
       <div class="btn-row" id="filterRow">
@@ -694,17 +749,17 @@
       <div class="result-list" id="resultList"></div>
 
       <p style="margin:1.1rem 0 0; font-size:0.88rem; color:var(--muted);">
-        Need the complete theorem-by-theorem ledger, analytical proof verdicts, and classical comparators?
-        Open <a href="https://github.com/TheCosmicPattern/relational-distinction/blob/main/RESULTS.md"><code>RESULTS.md</code></a>.
+        Full theorem-by-theorem ledger, analytical verdicts, and classical comparators:
+        <a href="https://github.com/TheCosmicPattern/relational-distinction/blob/main/RESULTS.md"><code>RESULTS.md</code></a>.
       </p>
     </section>
 
-    <!-- SECTION 5: THREE OPEN FRONTIERS -->
+    <!-- SECTION 6: THREE OPEN FRONTIERS -->
     <section class="card" id="open">
-      <h2>5. Three Open Frontiers (Tracked in Issues)</h2>
+      <h2>6. Three Open Frontiers (Tracked in Issues)</h2>
       <p class="subtitle">
         Neither the Riemann Hypothesis nor universal Collatz termination is claimed proved here.
-        Each remaining open problem is pinned as a dedicated GitHub Issue with what is already proved and a runnable baseline.
+        Each open target is pinned in Issues with what is already established, the exact remaining step, and a runnable baseline.
       </p>
 
       <div class="frontier-grid">
@@ -739,19 +794,105 @@
 
     <footer>
       <div>
-        <strong>Relational Distinction</strong> &middot; Apache-2.0 &middot; <a href="https://github.com/TheCosmicPattern/relational-distinction/releases/tag/v7.3.76">v7.3.76 Release &amp; SHA256SUMS</a>
+        <strong>Relational Distinction</strong> &middot; Apache-2.0 &middot; <a href="https://github.com/TheCosmicPattern/relational-distinction/releases/latest">Latest Release &amp; SHA256SUMS</a>
       </div>
       <div class="footer-links">
-        <a href="https://github.com/TheCosmicPattern/relational-distinction/discussions/4">Ask a Question</a>
+        <a href="https://github.com/TheCosmicPattern/relational-distinction/discussions/4">Discussions</a>
         <a href="https://github.com/TheCosmicPattern/relational-distinction/issues/new/choose">Report a Break</a>
-        <a href="https://github.com/TheCosmicPattern/relational-distinction/wiki">Plain-English Wiki</a>
+        <a href="https://github.com/TheCosmicPattern/relational-distinction/blob/main/lean/README.md">Lean 4 Ledger</a>
         <a href="https://thecosmicpattern.github.io/TheCosmicPattern/">Workshop Home</a>
       </div>
     </footer>
   </div>
 
   <script>
-    // ---- TOY 1: CARRY IN ADDITION ----
+    // ---- MECHANISM 1: 2x2 MARGINAL BLINDNESS ----
+    let boardA = [1, 0, 0, 1];
+    let boardB = [0, 1, 1, 0];
+    let extraReading = 'none';
+
+    function resetBoards() {
+      boardA = [1, 0, 0, 1];
+      boardB = [0, 1, 1, 0];
+      renderBoards();
+    }
+
+    function setExtraReading(mode) {
+      extraReading = mode;
+      document.getElementById('mBtnNone').classList.toggle('active', mode === 'none');
+      document.getElementById('mBtnDiag').classList.toggle('active', mode === 'diag');
+      document.getElementById('mBtnTotal').classList.toggle('active', mode === 'total');
+      renderBoards();
+    }
+
+    function boardReadings(b) {
+      return {
+        r0: b[0] + b[1],
+        r1: b[2] + b[3],
+        c0: b[0] + b[2],
+        c1: b[1] + b[3],
+        diag: b[0] + b[3],
+        total: b[0] + b[1] + b[2] + b[3]
+      };
+    }
+
+    function renderSingleBoard(elId, extraId, b, toggleFn) {
+      const r = boardReadings(b);
+      const el = document.getElementById(elId);
+      const diagHi = extraReading === 'diag';
+      el.innerHTML = `
+        <div class="b-cell ${b[0] ? 'on' : 'off'} ${diagHi ? 'diag-hi' : ''}" onclick="${toggleFn}(0)">${b[0]}</div>
+        <div class="b-cell ${b[1] ? 'on' : 'off'}" onclick="${toggleFn}(1)">${b[1]}</div>
+        <div class="b-sum">r1=${r.r0}</div>
+        <div class="b-cell ${b[2] ? 'on' : 'off'}" onclick="${toggleFn}(2)">${b[2]}</div>
+        <div class="b-cell ${b[3] ? 'on' : 'off'} ${diagHi ? 'diag-hi' : ''}" onclick="${toggleFn}(3)">${b[3]}</div>
+        <div class="b-sum">r2=${r.r1}</div>
+        <div class="b-sum">c1=${r.c0}</div>
+        <div class="b-sum">c2=${r.c1}</div>
+        <div class="b-sum ${extraReading === 'diag' ? 'highlight' : (extraReading === 'total' ? 'blind' : '')}">
+          ${extraReading === 'diag' ? `&searr;=${r.diag}` : (extraReading === 'total' ? `&Sigma;=${r.total}` : '&middot;')}
+        </div>
+      `;
+      const ex = document.getElementById(extraId);
+      if (extraReading === 'diag') ex.innerHTML = `&middot; <span class="badge ok">diag = ${r.diag}</span>`;
+      else if (extraReading === 'total') ex.innerHTML = `&middot; <span class="badge warn">total = ${r.total}</span>`;
+      else ex.innerHTML = '';
+    }
+
+    function toggleA(i) { boardA[i] = 1 - boardA[i]; renderBoards(); }
+    function toggleB(i) { boardB[i] = 1 - boardB[i]; renderBoards(); }
+
+    function renderBoards() {
+      renderSingleBoard('boardA', 'boardAExtra', boardA, 'toggleA');
+      renderSingleBoard('boardB', 'boardBExtra', boardB, 'toggleB');
+
+      const rA = boardReadings(boardA);
+      const rB = boardReadings(boardB);
+      const sameState = boardA.every((v, i) => v === boardB[i]);
+      const sameMarg = rA.r0 === rB.r0 && rA.r1 === rB.r1 && rA.c0 === rB.c0 && rA.c1 === rB.c1;
+      const sameExtra = extraReading === 'diag' ? (rA.diag === rB.diag) : (extraReading === 'total' ? (rA.total === rB.total) : true);
+      const separated = !sameMarg || !sameExtra;
+
+      const box = document.getElementById('marginalExplain');
+      if (sameState) {
+        box.className = 'banner ok';
+        box.innerHTML = `<strong>Identical states:</strong> State A and State B are literally the same table, so every reading agrees. Click any cell or hit <em>Reset Opposite Pair</em> to compare distinct states.`;
+      } else if (!sameMarg) {
+        box.className = 'banner ok';
+        box.innerHTML = `<strong>Already separated by row/column totals:</strong> State A has marginals <code>(${rA.r0},${rA.r1}; ${rA.c0},${rA.c1})</code> while State B has <code>(${rB.r0},${rB.r1}; ${rB.c0},${rB.c1})</code>. Hit <em>Reset Opposite Pair</em> to return to the blind fiber.`;
+      } else if (!separated && extraReading === 'none') {
+        box.className = 'banner warn';
+        box.innerHTML = `<strong>Unresolved fiber:</strong> State A and State B are opposite tables, yet both give the exact same row and column totals <code>(${rA.r0},${rA.r1}; ${rA.c0},${rA.c1})</code>. Neither table is "wrong" &mdash; the marginal reading simply leaves this distinction unresolved.`;
+      } else if (!separated && extraReading === 'total') {
+        box.className = 'banner bad';
+        box.innerHTML = `<strong>Still blind (grand total = ${rA.total} on both):</strong> Adding a third metric does not automatically determine the state. Because the grand total factors through the row totals you already knew, it adds zero distinguishing power on this fiber.`;
+      } else {
+        box.className = 'banner ok';
+        box.innerHTML = `<strong>Mutually restricted &amp; resolved (diagonal ${rA.diag} vs. ${rB.diag}):</strong> The diagonal cut acts across the unresolved fiber left by rows and columns. Together, the readings determine the table uniquely &mdash; even though no single reading did.`;
+      }
+    }
+
+    // ---- MECHANISM 2: CARRY IN ADDITION ----
     let digitMode = 'std';
 
     function splitDigit(n, mode) {
@@ -773,9 +914,7 @@
       setDigitMode(mode);
     }
 
-    function fmtSigned(x) {
-      return x >= 0 ? `+${x}` : `${x}`;
-    }
+    function fmtSigned(x) { return x >= 0 ? `+${x}` : `${x}`; }
 
     function updateCarry() {
       const a = parseInt(document.getElementById('carryA').value, 10);
@@ -791,7 +930,6 @@
       const carry = ss.t - (sa.t + sb.t);
       const dropped = (sa.t + sb.t) + ss.d;
 
-      // Compute invariant: sum of carries for 1 + k (k = 0..9)
       let totalCarries = 0;
       const s1 = splitDigit(1, digitMode);
       for (let k = 0; k < 10; k++) {
@@ -806,8 +944,8 @@
         `a + b = ${sum} &nbsp;=&nbsp; <strong>${ss.d}</strong> + ${ss.t} &nbsp;(carry = <strong>${fmtSigned(carry)}</strong>)`;
 
       document.getElementById('carryInvariant').innerHTML =
-        `Invariant across all 10 sums <code>1 + 0 &hellip; 1 + 9</code> in ${digitMode === 'std' ? 'standard 0..9' : 'balanced &minus;5..4'} digits: ` +
-        `total carries = <strong>${totalCarries}</strong> (always <code>10 mod 100</code>, never zero).`;
+        `Class invariant over <code>1 + 0 &hellip; 1 + 9</code> in ${digitMode === 'std' ? 'standard 0..9' : 'balanced &minus;5..4'} digits: ` +
+        `sum of carries = <strong>${totalCarries}</strong> (always <code>10 mod 100</code>, never zero).`;
 
       document.getElementById('carryWrong').textContent = dropped;
       document.getElementById('carryVal').textContent = fmtSigned(carry);
@@ -819,26 +957,26 @@
 
       if (carry === 0) {
         dropBadge.className = 'badge ok';
-        dropBadge.textContent = 'MATCHES HERE';
+        dropBadge.textContent = 'ZERO HERE';
         statusBadge.className = 'badge ok';
-        statusBadge.textContent = 'NO CARRY';
+        statusBadge.textContent = 'ZERO';
         explain.className = 'banner ok';
         if (b === 0 && sa.d === 0) {
-          explain.innerHTML = `<strong>A reading of zero deletes nothing:</strong> <code>${a}</code> reads <code>0</code> in the last digit, yet all of <code>${a}</code> is still sitting intact in the tens remainder.`;
+          explain.innerHTML = `<strong>A zero reading does not empty the object:</strong> <code>${a}</code> projects to <code>0</code> in the last digit while all of <code>${a}</code> sits intact in the tens fiber.`;
         } else {
-          explain.innerHTML = `<strong>No carry on this pair under ${digitMode === 'std' ? '0..9' : '&minus;5..4'} digits:</strong> switching digit rulers moved the carry off this sum, while the total carry across <code>1 + 0..9</code> stayed fixed at <code>${totalCarries}</code>.`;
+          explain.innerHTML = `<strong>Zero carry at this coordinate under ${digitMode === 'std' ? '0..9' : '&minus;5..4'} digits:</strong> changing the digit section moved the carry off <code>${a} + ${b}</code>, while the cohomology sum across <code>1 + 0..9</code> stayed locked at <code>${totalCarries}</code>.`;
         }
       } else {
         dropBadge.className = 'badge bad';
         dropBadge.textContent = `OFF BY ${Math.abs(carry)}`;
         statusBadge.className = 'badge warn';
-        statusBadge.textContent = carry > 0 ? 'CARRY ACTIVE' : 'BORROW ACTIVE';
+        statusBadge.textContent = carry > 0 ? 'CARRY' : 'BORROW';
         explain.className = 'banner warn';
-        explain.innerHTML = `<strong>Drop the carry and ${a} + ${b} reads ${dropped} instead of ${sum}.</strong> Keeping the remainder step (<code>${fmtSigned(carry)}</code>) makes the composition exact. Try toggling to ${digitMode === 'std' ? 'balanced digits (&minus;5..4)' : 'standard digits (0..9)'} to watch the carry move without disappearing.`;
+        explain.innerHTML = `<strong>Omitting the remainder turns ${a} + ${b} into ${dropped} instead of ${sum}.</strong> Retaining the cocycle step (<code>${fmtSigned(carry)}</code>) keeps composition exact; switching digit systems shifts <em>where</em> carries fire without reducing their class invariant.`;
       }
     }
 
-    // ---- TOY 2: MOD 4 x MOD 6 GRID & 3x3 MATRIX ----
+    // ---- MECHANISM 3: MOD 4 x MOD 6 GRID & 3x3 MATRIX ----
     let selectedClock = [1, 2];
 
     function buildClockGrid() {
@@ -884,14 +1022,14 @@
       const box = document.getElementById('clockDetail');
       if (match !== null) {
         box.innerHTML =
-          `<span class="badge ok" style="margin-bottom:0.5rem;">POSSIBLE PAIR</span>` +
-          `<div style="font-size:1.05rem; font-weight:700; margin-bottom:0.4rem;">(${r} mod 4, ${c} mod 6) &rarr; unique number <code>${match}</code></div>` +
-          `<p style="margin:0; color:var(--muted);">Both remainders are ${r % 2 === 0 ? 'even' : 'odd'}, so they agree on parity. Click any grey <code>&times;</code> cell to see a pair that neither clock alone can rule out.</p>`;
+          `<span class="badge ok" style="margin-bottom:0.5rem;">ATTAINED JOINT STATE</span>` +
+          `<div style="font-size:1.05rem; font-weight:700; margin-bottom:0.4rem;">(${r} mod 4, ${c} mod 6) &rarr; unique residue <code>${match} mod 12</code></div>` +
+          `<p style="margin:0; color:var(--muted);">Both readings agree on parity (${r % 2 === 0 ? 'even' : 'odd'}), so the joint scene realizes this coordinate. Click any <code>&times;</code> cell to inspect an omitted target.</p>`;
       } else {
         box.innerHTML =
-          `<span class="badge bad" style="margin-bottom:0.5rem;">IMPOSSIBLE JOINT PAIR</span>` +
-          `<div style="font-size:1.05rem; font-weight:700; margin-bottom:0.4rem;">(${r} mod 4, ${c} mod 6) matches no integer</div>` +
-          `<p style="margin:0; color:var(--muted);">Clock 1 says the number is <strong>${r % 2 === 0 ? 'even' : 'odd'}</strong> (<code>${r} mod 4</code>). Clock 2 says it is <strong>${c % 2 === 0 ? 'even' : 'odd'}</strong> (<code>${c} mod 6</code>). Each reading looks completely valid on its own &mdash; the contradiction exists only in their joint scene.</p>`;
+          `<span class="badge bad" style="margin-bottom:0.5rem;">OMITTED JOINT TARGET</span>` +
+          `<div style="font-size:1.05rem; font-weight:700; margin-bottom:0.4rem;">(${r} mod 4, ${c} mod 6) corresponds to no integer</div>` +
+          `<p style="margin:0; color:var(--muted);">Reading 1 requires an <strong>${r % 2 === 0 ? 'even' : 'odd'}</strong> integer (<code>${r} mod 4</code>); reading 2 requires an <strong>${c % 2 === 0 ? 'even' : 'odd'}</strong> integer (<code>${c} mod 6</code>). Neither reading is invalid individually &mdash; the incompatibility exists strictly in their joint image.</p>`;
       }
     }
 
@@ -922,22 +1060,22 @@
         b3.className = 'badge bad';
         b3.textContent = 'IMPOSSIBLE';
         exp.className = 'banner bad';
-        exp.innerHTML = `<strong>Local checks lie here (r = ${r.toFixed(2)} &gt; 0.50):</strong> every 2-way pair is strictly positive (<code>+${m2.toFixed(3)}</code>), yet the 3-way determinant is negative (<code>${d3.toFixed(3)}</code>).`;
+        exp.innerHTML = `<strong>Pairwise valid, globally impossible (r = ${r.toFixed(2)} &gt; 0.50):</strong> every bilateral 2&times;2 check is strictly positive (<code>+${m2.toFixed(3)}</code>), yet the 3-way determinant is negative (<code>${d3.toFixed(3)}</code>). Passing every pairwise audit never certifies the joint system.`;
       } else if (Math.abs(d3) <= 1e-9) {
         b3.className = 'badge warn';
         b3.textContent = 'SINGULAR';
         exp.className = 'banner warn';
-        exp.innerHTML = `<strong>Exact boundary (r = 0.50):</strong> <code>det(G) = 0</code>. Any step past <code>r = 1/2</code> creates a global defect invisible to every pair (Theorem 6B.2).`;
+        exp.innerHTML = `<strong>Sharp threshold (r = 0.50):</strong> <code>det(G) = 0</code>. Crossing <code>r = 1/2</code> creates a global holonomy defect invisible to every proper subset of readers (Theorem 6B.2).`;
       } else {
         b3.className = 'badge ok';
         b3.textContent = 'CONSISTENT';
         exp.className = 'banner ok';
-        exp.innerHTML = `<strong>Globally consistent (r = ${r.toFixed(2)} &lt; 0.50):</strong> both pairwise minors and the full 3-way determinant are positive.`;
+        exp.innerHTML = `<strong>Globally realizable (r = ${r.toFixed(2)} &lt; 0.50):</strong> every 2-way minor and the full 3-way determinant are strictly positive.`;
       }
     }
 
     // ---- 7 STANDALONE PAPERS ----
-    const RELEASE_DL = 'https://github.com/TheCosmicPattern/relational-distinction/releases/download/v7.3.76/';
+    const RELEASE_DL = 'https://github.com/TheCosmicPattern/relational-distinction/releases/latest/download/';
     const BLOB_BASE = 'https://github.com/TheCosmicPattern/relational-distinction/blob/main/shipping_pack/';
 
     const PAPERS = [
@@ -1166,6 +1304,7 @@
     }
 
     // Init
+    renderBoards();
     updateCarry();
     buildClockGrid();
     renderPapers();
