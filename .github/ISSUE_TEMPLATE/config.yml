@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Ask a question or talk through an idea (Discussions)
+    url: https://github.com/TheCosmicPattern/relational-distinction/discussions
+    about: General questions, walkthroughs, or cross-field ideas — no math background or PR required.
+  - name: Try the worked example in your browser (2 min)
+    url: https://thecosmicpattern.github.io/relational-distinction/
+    about: Play with carrying in 47 + 38, the mod 4 / mod 6 scene, and browse papers & results without installing anything.
+  - name: Check already-recorded defects (ERRATA.md)
+    url: https://github.com/TheCosmicPattern/relational-distinction/blob/main/ERRATA.md
+    about: Past errors and self-caught objections stay on the record here after they are fixed.

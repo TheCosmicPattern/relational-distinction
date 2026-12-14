@@ -1,0 +1,32 @@
+name: Something doesn't hold (counterexample or proof gap)
+description: Paste inputs that break a claim, or point to a proof step that looks wrong. No pull request needed.
+labels: ["counterexample"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A counterexample needs no prose — inputs that break a stated claim are a complete report.
+        If you only have a suspicion with a reason attached, say so and we will file it honestly rather than overstating it.
+  - type: input
+    id: where
+    attributes:
+      label: Where is the claim?
+      description: Theorem name, file, or section — whatever is easiest.
+      placeholder: e.g. Theorem 5, §6, or RESULTS.md line 90
+    validations:
+      required: false
+  - type: textarea
+    id: break
+    attributes:
+      label: What breaks it (or looks shaky)?
+      description: Inputs, a counterexample, or a plain-English note on the step that fails.
+      placeholder: Paste inputs, the step that fails, or a short explanation...
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else? (optional)
+      description: Certainty level (confirmed break vs. hunch), command run, or related context.
+    validations:
+      required: false

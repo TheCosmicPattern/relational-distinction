@@ -117,7 +117,12 @@ def purpose(f, txt):
     return {"LICENSE": "License.", "NOTICE": "Notice.", ".gitignore": "Ignore rules.", "requirements.txt": "Python requirements.",
             "CITATION.cff": "Citation metadata.", "lean/lean-toolchain": "Lean toolchain pin.",
             "lean/lake-manifest.json": "Lake manifest.", "lean/lakefile.toml": "Lake build file.",
-            ".github/workflows/verify.yml": "CI workflow."}.get(f, "")
+            ".github/workflows/verify.yml": "CI workflow.",
+            ".github/workflows/release-pdfs.yml": "Release PDF & checksum workflow.",
+            ".github/ISSUE_TEMPLATE/config.yml": "Issue chooser config (links Discussions, Pages, ERRATA).",
+            ".github/ISSUE_TEMPLATE/counterexample.yml": "Issue form for counterexamples or proof gaps.",
+            ".github/ISSUE_TEMPLATE/standing-label.yml": "Issue form for standing-label challenges.",
+            ".github/ISSUE_TEMPLATE/verifier-defect.yml": "Issue form for broken or vacuous verifiers."}.get(f, "")
 
 
 def mentions(g_txt, f):

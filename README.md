@@ -2,7 +2,7 @@
 
 Read an integer by its size and you lose its residual **divisors**; read it by its divisors and you lose its residual **size**. Across analytic number theory, discrete dynamics, coding theory, and distributed measurement, proofs stall and detectors fail whenever a system treats one isolated reading as self-sufficient and throws away what it excluded. What gets dropped does not vanish — it obeys exact composition laws across transitions, and becomes measurable the moment coupled readings are held together as one **scene**.
 
-> **Draft Research Release `v7.3.76` · Apache-2.0:** [Compiled Monograph PDF (`v7.3.76`)](https://github.com/TheCosmicPattern/relational-distinction/releases/tag/v7.3.76) · [`RH_UNIFIED_MANUSCRIPT.md`](RH_UNIFIED_MANUSCRIPT.md) · [`shipping_pack/`](shipping_pack/) (`7` standalone LaTeX papers) · [`lean/`](lean/) (`147` zero-`sorry` Lean 4 theorems over `Init`) · `python3 verify.py` (`--full` adds Lean 4, Arb `22/22`, Z3 `21/21`, PARI/GP `8/8`). Every theorem carries its standing (`unconditional`, `conditional`, or `measured`) directly on its statement line.
+> **Draft Research Release `v7.3.76` · Apache-2.0:** [Interactive Reader](https://thecosmicpattern.github.io/relational-distinction/) · [Compiled Monograph PDF (`v7.3.76`)](https://github.com/TheCosmicPattern/relational-distinction/releases/tag/v7.3.76) · [`RH_UNIFIED_MANUSCRIPT.md`](RH_UNIFIED_MANUSCRIPT.md) · [`shipping_pack/`](shipping_pack/) (`7` standalone LaTeX papers) · [`lean/`](lean/) (`147` zero-`sorry` Lean 4 theorems over `Init`) · `python3 verify.py` (`--full` adds Lean 4, Arb `22/22`, Z3 `21/21`, PARI/GP `8/8`). Every theorem carries its standing (`unconditional`, `conditional`, or `measured`) directly on its statement line.
 
 ---
 

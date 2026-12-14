@@ -1,0 +1,29 @@
+name: A script, check, or failing twin broke
+description: Report a verifier crash, wrong number, or a check that passes even when it should fail.
+labels: ["verifier-defect"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The scripts are the executable evidence here, so a vacuous or broken check is treated as a primary defect.
+  - type: input
+    id: command
+    attributes:
+      label: Command you ran
+      placeholder: e.g. python3 verify.py  or  python3 scripts/worked_example.py
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: What happened vs. what you expected?
+      description: Paste the relevant output or explain why the check looks vacuous.
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Python version & OS (optional)
+      placeholder: e.g. Python 3.12 on macOS / Ubuntu
+    validations:
+      required: false

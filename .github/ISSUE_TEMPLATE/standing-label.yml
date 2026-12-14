@@ -1,0 +1,29 @@
+name: A standing label looks too strong (or too weak)
+description: Every result is marked unconditional, conditional, or measured. Flag any label that doesn't match what the proof actually establishes.
+labels: ["standing-label"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        If something labelled **unconditional** leans on an unproved assumption — or if a proved theorem is understated — that is one of the highest-value reports you can send.
+  - type: input
+    id: result
+    attributes:
+      label: Which result and current label?
+      placeholder: e.g. Theorem 4 — marked unconditional in ...
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: What hidden assumption (or stronger warrant) did you spot?
+      description: A sentence or two in your own words is plenty.
+    validations:
+      required: true
+  - type: input
+    id: quote
+    attributes:
+      label: File / line or exact quote (optional)
+      placeholder: e.g. RH_UNIFIED_MANUSCRIPT.md §5.1
+    validations:
+      required: false
