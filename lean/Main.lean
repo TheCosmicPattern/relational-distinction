@@ -212,6 +212,7 @@ group are the lemmas those proofs rest on.
 #print axioms ResidualObstruction.affine_conservation_gamma
 #print axioms ResidualObstruction.prop5A_d_even_zero
 #print axioms ResidualObstruction.prop5A_d_odd_count
+#print axioms ResidualObstruction.oriented_b6k4_reconstruction_T31
 
 -- lemmas
 #print axioms ResidualObstruction.bezout_nat

@@ -2642,4 +2642,121 @@ theorem odd_even_pair_collapse_T31 :
   refine ⟨hodd, heven, hpair, hposet, hclassical, ?_⟩
   decide
 
+/-- Strictly descending `+1`-weighted sum of `b(6k+4)` along the 3-branch reduction `R31Nat`. -/
+def sumR31B (b : Nat -> Int) (x : Nat) : Int :=
+  if x ≤ 1 then 0
+  else if x % 2 = 0 then
+    sumR31B b (x / 2)
+  else if x % 4 = 1 then
+    sumR31B b ((3 * x + 1) / 4)
+  else
+    b (6 * ((x - 3) / 4) + 4) + sumR31B b ((x - 1) / 2)
+termination_by x
+decreasing_by all_goals omega
+
+/-- Oriented Boundary-Field Reconstruction & `3x - 1` Sign-Flip Theorem (`b_{6k+4} ≤ 0 ↔ f ≡ 0`):
+    for ANY `T31Nat`-invariant `f : Nat -> Int` anchored at `f 1 = 0` (`∀ x ≥ 1, f (T31Nat x) = f x`)
+    with difference field `b n := f (n + 1) - f n`:
+    (1) `b (6 * k + 4) = f (4 * k + 3) - f (2 * k + 1)` identically for all `k : Nat`;
+    (2) `f x = sumR31B b x` for every `x ≥ 1` (exact finite `+1`-coefficient reconstruction);
+    (3) if `∀ x ≥ 1, 0 ≤ f x`, then one-sided `(∀ k, b (6 * k + 4) ≤ 0) ↔ (∀ x ≥ 1, f x = 0)`;
+    (4) on `T3m1Nat`, the generator flips to `(4k+1, 2k+1)` (`T3m1Nat 5 = 7`, `T3m1Nat 8 = 4 = T3m1Nat 3`),
+        reversing the inequality to `b_{6k+1} ≥ 0`, broken immediately at `k = 1` (`b5 7 = -1 < 0`). -/
+theorem oriented_b6k4_reconstruction_T31
+    (f : Nat -> Int) (hf1 : f 1 = 0) (hfinv : ∀ x : Nat, 1 ≤ x -> f (T31Nat x) = f x) :
+    let b : Nat -> Int := fun n => f (n + 1) - f n
+    (∀ k : Nat, b (6 * k + 4) = f (4 * k + 3) - f (2 * k + 1)) ∧
+    (∀ x : Nat, 1 ≤ x -> f x = sumR31B b x) ∧
+    ((∀ x : Nat, 1 ≤ x -> 0 ≤ f x) ->
+      ((∀ k : Nat, b (6 * k + 4) ≤ 0) ↔ (∀ x : Nat, 1 ≤ x -> f x = 0))) ∧
+    (let f5 : Nat -> Int := fun n => if n = 5 ∨ n = 7 ∨ n = 10 then 1 else 0
+     T3m1Nat 5 = 7 ∧ T3m1Nat 8 = 4 ∧ T3m1Nat 3 = 4 ∧ f5 8 - f5 7 = -1) := by
+  intro b
+  have hgen : ∀ k : Nat, b (6 * k + 4) = f (4 * k + 3) - f (2 * k + 1) := by
+    intro k
+    dsimp [b]
+    have h1 : T31Nat (4 * k + 3) = 6 * k + 5 := by
+      have : 4 * k + 3 = 2 * (2 * k + 1) + 1 := by omega
+      rw [this, T31Nat_odd]; omega
+    have h2 : T31Nat (6 * k + 4) = 3 * k + 2 := by
+      have : 6 * k + 4 = 2 * (3 * k + 2) := by omega
+      rw [this, T31Nat_even]
+    have h3 : T31Nat (2 * k + 1) = 3 * k + 2 := T31Nat_odd k
+    have f1 := hfinv (4 * k + 3) (by omega)
+    have f2 := hfinv (6 * k + 4) (by omega)
+    have f3 := hfinv (2 * k + 1) (by omega)
+    rw [h1] at f1
+    rw [h2] at f2
+    rw [h3] at f3
+    have h65 : 6 * k + 4 + 1 = 6 * k + 5 := by omega
+    rw [h65, ← f1, ← f2, f3]
+  have hrec : ∀ x : Nat, 1 ≤ x -> f x = sumR31B b x := by
+    intro x
+    refine Nat.strongRecOn x ?_
+    intro x ih hx
+    rw [sumR31B]
+    by_cases h1 : x ≤ 1
+    · have hx1 : x = 1 := by omega
+      simp only [h1, ↓reduceIte]
+      rw [hx1, hf1]
+    · simp only [h1, ↓reduceIte]
+      by_cases h2 : x % 2 = 0
+      · simp only [h2, ↓reduceIte]
+        have hx_eq : x = 2 * (x / 2) := by omega
+        have hstep := hfinv (2 * (x / 2)) (by omega)
+        rw [T31Nat_even] at hstep
+        rw [← ih (x / 2) (by omega) (by omega), hstep, ← hx_eq]
+      · simp only [h2, ↓reduceIte]
+        by_cases h4 : x % 4 = 1
+        · simp only [h4, ↓reduceIte]
+          let k := x / 4
+          have hx_eq : x = 4 * k + 1 := by omega
+          have hq_eq : (3 * x + 1) / 4 = 3 * k + 1 := by omega
+          have ht1 : T31Nat (4 * k + 1) = 6 * k + 2 := by
+            have : 4 * k + 1 = 2 * (2 * k) + 1 := by omega
+            rw [this, T31Nat_odd]; omega
+          have ht2 : T31Nat (6 * k + 2) = 3 * k + 1 := by
+            have : 6 * k + 2 = 2 * (3 * k + 1) := by omega
+            rw [this, T31Nat_even]
+          have f1 := hfinv (4 * k + 1) (by omega)
+          have f2 := hfinv (6 * k + 2) (by omega)
+          rw [ht1] at f1
+          rw [ht2] at f2
+          rw [← ih ((3 * x + 1) / 4) (by omega) (by omega), hq_eq, f2, f1, ← hx_eq]
+        · simp only [h4, ↓reduceIte]
+          let k := (x - 3) / 4
+          have hx_eq : x = 4 * k + 3 := by omega
+          have hr_eq : (x - 1) / 2 = 2 * k + 1 := by omega
+          have hih := ih ((x - 1) / 2) (by omega) (by omega)
+          rw [← hih, hr_eq, hgen k, ← hx_eq]
+          omega
+  have hsum_le0 : (∀ k : Nat, b (6 * k + 4) ≤ 0) -> ∀ x : Nat, sumR31B b x ≤ 0 := by
+    intro hle x
+    refine Nat.strongRecOn x ?_
+    intro x ih
+    rw [sumR31B]
+    by_cases h1 : x ≤ 1
+    · simp only [h1, ↓reduceIte]; omega
+    · simp only [h1, ↓reduceIte]
+      by_cases h2 : x % 2 = 0
+      · simp only [h2, ↓reduceIte]; exact ih (x / 2) (by omega)
+      · simp only [h2, ↓reduceIte]
+        by_cases h4 : x % 4 = 1
+        · simp only [h4, ↓reduceIte]; exact ih ((3 * x + 1) / 4) (by omega)
+        · simp only [h4, ↓reduceIte]
+          have hb0 := hle ((x - 3) / 4)
+          have hih := ih ((x - 1) / 2) (by omega)
+          omega
+  refine ⟨hgen, hrec, ?_, by decide⟩
+  intro hnonneg
+  constructor
+  · intro hle x hx
+    have h1 := hrec x hx
+    have h2 := hsum_le0 hle x
+    have h3 := hnonneg x hx
+    omega
+  · intro hzero k
+    rw [hgen k, hzero (4 * k + 3) (by omega), hzero (2 * k + 1) (by omega)]
+    omega
+
 end ResidualObstruction
