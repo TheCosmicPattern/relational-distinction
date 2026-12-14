@@ -7,7 +7,12 @@ without tags. Versions 3–6 are described in `PROVENANCE_AND_STANDING.md` §3.
 
 > *Archival note:* Entries prior to `v7.3.45` preserve historical logs of superseded earlier drafts and retired working tags verbatim for provenance; current standing and active terminology live in `RH_UNIFIED_MANUSCRIPT.md`, `NOTATION.md`, and `RESULTS.md`.
 
-## [Unreleased]
+## [v7.3.77] — 2026-12-14
+
+### Formal Core (`147` Zero-`sorry` Lean 4 Theorems), Proposition Ledger, & Public Release Infrastructure
+- **Lean 4 formal core (`117 -> 147` zero-`sorry` headline theorems + `39` audited supporting theorems over bare `Init`):** Expanded `CollatzOrder.lean` and `ObstructionCalculus.lean` with unrestricted all-map/all-base pure-order uniqueness (`all_base_pure_order_overtake_uniqueness`), cone-free partial-order antisymmetry seam collapse, zero-seam odd/even pair collapse (`odd_even_pair_collapse_T31`), oriented `b_{6k+4}` reconstruction (`oriented_b6k4_reconstruction_T31`), harmonic packing-distance cleavage (`Corollary 2G.1`), cumulative target-relative relational observability (`Theorem 2C(4)`), and `136/136` obstruction-calculus + `31/31` Collatz exact stdlib checks.
+- **Manuscript-to-Lean Proposition Ledger (`lean/README.md`):** Added a module-by-module ledger mapping all seven Lean modules (`80 + 26 + 11 + 11 + 10 + 6 + 3 = 147` headline theorems, `186` total axiom-audited declarations) to their exact manuscript sections, inference theorems vs. supporting arithmetic pieces, and explicit scope boundaries.
+- **Public review & reproducibility surfaces:** Added low-friction Issue forms (`.github/ISSUE_TEMPLATE/{config,counterexample,standing-label,verifier-defect}.yml`), pinned Open-Frontier Issues (`#1`–`#3`), Discussions (`#4`–`#5`), automated release PDF workflow (`.github/workflows/release-pdfs.yml`), interactive GitHub Pages reader (`gh-pages`), and all 8 freshly compiled PDFs (`RH_UNIFIED_MANUSCRIPT.pdf` + 7 `shipping_pack/*.pdf`) with `exact_verifiers_report.json` and `SHA256SUMS.txt`.
 
 ### Complete the verification consolidation (`ERRATA.md` `E-205`)
 - **Changed:** the 24 multi-way comparison checks and five axiom bridges run inside the obstruction-calculus suite; detection D1-D4 runs inside core check B14; the progression measurement runs as `tiles.py progression`; the printed-value scanner lives in the consistency gate. The four superseded standalone programs are removed after retaining their checks, counterexamples and explanatory context in their owning programs.

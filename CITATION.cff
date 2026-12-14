@@ -55,8 +55,8 @@ abstract: >-
   across 147 zero-sorry Lean 4 theorems, the stdlib exact suites, Arb ball
   enclosures, Z3 SMT, PARI/GP, and 18 measured-record checks.
 license: "Apache-2.0"
-version: "7.3.76"
-date-released: "2026-12-09"
+version: "7.3.77"
+date-released: "2026-12-14"
 repository-code: "https://github.com/TheCosmicPattern/relational-distinction"
 url: "https://github.com/TheCosmicPattern"
 keywords:

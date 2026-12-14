@@ -1,6 +1,6 @@
 # For Reviewers — What Stands Alone, What Is Cited, What Is Companion
 
-> **Draft Products for Whole Assessment (`v7.3.76`, updated `2026-12-13`):** [`README.md`](README.md) · [`RH_UNIFIED_MANUSCRIPT.md`](RH_UNIFIED_MANUSCRIPT.md) ([PDF](https://github.com/TheCosmicPattern/relational-distinction/releases/tag/v7.3.76)) · [`shipping_pack/`](shipping_pack/) (`7` standalone `.tex` papers) · [`lean/`](lean/) (`147` zero-`sorry` Lean 4 theorems) · [`RESULTS.md`](RESULTS.md) (`python3 verify.py`) · [`ERRATA.md`](ERRATA.md)
+> **Draft Products for Whole Assessment (`v7.3.77`, updated `2026-12-14`):** [`README.md`](README.md) · [`RH_UNIFIED_MANUSCRIPT.md`](RH_UNIFIED_MANUSCRIPT.md) ([PDF](https://github.com/TheCosmicPattern/relational-distinction/releases/tag/v7.3.77)) · [`shipping_pack/`](shipping_pack/) (`7` standalone `.tex` papers) · [`lean/`](lean/README.md) (`147` zero-`sorry` Lean 4 theorems) · [`RESULTS.md`](RESULTS.md) (`python3 verify.py`) · [`ERRATA.md`](ERRATA.md)
 
 ## If You Have Ten Minutes
 1. Run `python3 scripts/worked_example.py`. It prints the whole idea on one example, carrying in addition, in six computed steps and under a second.
@@ -50,4 +50,4 @@ File any objection, counterexample, or footing challenge in [`OUTSIDE_REPORTS.md
 
 ---
 
-*Draft working release · `v7.3.76` · Last updated: `2026-12-13` · Canonical repository: [`TheCosmicPattern/relational-distinction`](https://github.com/TheCosmicPattern/relational-distinction)*
+*Draft working release · `v7.3.77` · Last updated: `2026-12-14` · Canonical repository: [`TheCosmicPattern/relational-distinction`](https://github.com/TheCosmicPattern/relational-distinction)*

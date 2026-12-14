@@ -2,7 +2,7 @@
 
 Read an integer by its size and you lose its residual **divisors**; read it by its divisors and you lose its residual **size**. Across analytic number theory, discrete dynamics, coding theory, and distributed measurement, proofs stall and detectors fail whenever a system treats one isolated reading as self-sufficient and throws away what it excluded. What gets dropped does not vanish — it obeys exact composition laws across transitions, and becomes measurable the moment coupled readings are held together as one **scene**.
 
-> **Draft Research Release `v7.3.76` · Apache-2.0:** [Interactive Reader](https://thecosmicpattern.github.io/relational-distinction/) · [Compiled Monograph PDF (`v7.3.76`)](https://github.com/TheCosmicPattern/relational-distinction/releases/tag/v7.3.76) · [`RH_UNIFIED_MANUSCRIPT.md`](RH_UNIFIED_MANUSCRIPT.md) · [`shipping_pack/`](shipping_pack/) (`7` standalone LaTeX papers) · [`lean/`](lean/) (`147` zero-`sorry` Lean 4 theorems over `Init`) · `python3 verify.py` (`--full` adds Lean 4, Arb `22/22`, Z3 `21/21`, PARI/GP `8/8`). Every theorem carries its standing (`unconditional`, `conditional`, or `measured`) directly on its statement line.
+> **Draft Research Release `v7.3.77` · Apache-2.0:** [Interactive Reader](https://thecosmicpattern.github.io/relational-distinction/) · [Compiled Monograph PDF (`v7.3.77`)](https://github.com/TheCosmicPattern/relational-distinction/releases/tag/v7.3.77) · [`RH_UNIFIED_MANUSCRIPT.md`](RH_UNIFIED_MANUSCRIPT.md) · [`shipping_pack/`](shipping_pack/) (`7` standalone LaTeX papers) · [`lean/`](lean/README.md) (`147` zero-`sorry` Lean 4 theorems over `Init`) · `python3 verify.py` (`--full` adds Lean 4, Arb `22/22`, Z3 `21/21`, PARI/GP `8/8`). Every theorem carries its standing (`unconditional`, `conditional`, or `measured`) directly on its statement line.
 
 ---
 
@@ -52,8 +52,8 @@ That single nonnegative functional $`\mathcal{S}_V(r)`$ drives every domain in t
 | :--- | :--- |
 | **Checking every proved theorem, standing label, & what stays open** | **[`RESULTS.md`](RESULTS.md)** *(single-source ledger + per-claim commands)* |
 | **Reviewing proofs in ten minutes** (two wards, 3 common review questions) | **[`FOR_REVIEWERS.md`](FOR_REVIEWERS.md)** |
-| **Reading the full monograph or a focused 5–12 page paper** | **[Compiled PDF (`v7.3.76`)](https://github.com/TheCosmicPattern/relational-distinction/releases/tag/v7.3.76)** · **[`RH_UNIFIED_MANUSCRIPT.md`](RH_UNIFIED_MANUSCRIPT.md)** · **[`shipping_pack/`](shipping_pack/)** (`7` `.tex` extracts) |
-| **Checking machine-verified Lean 4 proofs** (`147` theorems, zero `sorry`, zero Mathlib) | **[`lean/Main.lean`](lean/Main.lean)** · **[`lean/ResidualObstruction/`](lean/ResidualObstruction/)** |
+| **Reading the full monograph or a focused 5–12 page paper** | **[Compiled PDF (`v7.3.77`)](https://github.com/TheCosmicPattern/relational-distinction/releases/tag/v7.3.77)** · **[`RH_UNIFIED_MANUSCRIPT.md`](RH_UNIFIED_MANUSCRIPT.md)** · **[`shipping_pack/`](shipping_pack/)** (`7` `.tex` extracts) |
+| **Checking machine-verified Lean 4 proofs** (`147` theorems, zero `sorry`, zero Mathlib) | **[`lean/README.md`](lean/README.md)** *(Proposition Ledger)* · **[`lean/Main.lean`](lean/Main.lean)** · **[`lean/ResidualObstruction/`](lean/ResidualObstruction/)** |
 | **Looking up symbols, files, literature, or defect records** | **[`NOTATION.md`](NOTATION.md)** · **[`MAP.md`](MAP.md)** · **[`REFERENCES.md`](REFERENCES.md)** · **[`ERRATA.md`](ERRATA.md)** |
 | **Filing a counterexample or objection** | **[`OUTSIDE_REPORTS.md`](OUTSIDE_REPORTS.md)** · **[`CONTRIBUTING.md`](CONTRIBUTING.md)** · **[`AI_USE.md`](AI_USE.md)** |
 
@@ -184,4 +184,4 @@ Build the unified PDF locally via `python3 bin/build_tex.py && tectonic -o build
 
 **Part of [`TheCosmicPattern`](https://github.com/TheCosmicPattern):** research center of the workshop alongside [`axioms`](https://github.com/TheCosmicPattern/axioms), [`exact-residuals`](https://github.com/TheCosmicPattern/exact-residuals), [`dossiers`](https://github.com/TheCosmicPattern/dossiers), [`collatz`](https://github.com/TheCosmicPattern/collatz), [`kernels`](https://github.com/TheCosmicPattern/kernels), [`Rubicon`](https://github.com/TheCosmicPattern/Rubicon), [`prismatic-lens`](https://github.com/TheCosmicPattern/prismatic-lens), [`notes`](https://github.com/TheCosmicPattern/notes), and [`mathlint`](https://github.com/TheCosmicPattern/mathlint).
 
-*Draft working release · `v7.3.76` · Last updated: `2026-12-13` · Canonical repository: [`TheCosmicPattern/relational-distinction`](https://github.com/TheCosmicPattern/relational-distinction)*
+*Draft working release · `v7.3.77` · Last updated: `2026-12-14` · Canonical repository: [`TheCosmicPattern/relational-distinction`](https://github.com/TheCosmicPattern/relational-distinction)*
