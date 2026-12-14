@@ -2333,4 +2333,219 @@ theorem multiway_cumulative_inward_coalescence_and_dyadic_tower
       have hr : 6 * (9 * (4 * j_syz) + 2) + 4 = 24 * (9 * j_syz) + 16 := by omega
       rw [hl, hsyz (4 * j_syz), hr]
 
+/-- Odd/even `(u, 3u + 1)` collapse of `T31Nat` (zero seam, zero modular grids, zero extra constructs):
+1. For every `u ≥ 1`:
+   - if `u` is odd, `T31Nat u = T31Nat (3 * u + 1)` (1-step coalescence);
+   - if `u = 2 * y` is even, `T31Nat (2 * y) = y` and `T31Nat (6 * y + 1) = 9 * y + 2`
+     (1-step landing on the 4-branch self-reconstruction hub `9 * y + 2`).
+2. For every `m ≥ 1`, there exist `r` and `u ≥ 1` such that
+   `iterMap T31Nat (r + 2) (2 * m) = u` and `iterMap T31Nat (r + 2) (2 * m + 1) = 3 * u + 1`.
+3. Consequently, for any `T31Nat`-invariant poset reading `L : Nat -> V` anchored at `L 1 = bot`
+   (with bottom `bot ≤ v` and antisymmetry `a ≤ b -> b ≤ a -> a = b`),
+     `(∀ y ≥ 1, L (6 * y + 1) ≤ L y) ↔ (∀ x ≥ 1, L x = bot)`,
+   and identically `(∀ y ≥ 1, L (9 * y + 2) ≤ L y) ↔ (∀ x ≥ 1, L x = bot)`.
+-/
+theorem odd_even_pair_collapse_T31 :
+    (∀ u : Nat, u % 2 = 1 -> T31Nat u = T31Nat (3 * u + 1)) ∧
+    (∀ y : Nat, T31Nat (2 * y) = y ∧ T31Nat (6 * y + 1) = 9 * y + 2) ∧
+    (∀ m : Nat, 1 ≤ m -> ∃ r u : Nat, 1 ≤ u ∧
+      iterMap T31Nat (r + 2) (2 * m) = u ∧
+      iterMap T31Nat (r + 2) (2 * m + 1) = 3 * u + 1) ∧
+    (∀ (V : Type) (le : V -> V -> Prop) (bot : V) (L : Nat -> V),
+      (∀ v, le bot v) ->
+      (∀ a b, le a b -> le b a -> a = b) ->
+      (∀ x, 1 ≤ x -> L (T31Nat x) = L x) ->
+      L 1 = bot ->
+      (((∀ y, 1 ≤ y -> le (L (6 * y + 1)) (L y)) ↔ (∀ x, 1 ≤ x -> L x = bot)) ∧
+       ((∀ y, 1 ≤ y -> le (L (9 * y + 2)) (L y)) ↔ (∀ x, 1 ≤ x -> L x = bot)))) := by
+  have hodd : ∀ u : Nat, u % 2 = 1 -> T31Nat u = T31Nat (3 * u + 1) := by
+    intro u hu
+    have hk : u = 2 * (u / 2) + 1 := by omega
+    have h3 : 3 * u + 1 = 2 * (3 * (u / 2) + 2) := by omega
+    rw [hk, T31Nat_odd, ← hk, h3, T31Nat_even]
+  have heven : ∀ y : Nat, T31Nat (2 * y) = y ∧ T31Nat (6 * y + 1) = 9 * y + 2 := by
+    intro y
+    refine ⟨T31Nat_even y, ?_⟩
+    have h6 : 6 * y + 1 = 2 * (3 * y) + 1 := by omega
+    rw [h6, T31Nat_odd]
+    omega
+  have hpow2_pos : ∀ k : Nat, 1 ≤ 2 ^ k := by
+    intro k
+    induction k with
+    | zero => simp
+    | succ k ih => rw [Nat.pow_succ]; omega
+  have hpow3_odd : ∀ k : Nat, 3 ^ k % 2 = 1 := by
+    intro k
+    induction k with
+    | zero => simp
+    | succ k ih => rw [Nat.pow_succ]; omega
+  have hpow3_pos : ∀ k : Nat, 1 ≤ 3 ^ k := by
+    intro k
+    induction k with
+    | zero => simp
+    | succ k ih => rw [Nat.pow_succ]; omega
+  have htrail : ∀ (r t : Nat), 1 ≤ t ->
+      iterMap T31Nat r (2 ^ r * t - 1) = 3 ^ r * t - 1 := by
+    intro r
+    induction r with
+    | zero =>
+        intro t _
+        simp [iterMap]
+    | succ r ih =>
+        intro t ht
+        have h2r : 1 ≤ 2 ^ r := hpow2_pos r
+        have h2rt : 1 ≤ 2 ^ r * t := Nat.mul_pos h2r ht
+        have h2r1 : 2 ^ (r + 1) * t = 2 * (2 ^ r * t) := by
+          rw [Nat.pow_succ, Nat.mul_right_comm, Nat.mul_comm (2 ^ r * t) 2]
+        have hsplit : 2 ^ (r + 1) * t - 1 = 2 * (2 ^ r * t - 1) + 1 := by
+          rw [h2r1]; omega
+        have hstep : T31Nat (2 ^ (r + 1) * t - 1) = 3 * (2 ^ r * t - 1) + 2 := by
+          rw [hsplit, T31Nat_odd]
+        have hshift : ∀ s x : Nat, iterMap T31Nat (s + 1) x = iterMap T31Nat s (T31Nat x) := by
+          intro s
+          induction s with
+          | zero => intro x; rfl
+          | succ s ihs => intro x; exact congrArg T31Nat (ihs x)
+        rw [hshift r, hstep]
+        have h3eq : 3 * (2 ^ r * t - 1) + 2 = 2 ^ r * (3 * t) - 1 := by
+          have : 2 ^ r * (3 * t) = 3 * (2 ^ r * t) := by
+            rw [Nat.mul_left_comm]
+          omega
+        rw [h3eq, ih (3 * t) (by omega)]
+        rw [Nat.pow_succ, Nat.mul_assoc, Nat.mul_comm 3 t]
+  have hfactor : ∀ n : Nat, 1 ≤ n -> ∃ r t : Nat, t % 2 = 1 ∧ n = 2 ^ r * t := by
+    intro n
+    refine Nat.strongRecOn n ?_
+    intro n ih hn
+    by_cases hpar : n % 2 = 1
+    · exact ⟨0, n, hpar, by simp⟩
+    · have hq : 1 ≤ n / 2 := by omega
+      have hlt : n / 2 < n := by omega
+      rcases ih (n / 2) hlt hq with ⟨r, t, ht_odd, hqt⟩
+      refine ⟨r + 1, t, ht_odd, ?_⟩
+      rw [Nat.pow_succ, Nat.mul_right_comm, ← hqt]
+      omega
+  have hpair : ∀ m : Nat, 1 ≤ m -> ∃ r u : Nat, 1 ≤ u ∧
+      iterMap T31Nat (r + 2) (2 * m) = u ∧
+      iterMap T31Nat (r + 2) (2 * m + 1) = 3 * u + 1 := by
+    intro m hm
+    rcases hfactor (m + 1) (by omega) with ⟨r, t, ht_odd, hmt⟩
+    have ht_pos : 1 ≤ t := by omega
+    have h3r_odd : 3 ^ r % 2 = 1 := hpow3_odd r
+    have h3rt_odd : (3 ^ r * t) % 2 = 1 := by
+      rw [Nat.mul_mod, h3r_odd, ht_odd]
+    have h3rt_ge3 : 3 ≤ 3 ^ r * t := by
+      cases r with
+      | zero =>
+          simp only [Nat.pow_zero, Nat.one_mul] at hmt ⊢
+          omega
+      | succ r' =>
+          have h3p : 1 ≤ 3 ^ r' := hpow3_pos r'
+          rw [Nat.pow_succ]
+          have : 3 * 1 ≤ 3 ^ r' * 3 := by omega
+          exact Nat.le_trans this (Nat.le_mul_of_pos_right _ ht_pos)
+    refine ⟨r, (3 ^ r * t - 1) / 2, by omega, ?_, ?_⟩
+    · have hshift : ∀ s x : Nat, iterMap T31Nat (s + 1) x = iterMap T31Nat s (T31Nat x) := by
+        intro s
+        induction s with
+        | zero => intro x; rfl
+        | succ s ihs => intro x; exact congrArg T31Nat (ihs x)
+      have h1 : iterMap T31Nat (r + 2) (2 * m) = T31Nat (iterMap T31Nat (r + 1) (2 * m)) := rfl
+      rw [h1, hshift r (2 * m), T31Nat_even m]
+      have hm_eq : m = 2 ^ r * t - 1 := by omega
+      rw [hm_eq, htrail r t ht_pos]
+      have hev : 3 ^ r * t - 1 = 2 * ((3 ^ r * t - 1) / 2) := by omega
+      have hT2 := T31Nat_even ((3 ^ r * t - 1) / 2)
+      rw [← hev] at hT2
+      exact hT2
+    · have h1 : iterMap T31Nat (r + 2) (2 * m + 1) = T31Nat (iterMap T31Nat (r + 1) (2 * m + 1)) := rfl
+      rw [h1]
+      have h2r1 : 2 ^ (r + 1) * t = 2 * (2 ^ r * t) := by
+        rw [Nat.pow_succ, Nat.mul_right_comm, Nat.mul_comm (2 ^ r * t) 2]
+      have hm1_eq : 2 * m + 1 = 2 ^ (r + 1) * t - 1 := by
+        rw [h2r1]; omega
+      rw [hm1_eq, htrail (r + 1) t ht_pos]
+      have h3r1 : 3 ^ (r + 1) * t = 3 * (3 ^ r * t) := by
+        rw [Nat.pow_succ, Nat.mul_right_comm, Nat.mul_comm (3 ^ r * t) 3]
+      have hev : 3 ^ (r + 1) * t - 1 = 2 * (3 * ((3 ^ r * t - 1) / 2) + 1) := by
+        rw [h3r1]; omega
+      rw [hev, T31Nat_even]
+  refine ⟨hodd, heven, hpair, ?_⟩
+  intro V le bot L hbot hanti hLinv hL1
+  have hL_iter : ∀ t x : Nat, 1 ≤ x -> L (iterMap T31Nat t x) = L x := by
+    intro t
+    induction t with
+    | zero => intro _ _; rfl
+    | succ t ih =>
+        intro x hx
+        have hpos_T : ∀ w, 0 < w -> 0 < T31Nat w := by
+          intro w hw; unfold T31Nat; split <;> omega
+        have htx : 1 ≤ iterMap T31Nat t x := iterMap_pos T31Nat hpos_T t x hx
+        simp only [iterMap]
+        rw [hLinv _ htx, ih x hx]
+  have h69 : ∀ y : Nat, 1 ≤ y -> L (9 * y + 2) = L (6 * y + 1) := by
+    intro y hy
+    have := hLinv (6 * y + 1) (by omega)
+    rw [(heven y).2] at this
+    exact this
+  have h6_iff : (∀ y, 1 ≤ y -> le (L (6 * y + 1)) (L y)) ↔ (∀ x, 1 ≤ x -> L x = bot) := by
+    constructor
+    · intro h6 x
+      refine Nat.strongRecOn x ?_
+      intro x ih hx
+      by_cases hx1 : x = 1
+      · rw [hx1]; exact hL1
+      · by_cases hpar : x % 2 = 0
+        · have hm_pos : 1 ≤ x / 2 := by omega
+          have hm_lt : x / 2 < x := by omega
+          have hx_eq : x = 2 * (x / 2) := by omega
+          have hstep := hLinv (2 * (x / 2)) (by omega)
+          rw [T31Nat_even] at hstep
+          rw [hx_eq, ← hstep, ih (x / 2) hm_lt hm_pos]
+        · have hm_pos : 1 ≤ x / 2 := by omega
+          have hm_lt : x / 2 < x := by omega
+          have hx_eq : x = 2 * (x / 2) + 1 := by omega
+          rcases hpair (x / 2) hm_pos with ⟨r, u, hu_pos, h2m, h2m1⟩
+          have hL2m : L (2 * (x / 2)) = bot := by
+            have hstep := hLinv (2 * (x / 2)) (by omega)
+            rw [T31Nat_even] at hstep
+            rw [← hstep, ih (x / 2) hm_lt hm_pos]
+          have hLu : L u = bot := by
+            have := hL_iter (r + 2) (2 * (x / 2)) (by omega)
+            rw [h2m] at this
+            rw [this, hL2m]
+          have hLx : L x = L (3 * u + 1) := by
+            have := hL_iter (r + 2) (2 * (x / 2) + 1) (by omega)
+            rw [h2m1] at this
+            rw [hx_eq, ← this]
+          by_cases hu_par : u % 2 = 1
+          · have h1 := hLinv u hu_pos
+            have h2 := hLinv (3 * u + 1) (by omega)
+            rw [hodd u hu_par] at h1
+            rw [hLx, ← h2, h1, hLu]
+          · have hy_pos : 1 ≤ u / 2 := by omega
+            have hu_eq : u = 2 * (u / 2) := by omega
+            have hLy : L (u / 2) = bot := by
+              have hstep := hLinv (2 * (u / 2)) (by omega)
+              rw [T31Nat_even] at hstep
+              rw [hstep, ← hu_eq, hLu]
+            have h3u1 : 3 * u + 1 = 6 * (u / 2) + 1 := by omega
+            have hle : le (L x) bot := by
+              rw [hLx, h3u1, ← hLy]
+              exact h6 (u / 2) hy_pos
+            exact hanti (L x) bot hle (hbot (L x))
+    · intro hall y hy
+      rw [hall (6 * y + 1) (by omega), hall y hy]
+      exact hbot bot
+  refine ⟨h6_iff, ?_⟩
+  constructor
+  · intro h9
+    apply h6_iff.mp
+    intro y hy
+    rw [← h69 y hy]
+    exact h9 y hy
+  · intro hall y hy
+    rw [hall (9 * y + 2) (by omega), hall y hy]
+    exact hbot bot
+
 end ResidualObstruction

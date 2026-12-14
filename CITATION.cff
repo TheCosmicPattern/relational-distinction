@@ -52,7 +52,7 @@ abstract: >-
   flatness, arbitrary-arity circuits, and Gorenstein socle duality
   (Theorem 8B), and Dirichlet
   L-function tiles. All finite algebraic identities and enclosures are verified
-  across 146 zero-sorry Lean 4 theorems, the stdlib exact suites, Arb ball
+  across 147 zero-sorry Lean 4 theorems, the stdlib exact suites, Arb ball
   enclosures, Z3 SMT, PARI/GP, and 18 measured-record checks.
 license: "Apache-2.0"
 version: "7.3.76"

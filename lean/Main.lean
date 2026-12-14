@@ -132,6 +132,7 @@ verified summary count checked by `scripts/audit_consistency.py`.
 #print axioms ResidualObstruction.with_vs_without_scene_tessellation_and_inward_coalescence
 #print axioms ResidualObstruction.multiplicity_of_exclusivity_interlock
 #print axioms ResidualObstruction.multiway_cumulative_inward_coalescence_and_dyadic_tower
+#print axioms ResidualObstruction.odd_even_pair_collapse_T31
 
 -- Theorem T
 #print axioms ResidualObstruction.theorem_T_positivity_transfer
@@ -230,4 +231,4 @@ group are the lemmas those proofs rest on.
 #print axioms ResidualObstruction.sumRange_cyclic_shift
 
 def main : IO Unit :=
-  IO.println "Lean 4 ResidualObstruction kernel: all 146 headline theorems verified (zero sorry)."
+  IO.println "Lean 4 ResidualObstruction kernel: all 147 headline theorems verified (zero sorry)."

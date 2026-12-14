@@ -1298,6 +1298,59 @@ def check_multibase_exclusivity_and_inward_tessellation():
     )
 
 
+
+    # 5C odd/even (u, 3u+1) collapse (zero seam, zero modular grids, zero extra constructs):
+    # Every even 2m >= 2 satisfies T^{r+2}(2m) = u and T^{r+2}(2m+1) = 3u+1 for m+1 = 2^r * t (t odd).
+    # Odd u coalesces in 1 step (T(u) = T(3u+1)); even u = 2y lands on (y, 9y+2) = (T(2y), T(6y+1)).
+    T31_step = lambda n: n // 2 if n % 2 == 0 else (3 * n + 1) // 2
+    ok_oe = True
+    odd_hits = even_hits = 0
+    for m_oe in range(1, 501):
+        v = m_oe + 1
+        r_oe = 0
+        while v % 2 == 0:
+            v //= 2
+            r_oe += 1
+        t_oe = v
+        x0 = 2 * m_oe
+        x1 = x0 + 1
+        u_end = x0
+        v_end = x1
+        for _ in range(r_oe + 2):
+            u_end = T31_step(u_end)
+            v_end = T31_step(v_end)
+        ok_oe &= (u_end >= 1 and v_end == 3 * u_end + 1)
+        if u_end % 2 == 1:
+            ok_oe &= (T31_step(u_end) == T31_step(v_end))
+            odd_hits += 1
+        else:
+            y_oe = u_end // 2
+            ok_oe &= (T31_step(u_end) == y_oe and T31_step(v_end) == 9 * y_oe + 2)
+            even_hits += 1
+    ok_oe &= (odd_hits == 250 and even_hits == 250)
+    # Failing twin on 3x - 1: mirror L(9y - 2) <= L(y) breaks at y = 1 (7 in C_5) and y = 3 (25 in C_17)
+    def T3m1_step(n):
+        return n // 2 if n % 2 == 0 else (3 * n - 1) // 2
+    def comp_3m1(n):
+        seen = {}
+        cur = n
+        step = 0
+        while cur not in seen:
+            seen[cur] = step
+            cur = T3m1_step(cur)
+            step += 1
+        cyc = [k for k, st in seen.items() if st >= seen[cur]]
+        return min(cyc)
+    twin_3m1_oe = (
+        comp_3m1(1) == 1 and comp_3m1(9 * 1 - 2) == 5
+        and comp_3m1(3) == 1 and comp_3m1(9 * 3 - 2) == 17
+    )
+    check(
+        f"5C odd/even (u, 3u+1) collapse (zero seam: 500/500 pairs -> {odd_hits} odd 1-step merges + {even_hits} even (y, 9y+2) hubs; 3x-1 twin breaks at y=1,3)",
+        ok_oe and twin_3m1_oe,
+    )
+
+
 def main():
     if "--allscope" in sys.argv[1:]:
         check_theorem_5_allscope(verbose_claims=True)
