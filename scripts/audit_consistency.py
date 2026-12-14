@@ -814,7 +814,9 @@ def main():
         stale_lean.append(f"lean/Main.lean(audits undefined theorem {name})")
     if len(audited_all) != len(set(audited_all)):
         stale_lean.append("lean/Main.lean(a theorem is audited twice)")
-    lean_count_pat = re.compile(r"`?(\d+)`?\s+(?:zero-`?sorry`?,?\s+(?:zero-Mathlib\s+)?(?:Lean 4\s+)?(?:headline\s+)?theorems|headline theorems)")
+    lean_count_pat = re.compile(
+        r"`?(\d+)`?\s+(?:zero-`?sorry`?,?\s+(?:zero-Mathlib\s+)?(?:Lean 4\s+)?(?:headline\s+)?theorems"r"|headline theorems|theorems,\s+zero\s+`?sorry`?|algebraic/integer\s+core\s+theorems)"
+    )
     lean_count_docs = [
         "README.md", "FOR_REVIEWERS.md", "RESULTS.md", "OUTSIDE_REPORTS.md",
         "PROVENANCE_AND_STANDING.md", "AI_USE.md", "CITATION.cff",
@@ -922,6 +924,11 @@ def main():
             for name, n in re.findall(r"scripts/(\w+\.py)[`}]*\s*\((?:`|\\texttt\{)?(\d+)/\d+", text):
                 if name in printed and printed[name] != n:
                     stale_ea.append(f"{d} states {n} for {name}, which printed {printed[name]}")
+            if "verify_collatz_duality_and_order_exact.py" in printed:
+                col_n = printed["verify_collatz_duality_and_order_exact.py"]
+                for n in re.findall(r"`?(\d+)/\1`?\s+Collatz", text):
+                    if n != col_n:
+                        stale_ea.append(f"{d} states {n}/{n} Collatz, which printed {col_n}")
     # Appendix A of the manuscript states the same three counts in backticks; they are the runner's and this file's.
     appendix = read_text("RH_UNIFIED_MANUSCRIPT.md")
     gates_n = str(len(re.findall(r'(?m)^    ok\("C\d+"', read_text("scripts/audit_consistency.py"))))
