@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Relational Distinction — Interactive Reader &amp; Papers</title>
+  <meta name="description" content="Try the core idea in 2 minutes (carrying in 47 + 38, the mod 4 / mod 6 scene), browse 7 standalone PDFs, and filter every proved result and open problem by standing." />
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-2: #1f2630;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --accent-soft: rgba(88, 166, 255, 0.14);
+      --ok: #3fb950;
+      --ok-soft: rgba(63, 185, 80, 0.15);
+      --warn: #d29922;
+      --warn-soft: rgba(210, 153, 34, 0.15);
+      --bad: #f85149;
+      --bad-soft: rgba(248, 81, 73, 0.15);
+      --purple: #bc8cff;
+      --purple-soft: rgba(188, 140, 255, 0.15);
+      --radius: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    code {
+      font-family: var(--mono);
+      font-size: 0.88em;
+      background: var(--surface-2);
+      padding: 0.12rem 0.38rem;
+      border-radius: 5px;
+    }
+
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 4rem;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.88rem;
+      color: var(--muted);
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    header.hero {
+      padding: 2rem 0 1.75rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.75rem;
+    }
+
+    .eyebrow {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      margin: 0 0 0.7rem;
+      font-size: clamp(1.85rem, 4vw, 2.55rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    .lead {
+      font-size: 1.08rem;
+      color: var(--muted);
+      max-width: 68ch;
+      margin: 0 0 1.15rem;
+    }
+
+    .formula-pill {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.9rem;
+      padding: 0.38rem 0.8rem;
+      background: var(--accent-soft);
+      border: 1px solid rgba(88, 166, 255, 0.35);
+      border-radius: 999px;
+      color: var(--text);
+      margin-bottom: 1.25rem;
+    }
+
+    .door-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 0.85rem;
+      margin-top: 0.75rem;
+    }
+
+    .door {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.95rem 1.1rem;
+    }
+
+    .door strong { display: block; margin-bottom: 0.25rem; font-size: 0.96rem; }
+    .door span { font-size: 0.89rem; color: var(--muted); }
+
+    nav.toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.75rem;
+    }
+
+    nav.toc a {
+      font-size: 0.87rem;
+      padding: 0.38rem 0.8rem;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    nav.toc a:hover {
+      border-color: var(--accent);
+      text-decoration: none;
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      margin-bottom: 1.85rem;
+    }
+
+    section.card h2 {
+      margin: 0 0 0.4rem;
+      font-size: 1.32rem;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin: 0 0 1.2rem;
+      font-size: 0.95rem;
+      max-width: 72ch;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    button {
+      font-family: var(--sans);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 0.42rem 0.82rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    button:hover { border-color: var(--accent); }
+    button.active, button.primary {
+      background: var(--accent-soft);
+      border-color: rgba(88, 166, 255, 0.55);
+      color: var(--text);
+    }
+
+    button.copy-btn {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      padding: 0.25rem 0.58rem;
+      font-weight: 500;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 1rem;
+    }
+
+    .panel {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+    }
+
+    .slider-group { margin-bottom: 0.85rem; }
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      margin-bottom: 0.25rem;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+
+    .metric-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.65rem;
+      margin-top: 0.85rem;
+    }
+
+    @media (max-width: 620px) {
+      .metric-row { grid-template-columns: 1fr; }
+    }
+
+    .metric {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.72rem;
+      text-align: center;
+    }
+
+    .metric .k {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .metric .v {
+      font-family: var(--mono);
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin: 0.2rem 0;
+    }
+
+    .badge {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.16rem 0.52rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge.ok { background: var(--ok-soft); color: var(--ok); }
+    .badge.bad { background: var(--bad-soft); color: var(--bad); }
+    .badge.warn { background: var(--warn-soft); color: var(--warn); }
+    .badge.open { background: var(--accent-soft); color: var(--accent); }
+    .badge.meas { background: var(--purple-soft); color: var(--purple); }
+
+    .banner {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .banner.ok { background: var(--ok-soft); border-color: rgba(63, 185, 80, 0.45); }
+    .banner.warn { background: var(--warn-soft); border-color: rgba(210, 153, 34, 0.45); }
+    .banner.bad { background: var(--bad-soft); border-color: rgba(248, 81, 73, 0.45); }
+
+    /* Mod 4 x Mod 6 interactive grid */
+    .clock-grid {
+      display: grid;
+      grid-template-columns: 56px repeat(6, 1fr);
+      gap: 5px;
+      font-family: var(--mono);
+      font-size: 0.84rem;
+      margin-top: 0.5rem;
+    }
+
+    .clock-hdr {
+      color: var(--muted);
+      font-size: 0.76rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.25rem;
+    }
+
+    .clock-cell {
+      border-radius: 7px;
+      padding: 0.5rem 0.25rem;
+      text-align: center;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      transition: transform 0.08s ease;
+    }
+
+    .clock-cell:hover { transform: scale(1.04); }
+    .clock-cell.valid { background: var(--ok-soft); border-color: rgba(63, 185, 80, 0.45); color: var(--ok); font-weight: 700; }
+    .clock-cell.empty { background: var(--surface-2); color: var(--muted); }
+    .clock-cell.selected { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+    /* Papers & results */
+    .hub-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .hub-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+    }
+
+    .hub-box strong { display: block; font-size: 0.95rem; margin-bottom: 0.2rem; }
+    .hub-box p { margin: 0 0 0.55rem; font-size: 0.85rem; color: var(--muted); }
+
+    .paper-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .paper-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .paper-card h3 {
+      margin: 0 0 0.3rem;
+      font-size: 0.98rem;
+      line-height: 1.3;
+    }
+
+    .paper-card p {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .paper-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.82rem;
+    }
+
+    .paper-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: center;
+    }
+
+    .result-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .result-row {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 0.85rem 1rem;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    @media (max-width: 660px) {
+      .result-row { grid-template-columns: 1fr; }
+    }
+
+    .result-title {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.25rem;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .result-desc {
+      font-size: 0.87rem;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .frontier-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .frontier-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.7rem;
+    }
+
+    .frontier-card h3 { margin: 0 0 0.3rem; font-size: 0.98rem; }
+    .frontier-card p { margin: 0; font-size: 0.87rem; color: var(--muted); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding-top: 1.5rem;
+      color: var(--muted);
+      font-size: 0.89rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a href="https://thecosmicpattern.github.io/TheCosmicPattern/">&larr; TheCosmicPattern Workshop</a>
+      <div class="topbar-links">
+        <a href="https://github.com/TheCosmicPattern/relational-distinction">Repository</a>
+        <a href="https://github.com/TheCosmicPattern/relational-distinction/wiki">Plain-English Wiki</a>
+        <a href="https://github.com/TheCosmicPattern/relational-distinction/discussions">Discussions</a>
+        <a href="https://github.com/TheCosmicPattern/relational-distinction/issues">Issues</a>
+      </div>
+    </div>
+
+    <header class="hero">
+      <div class="eyebrow">Relational Distinction &middot; Interactive Reader (v7.3.76)</div>
+      <h1>What Gets Left Out Still Obeys Rules</h1>
+      <p class="lead">
+        Read a number by its last digit and you leave out the tens; test the Riemann zeta function on a finite set of primes and you leave out the rest.
+        What gets dropped does not disappear &mdash; it obeys exact rules when readings change or combine.
+      </p>
+      <div class="formula-pill">whole = reading + remainder &nbsp;&middot;&nbsp; &Vert;r&Vert;&sup2; = kept + lost</div>
+
+      <div class="door-bar">
+        <div class="door">
+          <strong>Curious? (2 minutes)</strong>
+          <span>Try the two live examples below &mdash; no math background, no installs, no jargon.</span>
+        </div>
+        <div class="door">
+          <strong>Mathematician? (10 minutes)</strong>
+          <span>Jump to the <a href="#papers">7 standalone PDFs</a>, filter <a href="#results">what is proved vs. open</a>, or read <a href="https://github.com/TheCosmicPattern/relational-distinction/blob/main/FOR_REVIEWERS.md">FOR_REVIEWERS.md</a>.</span>
+        </div>
+        <div class="door">
+          <strong>Want to test or break it? (1 min)</strong>
+          <span>Run <code>python3 scripts/worked_example.py</code> locally, or open a 3-field <a href="https://github.com/TheCosmicPattern/relational-distinction/issues/new/choose">Issue</a>.</span>
+        </div>
+      </div>
+    </header>
+
+    <nav class="toc">
+      <a href="#carry">1. The Carry You Can't Erase</a>
+      <a href="#scene">2. Two Readings Together</a>
+      <a href="#papers">3. Seven Standalone Papers &amp; Lean 4</a>
+      <a href="#results">4. Proved vs. Open (Filterable)</a>
+      <a href="#open">5. Three Open Frontiers</a>
+    </nav>
+
+    <!-- TOY 1: CARRY IN 47 + 38 -->
+    <section class="card" id="carry">
+      <h2>1. The Carry You Can't Erase (<code>47 + 38</code>)</h2>
+      <p class="subtitle">
+        Look only at the last digit of two numbers. Adding them leaves a <strong>carry</strong>.
+        Switch between everyday digits (<code>0&hellip;9</code>) and balanced digits (<code>&minus;5&hellip;4</code>):
+        changing how you write digits moves <em>which</em> sums carry, but the total carry never disappears.
+      </p>
+
+      <div class="btn-row">
+        <button class="primary" onclick="setCarryPreset(47, 38, 'std')">47 + 38 (Standard 0..9)</button>
+        <button onclick="setCarryPreset(47, 38, 'bal')">47 + 38 (Balanced &minus;5..4)</button>
+        <button onclick="setCarryPreset(11, 14, 'bal')">11 + 14 (Balanced carries here!)</button>
+        <button onclick="setCarryPreset(30, 0, 'std')">30 + 0 (Reading 0 deletes nothing)</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="slider-group">
+            <div class="slider-label">
+              <span>First number (<strong>a</strong>)</span>
+              <strong id="carryAVal">47</strong>
+            </div>
+            <input type="range" id="carryA" min="10" max="99" value="47" oninput="updateCarry()" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-label">
+              <span>Second number (<strong>b</strong>)</span>
+              <strong id="carryBVal">38</strong>
+            </div>
+            <input type="range" id="carryB" min="0" max="99" value="38" oninput="updateCarry()" />
+          </div>
+          <div class="btn-row" style="margin-bottom:0;">
+            <button id="btnStd" class="active" onclick="setDigitMode('std')">Standard digits (0&hellip;9)</button>
+            <button id="btnBal" onclick="setDigitMode('bal')">Balanced digits (&minus;5&hellip;4)</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div style="font-size:0.84rem; color:var(--muted); margin-bottom:0.45rem;">Split each number into <code>reading (digit) + remainder (tens)</code>:</div>
+          <div id="carrySplit" style="font-family:var(--mono); font-size:0.88rem; line-height:1.75;"></div>
+          <div style="margin-top:0.6rem; padding-top:0.6rem; border-top:1px solid var(--border); font-size:0.83rem; color:var(--muted);" id="carryInvariant"></div>
+        </div>
+      </div>
+
+      <div class="metric-row">
+        <div class="metric">
+          <div class="k">If You Drop the Carry</div>
+          <div class="v" id="carryWrong">75</div>
+          <span class="badge bad" id="carryDropBadge">OFF BY 10</span>
+        </div>
+        <div class="metric">
+          <div class="k">The Carry (Remainder Step)</div>
+          <div class="v" id="carryVal">+10</div>
+          <span class="badge warn" id="carryStatusBadge">CARRY ACTIVE</span>
+        </div>
+        <div class="metric">
+          <div class="k">Keeping the Carry</div>
+          <div class="v" id="carryRight">85</div>
+          <span class="badge ok">EXACT</span>
+        </div>
+      </div>
+
+      <div class="banner" id="carryExplain"></div>
+    </section>
+
+    <!-- TOY 2: TWO CLOCKS & PAIRWISE-GREEN MATRIX -->
+    <section class="card" id="scene">
+      <h2>2. Two Readings Together See What Neither Sees Alone</h2>
+      <p class="subtitle">
+        Read the numbers <code>0&hellip;11</code> by two clocks: remainder <strong>mod 4</strong> and remainder <strong>mod 6</strong>.
+        Click any cell in the 24-pair grid below &mdash; only 12 pairs can happen, because both clocks share even/odd parity.
+      </p>
+
+      <div class="btn-row">
+        <button id="tabClocks" class="active" onclick="switchSceneTab('clocks')">A. Two Clocks (mod 4 &amp; mod 6)</button>
+        <button id="tabMatrix" onclick="switchSceneTab('matrix')">B. Every Pair Passes, Whole Scene Breaks (3&times;3 Matrix)</button>
+      </div>
+
+      <div id="sceneClocks">
+        <div class="grid-2">
+          <div class="panel">
+            <div style="font-size:0.84rem; color:var(--muted); margin-bottom:0.3rem;">Click any <code>(mod 4, mod 6)</code> pair:</div>
+            <div class="clock-grid" id="clockGrid"></div>
+          </div>
+          <div class="panel" style="display:flex; flex-direction:column; justify-content:space-between;">
+            <div id="clockDetail" style="font-size:0.93rem;"></div>
+            <div style="margin-top:0.85rem; padding-top:0.75rem; border-top:1px solid var(--border); font-size:0.84rem; color:var(--muted);">
+              Same idea in the monograph: no finite set of primes sees all of &zeta;(s) (<strong>Theorem A</strong>), and an <em>n</em>-reader loop can pass every local check while failing globally (<strong>Theorem 8</strong>).
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="sceneMatrix" style="display:none;">
+        <div class="btn-row">
+          <button class="primary" onclick="setMatrixR(0.75)">Monograph witness (r = 0.75)</button>
+          <button onclick="setMatrixR(0.50)">Exact boundary (r = 0.50)</button>
+          <button onclick="setMatrixR(0.35)">Globally valid (r = 0.35)</button>
+        </div>
+        <div class="grid-2">
+          <div class="panel">
+            <div class="slider-group" style="margin-bottom:0.5rem;">
+              <div class="slider-label">
+                <span>Pairwise coupling <code>r</code> in <code>G</code> (1 on diagonal, <code>&minus;r</code> off-diagonal)</span>
+                <strong id="matRVal">0.75</strong>
+              </div>
+              <input type="range" id="matR" min="0.05" max="0.95" step="0.01" value="0.75" oninput="updateMatrix()" />
+            </div>
+            <div style="font-family:var(--mono); font-size:0.84rem; color:var(--muted);">
+              Every 1&times;1 check: <code>1 &gt; 0</code><br />
+              Every 2&times;2 pair: <code>1 &minus; r&sup2;</code><br />
+              Whole 3&times;3 scene: <code>det(G) = (1 + r)&sup2;(1 &minus; 2r)</code>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="metric-row" style="margin-top:0;">
+              <div class="metric">
+                <div class="k">Any 2-Way Pair</div>
+                <div class="v" id="matMinor2">+0.438</div>
+                <span class="badge ok" id="matBadge2">POSITIVE</span>
+              </div>
+              <div class="metric">
+                <div class="k">Whole 3-Way Det</div>
+                <div class="v" id="matDet3">&minus;1.531</div>
+                <span class="badge bad" id="matBadge3">NEGATIVE</span>
+              </div>
+              <div class="metric">
+                <div class="k">Threshold</div>
+                <div class="v">r = 0.50</div>
+                <span class="badge warn">THM 6B.2</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="banner" id="matExplain"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: PAPERS & LEAN 4 -->
+    <section class="card" id="papers">
+      <h2>3. Pick One Standalone Paper (or Run the Verifiers)</h2>
+      <p class="subtitle">
+        You do not have to read the entire monograph to check an area you care about.
+        Each standalone PDF below opens with its scope, works its smallest case with explicit numbers, and pairs with an isolated Python script.
+      </p>
+
+      <div class="hub-strip">
+        <div class="hub-box">
+          <strong>Full Monograph PDF (v7.3.76)</strong>
+          <p>Unified monograph across all 8 areas, with plain-language <em>In words</em> summaries after every proof.</p>
+          <a href="https://github.com/TheCosmicPattern/relational-distinction/releases/download/v7.3.76/RH_UNIFIED_MANUSCRIPT.pdf">Download PDF</a> &middot;
+          <a href="https://github.com/TheCosmicPattern/relational-distinction/blob/main/RH_UNIFIED_MANUSCRIPT.md">Markdown</a>
+        </div>
+        <div class="hub-box">
+          <strong>Lean 4 Formal Core (147 Theorems)</strong>
+          <p>Zero <code>sorry</code>, zero Mathlib &mdash; builds directly over Lean 4 <code>Init</code>.</p>
+          <a href="https://github.com/TheCosmicPattern/relational-distinction/blob/main/lean/Main.lean">lean/Main.lean</a> &middot;
+          <a href="https://github.com/TheCosmicPattern/relational-distinction/tree/main/lean/ResidualObstruction">Modules</a>
+        </div>
+        <div class="hub-box">
+          <strong>Run Everything Locally (Stdlib Only)</strong>
+          <p>Core checks, all 8 exact suites + 10 <code>-O</code> guards, and 16 consistency gates (~1 min).</p>
+          <button class="copy-btn" onclick="copyCmd(this, 'python3 verify.py')">Copy: python3 verify.py</button>
+        </div>
+      </div>
+
+      <div class="paper-grid" id="paperGrid"></div>
+    </section>
+
+    <!-- SECTION 4: FILTERABLE RESULTS -->
+    <section class="card" id="results">
+      <h2>4. What Is Proved vs. What Is Open</h2>
+      <p class="subtitle">
+        Every statement in the repository carries its standing directly on its statement line.
+        Filter below to separate unconditional theorems from conditional reductions, certified measurements, and open frontiers.
+      </p>
+
+      <div class="btn-row" id="filterRow">
+        <button class="active" data-filter="all" onclick="filterResults('all', this)">All</button>
+        <button data-filter="unconditional" onclick="filterResults('unconditional', this)">Unconditional</button>
+        <button data-filter="reduction" onclick="filterResults('reduction', this)">Conditional / Reduction</button>
+        <button data-filter="measured" onclick="filterResults('measured', this)">Measured / Enclosed</button>
+        <button data-filter="open" onclick="filterResults('open', this)">Open Frontier</button>
+      </div>
+
+      <div class="result-list" id="resultList"></div>
+
+      <p style="margin:1.1rem 0 0; font-size:0.88rem; color:var(--muted);">
+        Need the complete theorem-by-theorem ledger, analytical proof verdicts, and classical comparators?
+        Open <a href="https://github.com/TheCosmicPattern/relational-distinction/blob/main/RESULTS.md"><code>RESULTS.md</code></a>.
+      </p>
+    </section>
+
+    <!-- SECTION 5: THREE OPEN FRONTIERS -->
+    <section class="card" id="open">
+      <h2>5. Three Open Frontiers (Tracked in Issues)</h2>
+      <p class="subtitle">
+        Neither the Riemann Hypothesis nor universal Collatz termination is claimed proved here.
+        Each remaining open problem is pinned as a dedicated GitHub Issue with what is already proved and a runnable baseline.
+      </p>
+
+      <div class="frontier-grid">
+        <div class="frontier-card">
+          <div>
+            <span class="badge open" style="margin-bottom:0.45rem;">Issue #1 &middot; &sect;7 item 6</span>
+            <h3>Global Prime-Side Coupling for &zeta;(s)</h3>
+            <p>Each explicit prime, M&ouml;bius, and finite-table B&aacute;ez-Duarte rung in &sect;5.2A is proved equivalent to RH. Proving or refuting any single rung remains open.</p>
+          </div>
+          <a href="https://github.com/TheCosmicPattern/relational-distinction/issues/1">Open Issue #1 &rarr;</a>
+        </div>
+
+        <div class="frontier-card">
+          <div>
+            <span class="badge open" style="margin-bottom:0.45rem;">Issue #2 &middot; &sect;6, &sect;7 item 3</span>
+            <h3>Universal Collatz Trajectory Exhaustion</h3>
+            <p>Fixed-word continuation, the &minus;2 mirror carry defect, and all-base uniqueness of (2, 3, 1) are proved. Exhausting arbitrary variable-word sequences remains open.</p>
+          </div>
+          <a href="https://github.com/TheCosmicPattern/relational-distinction/issues/2">Open Issue #2 &rarr;</a>
+        </div>
+
+        <div class="frontier-card">
+          <div>
+            <span class="badge open" style="margin-bottom:0.45rem;">Issue #3 &middot; &sect;5.1, &sect;7 item 2</span>
+            <h3>Closed-Form Prime-Tile Failure Orders</h3>
+            <p>Every finite prime tile fails at a finite matrix order (enclosed at 7, 16, 26, 34, 47, 56, 92/91). A closed-form asymptotic law past K = 128 remains open.</p>
+          </div>
+          <a href="https://github.com/TheCosmicPattern/relational-distinction/issues/3">Open Issue #3 &rarr;</a>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div>
+        <strong>Relational Distinction</strong> &middot; Apache-2.0 &middot; <a href="https://github.com/TheCosmicPattern/relational-distinction/releases/tag/v7.3.76">v7.3.76 Release &amp; SHA256SUMS</a>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/TheCosmicPattern/relational-distinction/discussions/4">Ask a Question</a>
+        <a href="https://github.com/TheCosmicPattern/relational-distinction/issues/new/choose">Report a Break</a>
+        <a href="https://github.com/TheCosmicPattern/relational-distinction/wiki">Plain-English Wiki</a>
+        <a href="https://thecosmicpattern.github.io/TheCosmicPattern/">Workshop Home</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // ---- TOY 1: CARRY IN ADDITION ----
+    let digitMode = 'std';
+
+    function splitDigit(n, mode) {
+      let r = n % 10;
+      if (mode === 'bal' && r >= 5) r -= 10;
+      return { d: r, t: n - r };
+    }
+
+    function setDigitMode(mode) {
+      digitMode = mode;
+      document.getElementById('btnStd').classList.toggle('active', mode === 'std');
+      document.getElementById('btnBal').classList.toggle('active', mode === 'bal');
+      updateCarry();
+    }
+
+    function setCarryPreset(a, b, mode) {
+      document.getElementById('carryA').value = a;
+      document.getElementById('carryB').value = b;
+      setDigitMode(mode);
+    }
+
+    function fmtSigned(x) {
+      return x >= 0 ? `+${x}` : `${x}`;
+    }
+
+    function updateCarry() {
+      const a = parseInt(document.getElementById('carryA').value, 10);
+      const b = parseInt(document.getElementById('carryB').value, 10);
+      document.getElementById('carryAVal').textContent = a;
+      document.getElementById('carryBVal').textContent = b;
+
+      const sa = splitDigit(a, digitMode);
+      const sb = splitDigit(b, digitMode);
+      const sum = a + b;
+      const ss = splitDigit(sum, digitMode);
+
+      const carry = ss.t - (sa.t + sb.t);
+      const dropped = (sa.t + sb.t) + ss.d;
+
+      // Compute invariant: sum of carries for 1 + k (k = 0..9)
+      let totalCarries = 0;
+      const s1 = splitDigit(1, digitMode);
+      for (let k = 0; k < 10; k++) {
+        const sk = splitDigit(k, digitMode);
+        const s1k = splitDigit(1 + k, digitMode);
+        totalCarries += s1k.t - (s1.t + sk.t);
+      }
+
+      document.getElementById('carrySplit').innerHTML =
+        `a = ${a} &nbsp;=&nbsp; <strong>${sa.d}</strong> + ${sa.t}<br>` +
+        `b = ${b} &nbsp;=&nbsp; <strong>${sb.d}</strong> + ${sb.t}<br>` +
+        `a + b = ${sum} &nbsp;=&nbsp; <strong>${ss.d}</strong> + ${ss.t} &nbsp;(carry = <strong>${fmtSigned(carry)}</strong>)`;
+
+      document.getElementById('carryInvariant').innerHTML =
+        `Invariant across all 10 sums <code>1 + 0 &hellip; 1 + 9</code> in ${digitMode === 'std' ? 'standard 0..9' : 'balanced &minus;5..4'} digits: ` +
+        `total carries = <strong>${totalCarries}</strong> (always <code>10 mod 100</code>, never zero).`;
+
+      document.getElementById('carryWrong').textContent = dropped;
+      document.getElementById('carryVal').textContent = fmtSigned(carry);
+      document.getElementById('carryRight').textContent = sum;
+
+      const dropBadge = document.getElementById('carryDropBadge');
+      const statusBadge = document.getElementById('carryStatusBadge');
+      const explain = document.getElementById('carryExplain');
+
+      if (carry === 0) {
+        dropBadge.className = 'badge ok';
+        dropBadge.textContent = 'MATCHES HERE';
+        statusBadge.className = 'badge ok';
+        statusBadge.textContent = 'NO CARRY';
+        explain.className = 'banner ok';
+        if (b === 0 && sa.d === 0) {
+          explain.innerHTML = `<strong>A reading of zero deletes nothing:</strong> <code>${a}</code> reads <code>0</code> in the last digit, yet all of <code>${a}</code> is still sitting intact in the tens remainder.`;
+        } else {
+          explain.innerHTML = `<strong>No carry on this pair under ${digitMode === 'std' ? '0..9' : '&minus;5..4'} digits:</strong> switching digit rulers moved the carry off this sum, while the total carry across <code>1 + 0..9</code> stayed fixed at <code>${totalCarries}</code>.`;
+        }
+      } else {
+        dropBadge.className = 'badge bad';
+        dropBadge.textContent = `OFF BY ${Math.abs(carry)}`;
+        statusBadge.className = 'badge warn';
+        statusBadge.textContent = carry > 0 ? 'CARRY ACTIVE' : 'BORROW ACTIVE';
+        explain.className = 'banner warn';
+        explain.innerHTML = `<strong>Drop the carry and ${a} + ${b} reads ${dropped} instead of ${sum}.</strong> Keeping the remainder step (<code>${fmtSigned(carry)}</code>) makes the composition exact. Try toggling to ${digitMode === 'std' ? 'balanced digits (&minus;5..4)' : 'standard digits (0..9)'} to watch the carry move without disappearing.`;
+      }
+    }
+
+    // ---- TOY 2: MOD 4 x MOD 6 GRID & 3x3 MATRIX ----
+    let selectedClock = [1, 2];
+
+    function buildClockGrid() {
+      const grid = document.getElementById('clockGrid');
+      grid.innerHTML = '';
+      const corner = document.createElement('div');
+      corner.className = 'clock-hdr';
+      corner.textContent = '4 \\ 6';
+      grid.appendChild(corner);
+      for (let c = 0; c < 6; c++) {
+        const h = document.createElement('div');
+        h.className = 'clock-hdr';
+        h.textContent = `m6=${c}`;
+        grid.appendChild(h);
+      }
+      for (let r = 0; r < 4; r++) {
+        const rh = document.createElement('div');
+        rh.className = 'clock-hdr';
+        rh.textContent = `m4=${r}`;
+        grid.appendChild(rh);
+        for (let c = 0; c < 6; c++) {
+          let match = null;
+          for (let n = 0; n < 12; n++) {
+            if (n % 4 === r && n % 6 === c) { match = n; break; }
+          }
+          const cell = document.createElement('div');
+          cell.className = 'clock-cell ' + (match !== null ? 'valid' : 'empty');
+          if (selectedClock[0] === r && selectedClock[1] === c) cell.classList.add('selected');
+          cell.textContent = match !== null ? match : '×';
+          cell.onclick = () => { selectedClock = [r, c]; buildClockGrid(); };
+          grid.appendChild(cell);
+        }
+      }
+      renderClockDetail();
+    }
+
+    function renderClockDetail() {
+      const [r, c] = selectedClock;
+      let match = null;
+      for (let n = 0; n < 12; n++) {
+        if (n % 4 === r && n % 6 === c) { match = n; break; }
+      }
+      const box = document.getElementById('clockDetail');
+      if (match !== null) {
+        box.innerHTML =
+          `<span class="badge ok" style="margin-bottom:0.5rem;">POSSIBLE PAIR</span>` +
+          `<div style="font-size:1.05rem; font-weight:700; margin-bottom:0.4rem;">(${r} mod 4, ${c} mod 6) &rarr; unique number <code>${match}</code></div>` +
+          `<p style="margin:0; color:var(--muted);">Both remainders are ${r % 2 === 0 ? 'even' : 'odd'}, so they agree on parity. Click any grey <code>&times;</code> cell to see a pair that neither clock alone can rule out.</p>`;
+      } else {
+        box.innerHTML =
+          `<span class="badge bad" style="margin-bottom:0.5rem;">IMPOSSIBLE JOINT PAIR</span>` +
+          `<div style="font-size:1.05rem; font-weight:700; margin-bottom:0.4rem;">(${r} mod 4, ${c} mod 6) matches no integer</div>` +
+          `<p style="margin:0; color:var(--muted);">Clock 1 says the number is <strong>${r % 2 === 0 ? 'even' : 'odd'}</strong> (<code>${r} mod 4</code>). Clock 2 says it is <strong>${c % 2 === 0 ? 'even' : 'odd'}</strong> (<code>${c} mod 6</code>). Each reading looks completely valid on its own &mdash; the contradiction exists only in their joint scene.</p>`;
+      }
+    }
+
+    function switchSceneTab(tab) {
+      document.getElementById('sceneClocks').style.display = tab === 'clocks' ? '' : 'none';
+      document.getElementById('sceneMatrix').style.display = tab === 'matrix' ? '' : 'none';
+      document.getElementById('tabClocks').classList.toggle('active', tab === 'clocks');
+      document.getElementById('tabMatrix').classList.toggle('active', tab === 'matrix');
+      if (tab === 'matrix') updateMatrix();
+    }
+
+    function setMatrixR(val) {
+      document.getElementById('matR').value = val;
+      updateMatrix();
+    }
+
+    function updateMatrix() {
+      const r = parseFloat(document.getElementById('matR').value);
+      document.getElementById('matRVal').textContent = r.toFixed(2);
+      const m2 = 1 - r * r;
+      const d3 = (1 + r) * (1 + r) * (1 - 2 * r);
+      document.getElementById('matMinor2').textContent = (m2 >= 0 ? '+' : '') + m2.toFixed(3);
+      document.getElementById('matDet3').textContent = (d3 >= 0 ? '+' : '\u2212') + Math.abs(d3).toFixed(3);
+
+      const b3 = document.getElementById('matBadge3');
+      const exp = document.getElementById('matExplain');
+      if (d3 < -1e-9) {
+        b3.className = 'badge bad';
+        b3.textContent = 'IMPOSSIBLE';
+        exp.className = 'banner bad';
+        exp.innerHTML = `<strong>Local checks lie here (r = ${r.toFixed(2)} &gt; 0.50):</strong> every 2-way pair is strictly positive (<code>+${m2.toFixed(3)}</code>), yet the 3-way determinant is negative (<code>${d3.toFixed(3)}</code>).`;
+      } else if (Math.abs(d3) <= 1e-9) {
+        b3.className = 'badge warn';
+        b3.textContent = 'SINGULAR';
+        exp.className = 'banner warn';
+        exp.innerHTML = `<strong>Exact boundary (r = 0.50):</strong> <code>det(G) = 0</code>. Any step past <code>r = 1/2</code> creates a global defect invisible to every pair (Theorem 6B.2).`;
+      } else {
+        b3.className = 'badge ok';
+        b3.textContent = 'CONSISTENT';
+        exp.className = 'banner ok';
+        exp.innerHTML = `<strong>Globally consistent (r = ${r.toFixed(2)} &lt; 0.50):</strong> both pairwise minors and the full 3-way determinant are positive.`;
+      }
+    }
+
+    // ---- 7 STANDALONE PAPERS ----
+    const RELEASE_DL = 'https://github.com/TheCosmicPattern/relational-distinction/releases/download/v7.3.76/';
+    const BLOB_BASE = 'https://github.com/TheCosmicPattern/relational-distinction/blob/main/shipping_pack/';
+
+    const PAPERS = [
+      {
+        title: '1. Obstruction Calculus & Finite Witnesses',
+        desc: 'The four-law calculus of readings and remainders (Theorems 2A\u20132G), sharp joint Hilbert displacement, Dalzell \u03c0-dissolution, and V\u2084 zero syzygies (§2, §8.1).',
+        file: 'obstruction_calculus_and_finite_witnesses',
+        cmd: 'python3 scripts/verify_obstruction_calculus_exact.py',
+        count: '136/136 exact'
+      },
+      {
+        title: '2. Honda Valuations & Fixed-Tile Exclusion',
+        desc: 'Exact height-h p-adic Honda valuations (Lemma 2) and why every finite prime tile loses Hankel positivity at finite order (Theorems 4, A, A+; §4\u2013§5.1).',
+        file: 'honda_valuation_and_fixed_tile_exclusion',
+        cmd: 'python3 scripts/honda_height_h_exact.py',
+        count: 'Exact + Arb 92/91'
+      },
+      {
+        title: '3. Theta-Cell Flux & Radix Euler\u2013Mellin',
+        desc: 'Local Euler factors from digit-cycle permutations, oriented phase index, cycle Laplacian, and uniform all-r theta-cell positivity (Theorems P1\u2013P2+; §5.2B).',
+        file: 'theta_cell_flux_and_euler_mellin',
+        cmd: 'python3 scripts/verify_prime_lattice_flux_exact.py',
+        count: '28/28 checks'
+      },
+      {
+        title: '4. Stieltjes\u2013Jacobi Chain Identities',
+        desc: 'Unifies both parity Hankel towers into one chain, with bond-flux conservation, Sturm zero counts, and Taylor-built \u039e chain (§5.4).',
+        file: 'stieltjes_jacobi_chain_identities',
+        cmd: 'python3 scripts/verify_chain_identities_exact.py',
+        count: '31/31 exact'
+      },
+      {
+        title: '5. Heat-Plane Folds & Column Tables',
+        desc: 'Pairwise zero collision rate 2 under backward heat flow, m-fold Hermite unfolding, and Krawczyk interval boxes enclosing all 10 primary folds (§5.5).',
+        file: 'heat_plane_folds_and_column_tables',
+        cmd: 'python3 scripts/heat_plane.py propagation',
+        count: '5/5 + Arb 10 folds'
+      },
+      {
+        title: '6. Collatz Continuation, Duality & Order',
+        desc: 'All-scope continuation, uniform \u22122 mirror carry defect, all-base pure-order uniqueness selecting (2, 3, 1), and zero-seam pair collapse (§6).',
+        file: 'collatz_continuation_duality_and_order',
+        cmd: 'python3 scripts/verify_collatz_duality_and_order_exact.py',
+        count: '31/31 exact'
+      },
+      {
+        title: '7. Obstruction Persistence & Gram Phase',
+        desc: 'Universal n-reader loop threshold r \u2264 1/2, independence of merging vs. missing targets, and Koszul torsion\u2013inertia comparison (Theorems 6\u20138, 8B; §6B).',
+        file: 'obstruction_persistence_and_gram_phase',
+        cmd: 'python3 scripts/verify_notes_exact.py',
+        count: '61/61 exact'
+      }
+    ];
+
+    function renderPapers() {
+      const grid = document.getElementById('paperGrid');
+      grid.innerHTML = PAPERS.map(p => `
+        <div class="paper-card">
+          <div>
+            <h3>${p.title}</h3>
+            <p>${p.desc}</p>
+          </div>
+          <div class="paper-meta">
+            <div class="paper-links">
+              <a href="${RELEASE_DL}${p.file}.pdf"><strong>PDF</strong></a>
+              <a href="${BLOB_BASE}${p.file}.tex">TeX</a>
+              <span class="badge ok">${p.count}</span>
+            </div>
+            <button class="copy-btn" onclick="copyCmd(this, '${p.cmd}')">Copy check</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ---- FILTERABLE RESULTS ----
+    const RESULTS = [
+      {
+        name: 'Four-Law Residual Calculus (Theorems 2A\u20132G, Cor. 2G.1)',
+        sec: '§2',
+        kind: 'unconditional',
+        badge: ['ok', 'UNCONDITIONAL'],
+        desc: 'Set/relational fiber packing, Mac Lane 2-cocycle, dynamic-base splitting, sharp Hilbert displacement, Dalzell \u03c0-dissolution, and harmonic packing functional \u2016P\u208b r\u2016\u00b2.',
+        cmd: 'python3 scripts/verify_obstruction_calculus_exact.py'
+      },
+      {
+        name: 'Exact Height-h Honda Valuation (Lemma 2, Cor. 2.1)',
+        sec: '§4',
+        kind: 'unconditional',
+        badge: ['ok', 'UNCONDITIONAL'],
+        desc: 'Exact p-adic valuation m(p\u02b0 \u2212 p)/(p \u2212 1) and leading digit (\u22121)^(m(h+1)) for every height h \u2265 1, explaining why h = 1 stalls and h \u2265 2 gains.',
+        cmd: 'python3 scripts/honda_height_h_exact.py'
+      },
+      {
+        name: 'Fixed-Tile Exclusion & Progression Mean (Lemma A.0, Thms A, A+)',
+        sec: '§5.1, §6C',
+        kind: 'unconditional',
+        badge: ['ok', 'UNCONDITIONAL'],
+        desc: 'Every finite prime tile loses Hankel positivity at a finite order N_jump(S), monotonically in the tile; extends to real primitive Dirichlet L-functions.',
+        cmd: 'python3 scripts/verify_obstruction_transfer_exact.py'
+      },
+      {
+        name: 'Divisor-Poset Resolvent & Scale-Native Ladder (Thm E, D3-L\u2013D3-T)',
+        sec: '§5.2\u2013§5.2A',
+        kind: 'unconditional',
+        badge: ['ok', 'UNCONDITIONAL'],
+        desc: 'Zero-gcd divisor-poset resolvent plus unconditional prime-pair, pure-integer Mertens, smooth M\u00f6bius, and B\u00e1ez-Duarte equivalences to RH.',
+        cmd: 'python3 scripts/verify_prime_lattice_flux_exact.py'
+      },
+      {
+        name: 'Constructive Spectral Detectors (Theorems T, C, R, N, N+)',
+        sec: '§5.3',
+        kind: 'unconditional',
+        badge: ['ok', 'UNCONDITIONAL'],
+        desc: 'Positive-congruence transfer with halting witness search, explicit real polynomial witness P_M for any off-line pair, and exact negative-inertia saturation.',
+        cmd: 'python3 scripts/verify_obstruction_transfer_exact.py'
+      },
+      {
+        name: 'Stieltjes\u2013Jacobi Chain & Heat-Plane Seam (Thms 5.4.1\u20135.4.5, 5.5.1\u20135.5.2)',
+        sec: '§5.4\u2013§5.5',
+        kind: 'unconditional',
+        badge: ['ok', 'UNCONDITIONAL'],
+        desc: 'Both Hankel towers form one Jacobi chain built from \u039e Taylor coefficients; isolated zero pairs separate at exact contact rate 2 under heat flow.',
+        cmd: 'python3 scripts/verify_chain_identities_exact.py'
+      },
+      {
+        name: 'Collatz Continuation, \u22122 Carry Defect & All-Base Uniqueness (Thms 5, 5B, 6A.2; Props 5A, 5C)',
+        sec: '§6\u2013§6A',
+        kind: 'unconditional',
+        badge: ['ok', 'UNCONDITIONAL'],
+        desc: 'Strict scope-2 descent off cycles, two\'s-complement uniform \u22122 carry defect breaking the n = 0 mirror, and all-base uniqueness selecting (2, 3, 1).',
+        cmd: 'python3 scripts/verify_collatz_duality_and_order_exact.py'
+      },
+      {
+        name: 'n-Reader Holonomy Threshold & Torsion\u2013Inertia (Thms 6\u20138, 6B.2, 8B)',
+        sec: '§6B',
+        kind: 'unconditional',
+        badge: ['ok', 'UNCONDITIONAL'],
+        desc: 'A loop of n readers is positive semidefinite for every phase iff r \u2264 1/2; merging and missing targets are independent; exact relative v-torsion sequence.',
+        cmd: 'python3 scripts/verify_notes_exact.py'
+      },
+      {
+        name: 'V\u2084 Zero Syzygy, Rival Exclusion & 7-Way Equivalence (Thm 8A, Cor. 8A.1)',
+        sec: '§8.1',
+        kind: 'unconditional',
+        badge: ['ok', 'UNCONDITIONAL'],
+        desc: 'Excludes all four named non-RH rival classes via (F1)\u2013(F4) and ties 7 faces of RH into one unconditional equivalence circuit with off-line count bound.',
+        cmd: 'python3 verify.py'
+      },
+      {
+        name: 'Balanced-Window RH Reduction & CM Top-Slope Fork (Thm 1A, Prop. 4.1(3))',
+        sec: '§4',
+        kind: 'reduction',
+        badge: ['warn', 'CONDITIONAL / REDUCTION'],
+        desc: 'Proves that a balanced-window bound G(x) \u2264 x^(1/2+\u03b5) at arbitrarily large height implies RH, and isolates the Re s > 2/3 CM denominator fork.',
+        cmd: 'python3 verify_all.py --strict'
+      },
+      {
+        name: 'Certified Tile Failure Orders & Heat-Plane Folds (Thm 4, Arb Enclosures)',
+        sec: '§5.1, §5.5',
+        kind: 'measured',
+        badge: ['meas', 'MEASURED / ENCLOSED'],
+        desc: 'C/Arb ball arithmetic encloses tile failure orders 7, 16, 26, 34, 47, 56, and 92/91 (full Euler {2,3,5,7}) plus all 10 primary heat-plane folds below height 101.',
+        cmd: 'python3 scripts/verify_arb_certified.py --full --strict'
+      },
+      {
+        name: 'Global Prime-Side Coupling on \u03b6(s) (Riemann Hypothesis)',
+        sec: '§7 item 6',
+        kind: 'open',
+        badge: ['open', 'OPEN FRONTIER'],
+        desc: 'Deciding State (1, 0) (proving or refuting any rung of the §5.2A prime/M\u00f6bius/B\u00e1ez-Duarte ladder for \u03b6) remains open.',
+        issue: 'https://github.com/TheCosmicPattern/relational-distinction/issues/1',
+        issueLabel: 'Issue #1'
+      },
+      {
+        name: 'Universal Collatz Trajectory Exhaustion Across Variable Words',
+        sec: '§6, §7 item 3',
+        kind: 'open',
+        badge: ['open', 'OPEN FRONTIER'],
+        desc: 'Establishing universal variable-word coalescence (\u2200y \u2265 1, \u2203s,t: T\u02e2(6y+1) = T\u1d57(y)) inside the single-map quotient remains open.',
+        issue: 'https://github.com/TheCosmicPattern/relational-distinction/issues/2',
+        issueLabel: 'Issue #2'
+      },
+      {
+        name: 'Closed-Form Asymptotic Law for Tile Failure Orders Past K = 128',
+        sec: '§5.1, §7 item 2',
+        kind: 'open',
+        badge: ['open', 'OPEN FRONTIER'],
+        desc: 'Predicting Jacobi site weights and multi-generator rank jumps r*(K+1) \u2212 r*(K) in closed form beyond the certified table remains open.',
+        issue: 'https://github.com/TheCosmicPattern/relational-distinction/issues/3',
+        issueLabel: 'Issue #3'
+      }
+    ];
+
+    function filterResults(kind, btn) {
+      if (btn) {
+        document.querySelectorAll('#filterRow button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      const list = document.getElementById('resultList');
+      const items = kind === 'all' ? RESULTS : RESULTS.filter(r => r.kind === kind);
+      list.innerHTML = items.map(r => `
+        <div class="result-row">
+          <div>
+            <div class="result-title">
+              <span class="badge ${r.badge[0]}">${r.badge[1]}</span>
+              <span>${r.name}</span>
+              <span style="font-size:0.8rem; color:var(--muted); font-weight:400;">${r.sec}</span>
+            </div>
+            <p class="result-desc">${r.desc}</p>
+          </div>
+          <div>
+            ${r.cmd
+              ? `<button class="copy-btn" onclick="copyCmd(this, '${r.cmd}')">Copy check</button>`
+              : `<a href="${r.issue}" class="badge open" style="padding:0.35rem 0.7rem;">${r.issueLabel} &rarr;</a>`}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function copyCmd(btn, cmd) {
+      navigator.clipboard.writeText(cmd).then(() => {
+        const orig = btn.textContent;
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = orig; }, 1400);
+      });
+    }
+
+    // Init
+    updateCarry();
+    buildClockGrid();
+    renderPapers();
+    filterResults('all');
+  </script>
+</body>
+</html>
