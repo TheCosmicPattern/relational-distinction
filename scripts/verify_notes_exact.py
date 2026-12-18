@@ -119,6 +119,47 @@ def x_checks():
         bij = len(set(joint)) == len(K) and set(joint) == set(product(*marg))
         ok4 &= bij == (exclusions(K, rs) == (False, False))
     check("X4 bijection onto the product <=> both exclusions empty (three readings)", ok4)
+    check("X5 Corollary 8.1: compatibility, witnesses and returns", witness_checks())
+
+
+def witness_checks():
+    from collections import Counter
+    pairs = [(i % 4, i % 6) for i in range(24)]
+    if Counter(pairs) != Counter({(a,b): 2 for a,b in product(range(4),range(6))
+                                  if a%2 == b%2}):
+        return False
+    for x in range(24):
+        y = z = x
+        for _ in range(12):
+            y = (y+1)%24
+            z = 12*(z//12)+(z+1)%12
+            if pairs[y] != pairs[z]:
+                return False
+        if z != x or y == x or z%8 == y%8:
+            return False
+    for m in range(2,6):
+        for p,q in product(range(m),repeat=2):
+            rows = [(a,b,c,d,e) for a,b,c,d,e in product(range(m),repeat=5)
+                    if (a+d+e)%m == p and (b+c+d+e)%m == q]
+            visible = Counter(row[:3] for row in rows)
+            if visible != Counter({r:m for r in product(range(m),repeat=3)
+                                   if (r[0]-r[1]-r[2]-p+q)%m == 0}):
+                return False
+            if any((a+d+e+1)%m == p or (b+c+d+e+1)%m == q for a,b,c,d,e in rows):
+                return False
+    counts = {}
+    for row in product(range(3),range(2),range(2),range(2),range(2)):
+        h = (1,-2,1)[row[0]] * (-1)**sum(row[1:])
+        counts[row] = (3+h,3-h)
+    for i in range(5):
+        left, right = Counter(), Counter()
+        for row,(u,v) in counts.items():
+            key = row[:i]+row[i+1:]
+            left[key] += u
+            right[key] += v
+        if left != right or sum(left.values()) != 144:
+            return False
+    return counts[1,0,0,0,0] == (1,5)
 
 
 def cdet(M):
