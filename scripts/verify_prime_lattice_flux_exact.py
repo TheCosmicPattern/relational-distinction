@@ -2486,8 +2486,30 @@ def pf21_hilbert_displacement_period_m3_head_cost_and_schur_gains() -> None:
         ok_p8 &= len(mult) >= 1 and all(h_l[n] == 1 for n in mult) and d_l >= sum(w_vec[n] for n in mult) > 0
     ok_p8 &= math.lcm(2, 3) == 6 and [n % 2 + n % 3 for n in (6, 12, 18)] == [0, 0, 0]
 
-    ok = ok_disp and ok_m3 and ok_cn and ok_p8 and ok_p7b and ok_rows
+    # D3-T(4). Check complete blocks, including their unsampled interiors.
+    ok_blocks = True
+    for q in (1, 2, 3, 5, 8):
+        for i in range(1, 17):
+            weights = [F(1, n * (n + 1)) for n in range(q * i, q * (i + 1))]
+            ok_blocks &= sum(weights) == F(1, q * i * (i + 1))
+            ok_blocks &= (weights[0] == sum(weights)) == (q == 1)
+    for n in range(1, 257):
+        ok_blocks &= 2 * ((n // 2) % 4) == n % 8 - n % 2
+        ok_blocks &= 4 * ((n // 4) % 4) == n % 16 - n % 4
+    for h in (1, 2, 8, 32):
+        # Coefficients of r_2. Identical absolute increments and end sums.
+        def excursion(signs):
+            value, peak = F(0), F(0)
+            for sign in signs:
+                value += F(sign, h)
+                peak = max(abs(value), peak)
+            return value, peak
+        ok_blocks &= excursion([1] * h + [-1] * h) == (0, 1)
+        ok_blocks &= excursion([1, -1] * h) == (0, F(1, h))
+
+    ok = ok_disp and ok_m3 and ok_cn and ok_p8 and ok_p7b and ok_rows and ok_blocks
     check("PF21", ok,
+          "variable scales, inherited remainders and equal returns with unequal excursions, "
           f"raw row certificates (size, last, factor) {certificates}, wrap resets m=3..20, "
           f"Hilbert disp (2.7d), period-m^3 j_{{4,32}}={float(j_report):.5f} (bnd={float(bound_report):.5f}), "
           f"the stated instance h_{{16,2000}}={float(h_s):.6f} with {float(h_s):.5f} <= d_16^2 <= {float(upper_s):.5f}, "

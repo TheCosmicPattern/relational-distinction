@@ -900,6 +900,19 @@ Working natively on the multiplicative scale continuum $x \in \mathbb{R}_{>0}$ a
    $$\mathrm{RH} \;\iff\; \mathbf{1} \in V \;\iff\; \delta_1 \in V \;\iff\; V = \mathcal{H} \;\iff\; V^\perp = \{0\} \;\iff\; \tau_m \;\longrightarrow\; 0$$
 
    *(while Burnol's lower bound $d_m^2 \gg 1/\log m$ rules out fixed-factor contraction under doubling $m \mapsto 2m$).*
+
+   **When the scale and the target both vary.** Suppose $v_j=C_{q_j}v_{j-1}+W_j$ with positive integer scales. For arbitrary targets $t_j$ in the same space, put $z_j=t_j-v_j$ and $b_j=t_j-C_{q_j}t_{j-1}-W_j$. The exact relation is $z_j=C_{q_j}z_{j-1}+b_j$. For the constant target 1 the required addition is the indicator of $1\le n<q_j$, since the lift is zero below $q_j$. Which columns an addition uses says little about which columns occur in the result. For example $C_2r_4=(r_8-r_2)/2$ and $C_2^2r_4=(r_{16}-r_4)/4$ with no additions at all.
+
+   Suppose $q_j>1$ infinitely often. Begin each block at such an index $s$, and let $u$ be the next such index. Then
+
+   $$z_j\longrightarrow0\quad\Longleftrightarrow\quad
+   \max_{s\le k<u}\left\|\sum_{j=s}^{k} b_j\right\|\longrightarrow0
+   \quad\text{as the block starts }s\to\infty.$$
+
+   Indeed $z_k=C_{q_s}z_{s-1}+\sum_{j=s}^k b_j$ throughout this block. Subtraction proves necessity. In the other direction the norm at the block end is at most $1/\sqrt2$ times the previous end norm plus the displayed maximum. Iteration sums a geometric series, so the end norms tend to zero. The same identity covers every interior position. If the scale eventually stays 1, the remaining requirement is simply that the accumulated additions to the error cancel its value at the last change in the limit.
+
+   In particular $b_j\to0$ suffices for every such sequence of errors exactly when runs of scale 1 have bounded length. On arbitrarily long runs choose disjoint stretches of length $2h$ with $h$ increasing. Take $h$ errors $r_2/h$ followed by $h$ errors $-r_2/h$ and zero elsewhere. Every block sum vanishes, but the excursion is $r_2$. Even exact agreement at every scale change misses this obstruction. This criterion concerns a supplied sequence in the full norm. It does not establish the existence of approximants from a restricted set of remainder columns.
+
 5. *(Prime-generator incidence graph)* *For any prime set $S$, $W_{S, m} := \mathrm{span}\{C_a r_p : p \in S,\ ap \le m\} \subseteq V_m$ is spanned by the edge differences $a C_a r_p = r_{ap} - r_a$ ($r_1 := 0$) on $\{1, \dots, m\}$, so $\dim W_{S, m} = m - \#\{1 \le n \le m : \kappa_S(n) = n\}$ ($\kappa_S(n) := n/\prod_{p \in S} p^{v_p(n)}$ strips primes in $S$); the edges $a \to ap$ are the covering relations of Theorem E's divisor poset at the primes of $S$.*
 6. *(Single-generator alias counterexample & exact $0$-vs.-$\infty$ head-cost dichotomy)* *For any fixed integer $b \ge 2$, $W_b := \mathrm{span}\{C_a r_b : a \ge 1\}$ is $C_c$-invariant for every $c \ge 1$ and matches every finite head $(f(1), \dots, f(N))$ identically (unit lower-triangular $(C_a r_b)(n)$), yet $\widetilde{L}_{s_b}(f) := \int_1^\infty f(\lfloor x\rfloor) x^{-s_b - 1}\,dx$ at $s_b := 1 + 2\pi i/\log b$ obeys $\lVert \widetilde{L}_{s_b}\rVert_{\mathcal{H}^{\ast}} \le 1$, $\widetilde{L}_{s_b}(C_a r_b) = 0$, and $\widetilde{L}_{s_b}(\mathbf{1}) = 1/s_b$, forcing $\mathrm{dist}_{\mathcal{H}}(\mathbf{1}, W_b)^2 \ge \bigl(1 + (2\pi/\log b)^2\bigr)^{-1} > 0$. Defining the exact-head cost $C_N := \inf\{\lVert\mathbf{1} - v\rVert_{\mathcal{H}}^2 : v \in V,\ v(n) = 1\ (1 \le n \le N)\}$ and its finite-budget Schur version $C_{N, m}$ over $V_m$ ($m \ge N + 1$, with $C_{N, m} \downarrow C_N$), Theorem 2A(4)'s Hilbert displacement law `(2.7d)` yields an exact $0$-vs.-$\infty$ dichotomy (zero middle regime):*
    - *Under RH ($V = \mathcal{H}$), $C_N = 0$ for every $N \ge 1$ (and $\lim_{m \to \infty} C_{N, m} = 0$);*
