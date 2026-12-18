@@ -6069,7 +6069,38 @@ def check_oc23():
     def cum_dist(dom, rdrs, m):
         return {(a, b) for a in dom for b in dom if any(rdrs[i](a) != rdrs[i](b) for i in range(m))}
 
-    ok_23a = True
+    # A distinction unique to one reading can coexist with an unresolved target.
+    bits = range(4)
+    first = (lambda x: x >> 1,)
+    ok_23a = (0, 2) in cum_dist(bits, first, 1) and (0, 1) in cum_amb(bits, first, 1)
+    from itertools import product
+    def decodes(rows, k):
+        for code in product(range(k), repeat=3):
+            if all(i != j or code[u] != code[v] or a == b
+                   for i,u,a in rows for j,v,b in rows):
+                return True
+        return False
+    triangle = [(i,w,w) for i in range(3) for w in (i,(i+1)%3)]
+    ok_23a &= decodes(triangle[:3],2) and not decodes(triangle,2)
+    ok_23a &= decodes(triangle,3) and not decodes(triangle+[(0,0,1)],3)
+    # Exhaust every nonempty 3-by-3 simple support. One shared color must
+    # serve both endpoints. Duplicating an occurrence changes source cost.
+    def colorable(edges, k, used=None):
+        if used is None:
+            used = set()
+        if not edges:
+            return True
+        i, j = edges[0]
+        for c in range(k):
+            cells = {(0, i, c), (1, j, c)}
+            if not used & cells and colorable(edges[1:], k, used | cells):
+                return True
+        return False
+    for mask in range(1, 512):
+        edges = [divmod(i, 3) for i in range(9) if mask & (1 << i)]
+        for graph in (edges, edges + edges[:1]):
+            degree = max(sum(e[side] == v for e in graph) for side in (0, 1) for v in range(3))
+            ok_23a &= colorable(graph, degree) and not colorable(graph, degree - 1)
     for m_st in range(len(readers12) + 1):
         amb_m = cum_amb(X12, readers12, m_st)
         dist_m = cum_dist(X12, readers12, m_st)

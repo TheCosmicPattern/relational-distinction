@@ -48,6 +48,10 @@ That single nonnegative functional $`\mathcal{S}_V(r)`$ drives every domain in t
 
 ---
 
+## What does it cost to go back?
+
+The [shared auxiliary reading after Theorem 2C(4)](RH_UNIFIED_MANUSCRIPT.md) gives the exact alphabet size for recovering either of two readings from the other with one common message. Count distinct neighbors for label recovery and parallel occurrences for source recovery. In the [Boolean gate example](https://github.com/TheCosmicPattern/p-vs-np), the costs are one and three bits respectively. In [Rubicon](https://github.com/TheCosmicPattern/Rubicon), moving the bit positions before comparing syndromes changes the support graph itself.
+
 ## 3. Proper Hubs Inside This Repository
 
 | If you are… | Open this hub directly |
@@ -101,7 +105,7 @@ Three points carry two independent steps: $b$ cancels from the sum without leavi
 G \;=\; \begin{pmatrix} 1 & -3/4 & -3/4 \\ -3/4 & 1 & -3/4 \\ -3/4 & -3/4 & 1 \end{pmatrix}
 ```
 
-Every $1 \times 1$ minor ($1$) and $2 \times 2$ minor ($\frac{7}{16}$) is positive, yet $\det G = -\frac{49}{32} < 0$ (eigenvalues $\frac{7}{4}, \frac{7}{4}, -\frac{1}{2}$). Nothing fails between any two coordinates; the conflict lives strictly in their joint scene (`§6B`).
+Every $1 \times 1$ principal minor ($1$) and $2 \times 2$ principal minor ($\frac{7}{16}$) is positive, yet $\det G = -\frac{49}{32} < 0$ (eigenvalues $\frac{7}{4}, \frac{7}{4}, -\frac{1}{2}$). Nothing fails between any two coordinates; the conflict lives strictly in their joint scene (`§6B`).
 
 **3. Exactness is not enough (The stability margin):**
 
