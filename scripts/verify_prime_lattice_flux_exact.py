@@ -2182,6 +2182,49 @@ def pf21_hilbert_displacement_period_m3_head_cost_and_schur_gains() -> None:
         mb = F(1) if b == 1 else F(b - 1, 2)
         return ma * mb + period_cov(a, b)
 
+    # D3-T(3). Compare the entire forms, including the constant coordinate.
+    # A negative pivot after positive ones witnesses an actual losing direction.
+    def comparison_sign(size, last, factor, include_tail):
+        length = 2 * size * (size - 1)
+        matrix = [[F(0)] * size for _ in range(size)]
+        for n in range(1, 2 * length + 1):
+            row = [1] + [n % a for a in range(2, size + 1)]
+            weight = F((factor if n < size or n == last else 0) - 1, n * (n + 1))
+            for i in range(size):
+                for j in range(i + 1):
+                    matrix[i][j] += weight * (row[i] * row[j])
+        if include_tail:
+            for i in range(size):
+                for j in range(i + 1):
+                    matrix[i][j] -= F(5, 6 * length) * period_mean_prod(i + 1, j + 1)
+        for k in range(size):
+            pivot = matrix[k][k]
+            if pivot <= 0:
+                return -1 if pivot < 0 else 0
+            for i in range(k + 1, size):
+                ratio = matrix[i][k] / pivot
+                for j in range(k + 1, i + 1):
+                    matrix[i][j] -= ratio * matrix[j][k]
+        return 1
+
+    certificates = ((8, 10, 6), (12, 13, 8), (16, 16, 15))
+    ok_rows = True
+    for size, last, factor in certificates:
+        ok_rows &= comparison_sign(size, last, factor, True) == 1
+        ok_rows &= comparison_sign(size, last, factor - 1, False) == -1
+        if last != size:
+            ok_rows &= comparison_sign(size, size, factor, False) == -1
+
+    # Compare both descriptions through the common wrap, including the reset.
+    for size in range(3, 21):
+        period = size * (size - 1)
+        for n in range(1, period + 1):
+            direct = (size - 1) * (n % size) - size * (n % (size - 1))
+            in_wrap = any(q * (size - 1) <= n < q * size for q in range(1, size))
+            interior = period * int(in_wrap) - n
+            ok_rows &= direct == (0 if n == period else interior)
+            ok_rows &= (direct != interior) == (n == period)
+
     ok_m3 = True
     j_report = F(0)
     bound_report = F(0)
@@ -2443,8 +2486,9 @@ def pf21_hilbert_displacement_period_m3_head_cost_and_schur_gains() -> None:
         ok_p8 &= len(mult) >= 1 and all(h_l[n] == 1 for n in mult) and d_l >= sum(w_vec[n] for n in mult) > 0
     ok_p8 &= math.lcm(2, 3) == 6 and [n % 2 + n % 3 for n in (6, 12, 18)] == [0, 0, 0]
 
-    ok = ok_disp and ok_m3 and ok_cn and ok_p8 and ok_p7b
+    ok = ok_disp and ok_m3 and ok_cn and ok_p8 and ok_p7b and ok_rows
     check("PF21", ok,
+          f"raw row certificates (size, last, factor) {certificates}, wrap resets m=3..20, "
           f"Hilbert disp (2.7d), period-m^3 j_{{4,32}}={float(j_report):.5f} (bnd={float(bound_report):.5f}), "
           f"the stated instance h_{{16,2000}}={float(h_s):.6f} with {float(h_s):.5f} <= d_16^2 <= {float(upper_s):.5f}, "
           f"det=N! & C_{{2,m}} monotone, Schur gains ({'; '.join(gain_summary)})")

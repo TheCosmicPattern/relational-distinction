@@ -868,6 +868,33 @@ Working natively on the multiplicative scale continuum $x \in \mathbb{R}_{>0}$ a
    $$\bigl\lvert d_m^2 - j_{m, K}\bigr\rvert \;\le\; \frac{2 m^5}{(K + 1)(K + 2)} \qquad \Longrightarrow \qquad \mathrm{RH} \;\iff\; \lim_{m \to \infty} j_{m, m^3} = 0$$
 
    *(any schedule with $K(m)/m^{5/2} \to \infty$ suffices).*
+
+   **A shorter raw table, with no replacement of the tail.** How much of the infinite norm is already present in the first rows, even before minimization? Put $L=2m(m-1)$ and $K=2L$. Allow an arbitrary constant coefficient as well as every remainder column. Write $H_K$ for the weighted square sum through $K$ and $P$ for the full-period mean square of this combination $f$. Then
+
+   $$H_K \le \|f\|_{\mathcal H}^2 \le H_K+\frac{5P}{6L} \le \frac83 H_K.$$
+
+   In particular $h_{m,K}\le d_m^2\le (8/3)h_{m,K}$ by restricting the constant to 1 and taking infima. This is a multiplicative comparison. The previous additive estimate still serves a different purpose. Convergence to zero remains open.
+
+   **Why it works.** Combine equal frequencies in the finite Fourier expansion of $f$. Then $P$ is the sum of squared coefficient magnitudes. Distinct reduced fractions with denominators at most $m$ have circular separation at least $\delta=1/[m(m-1)]$ by cross multiplication (for equal denominators use $1/m$). For the tent $u(k)=\max(1-|k|/L,0)$, every integer centre $b$ satisfies
+
+   $$\frac34 LP\le \sum_n u(n-b)|f(n)|^2\le\frac54 LP.$$
+
+   Indeed the response at frequency difference $x$ is $L^{-1}|\sum_{s=0}^{L-1} e^{2\pi i s x}|^2$ up to a phase. It equals $L$ at zero. At distance $d>0$ from the nearest integer the geometric sum bounds the response by $1/(4Ld^2)$ since $\sin(\pi d)\ge 2d$. On each semicircle the $j$th neighbour is at least $j\delta$ away. Since $\sum_{j\ge1}j^{-2}<2$, each off-diagonal row sum in absolute value is at most $1/(L\delta^2)=L/4$. Apply $2|ab|\le |a|^2+|b|^2$.
+
+   At centre $L$, $n(n+1)u(n-L)\le (32/27+1/L)L^2\le 3L^2/2$ since $y^2(2-y)$ peaks at $4/3$ on $[1,2]$, $y=n/L$, and $L\ge4$. Thus $H_K\ge P/(2L)$. Beyond $2L$, convexity puts $1/n^2$ below the linear interpolation of the samples $1/(jL)^2$ at $jL$. The interpolation weights are exactly the tents centred at $jL$, $j\ge2$. Summing their upper bounds costs at most $5P/(6L)$ because $\sum_{j\ge2}j^{-2}\le\sum_{j\ge2}((j-1/2)^{-1}-(j+1/2)^{-1})=2/3$.
+
+   **Which individual rows matter?** Let $S$ retain the original weights on the indicated rows. These are bounds for every coefficient vector, including those that vanish on most of the retained rows.
+
+   | $m$ | Rows kept | Infinite squared norm |
+   |---:|---|---|
+   | 8 | 1–7 and 10 | between $S$ and $6S$ |
+   | 12 | 1–11 and 13 | between $S$ and $8S$ |
+   | 16 | 1–16 | between $S$ and $15S$ |
+
+   For each displayed factor $B$, the rational quadratic form $B S-H_K-5P/(6L)$ has strictly positive elimination pivots. The lower bound follows by inclusion. Reducing any factor by one produces a negative pivot even against $H_K$ alone. So does moving the last row back to 8 or 12 respectively at the original factor. Each successful selection uses the fewest rows possible. The $m$ columns are independent since the largest remaining nonconstant period $a$ has a nonzero coefficient at frequency $1/a$ (differentiate the finite geometric sum) and no smaller period has it. Fewer rows leave a nonzero combination invisible. No bound uniform in $m$ for these particular sparse selections follows.
+
+   **What averaging loses.** For $m\ge3$, put $M=m(m-1)$ and $g(n)=\{n/m\}-\{n/(m-1)\}$. Its period mean square tends to $1/6$ by (2). On $1\le n<M$, $g(n)=-n/M$ plus the indicator of the intervals $[q(m-1),qm)$ for $1\le q<m$. At $M$ both fractions reset to zero. Each interval has weight $1/(qM)$ by telescoping. For $1\le k<M$, only $q>k/m$ can contribute beyond $k$. Squaring with $(a+b)^2\le2a^2+2b^2$, the slope costs at most $2/M$, the intervals at most $2(1+\log(M/k))/M$ by harmonic summation, and the tail beyond $M$ at most $1/M$. Thus for $k=o(M)$ the true tail divided by $P(g)/(k+1)$ tends to zero. This rules out a uniform relative approximation of that tail by its period average. It does not set a lower bound on the length needed for the minimized problem.
+
 4. *(Zero-leakage floor contraction, single-seat seed, & full-carrier completeness)* *On $\mathcal{H} := \ell^2(\mathbb{Z}_{\ge 1}, w_n)$ ($V_m := \mathrm{span}\{r_2, \dots, r_m\}$, $V := \overline{\bigcup_{m\ge 2} V_m}$), nested carry $r_{ab} = r_b + b\,C_b r_a$ forces $C_b V_m \subseteq V_{bm}$ with exact scaled isometry $\lVert C_b f\rVert_{\mathcal{H}}^2 = \frac{1}{b}\lVert f\rVert_{\mathcal{H}}^2$, orthogonal dyadic seed $\mathbf{1} = \sum_{j \ge 0} C_{2^j}\delta_1$ ($\delta_1 = \mathbf{1} - C_2\mathbf{1}$), and full-carrier basis generation $C_a\mathbf{1} - C_{a+1}\mathbf{1} = \delta_a$ ($\forall a \ge 1$). With Gram matrix $G_m := (\langle r_a, r_b\rangle_{\mathcal{H}})_{2 \le a,b \le m}$, $j := (1, \dots, 1)^\top \in \mathbb{R}^{m-1}$, and $\tau_m := (j^\top G_m^{-1} j)^{-1} - \tfrac12$,*
 
    $$\mathrm{RH} \;\iff\; \mathbf{1} \in V \;\iff\; \delta_1 \in V \;\iff\; V = \mathcal{H} \;\iff\; V^\perp = \{0\} \;\iff\; \tau_m \;\longrightarrow\; 0$$

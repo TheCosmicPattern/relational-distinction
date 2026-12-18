@@ -242,6 +242,12 @@ The exact technical formulations are:
 
 ## §5.2A, §5.2B — The same question as inequalities on primes, and the local factor as a digit cycle (Lemma D0 to Theorem D3-T; Theorems P1, P2, P2+)
 
+### Which rows keep the whole norm in view?
+
+**Eight rows suffice, but the first eight fail.** For a constant and the remainders modulo 2 through 8, keep rows 1 through 7 and row 10 with their original weights. The infinite squared norm lies between this sum and six times this sum. Replacing row 10 by row 8 breaks the factor six. The issue is the relative weight of different directions, even when the rows are independent.
+
+In [D3-T(3)](RH_UNIFIED_MANUSCRIPT.md) overlapping triangular windows bound the infinite norm by $8/3$ times its first $4m(m-1)$ rows for **every** coefficient vector. The [exact PF21 calculation](scripts/verify_prime_lattice_flux_exact.py) compares the finite matrices with the tail allowance included at $m=8,12,16$. Run `python3 scripts/verify_prime_lattice_flux_exact.py`. It also checks a negative pivot with each proposed integer factor reduced by one, even with the tail omitted, and the common reset for consecutive moduli. The finite computations do not prove the window estimate or convergence of the minima. [Compare equal counts of missing positions](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/ATLAS.md#what-can-be-certified-when-the-source-remains-unknown).
+
 *What is looked at.* The same zeros, from the prime side. *What is proved.* A ladder of exact conservation laws for primes and Möbius sums, each joined to an inequality from which the Riemann Hypothesis follows, several of them equivalent to it (§5.2A); proving any one would prove it, and none is proved. §5.2B computes the local factor at a prime as the determinant of a permutation of digit cycles, and proves positivity statements for one theta cell, with the scope of that single cell stated.
 
 **Results.**
