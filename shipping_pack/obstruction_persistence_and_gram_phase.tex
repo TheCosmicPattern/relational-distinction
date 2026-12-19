@@ -277,8 +277,17 @@ positive semidefinite table the largest nonsingular principal order
 counts a largest independent set of Gram vectors.
 
 \paragraph{What fixes a direction when there is no prescribed length?}
-Take any $m\ge3$ distinct lines through zero in a real plane.
-Their directions have a cyclic order up to reversal. Choose any
+Take $m\ge3$ distinct marks in cyclic order, with the intervening
+gaps. At each mark forbid that mark and both incident open gaps.
+Keep the neighbouring marks. This already specifies the full
+incidence. Every mark violates exactly its own condition and each
+gap violates exactly its two bordering conditions. For any omitted
+set $J$ the allowed marks are $J$ and the allowed gaps are those
+with both ends in $J$. With no omissions there is no allowed place.
+No central point, angle or length occurs in this argument.
+
+Realize the marks as directions of lines in a real plane. Their
+cyclic order is defined up to reversal. Choose any
 nonzero representative $u_i$ on each line, and let $[v,w]$ be the
 determinant in any basis. With indices read cyclically put
 \[
@@ -303,9 +312,13 @@ two boundary lines. Consequently the complete list of violations is
  \text{strictly between consecutive lines }j,j+1&\{j,j+1\}.
  \end{array}
 \]
-All conditions together leave just zero. Omit any set of conditions.
-Precisely the omitted lines return, together with the open sectors
-whose two bordering conditions were both omitted. In particular
+The direction space still admits nothing when all conditions hold.
+Passing to vectors adds the zero vector, which has no direction.
+Every homogeneous quadratic here vanishes there. This explains how
+the same exclusions can leave an empty set of directions and a
+singleton set of displacements. With omissions, the nonzero
+displacements occupy precisely the omitted lines and the open
+sectors whose two bordering conditions were both omitted. In particular
 one omission admits a whole line, at every magnitude. Each of its
 nonzero points is a zero of the two neighbouring forms. Those
 equalities are exactly where the neighbours permit its return.

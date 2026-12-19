@@ -293,6 +293,19 @@ def exact_sector_checks():
                 gap = tuple(1 if j in (i,(i+1)%n) else -1 for j in range(n))
                 if sector_signs(lines, v) != gap or sector_signs(lines[::-1], v) != gap[::-1]:
                     return False
+            # Compare with the incidence alone at every cut. A gap is
+            # one class of places. The zero vector has no direction.
+            labels = {frozenset([i]) for i in range(n)}
+            labels |= {frozenset([i,(i+1)%n]) for i in range(n)}
+            probes = [transform(1,t) for t in slopes]
+            probes += [transform(2,s+t) for s,t in zip(slopes,slopes[1:])]
+            probes.append(transform(0,1))
+            for cut in range(n):
+                order = lines[cut:]+lines[:cut]
+                observed = [frozenset((k+cut)%n for k,a in enumerate(sector_signs(order,v))
+                                      if a > 0) for v in probes]
+                if set(observed) != labels or len(observed) != len(labels):
+                    return False
     for invalid in (lines + [lines[0]], lines[:1]+lines[2:4]+lines[1:2]+lines[4:]):
         try:
             sector_signs(invalid, (0,0))

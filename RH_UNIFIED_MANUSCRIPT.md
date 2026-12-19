@@ -1065,6 +1065,22 @@ At $h=1$ this is the preceding product at $x=0$ up to $(-1)^k$. At $N=30$ the or
 
 At $N=30$ translating only the terms for $6,30$ by $\eta$ changes the generating function by $e^{zx}6^z(e^{z\eta}-1)(1-5^z)$. The term of degree two is $-\eta\log5$ even though the original product began at degree three. The prime $5$ distinguishes the two placements of the shared change. All positions keep their order when $0<\eta<\log(5/3)$. This alteration changes the finite sum beyond its original factorization.
 
+*Which division of a period belongs to the arithmetic?* A bar over the digits of $1/7$ records repetition. The decimal point chooses one cut. Take the six digits $d=142857$ as an array, with $T$ the cyclic left shift. Form the simultaneous sums $A=1+T^3$ and $B=1+T^2+T^4$. The same six places form three sums of two and two sums of three. Both are expressions of a single operator:
+
+$$F=1-T+T^2,\qquad A=(1+T)F,\qquad B=(1+T+T^2)F,\qquad F=B-TA.$$
+
+At every cut $Ad$ is nine, $Bd$ alternates eight and nineteen, and $Fd$ alternates minus one and ten. In fact $Fd=(10-T)c$ for $c=(0,1,0,1,0,1)$. Thus $Fd$ is an integer carry difference. The raw array is nonzero. Both sums represent zero modulo $10^6-1$. In the full integers the opposite blocks total $999999$ and the alternate blocks total either $999999$ or $1999998$. The cut changes which carry crosses the bar.
+
+In radix $b\ge2$ and width $n>1$, integer arrays modulo the changes $(b-T)c$ identify exactly with residues modulo $b^n-1$ by positional evaluation. Indeed in this quotient $T=b$, so the units place generates every place and $T^n=1$ imposes the stated modulus. Evaluation onto all residues proves there is no further loss. For raw difference $v$ the unique rational carry at any cut is the value of the block there divided by $b^n-1$, by telescoping. Rotating the cut multiplies that value by $b$ modulo $b^n-1$. Integrality therefore holds at every cut or none. This explains both the zero and the integer information suppressed by it.
+
+For each prime $p\mid n$ put $A_p(X)=\sum_{j=0}^{p-1}X^{jn/p}$. Their common condition, even on an arbitrary abelian group with endomorphism $T$, is
+
+$$\bigcap_{p\mid n}\ker A_p(T)=\ker\Phi_n(T).$$
+
+Indeed $A_p$ is the product of $\Phi_d$ over $d\mid n$ containing the full power of $p$ in $n$. The quotients $A_p/\Phi_n$ generate the unit ideal over the integers. To see this, their factors have no common complex root, so polynomial Bezout over the rationals and clearing denominators put a nonzero integer in the ideal. A proper ideal would then lie in a maximal ideal in some prime characteristic $\ell$, so the quotients would have a common root in a field of that characteristic. A root of $\Phi_d$ there has order the part of $d$ prime to $\ell$. For $d=\ell^a e$ with $\ell\nmid e$, this follows from separability of $X^e-1$ and, for $a>0$, reduction of $\Phi_e(X^{\ell^a})/\Phi_e(X^{\ell^{a-1}})$ to $\Phi_e(X)^{\ell^a-\ell^{a-1}}$. Thus for every $p\ne\ell$ dividing $n$ the order contains the full power of $p$. If $\ell\nmid n$ this requires $d=n$. Otherwise the quotient for $p=\ell$ also requires the full power of $\ell$ in $d$, again forcing $d=n$. That factor was removed. This proves the integer identity and hence the kernel equality by substitution.
+
+For the repeating block of a reduced fraction $a/m$ in $(0,1)$ with $m\mid b^n-1$, the residue has additive order $m$. Thus every prime subdivision cancels in the carry quotient precisely when $m\mid\Phi_n(b)$. For six places $\Phi_6(10)=91$ works for both seven and thirteen. A six-place inscription alone is insufficient. For $m=21$ the period is also six but only the three-term sum cancels. These polynomial identities require no circle.
+
 **Theorem P2 (All-order theta-cell alternant factorization).** *Unconditional, exact. For every integer $r \ge 1$, every $a = (a_1, \dots, a_r)$, and every $X$, define the $r \times r$ theta-cell alternant $A_r(a_1, \dots, a_r; X) := \det\bigl(g_k(a_i)\bigr)_{k, i = 1}^r$ with $g_k(a) := (-1)^k a^{k-1}(2k + 1 - 2aX)$ for all $k \ge 1$ ($g_1(a) = 2aX - 3$, $g_2(a) = a(5 - 2aX)$, $g_3(a) = -a^2(7 - 2aX)$). Then identically*
 
 $$\begin{aligned}

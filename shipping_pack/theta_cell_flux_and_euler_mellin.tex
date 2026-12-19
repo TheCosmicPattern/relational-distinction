@@ -288,6 +288,23 @@ in every report. Separate gains would leave every time available.
 
 For the finite observations in (2), take distinct $0<r_j<1$ and $z_n=\sum_{j=1}^{N+1}c_jr_j^n$ with $z_1=\cdots=z_N=0$ and nonzero coefficients. The series $\sum_{n\ge1} z_n t^{n-1}$ has denominator $\prod_j(1-r_jt)$ and numerator a nonzero multiple of $t^N$ by the Vandermonde determinant. Hence the tail at $t=1$ cannot vanish. For $D(m)=\sum_{k\ge1}z_{mk}$, $\sum_{k\ge1}\mu(k)D(mk)=z_m$ by absolute convergence and divisor cancellation. In the summation identity put $U_j=\sum_{i\le j}u_i$, $V_j=\sum_{i\le j}r_i u_i$ and $\delta_j=r_j-r_{j+1}$. Subtract successive partial sums to check it. Two nonzero opposite masses of equal magnitude cannot also balance distinct scores. The masses $(1,-2,1)$ at scores $(1,2,3)$ do. Finally differentiating the cell gives the stated quadratic times $e^{\tau u^2+u}X_n e^{-X_n}$.
 
+\paragraph{Which occurrence was made a reference?}
+Let $A$ be a set of $m+1$ distinct complex numbers. Put
+$\lambda_t=1/\prod_{u\in A,\ u\ne t}(t-u)$. Then
+\[
+  \sum_{t\in A}\lambda_t f(t)=[X^m]f(X)\qquad(\deg f\le m).
+\]
+Indeed the degree-$m$ interpolation polynomial for the value at $t$
+has leading coefficient $\lambda_t$. Agreement on $A$ suffices for
+equality of polynomials of degree at most $m$. Thus the relations
+through degree $m-1$ have no designated output. Any occurrence can
+be isolated, and the others then have weights $-\lambda_u/\lambda_t$.
+Removing any one column leaves an invertible Vandermonde matrix,
+so the dependence is unique up to scale. Translating every argument
+leaves every difference intact. When the requested evaluation already
+occurs in the list, retain the two occurrences separately: exchanging
+their weights at constant sum escapes every polynomial.
+
 \paragraph{When is uniform spacing a consequence?}
 For $m\ge2$ distinct complex positions $r_j$ consider signed changes
 $c_j$ with $\sum_j c_j r_j^h=0$ for $1\le h<m$. Put $C=\sum_j c_j$.
@@ -318,6 +335,39 @@ Thus unequal angular gaps exclude every nonzero real change.
 With complex changes even $1,-1,i$ allow
 $(1-i,1+i,2)/4$ at degrees one and two. The permission to take
 conjugates with the same coefficients matters.
+
+\paragraph{Where is the boundary without a preferred point?}
+For a finite list of occurrences, take $w_j>0$ of sum one. Choose
+$m$ complex observations $f_h$ on this list, let $A_{jh}=f_h(j)$
+and $G=A^*\operatorname{diag}(w_j)A$. By Cauchy--Binet,
+\[
+ \det G=\sum_{|J|=m}\Big(\prod_{j\in J}w_j\Big)|\det A_J|^2 .
+\]
+Here $A_J$ uses the rows in $J$. No order of the rows or columns
+affects the result. Vanishing means every such minor vanishes.
+For powers $0,\ldots,m-1$ at arbitrary complex positions $r_j$
+each squared minor is $\prod_{i<j\in J}|r_i-r_j|^2$, including
+zero for a repeated position in that selection. This expression
+is translation invariant even though the individual powers change.
+
+Only now suppose $|r_j|=1$, $m\ge3$ and $D_h=\sum_j w_j r_j^h=0$
+for $1\le h\le m-2$. The entries of $G$ are $D_{k-h}$, hence
+all off-diagonal entries vanish except possibly the opposite corners.
+Consequently
+\[
+ 1-|D_{m-1}|^2
+ =\sum_{|J|=m}\Big(\prod_{j\in J}w_j\Big)
+    \prod_{\substack{i,j\in J\\i<j}} |r_i-r_j|^2 .
+\]
+At least $m$ distinct occupied positions exclude equality
+$|D_{m-1}|=1$. With fewer, the first $m-1$ columns are still
+orthonormal in the weighted inner product, so exactly $m-1$
+distinct positions remain. Their combined weights are equal and
+they form a regular $(m-1)$-gon by the preceding result.
+Splitting any of these weights into repeated occurrences leaves
+every $D_h$ unchanged. The boundary is attainable even with $m$
+occurrences when the positions may coincide. Away from the circle
+the minor identity persists while the corner reduction can fail.
 
 \section*{Verification}
 To run the checks, from the repository root with Python~3 and no further packages: \texttt{python3 scripts/verify\_prime\_lattice\_flux\_exact.py}. Each check is paired with a \emph{failing twin}, a nearby false statement that the same code must reject.

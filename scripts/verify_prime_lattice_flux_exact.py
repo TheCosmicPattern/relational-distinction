@@ -287,6 +287,41 @@ def check_prime_offsets():
     return len(rows) == 8 and len(set(rows.values())) == 6 and values == [0,0,0,-24]
 
 
+def prime_period_checks():
+    # Evaluate cyclotomic factors by exact division independently
+    # of the gcd of the prime-subdivision sums. Include prime powers.
+    for base in range(2,17):
+        factors = {1:base-1}
+        for n in range(2,61):
+            factors[n], rem = divmod(base**n-1, math.prod(
+                f for d,f in factors.items() if n % d == 0))
+            if rem:
+                return False
+            primes = [p for p in range(2,n+1) if n % p == 0
+                      and all(p % q for q in range(2,p))]
+            sums = [sum(base**(i*(n//p)) for i in range(p)) for p in primes]
+            if math.gcd(*sums) != factors[n]:
+                return False
+    # Test the raw integers at every cut, retaining leading zeroes.
+    for m in (7,13,21):
+        word = 999999//m
+        digits = tuple(map(int, f"{word:06}"))
+        cuts = [int("".join(map(str,digits[j:]+digits[:j]))) for j in range(6)]
+        if len(set(cuts)) != 6:
+            return False
+        for j in range(6):
+            a = cuts[j]+cuts[(j+3)%6]
+            b = cuts[j]+cuts[(j+2)%6]+cuts[(j+4)%6]
+            f = cuts[j]-cuts[(j+1)%6]+cuts[(j+2)%6]
+            if b % 999999 or (a % 999999 == 0) != (m != 21):
+                return False
+            if (f % 999999 == 0) != (m != 21):
+                return False
+            if m == 7 and (a,b,f) != (999999,999999*(1+j%2),999999*(j%2)):
+                return False
+    return True
+
+
 def pf3_reciprocal_mass_peeling() -> None:
     """PF3: Reciprocal Euler mass M(S) = prod p/(p-1) top-prime peeling injectivity."""
     def M_of(S: set[int]) -> F:
@@ -327,8 +362,8 @@ def pf3_reciprocal_mass_peeling() -> None:
     ok &= order == [5, 3, 2]
     # Failing twin: non-prime {3, 4} collides with {2}
     twin_collision = (F(3, 2) * F(4, 3) == F(2, 1) == M_of({2}))
-    check("PF3", ok and twin_collision and check_prime_offsets(),
-          "10 prime sets, non-prime collision, orders 1..8, joint offsets and coincident positions")
+    check("PF3", ok and twin_collision and check_prime_offsets() and prime_period_checks(),
+          "10 prime sets, collision, offsets, prime subdivisions through width 60 and all six cuts")
 
 
 def pf4_frobenius_and_dedekind_p2() -> None:
@@ -543,6 +578,32 @@ def pf6_heat_uniform_reverse_tp2() -> None:
           f"{', '.join(str(t) for t in taus)} and every minor is positive there; swapped-order twin > 0")
 
 
+def joint_minor_checks():
+    # Each row is (real part, imaginary part, positive mass). Use
+    # integer distances on unit axes and divide out the mass scale.
+    def volume(rows):
+        total = sum(w for x,y,w in rows)
+        return F(sum(math.prod(w for x,y,w in sub) *
+                     math.prod((x-u)**2+(y-v)**2
+                               for (x,y,_),(u,v,_) in combinations(sub,2))
+                     for sub in combinations(rows,3)), total**3)
+    for a,b in ((1,1),(2,3),(11,1)):
+        rows = [(1,0,a),(-1,0,a),(0,1,b),(0,-1,b)]
+        d2 = F(sum(w*(x*x-y*y) for x,y,w in rows),2*(a+b))
+        if volume(rows) != 1-d2**2 or volume(rows) != volume(
+                [(x+7,y-2,w) for x,y,w in rows]):
+            return False
+    # Split one of two masses. Then split the position instead,
+    # retaining total mass and first moment in the plane.
+    repeated = [(-1,0,2),(1,0,1),(1,0,1)]
+    spread = [(-1,0,2),(1,1,1),(1,-1,1)]
+    if volume(repeated) or volume(spread) != F(25,8):
+        return False
+    nodes = (1,2,3,5,6,8,10,15,30)
+    coeff = [F(1,math.prod(t-u for u in nodes if u != t)) for t in nodes]
+    return [sum(c*t**h for c,t in zip(coeff,nodes)) for h in range(9)] == [0]*8+[1]
+
+
 def pf7_schoenberg_whitney_and_mobius_lock() -> None:
     """PF7: Complete-tail Schoenberg-Whitney return & Mobius divisor boundary-lock (Remark P2.1(2), first observation)."""
     rho = [F(1, 2), F(1, 3), F(1, 5), F(1, 7)]
@@ -602,7 +663,7 @@ def pf7_schoenberg_whitney_and_mobius_lock() -> None:
                   for h in range(3)] == [4,0,0]
     places_ok &= all(sum(x**h for x in (1,-1,1j,-1j)) == 0 for h in range(1,4))
     check("PF7", prefix_zero and tail_sum != 0 and D(2) != 0 and Dm_nonzero
-          and inv_ok and twin_no_mu_ok and places_ok,
+          and inv_ok and twin_no_mu_ok and places_ok and joint_minor_checks(),
           f"tail_sum={tail_sum}, D_2={D(2)} both nonzero, real/complex placements, numerical Mobius inversion")
 
 
