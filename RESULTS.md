@@ -494,6 +494,8 @@ The [workshop's four-signal example](https://github.com/TheCosmicPattern/TheCosm
 
 ## §8.1 — The pieces assembled (Theorem 8A, Corollary 8A.1, the equivalence certificate)
 
+**Can the real part be exact when the height is only bounded?** [One disk, counted by winding](RH_UNIFIED_MANUSCRIPT.md#when-does-symmetry-fix-an-individual-zero) shows how. [A16](scripts/verify_arb_certified.py) checks entire arcs and two displacements at a shared height in addition to the existing quarter-shift test. Run `python3 scripts/verify_arb_certified.py --full --strict` with python-flint. A single local certificate leaves [the global question](#what-is-open) open.
+
 *What is looked at.* A zero $\rho$ together with its three images under conjugation and $\rho\mapsto 1-\rho$. *What is proved.* Projectors separate the four symmetry classes, and one nonnegative number, $\mathfrak{D}=\lVert P_-u\rVert^2$, bounds both how far a zero sits from the line and how many zeros lie off it below a given height (Theorem 8A, Corollary 8A.1). A seven-way equivalence that contains the Riemann Hypothesis is proved unconditionally; the hypothesis itself is open.
 
 **Results.**

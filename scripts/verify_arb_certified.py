@@ -429,7 +429,7 @@ def verify_krawczyk_folds():
 
 
 def verify_euler_cocycle_deformations():
-    """A14-A15: Theorem E Euler-cocycle superposition fold and native Hankel failure in Arb."""
+    """A14-A16: Euler-cocycle fold, Hankel failures and a local zero count."""
     ctx.dps = 180
     pi = arb.pi()
     chi5 = flint.dirichlet_char(5, 4)
@@ -567,7 +567,47 @@ def verify_euler_cocycle_deformations():
 
     even_ok = abs(Xi_delta(acb("1.23")) - Xi_delta(acb("-1.23"))) < arb("1e-60")
     r_del = certified_hankel(Xi_delta, 6, r_s="0.5", R_s="2.0", M_pts=256)
-    ok("A16", even_ok and r_del[0] == 5 and r_del[1] is None,
+    # A16, the small-shift comparison in section 8.1. Enclose arcs, not
+    # sample points. xi/u stays in an open half-plane on the whole circle.
+    center = acb(arb(1)/2, arb(113)/8)
+    arcs = 2048
+    for j in range(arcs):
+        angle = 2*pi*arb(j + 0.5, 0.5)/arcs
+        u = acb(angle.cos(), angle.sin())
+        if not (u.conjugate()*xi_z(center + u/8)).imag > 0:
+            raise ArithmeticError(f"A16 unresolved boundary arc {j}")
+    lo, hi = arb("14.13472514173469"), arb("14.13472514173470")
+    axis, delta = arb(1)/2, arb(1)/10**9
+    band = arb("14.134725141734695", "0.000000000000006")
+    disk_ok = (band.contains(lo) and band.contains(hi)
+               and xi_z(acb(axis, lo)).real > 0 and xi_z(acb(axis, hi)).real < 0
+               and abs(acb(axis, band)-center)+delta < arb(1)/16
+               and arb(1)/16+delta < arb(1)/8)
+    shifted = xi_z(acb(axis+delta, band))
+    disk_ok &= shifted.imag > 0 and abs(shifted) < arb("2e-12")
+    # The same unknown height belongs to both evaluations. A zero-containing
+    # interval cannot decide the sign, even if its midpoint has a sign.
+    for _ in range(70):
+        mid = (lo+hi)/2
+        value = xi_z(acb(axis, mid)).real
+        if value > 0:
+            lo = mid
+        elif value < 0:
+            hi = mid
+        else:
+            raise ArithmeticError("A16 unresolved height sign")
+    height = lo.union(hi)
+    left, right = (xi_z(acb(axis+d, height)) for d in (-delta, delta))
+    paired = left*right
+    disk_ok &= (band.contains(height) and shifted.overlaps(right)
+                and left.overlaps(right.conjugate()) and left.imag < 0 < right.imag
+                and all(arb("-8.02e-22") < v.real < arb("-8.01e-22")
+                        and arb("1.38e-12") < abs(v.imag) < arb("1.39e-12")
+                        for v in (left, right))
+                and paired.real > 0 and paired.imag.contains(0))
+    print(f"A16 disk: {arcs} arcs, height {height.str(20)}, "
+          f"left {left.str(12)}, right {right.str(12)}, verified {disk_ok}")
+    ok("A16", disk_ok and even_ok and r_del[0] == 5 and r_del[1] is None,
        f"4th rival D_{{1/4}}=zeta(s-1/4)zeta(s+1/4): even & Euler, native Hankel fails at order 5 ({r_del[2].str(4)})")
 
 

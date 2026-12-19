@@ -1832,6 +1832,25 @@ The **equipoise epimorphism** $q_{\mathrm{eq}}(\rho) := (a\text{ vs. }1 - a) \in
 
 *Five-stage separation:* **Compatibility** ($J_{\mathrm{amb}} = 0, \lvert y_1\rvert < \tfrac12$; e.g. $\rho = \tfrac34 + i$ passes with $J_{\mathrm{pair}} = 1, \widehat{J} = \tfrac{64}{289}$), **Detection** ($J_{\mathrm{pair}} > 0$, Theorems C, R, N, N+, Cor. 8A.1), **Transfer** (Theorem 2A(4), Corollary 2G.1, Theorem T, Cor. A.2), **Closure** (unconditional rival elimination on $\mathcal{A}$; single-object $\zeta$ projection in §7 item 6 as a decision among three states), and **Reconstruction** (`(2.4)` retaining $d\nu_1$).
 
+#### When does symmetry fix an individual zero?
+
+A collection can be unchanged by reflection while every member moves. There is a useful exception. **A reflection-invariant disk containing exactly one zero counted with multiplicity forces that zero to be simple and fixed.** The count makes the difference. Here is an instance for the completed function $\xi$ and a comparison in which the count alone stops deciding the question.
+
+Take $c=1/2+113i/8$. For $u=\exp(i\theta)$ the interval calculation A16 encloses each of the 2,048 closed arcs $2\pi j/2048\le\theta\le 2\pi(j+1)/2048$, $0\le j<2048$, and verifies
+
+$$\mathrm{Im}\big(\bar u\,\xi(c+u/8)\big)>0.$$
+
+The quotient by $u$ stays in the open upper half-plane, so its winding number is zero. The boundary values of $\xi$ wind once. The argument principle counts one zero in the disk of radius $1/8$. Since $\xi(1-\bar s)=\overline{\xi(s)}$, the disk and its zero are invariant under reflection. Thus $\rho=1/2+i\gamma$ exactly, with $\gamma$ bracketed by the opposite signs on the axis at $14.13472514173469$ and $14.13472514173470$.
+
+**What cancels at a distance of one billionth?** Set $\delta=10^{-9}$. Seventy bisections with certified signs enclose the same height in both evaluations. For $v=\xi(\rho\pm\delta)$ the bounds are
+
+$$-8.02\cdot10^{-22}<\mathrm{Re}\,v<-8.01\cdot10^{-22},\qquad
+1.38\cdot10^{-12}<|\mathrm{Im}\,v|<1.39\cdot10^{-12}.$$
+
+Neither value vanishes. Their sum has exactly zero imaginary part by conjugacy. The bounds certify the nonzero components, while the symmetry establishes the exact cancellation.
+
+Now compare $\xi(s)^2$ with $\xi(s-\delta)\xi(s+\delta)$ inside the disk of radius $1/16$ about $c$. Both translated disks fit inside the certified larger disk and $|\rho-c|+\delta<1/16$. The first function has a double zero at $\rho$. The second has simple zeros at $\rho-\delta$ and $\rho+\delta$. Both counts are two, both mean real parts are $1/2$, and both collections are reflection invariant. The sums of squared horizontal displacements are $0$ and $2\cdot10^{-18}$. The displaced zeros belong to the shifted product. This calculation settles one disk for $\xi$. The all-zero assertion in Corollary 8A.1 still requires a global argument.
+
 ---
 
 ## Appendix A. Reproducibility
