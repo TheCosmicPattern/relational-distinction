@@ -15,18 +15,36 @@
 \date{2026-12-12}
 \begin{document}
 \begin{abstract}
-We collect the self-contained dynamical differential laws, exact error-propagation enclosures, stationary row continuation, epimorphic lap ledger, collective moment closure, Hermite unfolding, and Arb/Krawczyk-certified fold and heat-tower column tables for the de~Bruijn--Newman heat flow $\partial_\tau F=-\partial_{xx}F$ of the completed Riemann $\Xi$-function ($F(x,\tau)=\int\Phi(u)e^{\tau u^2+ixu}\,du$, $x_j=2\gamma_j$). Under this $1$-parameter homotopy on $\tau\in[0,\tau_0]$, isolated double collisions obey the one-way seam $dg/d\tau=2-4gR=2(1-e)$ ($dg/d\tau|_{g=0}=2>0$), while $m$-fold collisions unfold via $c\,h^{m/2}H_m(y/2)$ raising the Sylvester negative index by $\lfloor m/2\rfloor$. Comparing true and model rests yields an exact error-propagation inequality certifying the sign of $g_1(\tau)$ from heat-time-$0$ data. All ten primary folds below $\gamma=101$ are Krawczyk-certified strictly at $\tau_*<0$ (contraction $\le 1.24\times 10^{-15}$), and at $\tau=0$ through $-0.375$ no Hankel column fails through order $105$.
+At an isolated double zero of the de~Bruijn--Newman flow, the squared half-gap has derivative two. Its second derivative records the surrounding zeros. We derive the evolution and error bounds, compare a periodic model, and treat multiple collisions by Hermite polynomials. Interval arithmetic isolates ten double zeros at negative heat times. A separate numerical experiment finds no negative pivot through order 105 in columns 0 and 1 at four sampled times between $-0.375$ and zero. The two calculations answer different questions.
 \end{abstract}
 \maketitle
 
 \section*{What this note shows, and what it does not}
-Let the completed zeta function evolve under a heat equation with parameter $\tau$; at $\tau=0$ it is the function itself. Its zeros then move like particles on a line, each pushed by every other with a force of two over the distance. Going backward in $\tau$, neighbouring real zeros approach, meet, and leave the real axis as a conjugate pair; such a meeting is called a \emph{fold}. The Riemann Hypothesis is the statement that no fold lies at positive $\tau$. It is \emph{not} established in this note. What is established is the exact law of a fold, exact bounds for locating one from data at $\tau=0$, and a certified table of the first ten.
+Put $X_n=\pi n^2e^{4u}$ and
+\[
+ F(x,\tau)=2\int_0^\infty e^{\tau u^2+u}
+ \sum_{n\ge1} X_n(2X_n-3)e^{-X_n}\cos(xu)\,du.
+\]
+The exponential tail permits differentiation, hence $F_\tau=-F_{xx}$.
+At zero heat time this is a positive constant times
+$\xi(1/2+ix/2)$, where $\xi(s)=s(s-1)\pi^{-s/2}\Gamma(s/2)\zeta(s)/2$.
+Indeed Mellin integration of the Gaussian yields
+$\pi^{-s/2}\Gamma(s/2)\zeta(s)$ on $\re s>1$.
+Applying $2(t\partial_t)^2+t\partial_t$ to $\sum_{n\ge1}e^{-\pi n^2t}$
+multiplies its Mellin transform at $s/2$ by $s(s-1)/2$.
+The Gaussian summation identity $\sum_{n\in\Z} e^{-\pi n^2t}=t^{-1/2}\sum_{n\in\Z}e^{-\pi n^2/t}$
+makes the resulting kernel even after $t=e^{4u}$ and the factor $e^u$.
+Thus $\xi(1/2+ix/2)=4F(x,0)$ by continuation. RH asks whether every zero in $x$ at time zero is real. A collision at another time is local evidence about a different function.
 
-The smallest case shows the law whole. For two zeros alone, $F(x,\tau)=x^2-2\tau-c$ solves the heat equation, its zeros are $\pm\sqrt{2\tau+c}$, and the squared half-gap is $g=2\tau+c$: it grows at rate exactly $2$, and the zeros meet at $\tau=-c/2$. Theorem~\ref{thm:gap} says that with any number of other zeros present the rate at the instant of meeting is still exactly $2$, so two zeros that meet always separate as $\tau$ increases. Theorem~\ref{thm:coll} treats an exactly solvable infinite row, the total over all pairs, and the meeting of $m$ zeros at once. The tables at the end are computed, with certified enclosures. The note is an extract of the monograph \emph{Relational Distinction}; it can be read without it.
+Compare $x^2-2\tau$ with $x^2(x-d)-\tau(6x-2d)$ for real $d\ne0$. Both solve the same equation and have a double zero at the origin. For the first, $g=2\tau$ exactly. For the second, the third zero at $d$ contributes $R(0)=1/d^2$ in Theorem~\ref{thm:gap}. Differentiating the gap law at contact gives
+\[
+ g''(0)=-8R(0),\qquad g=2\tau-4\tau^2/d^2+O(\tau^3).
+\]
+Thus the first derivative misses even the presence of the third zero. The second recovers its distance here, while both signs of $d$ remain possible.
 
 \section{Pairwise gap ODE, one-way seam, and error-propagation enclosures}
 
-For two neighbouring zeros $a,b$ of $F_\tau$ evolving under $\dot x_j=2\sum_{k\ne j}(x_j-x_k)^{-1}$, put $g:=((x_b-x_a)/2)^2$ on the real axis continuing analytically as $g=-(\im x)^2$ off axis, and set the external rest $R:=\sum_{k\ne a,b}\frac{1}{(x_a-x_k)(x_b-x_k)}$.
+At a simple zero implicit differentiation gives $\dot x_j=F_{xx}/F_x$. Factoring out $x-x_j$ gives twice the logarithmic derivative of the remaining factor. For polynomials this is $2\sum_{k\ne j}(x_j-x_k)^{-1}$. For the even integral above use symmetric summation. Indeed its growth is at most $\exp(O_\tau(r\log(2+r)))$ on $|x|\le r$ by the exponential tail. In the Hadamard product opposite roots cancel the linear exponentials and evenness removes the linear prefactor. For two neighbouring real roots or their conjugate continuation put $g=(x_b-x_a)^2/4$ and $R=\sum_{k\ne a,b}((x_a-x_k)(x_b-x_k))^{-1}$. This last sum converges absolutely. At an isolated double root the quadratic local factor has analytic coefficients, so its discriminant $4g$ is regular even when individual roots branch. Off axis $g=-(\im x_a)^2$.
 
 \begin{theorem}[Pairwise gap ODE, evolving-rest solution, and error propagation; unconditional]\label{thm:gap}\mbox{}
 \begin{enumerate}
@@ -38,7 +56,7 @@ e\;&:=\;2gR\;=\;1-\frac{x_b-x_a}{4}(v_b-v_a),\qquad v_j\;:=\;\frac{F_\tau''(x_j)
 At an isolated double collision ($m=2$) where all other zeros stay bounded away from the meeting point, $R$ stays regular as $g\to 0$, so $e\to 0$ and $dg/d\tau|_{g=0}=2>0$ unconditionally, forcing every isolated fold to open toward larger $\tau$. At higher-order $m$-fold collisions ($m\ge 3$), colliding neighbours enter $R$ and the local motion unfolds via the Hermite profile $c\,h^{m/2}H_m(y/2)$ of Theorem~\ref{thm:coll}.
 \item[(2)] \emph{Exact evolving-rest solution and backward-time bracket.} With integrating factor $A(\tau):=4\int_0^\tau R(\sigma)\,d\sigma$,
 \[ g(\tau)\;=\;e^{-A(\tau)}\Bigl[g(0)+2\!\int_0^\tau e^{A(\sigma)}\,d\sigma\Bigr], \]
-specializing at constant $R\equiv R_0$ to $g(\tau)=\frac{1}{2R_0}\bigl(1-(1-e)e^{-4R_0\tau}\bigr)$ and fold time $\tau_*=\frac{\ln(1-e)}{4R_0}=\frac{g}{2e}\ln(1-e)$ ($e<1$). In inverted time $s=-\tau>0$, any bracket $R_-\le R(s)\le R_+$ with $2R_+g_0<1$ encloses the exact fold time $s_*(R_-)\le s_*\le s_*(R_+)$ where $s_*(R)=-\log(1-2Rg_0)/(4R)$.
+For constant $R_0\ne0$ and $g_0=g(0)>0$, put $e_0=2g_0R_0$. Then $g(\tau)=[1-(1-e_0)e^{-4R_0\tau}]/(2R_0)$. In backward time $s=-\tau$ define $s_*(R)=-\log(1-2Rg_0)/(4R)$ when $2Rg_0<1$, with $s_*(0)=g_0/2$. If $R_-\le R(-s)\le R_+$ up to the first contact and $2R_+g_0<1$, then $s_*(R_-)\le s_*\le s_*(R_+)$. Indeed while $g\ge0$, $dg/ds=-2+4Rg$ lies between the two constant-coefficient fields. Scalar comparison up to the first zero proves the bracket, provided the isolated continuation persists that far.
 \item[(3)] \emph{Error-propagation law and composition zipper.} Comparing true rest $R_1$ against model $R_2$ ($|R_1-R_2|\le\delta$, $\Delta g:=g_1-g_2$) obeys $\Delta g'+4R_1\Delta g=-4(R_1-R_2)g_2$, yielding
 \[ |\Delta g(\tau)|\;\le\;e^{-\re A_1(\tau)}\Bigl(|\Delta g(0)|+4\delta\Bigl|\int_0^\tau e^{\re A_1(\sigma)}|g_2(\sigma)|\,d\sigma\Bigr|\Bigr), \]
 which for real constant $R_1\equiv R_0>0$, $\Delta g(0)=0$, and $|g_2|\le g_0$ specializes to $|g_1(\tau)-g_2(\tau)|\le \delta g_0\frac{|e^{-4R_0\tau}-1|}{R_0}$ (certifying the true sign of $g_1(\tau)$ whenever strictly less than $|g_2(\tau)|$). Splitting dynamic minus static stage $R=D-S$ obeys the composition zipper $R_{u\gg v}=R_v D_u+S_v R_u$.
@@ -63,7 +81,7 @@ For two neighbouring zeros, the square of half their gap obeys $dg/d\tau=2-4gR$:
 \cos(\pi\rho s) &= e^{-\kappa(\tau-\tau_*)}\quad (\tau\ge\tau_*),\qquad \cosh(\pi\rho\varepsilon)=e^{\kappa(\tau_*-\tau)}\quad (\tau\le\tau_*),\\
 \cos(\pi\rho s)&\cosh(\pi\rho\varepsilon) = 1 \iff \pi\rho s=\arctan\sinh(\pi\rho\varepsilon).
 \end{aligned}\]
-In rescaled coordinates $(\theta=\vartheta/\pi,\ \sigma=\tau(\pi\rho)^2)$, every fold sits on $\sigma_*=\ln\cos(\pi\delta/2)$; on the maximal-imaginary-height branch $y_{\max}(\tau)$, an off-axis pair above height $\gamma_0$ folds no later than $E(\gamma_0)=\ln\cosh(\pi\rho)/(\pi\rho)^2\sim 4/\ln(\gamma_0/2\pi)$ ($0.133$ at $\gamma_0=3\cdot 10^{12}$).
+Here $c>0$, $\kappa\tau_*=\log c$, $0\le\pi\rho s<\pi/2$, and the product compares equal time offsets. For $c\le1$ set $\delta=2\rho s(0)$, so $\kappa\tau_*=\log\cos(\pi\delta/2)$. For a row with $\varepsilon\le1$, time to contact is at most $\log\cosh(\pi\rho)/(\pi\rho)^2$. Substituting the smooth density $\rho=\log(\gamma_0/(2\pi))/(4\pi)$ yields $0.133$ at $\gamma_0=3\cdot10^{12}$ and asymptotic $4/\log(\gamma_0/(2\pi))$. This is a row prediction. A density alone cannot replace a bound on the actual $R$.
 \item[(2)] \emph{Epimorphic lap ledger and one-point jet.} Writing $\vartheta(\gamma_j)/\pi=(j-1)+r_j$ turns normalized gaps into the section-invariant coboundary $\delta_j=1+(r_{j+1}-r_j)$ with telescoping tally $\sum(\delta_j-1)=r_{\text{last}}-r_{\text{first}}$ ($-0.347955$ across the $79$ zeros below $200$; all $79$ residuals lie in a band of width $0.954<1$ lap). At an extremum $F_x=0$, $G:=-2F/F_{xx}$ obeys $dG/d\tau=2+GQ$ ($Q=(\log|F_{xx}|)_{xx}$), and $\psi=\arg(F+iF_x)$ has $d\psi/dx=-(F_x^2-FF_{xx})/(F^2+F_x^2)$.
 \item[(3)] \emph{Collective closure, power-sum ODE, Hermite unfolding, and Cauchy--Binet.} On any monic degree-$n$ polynomial under $\partial_\tau F=-\partial_{xx}F$, each triple $a<b<c$ contributes identically $-\tfrac34$ to $\sum_{i<j}g_{ij}R_{ij}=-\tfrac34\binom n3$, giving $\frac{d}{d\tau}\sum_{i<j}g_{ij}=\frac{n^2(n-1)}{2}$. Power sums obey the collision-regular ODE $p_k'=k\bigl[\sum_{\ell=0}^{k-2}p_\ell p_{k-2-\ell}-(k-1)p_{k-2}\bigr]$, and an $m$-fold meeting at $(x_*,\tau_*)$ unfolds via $x-x_*=\sqrt h\,y$, $\tau-\tau_*=h$ as $c\,h^{m/2}H_m(y/2)$ ($m=2$ gives $y^2-2$; crossing backward raises Sylvester $n_-$ by $\lfloor m/2\rfloor$). By Cauchy--Binet, $\det H_n^{(s)}=\sum_{|S|=n}\prod_{j\in S}t_j^{s+1}\prod_{i<j}(t_i-t_j)^2$, giving $\det H_n^{\text{with pair}}/\det H_n=|1+w_c B_n|^2-|w_c|^2A_n^2$ for a single conjugate pair $c,\bar c$.
 \end{enumerate}
@@ -71,7 +89,7 @@ In rescaled coordinates $(\theta=\vartheta/\pi,\ \sigma=\tau(\pi\rho)^2)$, every
 
 \begin{proof}
 (1) Direct verification of $\partial_\tau F=-\partial_{xx}F$ on $e^{\kappa\tau}\cos(\pi\rho x)-c$ and setting $x=s$ ($\tau\ge\tau_*$) vs.\ $x=i\varepsilon$ ($\tau\le\tau_*$).
-(2) Immediate from $\delta_j=1+r_{j+1}-r_j$ and differentiating $G=-2F/F_{xx}$ along $F_\tau=-F_{xx}$ at $F_x=0$.
+(2) Take $\vartheta(t)=\im\log\Gamma(1/4+it/2)-(t/2)\log\pi$ continuously from zero and $\delta_j=(\vartheta(\gamma_{j+1})-\vartheta(\gamma_j))/\pi$. Subtraction proves the tally. Along a nondegenerate extremum $x'=F_{xxx}/F_{xx}$, so $dF_{xx}/d\tau=-F_{xxxx}+F_{xxx}^2/F_{xx}$. The quotient rule gives the asserted $G$ equation. For $\psi$ take the imaginary part of $(F_x+iF_{xx})/(F+iF_x)$ wherever defined.
 (3) For any triple $a<b<c$, $\frac{(b-a)^2}{(a-c)(b-c)}+\frac{(c-b)^2}{(b-a)(c-a)}+\frac{(c-a)^2}{(a-b)(c-b)}=-3$, so dividing by $4$ gives $-\tfrac34\binom n3$ and $\frac{d}{d\tau}\sum_{i<j}g_{ij}=2\binom n2+3\binom n3=\frac{n^2(n-1)}{2}$. Expanding $F(x_*+\sqrt h\,y,\tau_*+h)$ in Taylor series of $\partial_\tau=-\partial_{xx}$ gives the Hermite polynomial $c\,h^{m/2}H_m(y/2)$ with $m$ real roots for $h>0$ and $m\bmod 2$ real roots plus $\lfloor m/2\rfloor$ conjugate pairs for $h<0$.
 \end{proof}
 
@@ -79,12 +97,27 @@ In rescaled coordinates $(\theta=\vartheta/\pi,\ \sigma=\tau(\pi\rho)^2)$, every
 (1)~One arrangement can be solved exactly: an endless row of equally spaced pairs. It gives a single relation, $\cos(\pi\rho s)\cosh(\pi\rho\varepsilon)=1$, between how far apart a pair is on the axis before it meets and how far off the axis it is after, at the same distance in heat time on either side of the meeting. In rescaled units every meeting falls on one curve; the last two columns of the first table compare the certified folds with it. (2)~Two bookkeeping devices: each gap between zeros, measured in units of the local spacing, is one plus the change in a residual, so the gaps telescope; and at a maximum or minimum of $F$ the same law holds for a single point instead of a pair. (3)~Summed over every pair, the terms contributed by ``the others'' cancel to a constant, so the total of all squared gaps grows at the fixed rate $n^2(n-1)/2$. When $m$ zeros meet at once they separate along the zeros of a Hermite polynomial; backward in time they become one real zero or none, with the remainder going off the axis in $\lfloor m/2\rfloor$ pairs.
 \end{inwords}
 
-\section{Certified fold ledger and heat-tower columns}
+\subsection*{Why the power sums and determinants have these forms}
 
-\emph{How to read the two tables.} In the first, each row is one fold: the two zeros that meet, the height at which they meet, their normalized gap $\delta$ at $\tau=0$, the meeting time predicted from data at $\tau=0$ with the other zeros held still, the certified meeting time, and the same time in rescaled units beside the value the exactly solvable row gives. Every certified time is negative. In the second, each column is a heat time and the entry is the first order at which a positivity test built from that heat time fails; at $\tau=0$ and $\tau=-0.375$ no failure occurs through the highest order computed, and the more negative $\tau$ is, the earlier the failure.
+For polynomial roots $p_k=\sum_i x_i^k$, $p_0=n$. Pair the terms of $p_k'$ using $(x_i^{k-1}-x_j^{k-1})/(x_i-x_j)$ and subtract the diagonal to obtain the stated recurrence for $k\ge2$, extended by polynomial continuity. For a real isolated collision the leading Taylor polynomial is $c\sum_{j\le m/2}(-h)^jm!(x-x_*)^{m-2j}/(j!(m-2j)!)$. After scaling, simple Hermite roots persist by continuity. Each distinct conjugate pair contributes one negative square to the real power-sum form, since its contribution on real polynomials $P$ is $2\re(P(z)^2)$ and interpolation allows arbitrary conjugate values. This counts the local change across the collision.
+
+For the determinant formula take $v(t)=(1,t,\ldots,t^{n-1})^T$ and $H=\sum_j t_j^{s+1}v(t_j)v(t_j)^T$ over a finite list, or by absolute convergence. Expanding minors gives the displayed Vandermonde squares within each subset. For real invertible $H$ put $w_c=c^{s+1}$, $B_n=v(c)^TH^{-1}v(c)$ and $A_n=\overline{v(c)}^TH^{-1}v(c)$. Adding the two columns with their weights reduces the determinant ratio to the two by two determinant with diagonal $1+w_c B_n$ and its conjugate and off-diagonal $w_c A_n$ and its conjugate.
 
 
-All ten primary folds below $\gamma=101$ are Krawczyk-certified in Arb strictly at $\tau_*<0$ (contraction $\le 1.24\times 10^{-15}$), matching both frozen-rest $\tau_*=\frac{g}{2e}\ln(1-e)$ (within $1.2\%$, $4.4\%$ for $2,3$) and $\ln\cos(\pi\delta/2)$ (within $4.8\%$); second-generation $17,18$ folds at $\tau_*=-7.3140$ after $15,16$ and $19,20$ leave:
+\section{Ten isolated folds and a separate numerical test}
+Each row locates one solution of $f=(F,F_x)=0$ in $(x,\tau)$, with height $x/2$. Starting near the displayed coordinates, refine by Newton iteration. With midpoint $m$, box $B$ of radius $10^{-42}$ in each coordinate and approximate inverse $Y$ of $f'(m)$, the interval test encloses
+\[
+ m-Yf(m)+(I-Yf'(B))(B-m)\subset\mathrm{int}(B).
+\]
+For a reproducible scale, the calculation uses trapezoid spacing $1/300$
+through $u=1.3$ with half weight at zero. Sum the first eleven terms
+of the kernel, enclosing the rest by $1.001$ times the absolute twelfth
+term. Their ratios decrease geometrically. On the displaced contours
+$\Im u=\pm1/4$ the decay exponent contains $\cos(1)e^{4\Re u}$.
+Bound both contours and the discarded real tail separately for each
+derivative through order three. Both row sums of absolute errors in
+$I-Yf'(B)$ must be below one for the contraction argument.
+The derivative has rows $(F_x,-F_{xx})$ and $(F_{xx},-F_{xxx})$. A positive determinant throughout and a strict contraction isolate a double root at negative time. The reported coordinates are rounded. Continuation supplies the row labels. Local uniqueness cannot count folds outside these boxes or label their incoming branches. The predictions freeze $R$ at time zero or use the periodic row at the smooth density above. The later numerical meeting of 17 and 18 near $-7.3140$ lies outside this list.
 
 \begin{center}
 \small
@@ -106,7 +139,7 @@ Zeros & Height $\gamma_*$ & $\delta$ & Pred.\ $\tau_*$ ($R_0$) & Arb $\tau_*$ & 
 \end{tabular}
 \end{center}
 
-First failing Hankel order by column (800/1600/2600 digits from the theta jet, zero zeros used):
+For the second table expand $F(2\sqrt z,\tau)/F(0,\tau)$ at zero. Its negative logarithmic derivative has coefficients $\sum_j t_j^{k+1}$ at degree $k$, with $t_j=4/x_j^2$ once per opposite pair, by the same product argument. If all roots are real then the form $\sum_j t_j^{s+1}P(t_j)^2$ cannot be negative. A negative pivot would contradict this at that time. The table reports numerical first negative pivots from the integral at 400 to 2600 digits. These are measurements, without interval guarantees. At $0,-0.375$ the depth 105 applies only to $s=0,1$. The next three times use $s=0,\ldots,6$ and the rest use $s=0,\ldots,20$.
 \begin{center}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
@@ -115,7 +148,7 @@ First failing Hankel order by column (800/1600/2600 digits from the theta jet, z
 $\tau$ & $0$ & $-0.375$ & $-0.5$ & $-1$ & $-1.25$ & $-1.5$ & $-2$ & $-3$ & $-4$ & $-6$ & $-8$ & $-12$ \\
 \hline
 First failing $n$ ($s=0$) & $>105$ & $>105$ & 63 & 51 & 45 & 25 & 19 & 18 & 11 & 9 & 8 & 8 \\
-Range $s=0\dots 6$ (or $20$) & $>105$ & $>105$ & 63..60 & 51..48 & 45..42 & 25..18 & 19..13 & 18..12 & 11..6 & 9..5 & 8..5 & 8..4 \\
+Range over tested shifts & $>105$ & $>105$ & 63..60 & 51..48 & 45..42 & 25..18 & 19..13 & 18..12 & 11..6 & 9..5 & 8..5 & 8..4 \\
 \hline
 \end{tabular}
 \end{center}

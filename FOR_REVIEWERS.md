@@ -1,6 +1,8 @@
 # For Reviewers — What Stands Alone, What Is Cited, What Is Companion
 
-> **Draft Products for Whole Assessment (`v7.3.77`, updated `2026-12-14`):** [`README.md`](README.md) · [`RH_UNIFIED_MANUSCRIPT.md`](RH_UNIFIED_MANUSCRIPT.md) ([PDF](https://github.com/TheCosmicPattern/relational-distinction/releases/tag/v7.3.77)) · [`shipping_pack/`](shipping_pack/) (`7` standalone `.tex` papers) · [`lean/`](lean/README.md) (`147` zero-`sorry` Lean 4 theorems) · [`RESULTS.md`](RESULTS.md) (`python3 verify.py`) · [`ERRATA.md`](ERRATA.md)
+**Current sources** · [Seven papers](shipping_pack/) · [Monograph](RH_UNIFIED_MANUSCRIPT.md) · [Checks](RESULTS.md) · [Lean proofs](lean/README.md) · [Errata](ERRATA.md)
+
+For PDFs, choose the [paper build](https://github.com/TheCosmicPattern/relational-distinction/actions/workflows/release-pdfs.yml) with the same commit as the text you are checking. Download the artifact while signed in. [Tagged editions](https://github.com/TheCosmicPattern/relational-distinction/releases) preserve earlier text.
 
 ## If You Have Ten Minutes
 
@@ -10,29 +12,22 @@ In [the prime calculation](RESULTS.md#which-zeros-survive-a-change-of-scale), a 
 
 ## How the eight vignettes connect
 
-The older subject guide and the [paper index](README.md#4-the-eight-areas-paper-lean-kernel--isolated-check) group the work differently. Match them by what a calculation permits you to conclude.
+**What could change the verdict while the evidence in front of you stays the same?** With the three signals above, every smaller recording is possible. With the prime factors below, even a genuine failure can belong to a different matrix. In each row the first link opens a self-contained argument. Section numbers locate a further use in the monograph.
 
-| Question to try | What makes the difference? | Where to check |
+| Try this change | What it settles | Further check |
 |---|---|---|
-| Can three instruments share a recording? | Signs around a loop can contradict a common recording even when every smaller report works. | §6B, [G2–G4](scripts/verify_notes_exact.py) |
-| Can one finite calculation settle RH? | One negative direction in the full moment matrix would suffice. A passing order leaves higher orders open. | §§5.1, 5.3, [Theorem R](RESULTS.md#what-is-open) |
-| Can positive cells establish that global sign? | Each theta cell can stay positive while the relative contributions across cells vary. Keep the cross terms. | §5.2B, [prime lattice](scripts/verify_prime_lattice_flux_exact.py) |
-| What does a cut in a chain omit? | Restoring a neighboring site changes the effective diagonal. Check the coupling term in the continued fraction. | §5.4, [chain identities](scripts/verify_chain_identities_exact.py) |
-| What does a collision of zeros establish? | A certified fold locates a local change. The time range and the particular function limit the conclusion. | §5.5, [interval checks](scripts/verify_arb_certified.py) |
-| Could cancellation erase the leading digit? | In the Honda calculation one term has strictly smaller valuation than all the others. | §4, [Lemma 2](scripts/honda_height_h_exact.py) |
-| Can the same message conceal a changed placement? | In $s_a-s_b=(b-a)p$ the common message cancels. Recovering $p$ still depends on multiplication by $b-a$ in the given ring. | §6A, [carry example](scripts/worked_example.py) and Proposition 6A.1 |
-| Does identifying a rule settle every trajectory? | Reconstructing the rule in Proposition 5C leaves the unbounded trajectory question open. | §6, [order and continuation](scripts/verify_collatz_duality_and_order_exact.py) |
+| [Reverse one sign around a square](shipping_pack/obstruction_persistence_and_gram_phase.tex) with edge magnitudes $3/5$ and zero diagonally opposite correlations. | Every proper submatrix keeps its eigenvalues. The full determinant changes from $-11/25$ to $49/625$ and a common recording becomes possible. | §6B · [G3](scripts/verify_notes_exact.py) |
+| [Include the Euler factor at 2](shipping_pack/honda_valuation_and_fixed_tile_exclusion.tex) in a test that fails at order seven. | The first failure moves to sixteen. Only a negative direction in the **full** moment matrix would refute RH by this test. | §§5.1, 5.3 · [transfer](scripts/verify_obstruction_transfer_exact.py) |
+| [Vary the heat time](shipping_pack/theta_cell_flux_and_euler_mellin.tex) while retaining every normalized cell share. | All shares agree. Two amplitudes at different nonnegative positions distinguish times on a common scale. Independent gains lose that comparison. | §5.2B · [PF6](scripts/verify_prime_lattice_flux_exact.py) |
+| [Remove the middle site](shipping_pack/stieltjes_jacobi_chain_identities.tex) of a three-site chain. | Both fragments read zero. With the site restored, one eigenvalue exceeds 1 exactly when the squared bonds sum to more than 1. | §5.4 · [cut calculation](scripts/verify_chain_identities_exact.py) |
+| [Move a third zero](shipping_pack/heat_plane_folds_and_column_tables.tex) near a double zero. | The squared half-gap opens at rate 2 in both examples. Its curvature records distance to the third zero and leaves the side open. | §5.5 · [fold enclosures](scripts/verify_arb_certified.py) |
+| [Keep both terms carry-free](shipping_pack/honda_valuation_and_fixed_tile_exclusion.tex) at prime and height two, index 16. | One has ten factors of two, the other thirteen. After removing ten, three low bits survive and the fourth changes. | §4 · [valuation](scripts/honda_height_h_exact.py) |
+| [Change the representatives](shipping_pack/obstruction_calculus_and_finite_witnesses.tex) used in addition. | The carry in $47+38$ depends on the representatives. No choice removes every carry. In §6A cancelling a common message still leaves the separate question of which placements agree. | §§2, 6A · [addition](scripts/worked_example.py) |
+| [Replace 3 by 19](shipping_pack/collatz_continuation_duality_and_order.tex) in the fourth run. | Both runs follow odd, odd, even, even. Only 3 reaches the common arrival 2. Identifying a rule still leaves global convergence open. | §6 · [order and continuation](scripts/verify_collatz_duality_and_order_exact.py) |
 
-For a proposed transfer, name the common quantity and an alteration that would invalidate the inference. Check the hypotheses of Theorems 2C and 2E when an intermediate observation is suppressed. The §2 distance formula requires an orthogonal involution. Each numerical example tests its own assumptions. [Results](RESULTS.md) separates proofs, conditional reductions and measurements.
+Try the same question on [six shifts with six trained appearances](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/RESEARCH.md#when-does-a-zero-settle-the-question). Can a zero total leave a shift uncovered? What extra fact about the summands makes that impossible?
 
-Read **this repository at its current commit**, not a prior upload. The full flagship manuscript is [`RH_UNIFIED_MANUSCRIPT.md`](RH_UNIFIED_MANUSCRIPT.md), accompanied by seven self-contained LaTeX companion papers in `shipping_pack/`:
-- `obstruction_calculus_and_finite_witnesses.tex`
-- `honda_valuation_and_fixed_tile_exclusion.tex`
-- `theta_cell_flux_and_euler_mellin.tex`
-- `stieltjes_jacobi_chain_identities.tex`
-- `heat_plane_folds_and_column_tables.tex`
-- `obstruction_persistence_and_gram_phase.tex`
-- `collatz_continuation_duality_and_order.tex`
+Theorems 2C and 2E treat the loss of an intermediate observation. The distance formula in §2 assumes an orthogonal involution. Each use needs its own hypotheses.
 
 Computational claims are reproduced from the single entry point `python3 verify.py` (`python3 verify.py --full` adds Lean 4, Arb, Z3, and PARI/GP; `python3 verify.py --review` runs the extended high-precision review suite). The authoritative per-suite inventory, evidence taxonomy, and exact check counts live in [`RESULTS.md`](RESULTS.md); Appendix A of the manuscript gives the commands and tallies and points there. Cited external literature and historical context are cataloged in [`REFERENCES.md`](REFERENCES.md). Each tagged release ships a freshly compiled `RH_UNIFIED_MANUSCRIPT.pdf` matching that tag; check the PDF against the repository tag and run the verifiers from the matching source tree.
 

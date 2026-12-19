@@ -5998,7 +5998,7 @@ def check_oc22():
                     nonmono_twins += 1
     ok_uniq_unrestricted = (nonmono_hits == [(2, 5, 8)] and nonmono_twins > 800)
 
-    # 2) Proposition 5C(1)-(2): pure strict-< descent on [2, 200] for q=1; sub-unit trap 1 in M^circ(T_{3,q}) for odd q>=3;
+    # 2) The minimum 1 is excluded. Test q itself on its entire cycle.
     #    torsion-puncture 4-cycles on w=1100 (mu=7) at 5s for q=7s; negative q <= -3 exit & q = -1 cycle at 5.
     box_desc = 200
     ok_strict_lt = True
@@ -6014,14 +6014,10 @@ def check_oc22():
 
     ok_alt_elim = True
     for q_odd in (3, 5, 7, 9, 11):
-        # Trivial unit cycle {q, 2q} and sub-unit start 1 trapped >= 1 forever (never < 1)
-        cur = 1
-        seen_min = cur
-        for _ in range(40):
-            cur = t3q(q_odd, cur)
-            seen_min = min(seen_min, cur)
-        ok_alt_elim &= (t3q(q_odd, q_odd) == 2 * q_odd and t3q(q_odd, 2 * q_odd) == q_odd
-                        and t3q(q_odd, 1) > 1 and seen_min >= 1)
+        other = t3q(q_odd, q_odd)
+        ok_alt_elim &= 1 < q_odd < other == 2 * q_odd and t3q(q_odd, other) == q_odd
+    # The first step from 1 also rises for q=1, whose cycle includes 1.
+    ok_alt_elim &= t3q(1, 1) == 2 and t3q(1, 2) == 1
     for s_mult in (1, 3, 5):
         q_punc = 7 * s_mult
         u0 = 5 * s_mult

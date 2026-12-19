@@ -32,10 +32,32 @@ without it. Each statement carries its standing in its statement line.
 \end{abstract}
 \maketitle
 
-\section*{What this note shows, and what it does not}
-A symmetric collection of masses on the line is the same data as a \emph{chain}: sites numbered $0,1,2,\dots$, each joined to the next by a bond of strength $\beta_n$. This note studies one operation on such a chain. \emph{Probe} it at a point $a$ by removing a unit pair of masses at $\pm a$, and ask at which order what remains stops being positive. Three quantities do the bookkeeping: $q_m$, the running total of what the removal has cost through order $m$ (the test fails when it reaches one); the \emph{flux} $f_m$ on bond $m$; and the \emph{population} $s_m$ of site $m$. They obey a conservation law, and the fluxes can be read three ways: summed, reciprocals summed, and signs counted.
+\section*{What returns when a cut is closed?}
+Three sites in a row have zero diagonal and bonds $b,c>0$.
+Cut out the middle. Both remaining matrices are $(0)$ for all $b,c$.
+Restore it. Expanding along the first row gives the characteristic
+polynomial $t(t^2-c^2)-b^2t$. An eigenvalue exceeds one precisely
+when $b^2+c^2>1$. For equal bonds the count above one is zero
+at $1/2$ and one at $3/4$ or $1$. Neither fragment changed.
+Conversely even the full spectrum leaves every positive choice of
+$b,c$ on the same circle possible. Retaining the left two sites
+recovers $b$ as their positive eigenvalue and then $c$ by subtraction
+of squares.
+Theorem~\ref{cut} locates that contribution for a general cut.
+At equality the full matrix has an eigenvalue at the level itself,
+which explains the invertibility conditions in the theorem.
 
-The smallest case shows what the test means. Put mass $w$ at each of $\pm1$ and probe at $a=1$. The unit pair has mass $\tfrac12$ at each of $\pm1$, so removing it leaves $w-\tfrac12$. The formula gives $q_1=1/(2w)$, and $q_1<1$ exactly when $w>\tfrac12$: the test passes exactly when there was at least a unit there to remove.
+For a symmetric measure we also probe the cost $q_m$ of removing
+mass $a^2/2$ at each of $\pm a$. Successive changes $f_m$ can have
+either sign. Their sum over two consecutive bonds is the nonnegative
+site quantity $s_m$ when the original form is positive.
+
+With mass $w>0$ at each of $\pm1$ and $a=1$, the first test
+has $q_1=1/(2w)$. At $w=1/2$ the remaining measure is exactly zero.
+This is loss of strict positivity. A negative square requires $w<1/2$.
+The bonds alone omit the total mass. Scaling every weight by $c>0$
+scales every $h_m$ by $c$, fixes every $b_m$, and divides each $q_m$
+and $f_m$ by $c$. Even all the signs together miss this change.
 
 The application is to Riemann's function $\Xi$, whose chain can be written down from its Taylor coefficients at the origin with no knowledge of any zero. The algebraic identities hold for that chain unconditionally. Every bond of it is positive exactly when the Riemann Hypothesis holds (Proposition~\ref{PRH}); that positivity is \emph{not} established in this note. It is named as hypothesis (P), and each result that uses it says so in its statement line. Under (P), probing at height $T$ reads off the logarithmic derivative of $\Xi$ at $T$ and the number of zeros below $T$. The note is an extract of the monograph \emph{Relational Distinction}; it can be read without it.
 
@@ -135,11 +157,15 @@ namely $\sum_{j<m}(-1)^jP_j(a)^2=\sum_{j<m}P_j(a)P_j(-a)=(-1)^{m-1}\beta_mP_m(a)
 $q_m+q_{m-1}=a^2\sum_{j<m}P_j(a)^2$ is $a^2$ times the Christoffel--Darboux kernel on the diagonal.
 
 \begin{inwords}
-A conservation law runs along the chain. The running total grows by exactly one flux at each order, and the population of every site is the sum of the fluxes on its two bonds, as with current through a junction. Removing the unit pair multiplies each determinant by $1-q_m$, so the towers stay positive exactly while the running total stays below one. Nothing here needs the chain to be positive: these are identities of the recurrence.
+The determinant identity remains valid with signed pivots. A verdict on
+positivity uses the original form as well. In particular $q_m$ can
+decrease across a change of tower even while each tower separately has
+nondecreasing costs.
 \end{inwords}
 
 \begin{corollary}[positive chain; unconditional]\label{pos}
-Let $\cL$ be positive through order $n$ and $a>0$. For $m\le n+1$:
+Let $\cL$ be positive through order $n$ and $a>0$. For $1\le m\le n+1$,
+with assertions involving $s_m$, $q_{m+1}$ or $f_{m+1}$ restricted to $m\le n$:
 (a) $q_{m+1}\ge q_{m-1}$, and tower $s$ of $\cL-\varepsilon_a$ is positive definite at size $N$ if and
 only if $q_{2N-1+s}<1$.
 (b) $f_m<0$ if and only if $\pi_m(a)$ and $\pi_{m-1}(a)$ have opposite signs. If $f_m<0$ then
@@ -213,7 +239,7 @@ Write $n^*=2Q+d$ with $d\in\{0,1\}$.
 \begin{enumerate}
 \item[(a)] $f_{n^*}>0$. The tower of index $s\equiv n^*-1\pmod 2$ fails first at order $n^*$; the other
 tower is positive definite at every order below $n^*$ and fails first at the least order
-$n^*+1+2j$, $j\ge0$, with $q_{n^*+1+2j}\ge1$.
+$n^*+1+2j$, $j\ge0$, with $q_{n^*+1+2j}\ge1$, if such an order exists.
 \item[(b)] The other tower fails at order $n^*+1$ if and only if $q_{n^*}+f_{n^*+1}\ge1$. This holds
 whenever $f_{n^*+1}\ge0$, that is whenever $\pi_{n^*}(a)\pi_{n^*+1}(a)\ge0$. The sizes at which the
 towers $0$ and $1$ then fail are $Q+1$ and $Q+d$, with sum $n^*+1$.
@@ -393,13 +419,24 @@ positive zeros of\/ $\Xi$ and $m_j$ their multiplicities.
 If the zeros are real, every $X>0$ and $\sigma=\sum_jm_jX_j\delta_{X_j}$ is a positive measure with
 infinitely many atoms, so both towers are positive definite. Conversely, (P) makes tower $0$
 positive definite at every size; its entries are $\mu_m=\sum c_XX^m$ over the distinct $X$, with
-$c_X=m_XX\ne0$, $\sum|c_X|<\infty$, and the $X$ bounded and accumulating only at $0$. The recognition
-theorem for complex atoms (companion note \emph{An exact $p$-adic valuation for height-$h$ Honda
-formal groups, and the exclusion of every fixed Euler tile}, its theorem on the recognition of complex atoms) gives every $X$ real and
-every $c_X>0$, so $X>0$ and $\gamma$ is real.
+$c_X=m_XX\ne0$, $\sum|c_X|<\infty$, and the $X$ bounded and accumulating only at $0$.
+Here is a local proof of the converse. A negative $X_0$ has negative
+weight. A nonreal $X_0$ occurs with its conjugate. Choose $0<r<|X_0|$
+off the support radii, and let $D$ be the product of $t-X$ over
+all other points outside $r$, omitting also $\overline{X_0}$.
+This is a real polynomial. Choose $|\omega|=1$ with
+$c_{X_0}\omega^2=-|c_{X_0}|$, taking $\omega=1$ in the negative case.
+For each $M$ choose real $u,v$ with
+$uX_0+v=\omega/(X_0^M D(X_0))$, taking $u=0$ for a real point.
+For a nonreal point the real linear system is invertible, so in
+either case $|u|+|v|=O(|X_0|^{-M})$.
+Put $p=t^MD(t)(ut+v)$. The sum $\sum_X c_Xp(X)^2$ is strictly
+negative for large $M$. The selected contribution is fixed and
+negative, the other outer terms vanish, and the absolute inner
+contribution is $O((r/|X_0|)^{2M}\sum_X|c_X|)$. This contradicts the
+tower at size $\deg p+1$. Thus every $X>0$ and $\gamma$ is real.
 \end{proof}
-(P) is used below as a hypothesis and is not proved in this note. It does not imply that the zeros
-are simple.
+(P) is a hypothesis below. Simplicity is a separate hypothesis.
 
 \begin{inwords}
 The chain belonging to $\Xi$ can be computed without knowing a single zero, and every bond of it is positive exactly when all the zeros are real. So the Riemann Hypothesis is a statement about an explicit sequence of numbers $b_1,b_2,\dots$ computed from the Taylor coefficients of $\Xi$: that none of them is negative or zero. Remark~\ref{meas} reports that the first $139$ are positive; that is a measurement and proves nothing about the rest.
@@ -418,7 +455,7 @@ $\det\nolimits_2\bigl(I-\tfrac T{2\pi}J\bigr)=\Xi^{\flat}(T)=\lim_nD_n(T)$, loca
 $\Xi(T)/\Xi(0)$ if and only if every zero is simple.
 \item[(v)] \emph{Trace.} Let $A_R=4\pi^2\bigl(J^2|_{\mathrm{even}}\bigr)^{-1}$. It is self-adjoint with compact
 resolvent and simple eigenvalues $\gamma_j^2$, and
-$-2T\,\Tr\,(A_R-T^2)^{-1}=\Xi^{\flat\prime}(T)/\Xi^{\flat}(T)$. This equals $\Xi'(T)/\Xi(T)$ if and
+$-2T\,\Tr\,(A_R-T^2)^{-1}=\Xi^{\flat\prime}(T)/\Xi^{\flat}(T)$. This equals $\Xi'(T)/\Xi(T)$ as a meromorphic identity if and
 only if every zero is simple.
 \end{enumerate}
 \end{theorem}
@@ -430,7 +467,18 @@ Theorem~\ref{cut}, $J$ is unitarily equivalent to multiplication by $t$ on $L^2(
 diagonal on the indicator functions of the atoms, with simple eigenvalues $\pm x_j$. Hence
 $2\sum_n\beta_n^2=\Tr J^2=2\sum_jx_j^2$, while $h_0=\int d\tau=\sum_jm_jx_j^2=4\pi^2\sum_\omega\omega^{-1}$,
 and $\Xi(T)/\Xi(0)=1-T^2\sum_\omega\omega^{-1}+\cdots$. $\sum_jx_j=\infty$ because
-$\sum_j\gamma_j^{-1}=\infty$. For the limit of $q_n$: by its definition $q_n(x_j)$ is the unit mass $Y^{1+s}$, $Y=x_j^2$, times $u^{\top}(H^{(s)}_N)^{-1}u$, the reciprocal of the Christoffel function of tower $s$ at $Y$; that function decreases to the mass of the tower's measure at $Y$ (the measure has compact support, so it is determinate), which is $m_jY^{1+s}$. (iv) For a Hilbert--Schmidt operator
+$\sum_j\gamma_j^{-1}=\infty$. Indeed the classical Riemann--von Mangoldt
+count $N(t)=\frac{t}{2\pi}\log\frac{t}{2\pi e}+O(\log t)$ implies
+$\gg t\log t$ zeros in $(t,2t]$ counting multiplicity and $O(\log t)$
+in every unit interval. Hence each large dyadic interval contributes
+at least a fixed positive amount even counting each height once.
+For the limit of $q_n$ the reciprocal of $u^\top(H^{(s)}_N)^{-1}u$
+is the minimum squared norm for degree $<N$ with value one at $Y=x_j^2$,
+by Cauchy--Schwarz with equality. It is at least the mass $m_jY^{1+s}$
+there and decreases to it by uniform polynomial approximation of the
+indicator of this isolated point on the compact support, rescaled to
+equal one at $Y$. Thus $q_n\to1/m_j$ in each tower.
+(iv) For a Hilbert--Schmidt operator
 $\det_2(I-zJ)=\prod_\lambda(1-z\lambda)e^{z\lambda}$ over the eigenvalues \cite[Ch.~9]{Simon}; the
 pair $\pm x_j$ contributes $1-z^2x_j^2$, and $zx_j=T/\gamma_j$ for $z=T/2\pi$. Since $\Tr J_n=0$,
 $D_n=\det_2(I-zJ_n)$; $J_n\to J$ in Hilbert--Schmidt norm and $\det_2$ is continuous in that norm,
@@ -472,19 +520,43 @@ $\log\bigl(D_{140}(T)\,\Xi(0)/\Xi(T)\bigr)$ equals $(T/2\pi)^2(h_0-\sum_{n\le139
 $7\cdot10^{-4}$ of itself at $T=2,5,10$.
 \end{remark}
 
-\begin{remark}[object/relation chain positivity and single-reader countermodels; unconditional]\label{countermodels}
-In terms of the Stieltjes quotient--difference coefficients $(q_k,e_k)$ ($\beta_{2k-1}^2=4\pi^2q_{k,0}$, $\beta_{2k}^2=4\pi^2e_{k,0}$), atomic recognition gives: (i) $q_ke_k>0$ for all $k\iff$ every $t_j>0\iff$ RH, and (ii) $e_kq_{k+1}>0$ for all $k\iff$ every $t_j\in\R\iff$ RH (using $\zeta<0$ on $(0,1)$). By contrast, local positivity of a symmetric heat source or a single local reader does not force $\tau=0$ real zeros without the full chain and arithmetic kernel:
-\begin{enumerate}
-\item[(a)] \emph{Positive even heat source.} $F_\tau(x)=1+qe^\tau\cos x$ ($0<q<1$) is strictly positive and even at $\tau=0$, yet holds complex conjugate zeros off the real axis until $\tau_*=\log(1/q)>0$.
-\item[(b)] \emph{Fixed-variance Gaussian smoothing blind spot.} Smoothing by a fixed Gaussian kernel of variance $t$ masks off-line zeros $\rho_0=\beta_0+i\gamma_0$ above the threshold $\gamma_0^2>(\beta_0^2-\theta^2)+\tfrac{2(\beta_0-\theta)}{t}\log Y$.
-\item[(c)] \emph{Four single-reader shortcuts.} Reading a single local invariant fails on explicit countermodels: modulus-only moment reading fails at a conjugate pair $\alpha\pm i\beta$ with $2\times2$ Hankel determinant $-4\beta^2<0$; Bochner $\log$-Hankel positivity fails ($<0$) on signed/shifted spectra; P\'olya--Schur higher-order moment tests fail ($a_1^2a_3^2-a_2^4<0$) on non-Laguerre-P\'olya profiles; and forced midpoint averaging leaves a nonzero defect $q^2/16\ne0$ on shifted atoms.
-\end{enumerate}
-Together, the vertical ladder $F(s-z)$, heat flow $\tau$, and ordered zero flow $\dot x_j=2\sum_{k\ne j}(x_j-x_k)^{-1}$ share the single critical-line threshold $\sup_\rho\operatorname{Re}\rho=\tfrac12$, closed only when the arithmetic kernel joins the positive source.
-\end{remark}
+\begin{remark}[What each positivity test needs]\label{countermodels}
+Write $Q_k=b_{2k-1}/(4\pi^2)$ and $E_k=b_{2k}/(4\pi^2)$ for $k\ge1$
+where the recurrence exists. Positivity of every $Q_k E_k$ propagates
+the sign of $h_0$ along all even pivots, since the product is
+$h_{2k}/((4\pi^2)^2 h_{2k-2})$. Likewise $E_k Q_{k+1}$ propagates
+the sign of $h_1$ on the odd tower. We have $h_0=e_1>0$ by the
+positive kernel integral. Under the odd tower test $h_1$ is nonzero,
+and a negative initial sign would make
+the entire tower negative definite. Applying the polynomial argument
+above to its negative, whose weights are $-m_X X^2$, rules this out.
+Each positive tower alone excludes nonreal $X$ by that argument.
+For the odd tower a negative $X$ would still have positive weight
+$m_X X^2$. Such a point would be a real zero of $\xi$, excluded on
+$(0,1)$ by the positive alternating series for $(1-2^{1-s})\zeta(s)$
+and elsewhere by reflection and the Euler product. Conversely real
+zeros of $\Xi$ imply both product tests by (P).
 
-\begin{inwords}
-The remark is a list of shortcuts that do not work, each with an explicit example. A function can be positive and even and still have zeros off the real axis. A fixed amount of smoothing hides zeros above a certain height. And four tests that each look at one local quantity (a modulus, a logarithm, one higher-order inequality, a forced midpoint) each pass or fail on examples where the truth is the opposite. The positive statements of this note use the whole chain.
-\end{inwords}
+Several weaker comparisons explain why the hypotheses matter.
+The positive even function $1+qe^\tau\cos x$, $0<q<1$ at $\tau=0$,
+has zeros at $(2j+1)\pi\pm i\operatorname{arcosh}(e^{-\tau}/q)$
+until $\tau=\log(1/q)$. Gaussian weighting of a term
+$Y^\rho e^{t\rho^2/2}$, $\rho=\beta+i\gamma$, $t>0$, makes its modulus
+smaller than $Y^\theta e^{t\theta^2/2}$ exactly for
+$\gamma^2>\beta^2-\theta^2+2(\beta-\theta)\log(Y)/t$. Attenuation
+by itself cannot certify absence.
+
+Equal moduli at $\alpha\pm i\beta$ hide a determinant $-4\beta^2$
+for the first two powers with unit weights. Positive sample values
+also need care. The signed exponential $2-2^{-k}$ at $k=0,1,2$
+has determinant $1\cdot7/4-(3/2)^2=-1/2$, violating log convexity.
+For consecutive coefficients $(1,2,1)$ the expression
+$a_1^2a_3^2-a_2^4=-15$ even though $1+2z+z^2$ has only real zeros.
+The choice of coefficient normalization matters. Finally replacing
+two equally weighted locations a distance $q/2$ apart by their
+midpoint preserves the mean but loses $q^2/16$ of second moment.
+None of these calculations supplies the all-order inequalities.
+\end{remark}
 
 \section*{Verification}
 To run the exact checks, from the repository root with Python~3 and no further packages: \texttt{python3 scripts/verify\_chain\_identities\_exact.py}. Each check is paired with a \emph{failing twin}, a nearby false statement that the same code must reject.

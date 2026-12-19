@@ -17,12 +17,32 @@
 \date{2026-12-12}
 \begin{document}
 \begin{abstract}
-We prove five unconditional integer results for the accelerated maps $T_{a,q}(x)=(ax+q)/2$ on odd $x$ and $x/2$ on even $x$ ($a\ge 3$ odd, $q\ge 1$ odd): (i) affine continuation of every first-crossing parity word $w$ at every repetition scope $w^r$, with strict scope-$2$ descent off cycles for $1\le q\le 2^k$ requiring no irrationality measure for $\log_2 3$, and an autonomous residual-state permutation $t_{r+1}\equiv W^{-1}t_r\pmod\mu$ with orbit period equal to the least $p\ge 1$ satisfying $\mu\mid (W^p-1)t_r$; (ii) general involution duality under $V(x)=-1-x$, showing parity branching in $T_{a,q}+\overline{T}_{a,q}$ cancels identically if and only if $2q=a-1$ and collapses to homogeneous $\frac{a+1}{2}I$ uniquely at $(a,q)=(3,1)$ ($T_{3,1}+\overline{T}_1=2I$), together with universal square settling $\Delta(w^2)\overline{\Delta}(w^2)\ge 0$ across both contracting and expanding faces for every odd $a\ge 3$; (iii) the Universal Complement-Carry $2$-Adic Ruler Theorem $C(x,y)\oplus C(V(x),V(y))=-2^{v_2(x+y+1)+1}$ ($x+y\ne -1$, $0$ on $x+y=-1$), showing $V(2x+q)=2V(x)\iff q=1$ and singling out $3x+1$ uniquely with constant complement-carry defect XOR~$1$ under the rank-free Hamming chart $H_\infty$; (iv) elementary $B=1$ anchor descent for single-run words $1^k0^{m-k}$; and (v) an exact all-base ($b\ge 2$) pure-order characterization of downward inversions on $\Z_{>0}$, $\Inv_{T_{3,q}}^\downarrow(2m+1)=(2m+1)+(q-1)/2$ and $\Inv_{T_{3,q}}^\downarrow(2m)=0$, whose base-$b$ identity law $\Inv_F^\downarrow(x)=x$ ($\forall b\nmid x$) uniquely singles out $F=T_b$ ($T_2=T_{3,1}$) among \emph{all} division-by-$b$ maps $F:\Z_{>0}\to\Z_{>0}$ ($F(bk)=k$), with zero affine or monotonicity assumption. We also prove carrier-free pure-order descent equivalence on any well-founded domain $(X,\prec,u)$, zero-remainder and scene-floor elimination of alternate odd shifts $q\ne 1$, the high-bit zero-carry quotient recurrence, cone-free partial-order antisymmetry seam collapse $(\forall y\in\mathrm{Seam}(R),\ L(y)\sqsubseteq L(R(y)))\iff L\equiv\bot$ across arbitrary bottom-reflecting virtual lenses (yielding $\mathcal{Q}_0(T_{3,1})=\{[1]\}\iff\mathcal{M}^\circ(T_{3,1})=\varnothing$, with $+1$-weighted $A_0/L$ reconstruction $b_{6k+4}\le 0\iff b_{24i+16}\le 0$ as its downstream dyadic-difference coordinate shadow and native $(\Z_{>0},<)$ seam non-coalescence at $5\to 3$ on $T_{3,-1}$), post-duality $m$-branch cumulative inward coalescence ($3\times 3$ determinantal $(q,z)$-syzygies at $m\ge 3$, $4$-branch $(a,q,z)=(3,1,9i+2)$ self-reconstruction, all-scale $k\ge 1$ dyadic adjacent-coalescence towers, and depth-$7$ anti-symmetric syzygies), zero-seam odd/even $(u,3u+1)$ pair collapse ($(\forall y\ge 1,\ \exists s,t,\ T_{3,1}^s(6y+1)=T_{3,1}^t(y))\iff(\forall x\ge 1,\ \exists t,\ T_{3,1}^t(x)=1)$), the crossed-cocycle scene law, and one-residue-per-necklace cycle reduction. All results are self-contained and verified in exact integer arithmetic.
+How much of an integer rule is visible in its comparisons? For a map
+that divides multiples of $b$ by $b$, counting larger inputs with
+smaller images at every other input singles out one rule in every
+radix. We prove this without assuming monotonicity. For the accelerated
+Collatz family we also recover rule parameters from simultaneous
+arrivals, compute the exact drop along repeated parity words, and
+derive a cycle test invariant under rotation. Repeating one word
+and comparing arbitrary trajectories impose different conditions.
+The latter lead to an equivalent form of the open convergence problem.
 \end{abstract}
 \maketitle
 
-\section*{What this note shows, and what it does not}
-The map studied here halves an even number and sends an odd number $x$ to $(3x+q)/2$; the classical $3x+1$ problem is $q=1$. Across the affine rule scene $T_{a,q}$, structural rule selection closes unconditionally by elimination: involution balance ($T_{3,1}+\overline{T}_1=2I$), unrestricted all-map pure-order downward-inversion uniqueness ($\Inv_F^\downarrow(2m+1)=2m+1$ under $F(2k)=k$ alone $\iff F=T_{3,1}$, without odd monotonicity), well-founded scene-floor and zero-remainder elimination of rival shifts $q\ne 1$, and the constant complement-carry defect XOR~$1$ accounting for the $n=0$ boundary between $\Z_{>0}$ and $\{-1,-5,-17\}$ all hold for every integer without any irrationality estimate for $\log_2 3$. Moreover, on any well-founded strictly ordered domain $(X,\prec,u)$ and any partially ordered set $(V,\sqsubseteq,\bot)$ with bottom element $\bot$ (requiring no vector space, convex cone, or scalar subtraction), Proposition~\ref{prop:5C}(4) proves that one-sided seam comparison $L(y)\sqsubseteq L(R(y))$ for $y\in\mathrm{Seam}(R)$ collapses $L\equiv\bot$ by antisymmetry alone and is invariant under every bottom-reflecting virtual lens (specializing on the universal coalescence poset $\mathcal{Q}_0(T_{3,1})$ to $[y]\sqsubseteq[R(y)]$, and projecting downstream onto $\{0,1\}$ differences as $b_{6k+4}\le 0\iff b_{24i+16}\le 0$, whereas $T_{3,-1}$ fails seam coalescence natively inside $(\Z_{>0},<)$ at $y=5\to R_{-1}(5)=3$). By Proposition~\ref{prop:5C}(5), every even pair $(2m,2m+1)$ ($m\ge 1$) maps directly onto $(u,3u+1)$ where odd $u$ merges in one step ($T_{3,1}(u)=T_{3,1}(3u+1)$) and even $u=2y$ lands on $(y,9y+2)=(T_{3,1}(2y),T_{3,1}(6y+1))$, dissolving all seam and modular-grid scaffolding into the single equivalence $(\forall y\ge 1,\ \exists s,t,\ T_{3,1}^s(6y+1)=T_{3,1}^t(y))\iff(\forall x\ge 1,\ \exists t,\ T_{3,1}^t(x)=1)$. Universal termination $\forall x\ge 1,\ \exists t,\ T_{3,1}^t(x)=1$ is \emph{not} claimed as proved in this standalone extract.
+\section*{Which rule, which start, which continuation?}
+Under $T=T_{3,1}$ the starts $4,1,5,3$ all reach $2$, respectively
+along the words $0,1,100,1100$. Here $0$ means halving an even
+integer and $1$ means replacing an odd $x$ by $(3x+1)/2$.
+Keep the even step and allow $(ax+q)/2$ on odd inputs.
+The first two records require $a+q=4$. Even the choice $(1,3)$
+fits them if positive odd multipliers are allowed. The third requires
+$5a+q=16$, so $a=3,q=1$. The fourth is now a prediction. It
+constrains the start too. Replacing $3$ by $19$ preserves every
+parity in that word but changes the arrival from $2$ to $11$.
+
+This illustrates three different tasks. A common arrival can identify
+the rule. A word still admits infinitely many starts. Deciding whether
+every positive start eventually reaches $1$ remains open.
 
 Everything rests on one device. A \emph{word} records which steps of a run are odd ($1$) and which are even ($0$). The numbers that follow a given word of length $L$ are one residue class modulo $2^L$, and on that class the $L$ steps together are a single straight-line map. Take the word $w=1100$: here $W=2^4=16$, $M=3^2=9$, $\mu=W-M=7$ and $C_w=5$, so $16\,T_w(x)=9x+5$. The least number that follows it is $u_1=3$ ($3\to 5\to 8\to 4\to 2$), and it drops by $1$. The least number that follows it twice in a row is $u_2=147$, which ends at $47$, a drop of $100$. Theorem~\ref{thm:scope} says the drop is a positive factor times one integer, here $100=t_2(W+M)$ with $t_2=4$, and that this integer cannot be negative.
 
@@ -32,7 +52,19 @@ Four readings of the same map follow, each with what it holds that the others le
 
 Let $T_w$ denote the affine map induced on a parity cylinder by a binary word $w\in\{0,1\}^L$ with $k$ odd steps ($1$'s) and $L-k$ even steps ($0$'s) under $T_{3,q}(x)=(3x+q)/2$ (odd $x$) and $x/2$ (even $x$). Set $W:=2^L$, $M:=3^k$, $\mu:=W-M$, and
 \[ C_w := \sum_{i=0}^{L-1} w_i\, 2^i\, 3^{\#\{j>i:\,w_j=1\}}. \]
-Then $W\,T_w(x) = M x + q C_w$ identically on the cylinder. A word $w$ is \emph{first-crossing} if $3^{k_j}>2^j$ on every proper prefix of length $j<L$ and $3^k<2^L$ ($\mu>0$).
+Then $W T_w(x)=Mx+q C_w$ on the specified word. A first crossing
+has $3^{k_j}>2^j$ for every nonempty proper prefix and $3^k<2^L$
+at the full length. The following argument needs only contraction.
+In fact $Mx+qC_w\equiv0\bmod W$ is necessary and sufficient for
+the word. Reduction modulo two forces $x\equiv w_0$ since $q$ is
+odd. Substituting the corresponding next integer and dividing by
+two leaves the suffix condition. Induction proves the converse,
+and odd $M$ ensures uniqueness of the residue. This works unchanged
+for odd $a$ with every $3$ in $M,C_w$ replaced by $a$.
+For $w^r$ the constant is $qC_w\sum_{j=0}^{r-1}W^{r-1-j}M^j$.
+Multiplication by $\mu$ and cancellation of the odd $M^r$ modulo
+$W^r$ yields the start congruence below. All its representatives
+$u_r+nW^r$ have arrivals $T_w^r(u_r)+nM^r$ for $n\in\Z$.
 
 \begin{theorem}[unconditional, exact]\label{thm:scope}
 For every first-crossing word $w$ ($L\ge 4$, $W=2^L$, $M=3^k$, $\mu=W-M>0$) and odd $q\ge 1$, $T_w$ is the affine contraction $T_w(x)=\alpha+(M/W)(x-\alpha)$ with fixed point $\alpha=qC_w/\mu$, so $T_w^r(x)=\alpha+(M/W)^r(x-\alpha)$ for every scope $r\ge 1$. The least nonnegative start $u_r$ of $w^r$ is the unique residue modulo $W^r$ satisfying $\mu u_r\equiv qC_w\pmod{W^r}$, expanding in base $W$ as $u_r=u_1+Wd_1+\cdots+W^{r-1}d_{r-1}$. With the retained integer $t_r:=(\mu u_r-qC_w)/W^r$, the drop $\Delta_r:=u_r-T_w^r(u_r)$ factors as
@@ -41,7 +73,9 @@ For every first-crossing word $w$ ($L\ge 4$, $W=2^L$, $M=3^k$, $\mu=W-M>0$) and 
 \end{equation}
 Consequently:
 \begin{enumerate}
-\item For every $q>0$ and every word, once $W^r>qC_w$, one has $t_r\ge 0$ and the unsigned positive comparison $T_w^r(u_r)\le u_r$ ($\Delta_r\ge 0$), with equality if and only if $\mu\mid qC_w$ (an integer cycle), without any irrationality measure for $\log_2 3$.
+\item For every contracting word and positive odd $q$, once $W^r>qC_w$
+the drop is nonnegative, $T_w^r(u_r)\le u_r$. It vanishes exactly when $\mu\mid qC_w$,
+since then $0\le qC_w/\mu<W^r$ is the representative itself.
 \item At scope $r=2$ ($u_2=u_1+Wd_1$, $d_1\equiv \Delta_1 M^{-1}\pmod W$), for $q=1$ one already has $\Delta_2\ge 1$ for every non-cycle word ($\mu\nmid C_w$), and for every odd $1\le q\le 2^k$ one has $\Delta_2\ge 0$, with $\Delta_2>0$ if and only if $\mu\nmid qC_w$.
 \item With $u_{r+1}=u_r+W^r d_r$, the retained integer evolves autonomously via
 \[ t_{r+1} = \frac{t_r+\mu d_r}{W}, \qquad d_r \equiv -\mu^{-1}t_r \pmod W; \]
@@ -72,9 +106,20 @@ Let $a\ge 3$ and $q\ge 1$ be odd, and let $T_{a,q}(x)=(ax+q)/2$ on odd $x$ and $
 \begin{enumerate}
 \item[(a)] \emph{General involution duality and conservation.} For every $x\in\Z$,
 \[ T_{a,q}(x) + \overline{T}_{a,q}(x) = \frac{a+1}{2}x + \frac{a-3}{4} + \Bigl(q - \frac{a-1}{2}\Bigr)\bigl((x\bmod 2)-\tfrac12\bigr), \]
-so parity branching cancels identically into the affine map $\frac{a+1}{2}x+\frac{a-3}{4}$ if and only if $2q=a-1$ (for odd $q$, equivalently $a\equiv 3\pmod 4$), and collapses to the homogeneous linear identity $T_{a,q}+\overline{T}_{a,q}=\frac{a+1}{2}I$ uniquely at $(a,q)=(3,1)$ ($T_{3,1}+\overline{T}_1=2I$). For any two affine classes $x_0+An$ and $z_0+Bn$ with $\gamma:=x_0-z_0$, $\Gamma:=A-B$, and $\gamma_-:=(A-x_0)-(B-z_0)$, one has $\gamma+\gamma_-=\Gamma$; on $(u,W,v,M)$ at $q=1$ this gives $\Delta+\overline{\Delta}=\mu$ and $\Delta_t+\overline{\Delta}_t=A_t\mu$, where $A_t=(W^t-M^t)/\mu$.
-\item[(b)] \emph{Universal square settling.} For any nonzero parity word $w$ of length $L$ with $k\ge 1$ odd steps under $T_{a,q}$ ($W=2^L$, $M=a^k$, $\mu=W-M$): on the contracting face ($\mu>0$), $t_2\ge 0$ holds for all odd $1\le q\le (a-2)2^k$ (strict off cycles); on the expanding face ($\mu<0$, $q=1$), $\mu\le t_2<0$ where $t_2:=(\mu u_2-C_w)/W^2$. Across both signs of $\mu$, $\Delta(w^2)\overline{\Delta}(w^2)\ge 0$ (strict off cycles of both $T$ and $\overline{T}_1$).
-\item[(c)] \emph{Elementary $B=1$ anchor descent.} For every single-run contracting word $w=1^k0^{m-k}$ at $q=1$, $\Delta(w)\ge 0$ holds unconditionally.
+so parity disappears exactly for $2q=a-1$. An odd such $q$ exists
+precisely for $a\equiv3\bmod4$. The constant also vanishes exactly
+at $(3,1)$ in this subfamily. For affine classes $x_0+An,z_0+Bn$
+the differences $x_0-z_0$ and $(A-x_0)-(B-z_0)$ sum to $A-B$.
+In particular $\Delta_t+\overline\Delta_t=W^t-M^t$ for the
+representatives of the word and its conjugate under $V$.
+\item[(b)] For $k\ge1$, $M=a^k$, $t_2=(\mu u_2-qC_w)/W^2$,
+the drops for the doubled word and its conjugate have nonnegative
+product in the following ranges. For $\mu>0$ and odd
+$1\le q\le(a-2)2^k$ we have $0\le t_2<\mu$. For $\mu<0$ and
+$q=1$ we have $\mu\le t_2<0$. Equality of the product to zero
+means one of the representatives returns.
+\item[(c)] For $a=3,q=1$ and a contracting word $1^k0^{m-k}$
+with $k\ge1$, the first drop is already nonnegative.
 \item[(d)] \emph{All-base pure-order downward inversion count and all-map uniqueness of $T_b$ ($T_2=T_{3,1}$).} Define $\Inv_F^\downarrow(x):=\#\{y>x : F(y)<F(x)\}$ on $\Z_{>0}$, and for every radix $b\ge 2$ define $T_b(bk):=k$, $T_b(bm+r):=\frac{(b+1)(bm+r)+(b-r)}{b}=(b+1)m+r+1$ ($1\le r<b$). For every odd $q\ge 1$, $\Inv_{T_{3,q}}^\downarrow(2m)=0$, $\Inv_{T_{3,q}}^\downarrow(2m+1)=(2m+1)+(q-1)/2$, and
 \[ \sum_{x=1}^{2N}\Inv_{T_{3,q}}^\downarrow(x) = N^2 + \frac{q-1}{2}N \qquad (N\ge 1). \]
 More generally, for \emph{every} radix $b\ge 2$ and among \emph{all} maps $F:\Z_{>0}\to\Z_{>0}$ satisfying \emph{only} $F(bk)=k$ ($\forall k\ge 1$) --- with no affine form and no monotonicity assumed --- one has $\Inv_F^\downarrow(x)=x$ for every $x\not\equiv 0\pmod b$ if and only if $F=T_b$ identically on $\Z_{>0}$ (whereupon $\Inv_F^\downarrow(bk)=0$ and strict monotonicity on non-multiples of $b$ follow automatically).
@@ -88,19 +133,56 @@ More generally, for \emph{every} radix $b\ge 2$ and among \emph{all} maps $F:\Z_
 \[ C_w \le 2^{L-k}\frac{a^k-2^k}{a-2} < \frac{2^{L-k}a^k}{a-2} < \frac{W^2}{(a-2)2^k} \qquad (\mu=W-a^k>0), \]
 so $qC_w/W^2<1$ whenever $1\le q\le (a-2)2^k$, forcing $t_2\ge 0$ (strict off cycles of $T_{a,q}$). Since $u_2<W^2$ and $qC_w>0$, $t_2<\mu$, so $\overline{\Delta}(w^2)=(W+M)(\mu-t_2)>0$ and $\Delta(w^2)\overline{\Delta}(w^2)\ge 0$. For $\mu<0$ and $q=1$, $\overline{T}_1$ maps $\Z_{\ge 0}$ into $\Z_{\ge 0}$, so $\overline{u}_2\ge \overline{\Delta}_2=(W+M)\overline{t}_2$ where $\overline{t}_2:=\mu-t_2=(\mu(\overline{u}_2+1)+C_w)/W^2$ (via $u_2+\overline{u}_2=W^2-1$). If $\overline{t}_2\ge 1$, then $C_w=W^2\overline{t}_2+(M-W)(\overline{u}_2+1)\ge W^2+(M-W)(W+M+1)>M^2$, contradicting $C_w<WM<M^2$. Hence $\overline{t}_2\le 0$, i.e.\ $\mu\le t_2<0$ (with $\overline{t}_2=0$ precisely on cycles of $\overline{T}_1$, e.g.\ $w=1, a=3, q=1$ gives $\mu=-1, t_2=-1, \overline{t}_2=0$), and $\Delta(w^2)\overline{\Delta}(w^2)=(W+M)^2 t_2\overline{t}_2\ge 0$ (strict off cycles of both $T$ and $\overline{T}_1$).
 
-(c) For $w=1^k0^{m-k}$ ($\mu=2^m-3^k>0$), $C_w=2^{m-k}(3^k-2^k)$ and $u=2^k q_1-1$ with $1\le q_1\le 2^{m-k}$ satisfying $3^k q_1\equiv 1\pmod{2^{m-k}}$, i.e.\ $\mu q_1+1\equiv 0\pmod{2^{m-k}}$. Hence $\Delta(w)=(\mu u-C_w)/2^m=(\mu q_1+1)/2^{m-k}-1\ge 0$.
+(c) Here the odd steps come first, so $C_w=3^k-2^k$.
+Moving them to the end would multiply this by $2^{m-k}$.
+The least start is $u=2^k q_1-1$, with $1\le q_1\le 2^{m-k}$
+and $3^k q_1\equiv1\bmod 2^{m-k}$. Indeed after the odd run
+the value is $3^k q_1-1$ and there are $m-k$ halvings.
+Thus $\Delta=(\mu q_1+1)/2^{m-k}-1\ge0$ since the quotient
+is a positive integer.
 
-(d) On $T_{3,q}$, $\Inv_{T_{3,q}}^\downarrow(2m)=0$ and odd $x=2m+1$ beats the $x+(q-1)/2$ even integers $y=2k$ with $m+1\le k\le (3x+q-1)/2$, summing to $N^2+\frac{q-1}{2}N$. For any $b\ge 2$, $T_b$ is strictly increasing on non-multiples of $b$, has $\Inv_{T_b}^\downarrow(bk)=0$, and at $x=bm+r$ ($1\le r<b$) overtakes exclusively the multiples $y=bk>x$ ($m+1\le k<T_b(x)$), count $T_b(x)-(m+1)=bm+r=x$. Conversely, if $F(bk)=k$ ($\forall k\ge 1$) and $\Inv_F^\downarrow(x)=x$ ($\forall b\nmid x$), then multiples $y=bk>bm+r$ already contribute $\max(0,F(x)-m-1)$ inversions, forcing $F(x)\le (b+1)m+r+1=T_b(x)$; were $D:=\{F(x):b\nmid x,\ F(x)<T_b(x)\}$ nonempty with least element $v_0=F(x_0)$ ($x_0=bm_0+r_0$), any $y>x_0$ ($b\nmid y$) with $F(y)<v_0$ would satisfy $F(y)<v_0<T_b(x_0)<T_b(y)$ and lie in $D$ below $v_0$, leaving $x_0$ with zero non-multiple overtakes and $\le v_0-m_0-1<x_0$ multiple overtakes, contradiction. Thus $F=T_b$.
+(d) On $T_{3,q}$ no even start overtakes a later start. For odd
+$x=2m+1$ the overtaken starts are $2k$ with
+$m+1\le k\le (3x+q-1)/2$. Their number is $x+(q-1)/2$, with sum
+$N^2+(q-1)N/2$ over the first $N$ odd starts.
+For $b\ge2$, $T_b$ increases strictly on nonmultiples of $b$ and
+$\Inv_{T_b}^\downarrow(bk)=0$. At $x=bm+r$, $1\le r<b$,
+exactly $T_b(x)-m-1=x$ later multiples are overtaken.
+Conversely if $F(bk)=k$ and the required count is $x$ at nonmultiples,
+the multiples alone contribute $\max(0,F(x)-m-1)$. Thus $F(x)\le T_b(x)$.
+Among strict exceptions choose $x_0=bm_0+r_0$ with least value
+$v_0=F(x_0)$. A later nonmultiple $y$ with $F(y)<v_0$ would also
+be an exception since $v_0<T_b(x_0)<T_b(y)$. Only multiples remain,
+and $\max(0,v_0-m_0-1)<x_0$, a contradiction.
 \end{proof}
 
 \begin{inwords}
-The mirror $V(x)=-1-x$ exchanges odd and even numbers, and $\overline{T}$ is the map seen in that mirror. (a)~Add the map to its mirror image. For $3x+1$ the two branches cancel and the sum is exactly $2x$: the map and its mirror average to the identity, and among all maps $(ax+q)/2$ this happens only for $a=3$, $q=1$. The content behind $\Delta+\overline{\Delta}=\mu$ is a \emph{mirror law}: the mirror sends the least start of a word to the least start of the mirrored word, $\overline{u}=W-1-u$, and its end to $\overline{v}=M-1-v$, for every odd $q$. For $w=1100$ the start $3$ drops by $1$, its mirror $12$ drops to $6$, and $1+6=7=\mu$. (b)~After two repetitions the drop of a word and the drop of its mirror have the same sign, for shrinking and for growing words alike. (c)~For the simplest words, some odd steps followed only by even ones, the drop is nonnegative by a direct computation. (d)~A count that uses only order, without assuming an affine formula or even that odd values stay in order: an even number is never overtaken, and an odd number $x$ is overtaken by exactly $x+(q-1)/2$ larger numbers (for $x=3$, $q=1$ these are $4$, $6$ and $8$); conversely, among \emph{all} maps on $\Z_{>0}$ that halve even numbers, $3x+1$ is the unique map where every odd $x$ is overtaken by $x$ larger numbers.
+A representative needs care. $V(u_t)$ is negative. The least
+nonnegative representative is $V(u_t)+W^t$, and its arrival
+differs from $V(v_t)$ by $M^t$. For $1100$ and $q=1$ this puts
+$3\to2$ alongside $12\to6$ for the conjugate rule, with drops
+summing to $7$. The bounds in (b) matter. At $q=61$ the doubled
+word has $u_2=7$, $t_2=-1$ and a negative drop.
+In (d) the larger inputs with smaller outputs than $3$ under
+$T_{3,1}$ are $4,6,8$. A single count leaves room for many rules.
+The uniqueness proof uses the comparisons at all other inputs as well.
 \end{inwords}
 
 \begin{proposition}[Universal Complement-Carry $2$-Adic Ruler Theorem; unconditional, exact]\label{prop:ruler}
 For every $(x,y)\in\Z^2$, let $C(x,y):=(x+y)\oplus x\oplus y$ be the signed two's-complement incoming carry word under $V(x)=-1-x$. Then $x\oplus y$ cancels identically from $C(x,y)\oplus C(V(x),V(y))$ and
 \[ C(x,y)\oplus C(V(x),V(y)) \;=\; \begin{cases} 0, & x+y=-1,\\ -2^{k+1}, & x+y\ne -1,\ k:=v_2(x+y+1). \end{cases} \]
-Consequently, under the rank-free complement-invariant Hamming chart $H_\infty$ ($\delta_{\mathrm{ADD}}(x,y):=H_\infty(C(x,y))$), $\delta_{\mathrm{ADD}}(x,y)\oplus\delta_{\mathrm{ADD}}(V(x),V(y))=\bigoplus_{j=1}^{k+1}\lambda(j)$ ($0$ on $x+y=-1$). Moreover, for odd-step affine shifts $y=2x+q$, $V(y)=2V(x)$ holds if and only if $q=1$, singling out $3x+1$ uniquely with $k=v_2(3x+2)=0$ and constant complement-carry defect XOR~$1$ across every odd $x\in\Z$. The law does not see the base: $V$ replaces every base-$b$ digit $d$ by $(b-1)-d$ for every $b\ge 2$, and with $c^{(b)}_j(x,y)\in\{0,1\}$ the base-$b$ carry into position $j\ge 1$,
+For a signed integer define $H_\infty$ as the XOR of the labels
+$\lambda(j)=j$ whose bit $j-1$ differs from the eventual sign bit.
+This finite XOR is linear under XOR and unchanged by $V$.
+Writing $\delta_{\rm ADD}=H_\infty(C)$, the XOR of the two defects
+is therefore $\bigoplus_{j=1}^{k+1}\lambda(j)$, or zero for $x+y=-1$.
+For odd $x$ and odd $q$, $y=2x+q$ makes $x+y+1$ odd, so the
+defect comparison is $1$ for \emph{every} such $q$. The additional
+condition $V(y)=2V(x)$ singles out $q=1$.
+The law does not see the base as a restriction on validity. The exceptional
+places themselves depend on it. For $x+y+1=4$ neither addition carries
+into binary positions one and two, whereas one carries into the first
+decimal position. In base $b\ge2$, with incoming carries at places $j\ge1$,
 \[ c^{(b)}_j(x,y)+c^{(b)}_j\bigl(V(x),V(y)\bigr) \;=\; \begin{cases} 0, & b^j\mid x+y+1,\\ 1, & b^j\nmid x+y+1, \end{cases} \]
 of which the display above is the reading at $b=2$; and $V(bx+q)=b\,V(x)$ if and only if $q=b-1$ (the step $(b+1)x+(b-1)$).
 \end{proposition}
@@ -113,24 +195,57 @@ Add two integers in binary and record where carries arrive; do the same for thei
 \end{inwords}
 
 \begin{remark}[The Carry-Accounted Mirror and Intrinsic Scene Floor]\label{rem:mirror}
-In the classical Collatz problem, clean conjugacy of $3x+1$ and $3x-1$ on single residues is sign reversal $x\mapsto -x$ ($r\mapsto 2^L-r$ preserves every length-$L$ parity word), whereas two's-complement $r\mapsto 2^L-1-r = V(x) = -1-x$ reverses parity on every single residue and maps $1^L$ to $-1$. Proposition~\ref{prop:ruler} fixes that transition at the uniform $2$-adic complement-carry defect $-2$ (lowest bit XOR~$1$) across every odd step $(x, 2x+1)$, while the well-founded scene floor $u=1=\min_< \Z_{>0}$ natively excludes negative fixed-point witnesses ($qC_w/\mu_w<0$ when $\mu_w<0$ and $q=1$) without invoking modular factor-splitting or external sign-cone axioms.
+Sign reversal conjugates $3x+1$ with $3x-1$ and preserves every
+parity. Complementation reverses each parity. Modulo $2^L$ the
+respective residues are $-x$ and $-1-x$. A run of $L$ ones for
+$3x+1$ contains the representative $-1$, whose complement is zero.
+Neither is a positive starting value. The signed carry word difference
+is $-2$ on odd steps, with low bit zero and chart value one.
 \end{remark}
 
 \begin{proposition}[unconditional, exact]\label{prop:5C}
 \begin{enumerate}
 \item[(1)] On any well-founded strictly ordered domain $(X,\prec)$ with least element (scene unit) $u=\min_\prec X$ ($u\preceq x$ for all $x\in X$) and self-map $T:X\to X$, define $\mathcal{M}^\circ(T):=\{x\in X\setminus\{u\} : \forall t\ge 1,\ \neg(T^t(x)\prec x)\}$. Then $\forall x\in X,\ \exists t\ge 0,\ T^t(x)=u$ holds if and only if $\mathcal{M}^\circ(T)=\varnothing$ (specializing on $(\Z_{>0},<,1)$ to $\mathcal{M}^\circ(T_{3,1})=\varnothing$).
-\item[(2)] For every odd $q\ge 3$, $T_{3,q}(\Z_{>0})\subseteq\Z_{>0}$ has cycle $\{q,2q\}$ while the sub-unit floor mismatch $1<q$ ($T_{3,q}(1)=(3+q)/2>1$) traps $1\in\mathcal{M}^\circ(T_{3,q})\ne\varnothing$ unconditionally, and direct zero-remainder balance $\mu_w x_0 = qC_w$ ($\mu_w\mid qC_w$ with $x_0=qC_w/\mu_w\in\Z_{>0}$) initiates a positive cycle without any shared-divisor split between $q$ and $\mu_w$ (for $w=1100$, $\mu_w=7$, every odd $q=7s$ cycles from $5s$; whereas at $q=1$, $1$ and $|\mu_w|$ share no divisor $d>1$ yet $|\mu_w|\mid C_w$ occurs on expanding words such as $(L,k)=(11,7)$ on $11110111000$ with $\mu_w=-139$ and $C_w=2363=17\cdot 139$, whose fixed point $x_0=-17\notin\Z_{>0}$ is excluded directly by the well-founded scene floor $u=1$). For odd $q\le -3$, $T_{3,q}(1)\le 0$ exits $\Z_{>0}$, while at $q=-1$, $5\in\mathcal{M}^\circ(T_{3,-1})$ natively inside $(\Z_{>0},<)$ via $5\to 7\to 10\to 5$.
+\item[(2)] For every odd $q\ge3$, $q\in\mathcal M^\circ(T_{3,q})$
+by the cycle $q,2q$. At $q=1$ this cycle contains the excluded
+minimum. The equation $\mu_w x=q C_w$ is sufficient for a cycle
+when $x$ is a positive integer by the word criterion above. For
+$1100$ and $q=7s$ odd and positive, $x=5s$ works. For
+$11110111000$, $\mu=-139$ and $C_w=2363$ so $q=1$ yields a
+signed return at $-17$, outside the positive domain.
+Odd $q\le-3$ takes $1$ out of the domain. At $q=-1$ the cycle
+$5,7,10$ supplies the obstruction.
 \item[(3)] Decomposing $x_m=2^{L-m}q_m+r_m$ ($0\le r_m<2^{L-m}$) along $m=0,\dots,L$ steps of a length-$L$ word $w$ under $T_{3,1}$, even steps ($w_m=0$) satisfy $q_{m+1}=q_m$ and odd steps ($w_m=1$) satisfy $q_{m+1}=3q_m+b_{m+1}$ with boundary carry $b_{m+1}:=\lfloor(3r_m+1)/2^{L-m}\rfloor\in\{0,1,2\}$ ($b_{m+1}=0$ throughout $3r_m+1<2^{L-m}$).
-\item[(4)] \emph{Cone-free partial-order antisymmetry seam collapse, multi-base prismatic exclusivity interlock, and inward tessellation comparator.} Let $(X,\prec,u)$ be well-founded with least element $u$, let $(V,\sqsubseteq,\bot)$ be \emph{any} partially ordered set with bottom element $\bot$ ($\bot\sqsubseteq v$ for all $v\in V$, and antisymmetry $a\sqsubseteq b\land b\sqsubseteq a\implies a=b$; no vector space, convex cone, subtraction, or transitivity of $\sqsubseteq$ required), let $R:X\setminus\{u\}\to X$ satisfy $R(x)\prec x$, and let $L:X\to V$ satisfy $L(u)=\bot$ and $L(x)=L(R(x))$ for all $x\notin\mathrm{Seam}(R)$. Then well-founded induction and antisymmetry alone yield
+\item[(4)] Choose any subset $\mathrm{Seam}(R)$ of $X\setminus\{u\}$
+on which equality has yet to be established. Let $R(x)\prec x$ for
+$x\ne u$ and $L$ take values in a partially ordered set with bottom
+$\bot$. Suppose $L(u)=\bot$ and $L(x)=L(R(x))$ for nonminimal
+$x$ outside that subset. Then
 \[
 \bigl(\forall y\in\mathrm{Seam}(R),\ L(y)\sqsubseteq L(R(y))\bigr) \;\Longleftrightarrow\; \bigl(\forall x\in X,\ L(x)=\bot\bigr),
 \]
-and any bottom-preserving, bottom-reflecting order-faithful virtual lens $\phi:(V,\sqsubseteq_V,\bot_V)\to(W,\sqsubseteq_W,\bot_W)$ transports $\phi(L(y))\sqsubseteq_W\phi(L(R(y)))$ on $\mathrm{Seam}(R)$ identically to $L\equiv\bot_V$. For periodic $u$ ($T^p(u)=u$), equipping $\mathcal{Q}_0(T):=X/{\sim_T}$ ($x\sim_T y\iff\exists i,j\ge 0,\ T^i(x)=T^j(y)$) with $[x]\sqsubseteq[y]:\iff [x]=[u]\lor[x]=[y]$ ($\bot=[u]$) gives $(\forall y\in\mathrm{Seam}(R),\ [y]\sqsubseteq[R(y)])\iff\mathcal{Q}_0(T)=\{[u]\}\iff\mathcal{M}^\circ(T)=\varnothing$ identically across complement-fiber inclusion ($\subseteq$), multi-reader product refinement ($\prod_\alpha V_\alpha$), bounded Cayley aperture $\kappa(a)=(a-1)/(a+1)$, and bitwise defect-mask containment. Across all radices $b\ge 2$, $T_b$ satisfies $1+(b-1)(b+1)=b^2$, universal root diamond $T_b^3(b^2 w+b-1)=T_b(w)$ ($w=bk+b-1$), top-residue descent $T_b^2(b^2 m+b-1)=(b+1)m+1<b^2 m+b-1$ ($b^2 m+b-1>1$), and universal base-$b$ seam offset $T_b(b((b+1)m+r+1))=T_b(bm+r)$, $T_b(b^2 m+br+b-1)-b\,T_b(bm+r)=r$ ($1\le r<b$), while unit shift torque $b(b-1)/2=1$, shift-complement equivariance $V(bx+(b-r))=bV(x)$, singleton negative fixed point $\mathrm{Fix}_{<0}(T_b)=\{-(b-1),\dots,-1\}=\{-1\}$, global linear prismatic balance $T_b+\overline{T}_b=\frac{b+2}{b}I$, and $b^3(b+1)$ seam-zero collapse $T_b^4(b^4 i+b^2-1)=T_b^3(b^3 i+b-1)$ ($T_b^3(b^4 i+b^2-1)=b((b+1)^2 i+1)+2$, divisible by $b\iff b=2$; for $b=3$, $T_3^3(8)=5\to 7$ enters a $9$-cycle at $7$) all hold \emph{if and only if $b=2$}, paired at $(2,3,1)$ with $2,3\nmid (2^L-3^k)$ ($L,k\ge 1$) and unique positive prism-zero $\overline{T}_{3,1}(n)=0\iff n=1$. Moreover, comparing full planar-tree and trajectory tessellation against any early-masked ``without-scene'' recursion un-masks distinct inward defect chords under outward coalescence and sends $m$-branch coalescence ($M_r x_r + qC_r = W_r z$, $0\le r<m$) inward beyond $2$-branch duality ($W_w M_x x - W_x M_w w = W_x C_w - W_w C_x$): any zero-$W$-sum weight vector $\sum_{r<m}\alpha_r W_r=0$ eliminates $z$ into $\sum_{r<m}\alpha_r M_r x_r + q\sum_{r<m}\alpha_r C_r=0$, pairwise eliminations obey $W_2\Delta_{0,1}+W_0\Delta_{1,2}+W_1\Delta_{2,0}=0$, $m\ge 3$ branches eliminate $(q,z)$ simultaneously via $\det[M_r x_r\mid C_r\mid W_r]_{r\in\{0,1,2\}}=0$ (whereas $m=2$ branches admit fake rational $(q,z)$ whenever $W_0 C_1\ne W_1 C_0$), and even inside the masked quotient $4$-branch coalescence of $(18i+4,6i+1,24i+5,16i+3)$ ($\forall i\in\Z$) along $(0,1,100,1100)$ holds \emph{if and only if} $(a,q,z)=(3,1,9i+2)$ (with 6-return integer prism $A_1+A_2+A_3+A_6=6I$, $A_1(S-I)=0$). Across every dyadic scale $k\ge 1$ and $i\ge 0$ ($t_{k,i}=4i+1$ for even $k$, $4i+3$ for odd $k$, $x_{k,i}=2^k t_{k,i}-2$), adjacent starts $x_{k,i}$ ($01^{k-1}01$) and $x_{k,i}+1$ ($1^k 00$) remain separated at step $k+1$ by $3^{k-1}t_{k,i}>0$ and coalesce identically at step $k+2$ to $(3^k t_{k,i}-1)/4$ (annihilating $b_{x_{k,i}}=0$ across a new disjoint dyadic layer at every horizon increment $k+1\to k+2$), while at horizon $7$, $T_{3,1}^7(256m+75)=54m+16$ and $T_{3,1}^6(128m+37)=54m+17$ force $b_{6(64m+18)+4}=-b_{6(9m+2)+4}$ ($b_{24(64j+36)+16}=0$ at $m=4j+2$ and $b_{24(64j+4)+16}=-b_{24(9j)+16}$ at $m=4j$). Specializing $(b^2,b(b+1),b^4,b^3(b+1))$ to $b=2,r=1$ ($(4,6,16,24)$) along $R(2m)=m$, $R(4k+1)=3k+1$, $R(4k+3)=2k+1$ onto $\{0,1\}$ invariants ($b_n:=f(n+1)-f(n)$) and $A_0/L$ yields $f(x)=\sum_{y\in\mathrm{path}_R(x),\,y=4k+3}b_{6k+4}$, $b_{24i+4}=0$, $b_{6k+4}=b_{6T_{3,1}(k)+4}$ (odd $k$), and
+The test survives any change of description preserving and reflecting
+order and bottom. For example use sets under inclusion, products with
+componentwise comparison, masks under bit inclusion, or
+$(a-1)/(a+1)$ on $a\ge1$ with its usual order.
+
+For $T^p(u)=u$, $p>0$, write $x\sim y$ if iterates of $x,y$ meet
+at possibly different indices. Order the classes $\mathcal Q_0(T)$
+by $[x]\sqsubseteq[y]$ iff $[x]=[u]$ or $[x]=[y]$. For $T=T_{3,1}$
+use $R(2m)=m$, $R(4k+1)=3k+1$ and $R(4k+3)=2k+1$ above $1$.
+Only $4k+3$ needs comparison. For each invariant
+$f:\Z_{>0}\to\{0,1\}$ with $f(1)=0$ write $b_n=f(n+1)-f(n)$.
+Let $A_0$ be the free integer combinations of positive starts of
+total coefficient zero and $L$ here denote the subgroup generated by
+$[x]-[T(x)]$ in that presentation. With the first two conditions
+quantified over \emph{all} such $f$ we have
 \[\begin{aligned}
 \bigl(\forall i\ge 0,\ b_{24i+16}\le 0\bigr) &\;\iff\; \bigl(\forall k\ge 0,\ b_{6k+4}\le 0\bigr) \\
 &\;\iff\; A_0/L=0 \;\iff\; \mathcal{Q}_0(T_{3,1})=\{[1]\} \;\iff\; \mathcal{M}^\circ(T_{3,1})=\varnothing,
 \end{aligned}\]
-whereas on $T_{3,-1}$ ($R_{-1}(2m)=m$, $R_{-1}(4k+3)=3k+2$, $R_{-1}(4k+1)=2k+1$) seam coalescence $[y]\sqsubseteq[R_{-1}(y)]$ fails natively inside $(\Z_{>0},<)$ at $y=5\to R_{-1}(5)=3$ ($\{5,7,10\}\cap\{1,2,3,4\}=\varnothing$, projecting downstream to $b_7=-1$ and $b_{25}=b_{55}=-1$).
+For $T_{3,-1}$ use $R(2m)=m$, $R(4k+3)=3k+2$ and
+$R(4k+1)=2k+1$ above one. The comparison fails at $5$ against
+$3$. Their orbits are $\{5,7,10\}$ and $\{3,4,2,1\}$.
 \item[(5)] \emph{Zero-seam odd/even $(u,3u+1)$ pair collapse.} For every $u\ge 1$: if $u$ is odd, $T_{3,1}(u)=T_{3,1}(3u+1)$ (one-step coalescence); if $u=2y$ is even, $T_{3,1}(2y)=y$ and $T_{3,1}(6y+1)=9y+2$. Moreover, every even pair $(2m,2m+1)$ ($m\ge 1$, writing $m+1=2^r t$ with $t$ odd) maps at step $r+2$ to $(u,3u+1)$ with $u=(3^r t-1)/2\ge 1$. Consequently, for any $T_{3,1}$-invariant poset reading $L:\Z_{>0}\to(V,\sqsubseteq,\bot)$ anchored at $L(1)=\bot$, with no seam map $R$ and no modular grid,
 \[
 \bigl(\forall y\ge 1,\ L(6y+1)\sqsubseteq L(y)\bigr) \;\iff\; \bigl(\forall y\ge 1,\ L(9y+2)\sqsubseteq L(y)\bigr) \;\iff\; \bigl(\forall x\ge 1,\ L(x)=\bot\bigr),
@@ -139,14 +254,136 @@ and directly for orbits on $\Z_{>0}$, $(\forall y\ge 1,\ \exists s,t\ge 0,\ T_{3
 \end{enumerate}
 \end{proposition}
 \begin{proof}
-(1) Reaching $u$ from $x\ne u$ gives $T^t(x)=u\prec x$; conversely, if $\mathcal{M}^\circ(T)=\varnothing$, any $\prec$-minimal element $x_0\ne u$ failing to reach $u$ admits $T^t(x_0)\prec x_0$ with $T^t(x_0)$ reaching $u$, so $x_0$ reaches $u$. (2) For odd $q\ge 3$, $T_{3,q}(y)\ge 1$ on $\Z_{>0}$ prevents $T_{3,q}^t(1)<1$; $W_w x_0 = M_w x_0 + qC_w\iff \mu_w x_0 = qC_w$, evaluating directly on $(L,k)=(11,7)$ ($\mu_w=-139$, $C_w=2363$, $x_0=-17<1$) and negative $q$. (3) On $w_m=0$, $r_m=2r_{m+1}$; on $w_m=1$, $3x_m+1=2^{L-m}(3q_m+b_{m+1})+2r_{m+1}$ with $0\le 2r_{m+1}<2^{L-m}$. (4) Assume $L(y)\sqsubseteq L(R(y))$ on $\mathrm{Seam}(R)$ and proceed by well-founded induction along $\prec$: at $x=u$, $L(u)=\bot$; for $x\ne u$, $R(x)\prec x$ gives $L(R(y))=\bot$ at $y=x$ by the induction hypothesis, so $L(x)=L(R(x))=\bot$ off $\mathrm{Seam}(R)$, while on $\mathrm{Seam}(R)$ both $L(x)\sqsubseteq\bot$ and $\bot\sqsubseteq L(x)$ hold, whence $L(x)=\bot$ by antisymmetry (converse is immediate from $\bot\sqsubseteq\bot$), and virtual-lens transport follows from order-faithfulness and bottom-reflection. Direct evaluation of $T_b(bm+r)=(b+1)m+r+1$ ($1\le r<b$) gives the all-base diamond, top-residue descent, seam offset $T_b(b^2 m+br+b-1)=b\,T_b(bm+r)+r$, negative fixed points $T_b(-r)=-r$, and $T_b^3(b^4 i+b^2-1)=b((b+1)^2 i+1)+2$ (divisible by $b\iff b=2$), while for $b\ge 3$ both $1$ and $V(1)=-2$ expand ($T_b(1)+\overline{T}_b(1)=3$), $2^L-3^k$ is odd and $\not\equiv 0\pmod 3$ ($L,k\ge 1$), and $\overline{T}_{3,1}(n)=0\iff n=1$ on $\Z_{>0}$. Summing $\alpha_r(M_r x_r+qC_r)=\alpha_r W_r z$ with $\sum\alpha_r W_r=0$ eliminates $z$ (recovering $W_w M_x x - W_x M_w w = W_x C_w - W_w C_x$ at $m=2$, cyclic holonomy and the $3\times 3$ $(q,z)$-determinant at $m=3$, and unique $(a,q,z)=(3,1,9i+2)$ from $(9i+2,\ (a(6i+1)+q)/2,\ (a(24i+5)+q)/8,\ (a^2(16i+3)+(a+2)q)/16)$ at $m=4$: $2z=18i+4$, $2z=6ai+a+q\implies a=3,q=1$); induction on $k$ verifies $T_{3,1}^k(2^k t-2)=2\cdot 3^{k-1}t-1\mapsto 3^k t-1$ (odd) vs.\ $T_{3,1}^k(2^k t-1)=3^k t-1\mapsto (3^k t-1)/2$ (even, since $3^k t_{k,i}\equiv 1\pmod 4$), separating by $3^{k-1}t_{k,i}$ at step $k+1$ and merging at $(3^k t_{k,i}-1)/4$ at step $k+2$; direct evaluation gives $T_{3,1}^7(256m+75)=54m+16$ and $T_{3,1}^6(128m+37)=54m+17$, whence $f(256m+75)-f(128m+37)=f(54m+16)-f(54m+17)$ gives $b_{6(64m+18)+4}=-b_{6(9m+2)+4}$; $[1,0]\ne[0,1]$ witnesses inward chord un-masking on $(1+1)+2$ vs.\ $1+(1+2)$ under $h(x)=\lfloor x/2\rfloor$; and at $b=2,r=1$ the specialization $(4,6,16,24)$ yields $b_{6k+4}=f(4k+3)-f(2k+1)$, $b_{24i+4}=0$, and $b_{6k+4}\le 0\iff b_{24i+16}\le 0$, whereas $T_{3,-1}$ breaks $[5]\sqsubseteq[3]$ natively on $\Z_{>0}$. (5) For odd $u=2k+1$, $T_{3,1}(u)=3k+2=T_{3,1}(6k+4)=T_{3,1}(3u+1)$; for even $u=2y$, $T_{3,1}(2y)=y$ and $T_{3,1}(6y+1)=9y+2$. Induction on $r$ gives $T_{3,1}^r(2^r t-1)=3^r t-1$. Writing $m+1=2^r t$ ($t$ odd, $m\ge 1$), we have $3^r t\ge 3$ odd, so $T_{3,1}^{r+1}(2m)=T_{3,1}^r(2^r t-1)=3^r t-1$ halves to $u=(3^r t-1)/2\ge 1$, while $T_{3,1}^{r+1}(2m+1)=T_{3,1}^{r+1}(2^{r+1}t-1)=3^{r+1}t-1$ halves to $3u+1$. Strong induction on $x\ge 1$ then closes $L(x)=\bot$: $L(1)=\bot$, $L(2m)=L(m)=\bot$, and for $x=2m+1$ ($m\ge 1$) we have $L(u)=L(2m)=\bot$ and $L(x)=L(3u+1)$; if $u$ is odd then $L(x)=L(3u+1)=L(u)=\bot$, while if $u=2y$ ($y\ge 1$) then $L(y)=L(2y)=\bot$ and $L(x)=L(6y+1)\sqsubseteq L(y)=\bot$ forces $L(x)=\bot$ by antisymmetry. Taking $V=\mathrm{Prop}$ with reversed implication ($\bot=\mathrm{True}$) and $L(x):=(\exists t,\ T_{3,1}^t(x)=1)$ gives the orbit-coalescence equivalence directly.
+(1) A visit to $u$ is a strict drop from any other start. Conversely,
+a minimal start failing to reach $u$ cannot visit a smaller element.
+(2) Direct substitution verifies all the cycles. The least member of
+a cycle avoiding $u$ never falls below itself.
+(3) Substitute the displayed quotient and remainder in either branch.
+Division by two lowers the place value from $2^{L-m}$ to $2^{L-m-1}$.
+
+(4) Well-founded induction puts $L(R(x))=\bot$. On the exceptional
+set the inequality now forces equality by antisymmetry. The converse
+is immediate. Meeting is transitive because the iterates after a
+meeting agree. Periodicity of $u$ ensures that meeting its orbit is
+equivalent to visiting $u$. Telescoping the defining differences of
+$L$ identifies any meeting starts modulo $L$. Conversely the sum
+of coefficients on each orbit class vanishes on $L$, so distinct
+classes remain distinct in the quotient.
+
+For $T_{3,1}$ invariance proves equality at the even and $4k+1$
+reductions. At $4k+3$ the difference from $2k+1$ is $b_{6k+4}$
+by applying $T$ once to both starts and twice to the first.
+Indeed $T^2(4k+3)=9k+8=T(6k+5)$ and $T(2k+1)=3k+2=T(6k+4)$.
+Summing along $R$ expresses $f(x)$ as the sum of these differences.
+For $k=4i$ the difference is zero since $24i+4$ and $24i+5$
+reduce to $6i+1$ and $18i+4$, which meet. For odd $k$,
+$b_{6k+4}=b_{6T(k)+4}$ by taking two steps from both adjacent
+inputs and one from $9k+7,9k+8$, respectively. Iterate on the
+index until even, since each odd step decreases $v_2(k+1)$ by
+one. Only $k=4i+2$ remains. Thus either family of inequalities
+forces $f=0$. The indicator of any class other than $[1]$ would
+contradict this. For the negative shift the basin indicator of $5$
+has $b_7=-1$, while that of $17$ has $b_{25}=b_{55}=-1$,
+as direct iteration verifies.
+
+(5) For $m+1=2^r t$, $t$ odd, iterating $2^r t-1$ for $r$ steps
+leaves $3^r t-1$. Hence at step $r+1$ the adjacent starts have
+values $3^r t-1,3^{r+1}t-1$. Halving proves the stated formula.
+For an even input induction reduces to its half. For $2m+1$ the
+even neighbour already has value $\bot$ and so does $u$ by
+invariance. Odd $u$ merges immediately. For $u=2y$, invariance
+puts $L(y)=\bot$, and the assumed comparison puts $L(6y+1)=\bot$.
+Apply this to the orbit classes above. Conversely universal arrival
+at one supplies the required meeting.
 \end{proof}
 
 \begin{inwords}
-(1)--(3)~On any well-founded domain with least element $u$, reaching $u$ from every start is identical to every element above $u$ eventually dipping strictly below itself; every alternate odd shift $q\ne 1$ fails directly against the scene floor $u=1$ or inside $(\Z_{>0},<)$ without factor-splitting; and high bits evolve by zero-carry tripling until the low-bit remainder crosses $2^{L-m}/3$. (4)~Suppose a reading $L$ takes values in any partially ordered set with a bottom mark $\bot$, assigns $\bot$ to the floor $u$, and agrees with a smaller input $R(x)\prec x$ everywhere except along a seam, where $L(y)\sqsubseteq L(R(y))$. By well-founded descent $L(R(y))$ is already $\bot$, so $L(y)\sqsubseteq\bot$ meets $\bot\sqsubseteq L(y)$ and antisymmetry forces $L(y)=\bot$ everywhere — with no subtraction, vector space, or sign cone needed, and preserved under any order-faithful virtual lens. Across all radices $b\ge 2$, $(4,6,16,24)$ dissolves into $(b^2,b(b+1),b^4,b^3(b+1))$ while unit shift torque, $b^3(b+1)$ seam collapse, singleton $\mathrm{Fix}_{<0}$, and prismatic balance hold exclusively at $b=2$ ($b=3,4$ trap positive cycles at $7$ and $23$). Moreover, inward coalescence does not stop at a two-branch duality: two merging branches eliminate $z$ while still admitting fake rational shifts $q$, three branches eliminate $(q,z)$ together, four branches reconstruct $(a,q,z)=(3,1,9i+2)$ from endpoint coincidence alone, every horizon step $k+1\to k+2$ merges a new disjoint dyadic family of adjacent starts $(2^k t_{k,i}-2,2^k t_{k,i}-1)$, and horizon $7$ anti-symmetrically pairs $b_{6(64m+18)+4}=-b_{6(9m+2)+4}$. At $b=2$, projecting onto $\{0,1\}$ differences gives $f(x)=\sum b_{6k+4}$ ($b_{6k+4}\le 0\iff b_{24i+16}\le 0$), while on $3x-1$ seam coalescence fails natively inside $\Z_{>0}$ at $5\to 3$ ($b_7=-1$, $b_{25}=-1$). (5)~Even simpler, all seam and modular scaffolding dissolves into odd versus even on one pair $(u,3u+1)$: every $(2m,2m+1)$ lands on $(u,3u+1)$, where odd $u$ merges in one step and even $u=2y$ lands directly on $(y,9y+2)$, so global convergence to $1$ is equivalent to every $6y+1$ coalescing with $y$.
+One may reconstruct an operation exactly and still lack a bound on
+how long a particular meeting takes. Part (5) identifies the precise
+family of meetings still required. Counting a successful finite list
+leaves the universal quantifier in place.
 \end{inwords}
 
+\subsection*{What the simultaneous arrivals retain}
+For any number of actual words ending at $z$, $M_i x_i+q C_i=W_i z$.
+Every $\sum\alpha_i W_i=0$ therefore removes $z$ by summation.
+Taking $\Delta_{ij}=W_j M_i x_i-W_i M_j x_j$ yields
+$\Delta_{ij}=q(W_i C_j-W_j C_i)$ and
+$W_2\Delta_{01}+W_0\Delta_{12}+W_1\Delta_{20}=0$ by cancellation.
+Every three rows of $[M_i x_i,C_i,W_i]$ have determinant zero.
+When the last two columns are independent these minors suffice for
+a common rational $(q,z)$ by rank. Integrality and admissible words
+still need checking. Two independent rows alone always fit some
+rational choice.
+
+The opening starts extend to $18i+4,6i+1,24i+5,16i+3$ for every
+integer $i$. The first word fixes $z=9i+2$. The second and third
+give $a(6i+1)+q=2z$ and $a(24i+5)+q=8z$. Subtraction fixes $a=3$
+since $18i+4=2z\ne0$, then $q=1$. The fourth gives
+$9(16i+3)+5=16z$. All four satisfy their word congruences.
+For $i=0$ changing $5$ to $6$ already breaks parity. Changing
+$5$ to $13$ preserves $100$ and breaks the common arrival.
+
+Internal carry placement can vary at a common total too. For
+$h(x)=\lfloor x/2\rfloor$ record $h(x+y)-h(x)-h(y)$ at each
+addition. The records of $(1+1)+2$ and $1+(1+2)$ are $(1,0)$
+and $(0,1)$. More generally their placements differ precisely when
+the middle input is odd and the outside parities differ, since the
+first carry requires two odd summands and the total telescopes.
+On six cyclic positions let $S$ shift by one and use polynomials
+in $S$ with coefficient rows
+\[
+\begin{array}{c|rrrrrr}
+A_1&1&1&1&1&1&1\\A_2&1&-1&1&-1&1&-1\\
+A_3&2&-1&-1&2&-1&-1\\A_6&2&1&-1&-2&-1&1
+\end{array}
+\]
+Column sums prove $\sum A_j=6I$ and $A_1(S-I)=0$. Thus the
+total misses every cyclic difference even when the other three
+recover it over the integers.
+
+\paragraph{A meeting at every depth.}
+Let $k\ge1$, $i\ge0$, $t=4i+1$ for even $k$ and $4i+3$ for odd
+$k$. From $2^k t-2,2^k t-1$ the values at step $k$ are
+$3^{k-1}t-1,3^kt-1$ by the odd run above. Halving separates the
+results by $3^{k-1}t$. Since $3^kt\equiv1\bmod4$, the first is
+now odd and the second even. The next step lands both at
+$(3^kt-1)/4$. Thus $b_{2^k t-2}=0$ in disjoint families indexed
+by $v_2(x+2)=k$. A further signed relation follows from
+$T^7(256m+75)=54m+16$ and $T^6(128m+37)=54m+17$ by substitution.
+Since $T(256m+74)=128m+37$, subtraction yields
+$b_{6(64m+18)+4}=-b_{6(9m+2)+4}$. Putting $m=4j+2,4j$
+respectively gives $b_{24(64j+36)+16}=0$ and
+$b_{24(64j+4)+16}=-b_{24(9j)+16}$ using $b_{24i+4}=0$.
+
+\paragraph{What changes in another radix?}
+Extend $T_b$ to signed integers by Euclidean remainders.
+Substitution gives $T_b(b((b+1)m+r+1))=T_b(bm+r)$ and
+$T_b(b^2m+br+b-1)-bT_b(bm+r)=r$ for $1\le r<b$.
+Also $T_b^2(b^2m+b-1)=(b+1)m+1$, a strict drop above one for
+$m\ge0$. For $w=bk+b-1$ the next step from $(b+1)w+1$
+is $T_b(w)$. The identity $1+(b-1)(b+1)=b^2$ holds in every
+radix. Only at $b=2$ is the sum of shifts $b(b-1)/2$ one,
+the complement identity $V(bx+b-r)=bV(x)$ valid for every nonzero
+residue, and the negative fixed set $\{1-b,\ldots,-1\}$ a singleton
+(solve the fixed point equation on each residue). For $b>2$ the sum
+$T_b+VT_bV$ at $1$ is $3$, excluding the binary balance extended as
+$(b+2)I/b$. At $b=2$ the conjugate vanishes on positive inputs only
+at one, and $2^L-3^k$ is coprime to six for $L,k\ge1$.
+Finally $T_b^3(b^4i+b^2-1)=b((b+1)^2i+1)+2$.
+For $b=2$ the next value equals $T_b^3(b^3i+b-1)$.
+For $b>2$ already $i=0$ gives $T_b(b+2)=b+4$ against $2$.
+At $b=3$, $8$ reaches $7$ on the fourth step and the cycle
+through $7$ has length nine. At $b=4$ iterate $23$ to see another
+cycle avoiding one.
+
 \section{Scene law and one-residue-per-necklace cycle reduction}
+
+The exchange identities compare the affine extensions on a common
+argument. Distinct parity words of the same length have disjoint sets
+of actual starts. Use the join condition in (b) for real trajectories.
+Use nonempty blocks for fixed points and positive starts and shifts
+in the product formula, so all denominators there are nonzero.
 
 Normalize $W_w\,T_w(x)=M_w x+B_w$ ($B_w=qC_w$) by $\chi(w):=W_w/M_w$ and $b(w):=B_w/M_w$.
 
@@ -169,11 +406,24 @@ In particular, any join of same-sign settled words ($\mu_r,\mu_s\ge 0$, $\Delta_
 \end{theorem}
 
 \begin{proof}
-(a) Expanding $W_uW_v T_{uv}(x)=W_u\bigl(M_v T_u(x)+B_v\bigr)=M_v(M_u x+B_u)+W_u B_v$ gives $B_{uv}=M_v B_u+W_u B_v$, which is $b(uv)=b(u)+\chi(u)b(v)$ — the same noncommuting $1$-cocycle zipper law shared with composed square defects $\delta_{GF}=\delta_G F + G'\delta_F$ and heat-plane fold composition $R_{u\gg v}=R_v D_u+S_v R_u$. Subtracting the $vu$ order yields $B_{uv}-B_{vu}=(W_u-M_u)B_v-(W_v-M_v)B_u=\mu_u B_v-\mu_v B_u$; applying $B_{ps}=M_s B_p+W_p B_s$ on both sides gives $B_{puvs}-B_{pvus}=W_p M_s(B_{uv}-B_{vu})$, and dividing by $W_p W_u W_v W_s$ gives the map identity. Substituting $B_{01}=3q$ and $B_{10}=2q$ gives $\Delta=q\,2^{|p|}3^{k(s)}$.
+(a) Multiplying the triangular matrices gives the formula for $B_{uv}$.
+Conjugation replaces $B_w$ by $B_w-\mu_w\alpha=0$. Dividing the
+composition identity by $M_v M_u$ yields the law for $b(uv)$.
+Subtract the reversed order and apply the same formula to the
+surrounding blocks. In particular $B_{01}=2q$ and $B_{10}=q$.
+For the product identity put $D(x)=1+q/((a-2)x)$.
+The ratio $D(Tx)/D(x)$ is $1/(1+q/(ax))$ on odd inputs and
+$1+q/((a-2)x+q)$ on even inputs. Multiply along the orbit,
+with $r_j=x_j\bmod 2$.
 
 (b) Subtracting $v_{rs}=v_s+M_s\xi$ from $u_{rs}=u_r+W_r\eta$ and adding the seam zero $(u_s+W_s\xi)-(v_r+M_r\eta)=0$ gives $\Delta_{rs}=(u_r-v_r)+(u_s-v_s)+(W_r-M_r)\eta+(W_s-M_s)\xi=\Delta_r+\Delta_s+\mu_r\eta+\mu_s\xi$; nonnegativity of each summand yields same-sign settled closure.
 
-(c) A positive cycle running $w$ is an integer fixed point $\alpha=qC_w/\mu>0$ of $T_w$; conversely, since the $2$-adic parity-vector map of $T_{3,q}$ is a bijection on $\Z_2$ and $\mu$ is odd, $\alpha\in\Z_2$ is the unique $2$-adic point running $w^\infty$, and $k\ge 1\implies C_w>0\implies \alpha>0$. One step of $T_{3,q}$ shifts $B_{w}$ by $2B_{w'}=a_0 B_w+\mu b_0$, giving $H_{w'}\equiv 2^{-1}a_0 H_w\pmod\mu$ with $2^{-1}a_0\in(\Z/\mu\Z)^\times$.
+(c) A positive return requires the fixed point $qC_w/\mu$.
+When integral it realizes the word by the congruence in Section~1.
+Write the first step as $(a_0x+b_0)/2$, where $b_0$ is $0$ or $q$.
+Applying it to the fixed point gives the rotated fixed point, hence
+$2B_{w'}=a_0 B_w+\mu b_0$. Both $2$ and $a_0$ are units modulo
+$\mu$ since $k\ge1$. This proves the test for every rotation.
 \end{proof}
 
 \begin{inwords}
@@ -182,12 +432,12 @@ In particular, any join of same-sign settled words ($\mu_r,\mu_s\ge 0$, $\Delta_
 
 \section{Machine verification}
 
-Every statement above can be run. From the repository root, with Python~3 and no further packages:
+The following command checks finite instances with standard Python~3.
 \begin{center}\texttt{python3 scripts/verify\_collatz\_duality\_and\_order\_exact.py}\end{center}
-Each check is paired with a \emph{failing twin}: a nearby false statement that the same code must reject, so that a check which cannot fail is not counted as a check.
-
-
-Two pure-Python standard-library scripts in \texttt{scripts/} (paired with the Lean~4 modules) check all theorems above in exact integer arithmetic, each with explicit failing twins:
+The negative controls challenge particular implications. For example,
+the first two arrivals still agree when the third starts at $13$.
+The proofs above cover unbounded lengths. The following files document
+additional exact examples and formal arguments.
 \begin{itemize}
 \item \path{scripts/verify_collatz_duality_and_order_exact.py} (31/31 checks; pass \texttt{--allscope} for Theorem~\ref{thm:scope} alone. Theorem~\ref{thm:scope}: $896$ exact $(w,q,r)$ cases, $22$ cycles, autonomous recurrence $t_{r+1}$, and zero-remainder orbit period $\mu\mid (W^p-1)t_r$. Proposition~\ref{prop:5A}: general odd-$a$ and $q=1$ duality on $[-200,200]$, $3400$ contracting/expanding square-settling cases across $a\in\{3,5,7,9\}$, $B=1$ anchor descent $k\le 15$, brute-force $\Inv^\downarrow$ for $x\le 200$, $q\in\{1,3,5,7\}$, and all-base $b\in\{2,3,4,5\}$ overtake uniqueness incl.\ exhaustive $4{,}096$-map non-monotone $b=3$ uniqueness isolating $T_3$. Proposition~\ref{prop:5C}: five-lens cone-free partial-order antisymmetry collapse ($\mathcal{Q}_0(T)$, subset inclusion $\subseteq$, multi-reader product lattice, bounded Cayley aperture $(a-1)/(a+1)$, bitwise defect mask) with non-antisymmetric and native-$(\Z_{>0},<)$ twins, multi-base exclusivity selecting $b=2$ with $T_3$ cycle-$7$ and $T_4$ cycle-$23$ twins, $2,3\nmid (2^L-3^k)$, unique positive prism-zero $n=1$, unmasked vs.\ early-masked planar-tree chord un-masking ($96/343$) \& coalescing-diamond cross-branch invariant ($480$ steps), post-duality $6$-branch barycentric $z$-elimination, $3\times 3$ determinantal $(q,z)$-syzygy vs.\ $m=2$ duality underdetermination twin, $4$-branch $(a,q,z)=(3,1,9i+2)$ self-reconstruction rejecting $195$ rivals, scale $k=1..10$ dyadic adjacent-coalescence tower \& depth-$7$ anti-symmetric $A_0/L$ syzygy, zero-remainder scene-floor witness $(-139)(-17)=2363$ on $(L,k)=(11,7)$, $b=2$ $A_0/L$ reconstruction $b_{6k+4}\le 0\iff b_{24i+16}\le 0$ for $x\le 300$, and $T_{3,-1}$ seam failure at $5\to 3$. Theorem~\ref{thm:scene_cycle}: variable-word triangular transport, the scene law and the adjacent-trade readout on $34{,}200$ exact cases, and $79{,}257$ contracting $(w,q)$ pairs finding all $86$ cycles for $L\le 14$, $q\in\{1,5,7\}$);
 \item \path{scripts/verify_obstruction_calculus_exact.py} (\texttt{OC12d}, \texttt{OC13b}, \texttt{OC16b}, \texttt{OC22c}) plus Lean~4 \path{lean/ResidualObstruction/CollatzOrder.lean} and \path{ObstructionCalculus.lean} (Proposition~\ref{prop:5A}(d) all-base/all-map pure-order uniqueness, Proposition~\ref{prop:5C} well-founded strict-descent equivalence, multi-base exclusivity interlock, unmasked vs.\ early-masked inward tessellation, post-duality multi-way inward coalescence \& dyadic adjacent-coalescence tower \path{multiway_cumulative_inward_coalescence_and_dyadic_tower} and \path{odd_even_pair_collapse_T31} (zero-seam odd/even $(u, 3u+1)$ collapse: odd $u$ merges in one step $T(u) = T(3u+1)$, even $u = 2y$ lands on $(y, 9y+2)$, proving $(\forall y \ge 1,\ L(6y+1) \sqsubseteq L(y)) \iff (\forall y \ge 1,\ L(9y+2) \sqsubseteq L(y)) \iff L \equiv \bot$), zero-remainder scene-floor rival elimination, and cone-free partial-order virtual-lens seam collapse, Proposition~\ref{prop:ruler}, and Theorem~\ref{thm:scene_cycle}: Universal Complement-Carry $2$-Adic Ruler Law, variable-word triangular transport, unipotent diagonalization, and the scene law; cf.\ \cite{BohmSontacchi,Lagarias,Rhin,Steiner,Terras}).

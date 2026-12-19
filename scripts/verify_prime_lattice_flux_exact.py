@@ -456,6 +456,21 @@ def pf6_heat_uniform_reverse_tp2() -> None:
             nn, mm = F(n_c * n_c), F(m_c * m_c)
             direct = 4 * Xq * (2 * nn / (2 * nn * Xq - 3) - nn - 2 * mm / (2 * mm * Xq - 3) + mm)
             ok &= direct == -4 * Xq * (nn - mm) * (1 + F(6) / ((2 * mm * Xq - 3) * (2 * nn * Xq - 3))) < 0
+    # Changing position with the same gain retains the heat time. Normalizing
+    # at each position separately erases it, even on the same full cell list.
+    u, v = 0.0, 0.25
+    def total(t, x):
+        return sum(p_cell(t, n, x) for n in range(1, 5))
+    for t in taus:
+        for gain in (0.25, 1.0, 3.0):
+            first, second = gain * total(t, u), gain * total(t, v)
+            recovered = math.log(second * total(0, u) / (first * total(0, v))) / (v*v - u*u)
+            ok &= abs(recovered - t) < 1e-12
+            for x in (u, v):
+                independent = gain * math.exp(-x*x)
+                for n in range(1, 5):
+                    ok &= math.isclose(independent * p_cell(t+1, n, x),
+                                       gain * p_cell(t, n, x), rel_tol=1e-12)
     # Failing twin: swapping m < n (a=4, b=1) reverses sign to > 0
     twin_rev = (-4 * X * (a - b) * (1 + F(6) / ((2 * b * X - 3) * (2 * a * X - 3))) > 0)
     check("PF6", ok and twin_rev,

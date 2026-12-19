@@ -272,6 +272,14 @@ def g3():
     # four readers at 3/4 (already three in a row are inconsistent: det = 1 - 2 r^2 = -1/8)
     two_ok &= inertia(chain(2, Fr(4, 7))) == (2, 0, 0) and inertia(real_cycle(3, Fr(4, 7), -1))[2] == 1
     two_ok &= inertia(chain(3, Fr(3, 4)))[2] == 1 and 1 - 2 * Fr(3, 4) ** 2 == Fr(-1, 8)
+    # Every deletion is positive in both squares. The closed signs disagree.
+    for sign, determinant, negatives in ((1, Fr(-11, 25), 1), (-1, Fr(49, 625), 0)):
+        square = real_cycle(4, Fr(3, 5), sign)
+        two_ok &= inertia(square)[2] == negatives
+        two_ok &= cdet(cycle_gram(4, Fr(3, 5), G(Fr(sign), Fr(0)))).a == determinant
+        for omit in range(4):
+            keep = [i for i in range(4) if i != omit]
+            two_ok &= inertia([[square[i][j] for j in keep] for i in keep]) == (3, 0, 0)
     check(f"G3 both thresholds by inertia ({n_cases} cases, 3 <= n <= 8): worst phase PSD iff r <= 1/2; "
           "best phase PD iff the chain of n - 1 is PD iff r < 1/(2 cos(pi/n))", two_ok)
     d = cdet(cycle_gram(5, Fr(1, 2), G(Fr(3, 5), Fr(4, 5))))

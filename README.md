@@ -157,6 +157,8 @@ Holding the entire annihilator scene together yields exact equality, a computabl
 
 **A negative result at order seven. Has RH fallen?** The matrix made with no prime factors fails at order seven. Include the Euler factor at 2 and that same order passes. Every fixed finite selection eventually fails. RH asks whether the full matrix passes at **every** order. [See why the distinction matters, and which zeros survive restoring the omitted factors](RESULTS.md#which-zeros-survive-a-change-of-scale).
 
+**Which information was missing?** A [chain cut at its middle](shipping_pack/stieltjes_jacobi_chain_identities.tex) leaves two zeros even when the original chain has an eigenvalue above one. The full spectrum still leaves the bond strengths uncertain. In the [heat integral](shipping_pack/theta_cell_flux_and_euler_mellin.tex), knowing every local share leaves the time uncertain. A common amplitude scale at two positions recovers it. A [meeting of zeros](shipping_pack/heat_plane_folds_and_column_tables.tex) then poses a different question. Its opening rate is fixed, but the surrounding zeros enter its curvature. [Try all eight comparisons](FOR_REVIEWERS.md#how-the-eight-vignettes-connect).
+
 There is a separate identification problem. Which properties exclude the following named alternatives to $\zeta$?
 
 - **(F1) Multiplicative factorization (Euler product)** excludes non-Euler combinations ($`f_{\mathrm{DH}}, F_5, \Xi_\lambda`$);

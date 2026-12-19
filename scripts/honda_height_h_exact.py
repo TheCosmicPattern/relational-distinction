@@ -205,11 +205,23 @@ def run_leading_digit():
             digit_ok &= c.denominator == 1 and c.numerator % p**(m*slope) == 0
             unit = (c.numerator // p**(m*slope)) % p
             digit_ok &= unit != 0 and unit == (1 if p == 2 else pow(-1, m*(h+1)) % p)
+            # Compare full inversion with the one least-valuation term.
+            main = (-1)**m * factorial(m * p**h) // (factorial(m) * p**m)
+            error = c.numerator - main
+            digit_ok &= error % p**(m*slope + q) == 0
+            if m < q + 2:
+                digit_ok &= error == 0
+            if m == q + 2:
+                digit_ok &= vpal(error, p) == m*slope + q
             twin_refuted |= p != 2 and unit != pow(-1, m) % p
             count += 1
     print(f"(L) leading digit (-1)^(m(h+1)) mod p on {count} coefficients over {len(CASES)} (p,h): {'OK' if digit_ok else 'FAIL'}")
     print("TWIN REJECTED (the digit (-1)^m, without the height, on the same coefficients):", twin_refuted)
-    return digit_ok and twin_refuted
+    # At degree 16 the rival term is -16!/4. A fourth normalized bit fails.
+    rival = u_coeff(2, 2, 16) * factorial(16) + factorial(20) // (factorial(5) * 32)
+    sharp = rival == -factorial(16) // 4 and vpal(rival, 2) == 13
+    print("Normalized binary precision at degree 16: three places, fourth changes", sharp)
+    return count > 0 and digit_ok and twin_refuted and sharp
 
 def u_series(p, h, N):
     """U_h(z) = sum_{a>=1} u_a z^a truncated at degree N (index = degree)."""

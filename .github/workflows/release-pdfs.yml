@@ -1,6 +1,17 @@
 name: Release PDFs & Checksums
 
 on:
+  push:
+    branches: [main]
+    paths: &paper_sources
+      - 'shipping_pack/**'
+      - 'RH_UNIFIED_MANUSCRIPT.md'
+      - 'bin/build_tex.py'
+      - 'scripts/**'
+      - 'verify.py'
+      - '.github/workflows/release-pdfs.yml'
+  pull_request:
+    paths: *paper_sources
   release:
     types: [published]
   workflow_dispatch:
@@ -10,13 +21,15 @@ on:
         required: true
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build-pdfs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-python@v5
         with:
@@ -28,12 +41,25 @@ jobs:
       - name: Build monograph TeX and verify counts
         run: python3 bin/build_tex.py && python3 bin/build_tex.py --check
 
-      - name: Compile monograph PDF and all 7 standalone shipping_pack PDFs
+      - name: Compile the monograph and each paper in isolation
         run: |
-          mkdir -p release_assets
+          set -euo pipefail
+          mkdir release_assets
           tectonic -X compile build/RH_UNIFIED_MANUSCRIPT.tex --outdir release_assets
+          test -s release_assets/RH_UNIFIED_MANUSCRIPT.pdf
+          for paper in collatz_continuation_duality_and_order heat_plane_folds_and_column_tables \
+            honda_valuation_and_fixed_tile_exclusion obstruction_calculus_and_finite_witnesses \
+            obstruction_persistence_and_gram_phase stieltjes_jacobi_chain_identities \
+            theta_cell_flux_and_euler_mellin; do
+            test -s "shipping_pack/$paper.tex"
+          done
           for f in shipping_pack/*.tex; do
-            tectonic -X compile "$f" --outdir release_assets
+            paper=$(basename "$f" .tex)
+            isolated=$(mktemp -d)
+            cp "$f" "$isolated/"
+            (cd "$isolated" && tectonic -X compile "$paper.tex")
+            test -s "$isolated/$paper.pdf"
+            mv "$isolated/$paper.pdf" release_assets/
           done
 
       - name: Run stdlib exact audit report
@@ -46,9 +72,29 @@ jobs:
           (cd release_assets && sha256sum *.pdf exact_verifiers_report.json > SHA256SUMS.txt)
           cat release_assets/SHA256SUMS.txt
 
+      - uses: actions/upload-artifact@v4
+        with:
+          name: papers-${{ github.sha }}
+          path: release_assets/
+          if-no-files-found: error
+
+  publish:
+    if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
+    needs: build-pdfs
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: papers-${{ github.sha }}
+          path: release_assets
       - name: Upload compiled PDFs & checksums to Release
         env:
+          GH_REPO: ${{ github.repository }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ inputs.tag || github.event.release.tag_name }}
         run: |
+          (cd release_assets && sha256sum -c SHA256SUMS.txt)
+          test "$(gh api "repos/$GH_REPO/commits/$TAG" --jq .sha)" = "$GITHUB_SHA"
           gh release upload "$TAG" release_assets/*.pdf release_assets/exact_verifiers_report.json release_assets/SHA256SUMS.txt --clobber

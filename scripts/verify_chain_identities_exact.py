@@ -717,6 +717,26 @@ def c_site_cut(broken=False):
     """K = (zeros of pi_n above a) + (eigenvalues above a of the chain beyond site n) + [G_n(a) < 0],
     and G_n(a) = a P_n(a)^2 * sum_(k>n) 1/f_k."""
     tested = bits = 0
+    # Removing the middle of the three-site example leaves two singletons.
+    # Count positive eigenvalues of J-I independently by a Sturm sequence
+    # at one. A zero interior minor is skipped. At a final zero
+    # the level itself is excluded from the strict count.
+    for b, c, expected in ((Fr(1, 2), Fr(1, 2), 0), (Fr(3, 4), Fr(3, 4), 1),
+                           (Fr(1), Fr(1), 1), (Fr(3, 5), Fr(4, 5), 0),
+                           (Fr(4, 5), Fr(3, 5), 0), (Fr(4, 5), Fr(4, 5), 1)):
+        leading = [Fr(1), Fr(1)]
+        for bond in (b, c):
+            leading.append(leading[-1] - bond*bond*leading[-2])
+        nonzero = [v for v in leading if v]
+        count = sum(x*y < 0 for x, y in zip(nonzero, nonzero[1:]))
+        if count != expected or count != (0 if broken else int(b*b+c*c > 1)):
+            return False
+    # Same full polynomial, different left block. A reversal of the
+    # chain cannot explain the second allocation.
+    u, v = Fr(3, 5), Fr(4, 5)
+    s, t = Fr(5, 13), Fr(12, 13)
+    if u*u+v*v != s*s+t*t or u*u == s*s or v*v == s*s:
+        return False
     for ch in POSITIVE.values():
         for a in PROBES:
             if a in ch.x or not nonvanishing(ch, a):

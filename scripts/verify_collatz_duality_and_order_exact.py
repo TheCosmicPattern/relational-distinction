@@ -299,6 +299,11 @@ def check_clause_c():
             u = (1 << k) * q1 - 1
             v = run_word(u, 1, w, 3)
             C = word_offset(w, 3)
+            # Relocating the entire odd run changes C, even at fixed W,M.
+            delayed = (0,) * (m-k) + (1,) * k
+            ok_anchor &= C == M - (1 << k)
+            ok_anchor &= word_offset(delayed, 3) == mod_tail * C != C
+            ok_anchor &= v is not None and W * v == M * u + C
             delta_direct = u - v if v is not None else None
             delta_formula = (mu * q1 + 1) // mod_tail - 1
             if (mu * q1 + 1) % mod_tail != 0 or delta_direct != delta_formula or delta_formula < 0:
@@ -752,7 +757,11 @@ def check_pure_order_virtual_lens_and_zero_gcd():
     # (a) Dropping antisymmetry (indiscrete 2-state preorder 0 <= 1 <= 0) permits non-bottom L_pre(5) = 1 != 0;
     # (b) On T_{3,-1}, seam element y = 5 with R_{-1}(5) = 3 fails native Z_{>0} coalescence ({5,7,10} disjoint from {1,2,3,4}).
     l_pre = [0, 0] + [1] * (n_rec - 1)
-    twin_pre = all(True for x in range(2, n_rec + 1)) and (l_pre[1] == 0 and l_pre[5] == 1 != 0)
+    # Use R(x)=1 and all nonminimal starts as the comparison set.
+    preorder = {(0, 0), (0, 1), (1, 0), (1, 1)}
+    twin_pre = (l_pre[1] == 0 and l_pre[5] == 1
+                and all((l_pre[x], l_pre[1]) in preorder for x in range(2, n_rec + 1))
+                and (l_pre[5], l_pre[1]) not in preorder - {(1, 0)})
     orb_m1_1, orb_m1_3, orb_m1_5 = reach_pos(1, -1), reach_pos(3, -1), reach_pos(5, -1)
     twin_native = (
         orb_m1_5 == frozenset({5, 7, 10})
@@ -765,11 +774,18 @@ def check_pure_order_virtual_lens_and_zero_gcd():
         twin_pre and twin_native,
     )
 
-    # (2) Zero-gcd native scene exclusion: sub-unit order-floor mismatch 1 < q (odd q >= 3), exit <= 0 (odd q <= -3),
+    # (2) A closed cycle with minimum above 1. Starting at 1 cannot test this.
     #     and direct zero-remainder balance mu_w * x_0 = q * C_w with (L, k) = (11, 7) witness (mu = -139, C_w = 2363).
     ok_scene = True
     for qp in (3, 5, 7, 9, 11, 13):
-        ok_scene &= (1 < qp and T_map(1, 3, qp) >= 3 > 1)
+        cycle = reach_pos(qp, qp)
+        ok_scene &= (cycle == {qp, 2 * qp} and min(cycle) == qp > 1
+                     and T_map(qp, 3, qp) == 2 * qp and T_map(2 * qp, 3, qp) == qp)
+    ok_scene &= reach_pos(1, 1) == {1, 2} and T_map(1, 3, 1) > 1
+    ok_scene &= run_word(5, 1, (1, 0, 0)) == 2
+    ok_scene &= run_word(13, 1, (1, 0, 0)) == 5
+    ok_scene &= run_word(6, 1, (1, 0, 0)) is None
+    ok_scene &= run_word(19, 1, (1, 1, 0, 0)) == 11
     for qn in (-3, -5, -7):
         ok_scene &= (T_map(1, 3, qn) <= 0 < 1)
     w_139 = (1, 1, 1, 1, 0, 1, 1, 1, 0, 0, 0)
@@ -779,7 +795,7 @@ def check_pure_order_virtual_lens_and_zero_gcd():
     ok_scene &= (mu_139 == -139 and C_139 == 2363 and mu_139 * x0_139 == 1 * C_139)
     ok_scene &= all(not (1 % d == 0 and abs(mu_139) % d == 0) for d in range(2, abs(mu_139) + 1))
     check(
-        f"5C(1)-(3) zero-gcd scene exclusion: order floor 1 < q (odd q >= 3), exit <= 0 (q <= -3), & direct remainder "
+        f"5C(1)-(3) cycles q,2q above 1, shared arrivals, exit <= 0 (q <= -3), & direct remainder "
         f"balance ({mu_139} * ({x0_139}) = {C_139} with zero shared divisor d > 1 between 1 and {abs(mu_139)})",
         ok_scene,
     )
@@ -1108,16 +1124,6 @@ def check_multibase_exclusivity_and_inward_tessellation():
     n_br = 6
     fan_words = ((0,), (1,), (1, 0, 0), (1, 1, 0, 0), (0, 0), (0, 1))
     fan_params = tuple((1 << len(w), 3 ** sum(w), word_offset(w, 3)) for w in fan_words)
-    bary_alphas = (
-        (4, 4, -2, 0, -1, 1),   # 4*2 + 4*2 - 2*8 + 0*16 - 1*4 + 1*4 = 0
-        (0, 8, -2, -1, 2, 0),   # 0*2 + 8*2 - 2*8 - 1*16 + 2*4 + 0*4 = -8? wait: use exact W-orthogonal weights below!
-    )
-    del bary_alphas
-    bary_weights = (
-        (4, 4, -2, 0, -1, 1),   # 8 + 8 - 16 + 0 - 4 + 4 = 0
-        (2, -6, 1, 1, -2, -1),  # 4 - 12 + 8 + 16 - 8 - 4 = 4? Let's construct exact zero-W-sum weights!
-    )
-    del bary_weights
     alpha_vecs = (
         (4, 4, -2, 0, -1, 1),
         (4, 0, 1, -1, 1, -1),

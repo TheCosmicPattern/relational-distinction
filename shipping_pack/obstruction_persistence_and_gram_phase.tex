@@ -29,7 +29,15 @@ congruences. Finally, Theorem~\ref{thm:8B} links relative synchronized $v$-torsi
 \end{abstract}
 \maketitle
 
-\section*{What this note shows, and what it does not}
+\section*{Can the instruments share one recording?}
+Suppose three centred signals have variance one and the three correlations
+$r,r,-r$ in cyclic order. The variance of the first minus the second plus
+the third would be $3-6r$. At $r=4/7$ this is $-3/7$. Reversing a signal
+changes the signs on both incident edges and also changes the corresponding
+coefficient in this impossible variance. Correcting just the negative entry
+instead permits a common signal of variance $r$ plus independent noises of
+variance $1-r$. The distinction is experimentally consequential. Recalibrating
+an instrument's polarity cannot repair the report.
 When local pieces of data refuse to fit together, the refusal can be of three different kinds, and they are often confused. This note separates them and proves, with exact examples, the feature of the third kind that matters most: it can be present in a whole collection and absent from every proper part of it.
 
 The smallest example is three quantities that are to be equally and negatively correlated, each pair with correlation $-\tfrac34$. Any two of them can be realized, since $1-(\tfrac34)^2>0$. All three cannot: the matrix with ones on the diagonal and $-\tfrac34$ elsewhere has eigenvalues $\tfrac74,\tfrac74,-\tfrac12$. Nothing is wrong with any pair. What fails is the three together (Theorem~\ref{equi}). The same happens with phases in place of signs: three unit vectors with pairwise overlaps of modulus $\tfrac47$ are realizable for some values of the total phase around the triangle and not for others (Theorem~\ref{gram3}), and for readings of a finite set (Theorem~\ref{indep}).
@@ -44,10 +52,12 @@ a rescaling $U_g\mapsto\lambda_gU_g$ removes it. It is \emph{displaceable} if it
 $H^2(G,U(1))$ is nonzero and the Hilbert--Schmidt Gram matrix of the $U_g$ is positive definite.
 Prescribed Gram data for unit vectors are \emph{incompatible} if their matrix has $n_->0$.
 \end{definition}
-The first two are tested against the requirement \emph{splitting} (trivial under unipotent
-section-change residual homotopy vs.\ nonzero $H^2$ class still inside the positive cone); the third
-against the requirement \emph{positivity} (Sylvester wall violation $n_->0$). They are different
-invariants, and not a partition of cases.
+Splitting asks for phases with $c(g,h)=\lambda_{gh}/(\lambda_g\lambda_h)$.
+Positivity asks whether any linear combination has a negative squared norm.
+Here $n_-$ counts strictly negative eigenvalues, with multiplicity.
+A positive semidefinite matrix is realizable by the columns of its positive
+square root. For real data these columns also give coefficients on independent
+unit noises. This proves sufficiency even at a singular boundary.
 
 \begin{proposition}[unconditional, exact]\label{pauli}
 The Pauli matrices satisfy $XZ=-ZX$, so the projective representation of $(\mathbb Z/2)^2$ they give
@@ -55,6 +65,8 @@ has a nonzero class in $H^2((\mathbb Z/2)^2,U(1))$; and the Gram matrix of $\{I,
 A nonzero cohomology class therefore does not force negative inertia.
 \end{proposition}
 \begin{proof}
+Use $X=\left(\begin{smallmatrix}0&1\\1&0\end{smallmatrix}\right)$,
+$Z=\operatorname{diag}(1,-1)$ and $Y=iXZ$. Then
 $\operatorname{tr}(A^{*}B)=2\delta_{AB}$ on the four matrices, by direct multiplication. For an
 abelian group the commutator pairing $c(g,h)/c(h,g)$ depends only on the class of $c$ and is
 trivial for a coboundary; here it is $-1$ on the pair $(X,Z)$.
@@ -79,17 +91,20 @@ $r<1$, so positivity is decided by the determinant.
 \end{proof}
 
 \begin{inwords}
-Three unit vectors have three pairwise inner products. Each vector may be multiplied by a phase of its own, and doing so changes the three inner products but not the phase of their product; that one phase $\theta$ is controlled by no single vector. If the common modulus $r$ is at most $\tfrac12$, every $\theta$ is realizable. Above $\tfrac12$ some are not, although every pair still is.
+Changing phases of the vectors multiplies each inner product by
+$\overline{\lambda_i}\lambda_j$. These factors cancel around the loop.
+For $1/2<r\le1$ every individual overlap is possible but the product
+can exclude a joint realization. At $r=0$ the product has no phase.
 \end{inwords}
 \begin{corollary}[exact]
 At $r=\tfrac47$, $\theta=\pi$: $\det G=-\tfrac{121}{343}<0$, although $r<1/\sqrt3$ (where the
 phase-free part $1-3r^2$ vanishes) and every pair is realizable. At $r=\tfrac34$ the admissible phases are exactly $\cos\theta\ge\tfrac{22}{27}$.
 \end{corollary}
 \begin{theorem}[cycles; unconditional for every $n\ge3$]\label{gramn}
-Let $G$ be the $n\times n$ Hermitian matrix with unit diagonal, $g_{k,k+1}=r e^{i\phi_k}$ (indices
+Let $G$ be the $n\times n$ Hermitian matrix with unit diagonal, $r\ge0$, $g_{k,k+1}=r e^{i\phi_k}$ (indices
 mod $n$), all other entries $0$, and loop phase $\theta=\sum_k\phi_k$. Its eigenvalues are
 $1+2r\cos\frac{\theta+2\pi k}n$, $k=0,\dots,n-1$, and
-$\det G=2r^n\bigl[T_n\bigl(\tfrac1{2r}\bigr)-(-1)^n\cos\theta\bigr]$, $T_n$ the Chebyshev polynomial.
+$\det G=2r^n\bigl[T_n\bigl(\tfrac1{2r}\bigr)-(-1)^n\cos\theta\bigr]$, $T_n$ the Chebyshev polynomial. At $r=0$ the determinant extends to $1$ since $G=I$.
 Hence $G\succeq0$ for every $\theta$ iff $r\le\tfrac12$, for every $n$; $G\succ0$ for some $\theta$
 iff $r<\frac1{2\cos(\pi/n)}$; and the latter is also exactly when every principal submatrix of
 order $n-1$ is positive definite.
@@ -105,6 +120,14 @@ are $1+2r\cos\frac{\pi j}n$, $j=1,\dots,n-1$.
 So in the band $\tfrac12<r<\frac1{2\cos(\pi/n)}$ every $n-1$ of the vectors are realizable, the
 loop is realizable for some phases and not for others, and the phase --- not any magnitude ---
 decides. Theorem~\ref{gram3} is the case $n=3$.
+
+In fact every proper principal spectrum can agree across the change.
+Deleting any vertex leaves only paths, where successive phase choices
+remove all edge phases. For a square at $r=3/5$, loop phase zero has
+least eigenvalue $-1/5$ and determinant $-11/25$. Phase $\pi$ has
+least eigenvalue $1-3\sqrt2/5>0$ and determinant $49/625$. Even the
+determinant of the whole cannot distinguish $\theta$ from $-\theta$.
+The imaginary part of the oriented product distinguishes them when nonzero.
 
 \begin{inwords}
 Put $n$ observers in a ring, each overlapping its two neighbours by the same amount $r$ with some phase. Re-choosing the observers' own phases removes every phase but one, the total $\theta$ around the ring. If $r\le\tfrac12$ every value of $\theta$ is consistent. Above $\tfrac12$ some loop phases cannot be realized. Up to a second threshold, $r<1/(2\cos(\pi/n))$, any $n-1$ of the observers, who form an open chain with no loop, remain consistent whatever the phases; in that band the inconsistency belongs to the closed ring and to no part of it. For three observers the second threshold is $1$; for four it is $1/\sqrt2$, and at overlap $\tfrac34$ three in a row already fail, with determinant $-\tfrac18$.
@@ -134,23 +157,151 @@ family of readings $\mathbf{q}=(q_1,\dots,q_n):K\to\prod_iS_i$, $S_i=q_i(K)$, ca
 ($\mathbf{q}(K)\subsetneq\prod_iS_i$).
 \begin{theorem}[the two exclusions are independent; unconditional, exact]\label{indep}
 (a) Neither exclusion implies the other. (b) Incompatibility can be invisible to every proper
-subfamily at any base $b\ge2$ and any arity $n\ge2$ (post-duality $n\ge3$): for every $n\ge2$ and $b\ge2$, there are readings in which every $n-1$ readers attain the whole product of their
+subfamily at any base $b\ge2$ and any arity $n\ge2$. There are observations for which every $n-1$ coordinates attain the whole product of their
 marginals ($b^{n-1}$) while all $n$ attain only $b^{n-1}$ of the $b^n$ points of $(\mathbb Z/b\mathbb Z)^n$, a fraction $1/b$ (half at $b=2$), leaving $(b-1)b^{n-1}$ coordinatewise-attained, proper-subfamily-attained joint tuples unattained --- including all $b-1$ nonzero coset witnesses $z_r:=(r,0,\dots,0)$ ($1\le r<b$). (c) $\mathbf{q}$ is a bijection of $K$ onto $\prod_iS_i$ if
 and only if both exclusions are empty.
 \end{theorem}
 \begin{proof}
-(a) For any base $b\ge2$, the single reader $x\mapsto x_1$ on $(\mathbb Z/b\mathbb Z)^2$ identifies $(0,0)$ with $(0,1)$ (not injective) while attaining all of $S_1=\mathbb Z/b\mathbb Z$; conversely, the two coordinate readers on the diagonal $\{(a,a):a\in\mathbb Z/b\mathbb Z\}$ are jointly injective and miss all $b(b-1)$ off-diagonal pairs in $S_1\times S_2$. (b) On the base-$b$ zero-sum hyperplane $K_b=\{x\in(\mathbb Z/b\mathbb Z)^n:\sum_ix_i\equiv0\pmod b\}$ with the coordinate
-readers, any $n-1$ coordinates are free and the last is fixed uniquely as $-\sum_{j\ne i}x_j\bmod b$, so every proper subfamily
-attains $(\mathbb Z/b\mathbb Z)^{n-1}$ (and every single coordinate attains $\mathbb Z/b\mathbb Z$), while all $n$ attain only $b^{n-1}=\tfrac1b\,b^n$ words, omitting the $(b-1)$ nonzero sum cosets (witnessed on each coset $1\le r<b$ by $z_r=(r,0,\dots,0)$). (c) Injectivity
+(a) The first coordinate on $(\mathbb Z/b\mathbb Z)^2$ identifies $(0,0)$ and $(0,1)$ while attaining every value. Both coordinates on the diagonal distinguish all its points while missing every off-diagonal tuple.
+(b) On $K_b=\{x\in(\mathbb Z/b\mathbb Z)^n:\sum_i x_i=0\}$ the omitted coordinate is $-\sum_{j\ne i}x_j$. Any $k<n$ specified values have exactly $b^{n-k-1}$ completions by choosing the other $n-k-1$ freely. A full tuple with nonzero sum has none.
+(c) Injectivity
 is the first exclusion empty; surjectivity onto the product is the second.
 \end{proof}
 In particular the two are not two names for one thing: identifying an incidence-absent tuple with a
 lost distinction needs a map that preserves and reflects the obstruction, as the moment form does
-in Section~3 between a negative atom and a negative inertia index.
+when one subtracts a mass that exceeds the threshold in Theorem~\ref{update}.
 
 \begin{inwords}
-There are two different ways a set of readings can fall short. They can fail to tell two things apart, or they can fail to produce some combination of values that each allows separately. Neither implies the other. The smallest case of (b) is three bits whose sum is even: any two of the bits take all four combinations, so no two readings show any restriction, yet the three together take only four of the eight. The restriction exists only at the level of all three; it is the parity check of coding theory, read as a statement about what readings can and cannot show.
+There are two different ways a set of readings can fall short. They can fail to tell two things apart, or they can fail to produce some combination of values that each allows separately. Neither implies the other. Two bits of even sum already give the joint restriction to 00 and 11. With three bits of even sum, any two of the bits take all four combinations, so no two readings show any restriction, yet the three together take only four of the eight. The restriction exists only at the level of all three; it is the parity check of coding theory, read as a statement about what readings can and cannot show.
+Counts can also disagree with every combination present. On one ternary and four binary coordinates take
+the product of the contrasts $(1,-2,1)$ and four copies of $(1,-1)$. Add or subtract that product
+from three occurrences per cell. Both populations have 144 occurrences. Summing out any coordinate
+cancels the contrast, while the counts at $(1,0,0,0,0)$ are one and five. Replacing the ternary
+contrast by $(1,0,-1)$ gives a further independent change that even this cell cannot register.
 \end{inwords}
+
+\subsection*{Relations without a distinguished result}
+Let $R\subseteq\prod_i X_i$ and give each type an equivalence relation,
+the same at every place of that type. Write $q$ for the tuple of quotient
+maps. Membership is well defined on class tuples in the image exactly when
+$R=q^{-1}(q(R))$. Indeed, any failure puts a member and a nonmember over
+the same tuple. Both full and empty relations qualify. Multiplicity of
+witnesses is additional data.
+
+For a family of finite-arity relations, two elements of one type can be
+identified precisely when they have identical membership in every place
+of that type with every choice of the remaining entries. Agreement of
+these profiles is an equivalence, and substitution one place at a time
+proves its sufficiency. Necessity follows by fixing the other places.
+This gives the greatest permissible equivalence even for unbounded finite
+arities. At infinite arity, bounded sequences in $\mathbb N$ admit both
+the partition into successive pairs starting at zero and that starting
+at one with zero alone. Each changes entries by at most one. A common
+coarsening identifies all entries, hence would equate a constant sequence
+with the unbounded sequence $(0,1,2,\ldots)$.
+
+For a relational language with class-constant atomic predicates, truth
+of equality-free first-order formulas agrees with truth on the quotient.
+Boolean operations commute with inverse image and existential witnesses
+pass in either direction by surjectivity. For quantification over unary
+predicates, $\forall U\,(U(x)\leftrightarrow U(y))$ expresses equivalence
+if predicates range over unions of classes, and identity if they range
+over all subsets. A class or a singleton separates the respective cases.
+
+Given any unary predicates on the types, agreement on them defines
+an equivalence on each type. The conditions they impose in the individual
+places generate precisely the unions of tuple classes under complement
+and arbitrary unions and intersections. Each operation respects the
+classes. Conversely each tuple class is the intersection of the conditions
+true there and the complements of those false there. Finite operations
+suffice for finite products of finite types, by picking a separating
+condition for each tuple outside a given class. Even all singletons on
+$\mathbb N$ give only finite and cofinite sets by finite Boolean operations.
+
+Every simultaneous permutation preserves equality, although equality
+forbids every nontrivial identification. In fact the inclusion orders of
+all relations together with the correspondences
+$U\mapsto\{t:t_i\in U\}$ recover the individuals up to consistent
+renaming. The minimal nonempty relations are singletons. Each tuple
+singleton lies under exactly one such unary singleton condition per
+place, determining all entries, and every relation is the union of its
+singletons. Without those correspondences, permuting just the columns
+on two elements preserves the order of inclusion and exchanges equality
+with inequality.
+
+\subsection*{Witnesses without coordinates}
+In a locally small category let $p:A\to X$ and $q:B\to X$.
+At $x:T\to X$ take all witnesses $u:T\to A$ with $pu=x$.
+A family of correspondences to witnesses for $q$ satisfying
+$\alpha_{xh}(uh)=\alpha_x(u)h$ for every $h:S\to T$ comes from a
+unique $f:A\to B$ over $X$. Indeed $f=\alpha_p(1_A)$ and substitution
+of $u$ for $h$ gives $\alpha_x(u)=fu$. Conversely composition with
+$f$ always works. Bijections give an isomorphism by applying the argument
+to their inverses. Agreement on existence alone gives mutual factorization
+by testing $p$ and $q$ themselves. This suffices for subobjects by
+cancellation but fails for sets of one and two witnesses over a singleton.
+
+For a condition persistent under restriction, the largest persistent
+condition disjoint from it consists of contexts where no restriction
+satisfies the original condition. This follows by composition and
+restriction along identities. If a partial specification has two
+completions, only one of which satisfies the condition, the partial
+specification belongs to neither condition. Complement in a fixed
+complete table answers a different question.
+
+\subsection*{A zero set, its axis and a test by distances}
+For a finite numerical alphabet $D$ put $P(z)=\prod_{e\in D}(z-e)$.
+The polynomial $P(z)/((z-d)P'(d))$ on $D$ equals the indicator of
+$d$, including its removable value there. All competing labels contribute
+to this formula. A vacancy requires its own label if it is to count as
+another possibility. For a population of labels the logarithmic derivative
+of $\prod_d(z-d)^{m_d}$ is $\sum_d m_d/(z-d)$. A zero of an analytic
+function of order $m$ has the same local effect, since factoring out its
+$m$th power leaves a nonvanishing factor. Thus a zero and a pole refer
+to different functions, with a common location and a recoverable count.
+
+The critical line is the zero set of $d(s)=\Re s-1/2$.
+The zeros of the completed zeta function constitute a discrete divisor.
+Its vertical reflection axis is unique. Two different axes would imply
+a nonzero horizontal translation preserving a nonempty divisor of bounded
+real parts. Reflection symmetry gives mean displacement zero at each
+occupied height. The Riemann Hypothesis asks for $d$ itself to vanish
+on the divisor. A pair at opposite nonzero displacements has zero mean
+and strictly positive sum of squares.
+
+For any locally finite multiset of points at signed normal distances
+$d_i$ and heights $y_i$, put $w_i=(R^2-d_i^2-(t-y_i)^2)_+$ and
+$B_j=\sum_i w_i^j$. Then
+\[
+ 24\sum_i d_i^2 w_i=24R^2 B_1-30 B_2-\partial_t^2 B_3 .
+\]
+Indeed $w_i^3$ is twice continuously differentiable across the boundary,
+and its second derivative inside is $24(t-y_i)^2 w_i-6w_i^2$.
+Only finitely many points participate locally. If the points are zeros of
+a nonzero entire function, the circular mean of its logarithmic modulus
+about the centre has derivative $N(r)/r$ away from boundary zeros, by
+Jensen's formula. The count $N(r)$ inside radius $r$ gives
+$B_j=2j\int_0^R r(R^2-r^2)^{j-1}N(r)\,dr$ by integrating each contribution.
+For the completed zeta function the displayed difference vanishes at
+$t=0$ for every positive integral radius precisely under the Riemann
+Hypothesis. Each off-axis zero eventually contributes strictly positively.
+The identity provides no proof of vanishing at all radii.
+
+In fact put $A_{p,j}=\sum_i d_i^{2p}w_i^j$ for $p\ge0$, $j\ge1$.
+The same differentiation for $j\ge3$ gives
+\[
+\partial_t^2 A_{p,j}=4j(j-1)(R^2A_{p,j-2}-A_{p+1,j-2})
+                    -2j(2j-1)A_{p,j-1}.
+\]
+Thus the circular data give all orders recursively, starting with $B_j$.
+At $t=0$, as a function of $u=R^2$, the slope of $A_{p,1}$ jumps by
+$\sum d_i^{2p}$ over the points of squared radius $u$. These are the count
+and power sums. The count and Newton identities determine the squared
+normal distances with multiplicity, including zeros. Subtraction from
+$u$ gives squared heights. Both reflection symmetries of the completed
+zeta divisor fix the distribution among the distinct sign choices.
+This uses exact circular means for all radii and centre heights in a
+neighbourhood of zero. A single centre need not suffice.
 
 \section{Exact inertia under a signed update}
 \begin{theorem}[unconditional]\label{update}
@@ -166,7 +317,7 @@ invariant.
 \end{proof}
 Read on a moment form: removing one atom at a point $y$ from a positive measure with Hankel
 matrix $H_N$ changes the determinant by the factor $1-K_N(y)$, $K_N(y)=u^{\top}H_N^{-1}u$,
-$u=(y^i)_{i<N}$ scaled by the square root of the removed mass. The form first fails at the
+$u=(y^i)_{i<N}$ scaled by the square root of the removed mass. The form first loses strict positivity at the
 first $N$ with $K_N(y)\ge1$; with equality the form is singular and still semidefinite, and a
 strictly negative direction appears when $K_N(y)>1$. Several removed atoms act together
 through the eigenvalues of $V^{\top}H^{-1}V$, not one at a time.
@@ -174,6 +325,10 @@ through the eigenvalues of $V^{\top}H^{-1}V$, not one at a time.
 \begin{inwords}
 Take a positive form and subtract a piece of rank $k$. The number of negative directions that appear is exactly the number of eigenvalues of a small $k\times k$ matrix that exceed one, and the number of directions that become degenerate is the number equal to one. For a single vector this is one comparison with one: the number $v^{\top}H^{-1}v$ measures how much of the form the vector uses up, and the form survives the subtraction exactly when that is at most everything.
 \end{inwords}
+
+\paragraph{Returning the negative direction (Theorems~\ref{equi} and~\ref{update}).} The predictor count can disappear even when two consecutive target residuals are kept. In the M03 example of the companion Axioms project, take any integer $k\ge1$, $k+1$ predictors of common correlation $\rho=-(k-1)/(k^2+1)$ and a unit target with common signed coupling $c$, $c^2=32/[25(k^2+1)]$. For $m$ predictors write $G_m=G_m(\rho)$ and $b=c\mathbf{1}_m$. Eliminating the predictors gives $S_m=1-mc^2/[1+(m-1)\rho]$. For $m=k,k+1$ the two sum eigenvalues are $2k/(k^2+1)$ and $(k+1)/(k^2+1)$. Thus the predictor blocks are positive definite and the two residuals are always $9/25,-7/25$. The smaller tests admit the target, the full table does not.
+
+Eliminate the target first. The remaining form is $G_m-bb^\top=(1-c^2)G_m(\eta)$ with $\eta=(\rho-c^2)/(1-c^2)$. Its sum eigenvalue is $[1+(m-1)\rho]S_m$, so for $k\ge2$ we get exactly the band $-1/(k-1)<\eta<-1/k$. For $k=1$ the updated pair has $\eta=-16/9$. The reduced negative direction returns to the original table. For predictor coefficients $x=\mathbf{1}_{k+1}$ take target coefficient $-b^\top x$. Completing the square gives the same negative value as the updated form. Reversing the coupling reverses this target coefficient while leaving the two residuals fixed. Within the displayed family $S_1$ recovers $k$ via $k^2=32/[25(1-S_1)]-1$. The sign still needs a signed observation.
 
 \begin{theorem}[transfer of an obstruction; unconditional]\label{T}
 Let $A=\sum_kw_kT_k^{\top}BT_k$, $A,B$ real symmetric, $w_k\ge0$, $W=\sum_kw_k\|T_k\|^2<\infty$ (operator norm). Then
@@ -198,7 +353,23 @@ bounded magnitude and a witness found by a search that halts.
 Suppose one form is a sum, with nonnegative weights, of copies of another, each copy seen through some linear change of variables. Then positivity passes from the second to the first, since a sum of nonnegative terms is nonnegative. A negative direction passes the other way: if the sum is negative on some vector, at least one term is, and that term names a vector on which the second form is negative. With a bound on the weights the term can be found among the first $K$, for an explicit $K$. Nothing passes in the remaining two directions.
 \end{inwords}
 
-\section{Relative torsion--inertia comparison, parity order-reversal, code persistence, and circuit/duality obstructions}
+\section{Relative torsion--inertia comparison}
+\subsection*{When does a relation first become available?}
+Two monomials can be individually available while no affordable box
+contains both. In a box $\alpha$ allow powers $\beta_i\le\alpha_i$ in
+every coordinate. Write $F_\alpha$ for their span as functions on the
+given set, zero for a negative index. The cost is $m\cdot\alpha$.
+Synchronizing the separate variables to powers of $v$ can leave a
+relation waiting for a larger box. Torsion records the delay.
+
+In (2) and (3) use positive integer weights and characteristic zero.
+Write $\chi_S(x)=\prod_{i\in S}x_i$ on the sign cube, encoding a bit
+$b$ by $(-1)^b$. The matrix $H_d$ averages $\chi_S\chi_T$ times
+the indicated density uniformly over the full cube for $w_S,w_T\le d$.
+The index $[S]$ identifies a subset with its complement.
+In (5) $\mu=\dim_k B_P/(t_1,\ldots,t_r)B_P$. The displayed cyclic
+summand describes the torsion of the specialization for $r\ge2$.
+Rescale $X_i$ by $u_i^{-1}$ for nonzero units $u_i$ before writing $L$.
 \begin{theorem}[unconditional, exact]\label{thm:8B}
 \begin{enumerate}
 \item[(1)] \emph{Relative synchronized $v$-torsion exact sequence, computable spectral margin, and finite stopping bound (no flatness assumed):} Let $\varnothing\ne P\subseteq H$ be finite sets with separating scalar readings $x_1,\dots,x_r$ over a field $k$ and positive integer weights $m_1,\dots,m_r$. Put $R:=k[t_1,\dots,t_r]$, $B_Z:=R[t_1x_1|_Z,\dots,t_rx_r|_Z]\subseteq R\otimes_k k^Z$ ($Z\in\{P,H\}$), and $T_Z:=\ker(B_Z\otimes_R D\to D[v^{m_i}x_i|_Z])$ along $D=k[v]$ ($t_i\mapsto v^{m_i}$). In weighted degree $d\ge 0$, let $M_d$ be the space of formal monomials $X^\beta$ ($m\cdot\beta\le d$), $R_Z(d):=\ker(M_d\to k^Z)$, and $L_Z(d)\subseteq R_Z(d)$ the span of relations supported in single multidegree boxes $\beta\le\alpha$ ($m\cdot\alpha\le d$) vanishing on $Z$. Then $(T_Z)_d=R_Z(d)/L_Z(d)$, and with $C:=R_P(d)/R_H(d)$ and $A:=L_P(d)/(L_P(d)\cap R_H(d))$,
@@ -228,7 +399,18 @@ Five bridges connect algebraic obstructions to spectral inertia:
 
 (2)--(4)~On the parity scene of Theorem~\ref{indep}(b), torsion on the half-cube and negative inertia on the full cube are the same distribution in reverse order; on any binary linear code, their gap is the spanning-forest rank of the dual-coset relation graph; and cycle inversion depends jointly on parity and whether $2$ is invertible.
 
-(5)~Flatness of a finite configuration is decided in a finite box of exponents. The smallest case that is not flat: the points $0$, $(1,0,1)$, $(0,1,1)$, whose third reading is the sum of the first two. No two readings satisfy a relation; the three satisfy exactly one, $t_2t_3X_1+t_1t_3X_2-t_1t_2X_3=0$. Along the path $t_i=v$ it becomes $v^2(X_1+X_2-X_3)=0$: $L=X_1+X_2-X_3$ is nonzero, killed by $v^2$, with $L^2=-vL\ne0$ and $L^3=0$. That one relation is the whole list, which is why $\operatorname{Tor}_1$ vanishes in every weight. With $r$ readings the same construction gives an obstruction no $r-1$ of them show. Last, two four-point sets can share a Hilbert profile while differing in Gorenstein duality.
+(5)~A finite box of exponents suffices to decide flatness. Consider
+$0,(1,0,1),(0,1,1)$. Every two coordinate functions are linearly
+independent, although $x_1x_2=0$ everywhere. The third is the sum
+of the first two. After scaling, all linear relations are multiples of
+$t_2t_3X_1+t_1t_3X_2-t_1t_2X_3=0$. Along $t_i=v$ the coefficient
+vector stays nonzero, so the relation map is still injective. Yet
+the common factor $v^2$ leaves a nonzero $L=X_1+X_2-X_3$ with
+$v^2L=0$, $L^2=-vL\ne0$ and $L^3=0$. This explains how torsion
+survives even when $\operatorname{Tor}_1$ vanishes. The same construction
+with $r$ coordinates needs all $r$ to exhibit the linear dependence.
+The four-point examples also separate a Hilbert profile from
+Gorenstein duality.
 \end{inwords}
 
 \section*{Verification}

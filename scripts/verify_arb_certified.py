@@ -337,7 +337,9 @@ def heat_jets_arb(x, tau, inv_du=300):
     for j in range(4):
         # Bound int_{-inf}^inf (|u|+d)^j exp(...) du generously via (|u| + |u0| + d)
         mom = gauss * (arb(2) ** j) * (arb(factorial(j)) + (abs(u0) + d) ** j)
-        e_strip = (front * mom) / rule_den
+        # front accounts for the two real half-lines on ONE horizontal
+        # boundary. Include both edges of the strip in the trapezoid error.
+        e_strip = (2 * front * mom) / rule_den
         e_tail = 2 * A_real * (9 * u_cut - pi * e52).exp() * (u_cut ** j + 1) / lam_t
         errs.append(arb_pm(e_strip + e_tail))
 
@@ -405,7 +407,9 @@ def verify_krawczyk_folds():
         contained = (
             Kx.lower() > Bx.lower() and Kx.upper() < Bx.upper()
             and Kt.lower() > Bt.lower() and Kt.upper() < Bt.upper()
-            and det_B > 0
+            and det_B > 0 and Bt < 0
+            and abs(m00) + abs(m01) < 1
+            and abs(m10) + abs(m11) < 1
             and stored_agree
         )
         all_ok = all_ok and contained

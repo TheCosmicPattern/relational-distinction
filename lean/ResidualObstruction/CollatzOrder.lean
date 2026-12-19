@@ -872,7 +872,7 @@ private theorem T3m1_one_fixed :
 /-- Proposition 5C(2a) (Zero-`gcd`, Duality-Free Native Scene Exclusion — Dissolving the `gcd` Cleave):
     every shifted or reversed scene fails natively in `(ℕ_{>0}, <)` without `gcd` splits or a `POS/NEG` mirror:
     (1) for every odd `q = 2k + 3 ≥ 3`, the scene unit `{q, 2q}` sits strictly above the order floor `1`
-        (`1 < q` and `1 < T_{3,q}(1)`), leaving `1` permanently non-descending before any cycle test;
+        and every iterate of q stays in this cycle. The minimum 1 is excluded from the descent test.
     (2) cycle integrality is the direct zero-remainder balance `W_w * x_0 = M_w * x_0 + q * C_w ↔ mu_w * x_0 = q * C_w`
         (`mu_w = W_w - M_w`), with zero `gcd(q, mu_w)` factor split — illustrated at `(L, k) = (11, 7)`
         (`mu_w = -139`, `C_w = 2363 = 17 * 139`), where `139 ∣ 1 * 2363` even though `1` and `139` share no
@@ -883,7 +883,8 @@ theorem zero_gcd_scene_floor_and_remainder_exclusion
     (k : Nat) (W_w M_w q C_w x_0 : Int) :
     let qPos : Int := 2 * (k : Int) + 3
     let mu_w : Int := W_w - M_w
-    (1 < qPos ∧ 1 < T3q qPos 1) ∧
+    (1 < qPos ∧ 1 < T3q qPos 1 ∧
+      ∀ n, iterGen (T3q qPos) n qPos = qPos ∨ iterGen (T3q qPos) n qPos = 2 * qPos) ∧
     ((W_w * x_0 = M_w * x_0 + q * C_w ↔ mu_w * x_0 = q * C_w) ∧
      (1 : Int) * 2363 = 139 * 17 ∧
      ¬ (∃ d : Int, 1 < d ∧ d ∣ (1 : Int))) ∧
@@ -891,8 +892,24 @@ theorem zero_gcd_scene_floor_and_remainder_exclusion
      ¬ CoalLe T3m1Nat 1 5 (R3m1Nat 5)) := by
   intro qPos mu_w
   refine ⟨?_, ?_, ?_⟩
-  · refine ⟨by dsimp [qPos]; omega, ?_⟩
-    unfold T3q; dsimp [qPos]; omega
+  · refine ⟨by dsimp [qPos]; omega, ?_, ?_⟩
+    · unfold T3q; dsimp [qPos]; omega
+    · intro n
+      induction n with
+      | zero => exact Or.inl rfl
+      | succ n ih =>
+        rw [iterGen]
+        rcases ih with h | h
+        · right
+          rw [h]
+          unfold T3q
+          dsimp [qPos]
+          split <;> omega
+        · left
+          rw [h]
+          unfold T3q
+          dsimp [qPos]
+          split <;> omega
   · refine ⟨?_, by omega, ?_⟩
     · dsimp [mu_w]
       rw [Int.sub_mul]

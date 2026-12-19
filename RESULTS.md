@@ -213,7 +213,7 @@ After 2C(4), [what can be encoded?](RH_UNIFIED_MANUSCRIPT.md#what-information-ca
 
 ## §4 — The exact power of a prime in a formal group's coefficients (Lemma 2, Corollary 2.1, Proposition 3)
 
-*What is looked at.* The coefficients of the inverse series of a Honda formal group of height $h$, read by how many times $p$ divides them. *What is proved.* The count is exact, $m(p^h-p)/(p-1)$, and so is the first digit of what remains after dividing, $(-1)^{m(h+1)}$ (Lemma 2). At height $1$ the count is $0$, which is why a reading by size stalls there; from height $2$ on it gains.
+**How many digits can we trust from just one term?** At prime 2 and height 2 the two terms of the factorial-scaled coefficient at index 16 both have zero carries. Their valuations are 10 and 13. Divide by $2^{10}$. The second term vanishes modulo 8 and changes the result modulo 16. The [Honda proof](shipping_pack/honda_valuation_and_fixed_tile_exclusion.tex) explains the sharp guarantee of $p^h-1$ low digits for any prime and height. The valuation itself is $m(p^h-p)/(p-1)$ at index $1+m(p^h-1)$. At height one it stays zero.
 
 **Results.**
 
@@ -305,6 +305,8 @@ For a tile passing at this order, take $B=A_{M_S}^{(N)}$, $t=k^{-2}$ and $w=d(k)
 
 In [D3-T(3)](RH_UNIFIED_MANUSCRIPT.md) overlapping triangular windows bound the infinite norm by $8/3$ times its first $4m(m-1)$ rows for **every** coefficient vector. The [exact PF21 calculation](scripts/verify_prime_lattice_flux_exact.py) compares the finite matrices with the tail allowance included at $m=8,12,16$. Run `python3 scripts/verify_prime_lattice_flux_exact.py`. It also checks a negative pivot with each proposed integer factor reduced by one, even with the tail omitted, and the common reset for consecutive moduli. The finite computations do not prove the window estimate or convergence of the minima. [Compare equal counts of missing positions](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/ATLAS.md#what-can-be-certified-when-the-source-remains-unknown).
 
+**Would knowing every cell share distinguish the heat time?** The factor $e^{\tau u^2}$ is common to all cells at $u$. Normalizing suppresses it everywhere. On a single amplitude scale the ratio between two positions retains $e^{\tau(v^2-u^2)}$ relative to time zero. [Derive the comparison](shipping_pack/theta_cell_flux_and_euler_mellin.tex) and try allowing a different scale at each position. This identifies which integral is under study when the scale is shared. The location of its zeros is a separate question.
+
 *What is looked at.* The same zeros, from the prime side. *What is proved.* A ladder of exact conservation laws for primes and Möbius sums, each joined to an inequality from which the Riemann Hypothesis follows, several of them equivalent to it (§5.2A); proving any one would prove it, and none is proved. §5.2B computes the local factor at a prime as the determinant of a permutation of digit cycles, and proves positivity statements for one theta cell, with the scope of that single cell stated.
 
 **Results.**
@@ -367,7 +369,9 @@ In [D3-T(3)](RH_UNIFIED_MANUSCRIPT.md) overlapping triangular windows bound the 
 
 ## §5.4 — One chain under both towers (Proposition 5.4.1, Theorems 5.4.2–5.4.5)
 
-*What is looked at.* The two Hankel towers of a symmetric measure. *What is proved.* They are the even and odd sites of one chain. Removing a unit pair at $\pm a$ multiplies each determinant by $1-q$; $q$ grows by fluxes whose signs count the atoms above $a$ and whose reciprocals sum to the Stieltjes transform. For $\Xi$ the chain is computed from Taylor coefficients alone, with no zero used. All its coefficients are positive exactly when the Riemann Hypothesis holds, and the readings that rest on that are stated under that hypothesis.
+**Can the full spectrum tell us how the sites are joined?** A three-site chain with zero diagonal and positive bonds $b,c$ has eigenvalues $0,\pm\sqrt{b^2+c^2}$. Both $(3/5,4/5)$ and $(5/13,12/13)$ put one eigenvalue exactly at 1. The left two sites alone distinguish the arrangements. Their positive eigenvalue is $b$. [Reconstruct the chain](shipping_pack/stieltjes_jacobi_chain_identities.tex).
+
+For a symmetric measure the two Hankel towers occupy alternate sites of one chain. Removing mass at $\pm a$ multiplies the determinants by factors $1-q$. The successive changes of $q$ have signs that count roots above $a$. For $\Xi$ the Taylor coefficients specify the calculation without a list of zeros. Positivity at every order is equivalent to RH and remains a hypothesis in the analytic interpretation.
 
 **Results.**
 
@@ -397,7 +401,9 @@ In [D3-T(3)](RH_UNIFIED_MANUSCRIPT.md) overlapping triangular windows bound the 
 
 ## §5.5 — Zeros under the heat flow (Theorems 5.5.1, 5.5.2)
 
-*What is looked at.* The zeros of $\Xi$ as heat time changes. *What is proved.* The gap between two neighbouring zeros obeys one equation, and at an isolated meeting of two its rate is exactly $2$, so such a pair opens toward larger heat time (Theorem 5.5.1). A periodic row of zeros has an exactly solvable law, and a meeting of $m$ zeros raises the negative index by $\lfloor m/2\rfloor$ (Theorem 5.5.2). The tables of folds are measured, and each fold is enclosed.
+**What can a meeting of two zeros tell us about the others?** Write $g$ for the square of half their separation. At an isolated double zero, $g'=2$. In the quadratic example $g''=0$. In the cubic example with another zero at $d$, $g''=-8/d^2$. The curvature distinguishes distances while opposite sides still agree. [Derive both from the heat equation](shipping_pack/heat_plane_folds_and_column_tables.tex). A multiple meeting has a different local law (Theorem 5.5.2).
+
+The ten interval boxes certify individual folds. The order-105 calculation samples two columns at four times. Neither covers the full family at time zero.
 
 **Results.**
 
@@ -428,7 +434,9 @@ In [D3-T(3)](RH_UNIFIED_MANUSCRIPT.md) overlapping triangular windows bound the 
 
 ## §6 — The $3x+1$ map as words, all-base order uniqueness, multiplicity-of-exclusivity interlock, and inward-coalescence collapse (Theorems 5, 5B, Propositions 5A, 5C)
 
-*What is looked at.* The map $x\mapsto 3x+1$ (halved when even) embedded inside the all-base radix family $`T_b`$ ($b \ge 2$), read as words of parities, pure-order inversions, partial-order virtual lenses, unmasked planar-tree defect chords, and $2$-adic complement carries. *What is proved.* A word acts as one affine map; running words in sequence multiplies triangular matrices, and what is left after each pass obeys an exact autonomous permutation with strict descent at scope $2$ off cycles (Theorems 5, 5B). For **every** radix $b \ge 2$, among **all** division-by-$b$ maps $F(bk) = k$ on $`\mathbb{Z}_{>0}`$ (with zero affine or monotonicity assumption), $`T_b`$ is the unique map with pure-order downward inversion count $`\mathrm{Inv}_F^\downarrow(x) = x`$ ($`\forall b \nmid x`$), satisfying universal root diamond $`T_b^3(b^2 w + b - 1) = T_b(w)`$ and seam offset $`T_b(b^2 m + br + b - 1) - b T_b(bm + r) = r`$ (dissolving `(4, 6, 16, 24)` into $`(b^2, b(b+1), b^4, b^3(b+1))`$ at $b = 2$), while the 4-way multiplicity-of-exclusivity interlock (unit shift torque $`b(b-1)/2 = 1`$, $`b^3(b+1)`$ seam-zero collapse $`\iff b \mid 2`$, singleton $`\mathrm{Fix}_{<0}(T_b) = \{-1\}`$, and global linear prismatic balance $`T_b + \overline{T}_b = \tfrac{b+2}{b}I`$), zero-`gcd` $`2, 3 \nmid (2^L - 3^k)`$, and the well-founded scene floor $u = 1$ uniquely isolate $(b, a, q) = (2, 3, 1)$ (Propositions 5A, 5C). Cone-free partial-order antisymmetry seam collapse and the unmasked-vs.-early-masked planar-tree / inward-coalescence comparator (`Theorem 2E`, `Proposition 5C(4)`) equate universal orbit coalescence to $`[y] \sqsubseteq [R(y)]`$ and send outward-masked coalescing continuations inward into distinct ordered defect chords (`defectChord`) and cross-branch invariants $`W_w M_x x - W_x M_w w = W_x C_w - W_w C_x`$, while Theorem 6A.2(2) fixes the uniform complement-carry defect $-2$ ($\lambda(1) = 1$) across every odd step — isolating single-fiber seam coalescence strictly to the case where $`q_{\mathrm{mask}}`$ withholds the variable-interactivity comparator $(b, a, q, T)$.
+**Do the same steps lead to the same place?** With odd step $(3x+1)/2$ and even step $x/2$, compare $3,5,8,4,2$ with $19,29,44,22,11$. Both follow odd, odd, even, even. The difference of 16 at the start becomes 9 at arrival. [The word calculation](shipping_pack/collatz_continuation_duality_and_order.tex) explains the multiplier $3^2/2^4$ and shows how several arrivals can identify the rule.
+
+Why insist on a whole orbit? For every positive odd $q$, $(3x+q)/2$ sends 1 upwards. This includes the classical rule. For $q\ge3$ the cycle $q,2q,q$ instead misses 1 at every iterate. [Check the induction](lean/ResidualObstruction/CollatzOrder.lean). The order theorem singles out a rule under its stated inversion counts. Whether every positive classical start reaches 1 remains open.
 
 **Results.**
 
@@ -459,7 +467,7 @@ In [D3-T(3)](RH_UNIFIED_MANUSCRIPT.md) overlapping triangular windows bound the 
 
 Three standardized signals $X,Y,Z$ have reported correlations $4/7,4/7,-4/7$ in the order $XY,YZ,ZX$. Each two-signal matrix has determinant $33/49>0$. Yet the proposed variance of $X-Y+Z$ is $3-24/7=-3/7$. **Reject the joint report.** It gives no way to blame one instrument. Changing *any one* of the three signs restores consistency.
 
-Why any one? Reversing a signal reverses two signs. A positive product of the three signs allows all three correlations to be made positive, with eigenvalues $3/7,3/7,15/7$. A negative product allows all three to be made negative, so the sum has negative variance. [G2 checks all eight assignments](scripts/verify_notes_exact.py). [Theorem 6B.2](RH_UNIFIED_MANUSCRIPT.md#L1540-L1548) extends the question to arbitrary loop lengths and phases. The threshold $1/2$ guarantees feasibility for **every** phase. Above it, the actual phase matters.
+Why any one? Reversing a signal reverses two signs. A positive product of the signs permits all correlations to be made positive, with eigenvalues $3/7,3/7,15/7$. A negative product permits all to be made negative, so the sum has negative variance. [G2 checks all eight assignments](scripts/verify_notes_exact.py). In the [four-signal loop](shipping_pack/obstruction_persistence_and_gram_phase.tex) even the spectra of **all** smaller principal matrices agree while the whole changes sign in one direction. Theorem 6B.2 proves that $1/2$ is the threshold for feasibility at every phase.
 
 The [workshop's four-signal example](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/START_HERE.md#2-can-all-four-signals-coexist) uses a different negative square. For [zeta](#which-zeros-survive-a-change-of-scale) the coefficients belong to a polynomial and the matrix entries are moments. In each case a single negative quadratic value suffices to reject positivity of the matrix actually tested.
 

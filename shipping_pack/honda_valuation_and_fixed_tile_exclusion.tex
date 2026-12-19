@@ -21,20 +21,29 @@ at index $1+m(p^h-1)$, and vanish elsewhere: an equality, proved by showing that
 the Lagrange expansion is the unique term of least valuation. (2) Take the even power sums of the
 zeta zeros and replace $\zeta$ in them by any fixed finite Euler, square-free or mixed product (a
 \emph{tile}): the Hankel tower so obtained has a strictly negative direction at some finite order. The proof uses
-no hypothesis on the zeros and no external input: the nonvanishing along a vertical arithmetic
+no hypothesis on zero locations. The nonvanishing along a vertical arithmetic
 progression that it needs follows directly from the limit of the mean of $\zeta$ along the progression (Lemma~\ref{prog}).
 Each statement carries its standing in its statement line.
 \end{abstract}
 \maketitle
 
-\section*{What this note shows, and what it does not}
-The note has two halves, one $p$-adic and one about the zeros of $\zeta$. Neither establishes the Riemann Hypothesis, and the second half is careful to use it in neither direction.
+\section*{When can a missing term change the verdict?}
+For the series below, retaining the unique term of least valuation
+preserves the leading digit. For a finite selection of Euler factors,
+even a long run of positive matrices must eventually end. The difference
+is in the remainder estimate. In the first calculation it holds at each
+coefficient. In the second it depends on the matrix order, and the
+smallest eigenvalue can shrink with that order.
 
 \emph{First half: an exact count of factors of $p$.} A certain power series, the Honda logarithm, is inverted, and the question is how many times $p$ divides the coefficients of the inverse. The smallest case that shows anything is $p=2$, height $h=2$: the logarithm begins $X+X^4/2$, its inverse begins $z-z^4/2$, and $4!\cdot(-\tfrac12)=-12$ is divisible by $2$ exactly twice. Theorem~\ref{honda} gives the exact power for every coefficient, every prime and every height. Results of this kind are usually inequalities; this one is an equality because one term of the expansion is divisible by a strictly smaller power of $p$ than every other term, so nothing can cancel it.
 
 \emph{Second half: every finite approximation to $\zeta$ by primes fails a positivity test.} From the zeros of $\zeta$ one forms a sequence of moments and, at each order $N$, an $N\times N$ matrix. If the Riemann Hypothesis holds, all these matrices are positive. Now replace $\zeta$ by a \emph{tile}: the Euler product over a fixed finite set of primes. Theorem~\ref{A} proves that the tile's matrices are \emph{not} all positive: at some finite order a negative direction appears. This is proved outright. What the tile left out, the primes outside the set, is exactly what returns to break it. The Riemann Hypothesis is then equivalent to the statement that the failing order grows without bound as the tile fills in (Corollary~\ref{cor:div}), and the last section tabulates that order for nine multipliers.
 
-The note is an extract of the monograph \emph{Relational Distinction}; it can be read without it.
+For instance the full factors at $2,3,5,7$ pass through order $91$
+in the unshifted calculation. Failure at $92$ disqualifies that
+replacement. A negative direction for the full zero sequence would
+disqualify \emph{every} finite replacement at the same order or earlier.
+The two verdicts thus answer different questions.
 
 \section{The height-$h$ valuation}
 Let $p$ be prime, $h\ge1$, $q=p^h-1$, and let $l_h(X)=\sum_{j\ge0}X^{p^{hj}}/p^{j}$ be the
@@ -82,6 +91,17 @@ By Theorem~\ref{honda}, $v_p(u_b)\ge-(b-1)/q$ for every $b$ in the support. A co
 $U_h^n$ at $z^a$ is a sum of products $u_{b_1}\cdots u_{b_n}$ with $\sum b_i=a$, of valuation at
 least $-(a-n)/q\ge-a/q$. Add $v_p(a!)=(a-s_p(a))/(p-1)$.
 \end{proof}
+
+\paragraph{How many digits survive?}
+There is a stronger precision guarantee in the same proof. A rival
+requires $m\ge q_2=1+p^h$ and costs at least $q_2-2=p^h-1$ extra
+factors of $p$, since $q_j-j$ increases for $j\ge2$. Thus after division
+by $p^{me_1}$ the single term fixes the residue modulo $p^{p^h-1}$.
+This is sharp at $m=q_2$. The sole rival has $k_2=1$ with no digit
+carry, so its valuation is exactly $me_1+p^h-1$. For $p=h=2$
+the first competition occurs at $a=16$. The terms $-20!/(5!\,2^5)$
+and $-16!/4$ have valuations $10$ and $13$. Dropping the second
+preserves three normalized binary digits and changes the fourth.
 
 \begin{corollary}[height-$2$ derivative gain; unconditional]\label{comp2}
 For any $f\in\Z_p[[X]]$ and $a\ge1$,
@@ -149,8 +169,9 @@ $\mu=\lambda_{\min}(B)<0$ by the first, so each term is at least
 $\mu\|T_kv\|^2\ge\mu\|T_k\|^2\|v\|^2$ and $-\varepsilon\ge\mu W$ at the unit minimizer. For the
 third, the terms with $k>K$ sum to less than $\varepsilon$ in absolute value.
 \end{proof}
-The converse fails: a negative direction of $B$ need not survive the average
-(Theorem~\ref{A} supplies forms $B$ that fail while $A$ may be positive).
+For the converse take $B=\operatorname{diag}(2,-1)$ and the sum of
+its identity and coordinate-swap congruences. The sum is $I$.
+This loss occurs even with invertible maps.
 
 \begin{inwords}
 Suppose one form is a sum, with nonnegative weights, of copies of another, each seen through a linear change of variables. Positivity passes from the second to the first, since a sum of nonnegative terms is nonnegative. A negative direction passes the other way: if the sum is negative on some vector, at least one term is, and that term names a vector on which the second form is negative, found among the first $K$ terms for an explicit $K$. Nothing passes in the other two directions.
@@ -179,6 +200,17 @@ Immediate contrapositive of Theorem~\ref{CN}: if every Hankel form is positive s
 \end{proof}
 
 \section{Every fixed tile fails}
+Write $\xi(s)=s(s-1)\pi^{-s/2}\Gamma(s/2)\zeta(s)/2$.
+We use its classical entire continuation, conjugation and reflection
+symmetries, infinitely many zeros, and zero count $O(T\log T)$ through
+height $T$. The last estimate ensures absolute convergence of the sums
+below by dyadic summation. The alternating Dirichlet series for
+$(1-2^{1-s})\zeta(s)$ is positive on $0<s<1$, excluding real zeros there.
+For $\Re s>1$ write $C_S(s)=\sum_k c_S(k)k^{-s}$. A product of $j$
+distinct missing generators has coefficient $(-1)^j$, including $1$
+for the empty product. Other coefficients vanish. In the split below
+the even and odd matrices each sum $k^{-2}D_k A^{(N)}D_k$ over
+their respective products, with $D_k=\operatorname{diag}(k^{-2i})_{i<N}$.
 Let $\gamma$ range over one representative per pair $\pm\gamma$ of zeros of $\xi(\tfrac12+i\gamma)$ ($\re\gamma>0$, or $\re\gamma=0$ with $\im\gamma>0$), repeated by multiplicity, $X=4\pi^2/\gamma^2$,
 $a_m=\sum2X^{m+1}$ (real, absolutely convergent), and for a tile $S$ let
 $b_m=C_S(2m+2)\,a_m$. Write $A^{(N)}=(a_{i+k})_{i,k<N}$ and $B_S^{(N)}=(b_{i+k})_{i,k<N}$.
@@ -233,9 +265,14 @@ the line is one conjugate pair $X,\bar X$.
 \end{proof}
 
 \begin{remark}[direct critical-line progression witness]
+Here take $\eta_S=\sum_j c_S(j)(\delta_j)_*\eta_{\mathrm{line}}$.
+These sums are locally finite. At any given height, contributions with
+different signs may cancel. Only the net mass there counts.
 Let $\eta_{\mathrm{line}}$ count positive ordinates of critical-line zeros with multiplicity and let $\gamma_1$ be the least positive critical-line ordinate (classical). Because off-line zeros give nonreal $X$ and hypothetical real zeros in $(0,1)$ give $X<0$, positive dilation $k^2$ cannot mix them with positive real locations $X=4\pi^2/h^2>0$. Hence the inversion $\eta_{\mathrm{line}}=\sum_{j\ge1}d_S(j)(\delta_j)_*\eta_S$ restricts purely to critical-line ordinates: for any $k=1+nQ$ with $\zeta(\tfrac12+ik\gamma_1)\ne0$ (Lemma~\ref{prog} guarantees infinitely many),
 \[ 0 = \eta_{\mathrm{line}}(\{k\gamma_1\}) = \sum_{j\le k} d_S(j)\,\eta_S(\{k\gamma_1/j\}), \]
-the sum over every $j\le k$ whether or not $j$ divides $k$ (a term with $j\nmid k$ is present exactly when $k\gamma_1/j$ is an integer multiple of another ordinate), stopping at $k$ because $\eta_S$ has no atom below $\gamma_1$.
+The sum includes every $j\le k$. A nonzero term requires both $d_S(j)=1$
+and nonzero net mass at $k\gamma_1/j$. Divisibility of $k$ by $j$
+is unnecessary. Larger $j$ put the argument below the first atom.
 Since $d_S(k)=1$, $d_S(j)\ge0$, and the $j=k$ term is $\eta_S(\{\gamma_1\})=\eta_{\mathrm{line}}(\{\gamma_1\})=m_1>0$ (the multiplicity of the lowest zero), some $j<k$ satisfies $\eta_S(\{k\gamma_1/j\})<0$, unconditionally exposing a strictly net-negative real tile atom within height $k\gamma_1$, so Theorem~\ref{CN} yields an unconditional finite witness.
 \end{remark}
 
@@ -246,7 +283,26 @@ with $K_N:=(\sum_{i,j=0}^{N-1} a_{i+j}^2)^{1/2}$ (so $1-C_S(2m+2)\le (m_{\min}(S
 \[ \mathrm{RH} \iff \sup_{S\text{ finite}} N_{\mathrm{jump}}(S)=\infty \iff \lim_{m_{\min}(S)\to\infty} N_{\mathrm{jump}}(S)=\infty. \]
 \end{corollary}
 \begin{proof}
-Since $\mathcal G_S\subseteq\Z_{\ge m_{\min}}$ and $0<g^{-s}<1$, Weierstrass's product inequality gives $0\le 1-\prod_{g\in\mathcal G_S}(1-g^{-s})\le\sum_{g\in\mathcal G_S}g^{-s}\le\sum_{k\ge m_{\min}}k^{-s}\le\int_{m_{\min}-1}^\infty x^{-s}\,dx=(m_{\min}-1)^{1-s}/(s-1)$. At $s=2(i+j)+2\ge2$, $|(B_S^{(N)}-A^{(N)})_{ij}|=(1-C_S(2(i+j)+2))|a_{i+j}|\le|a_{i+j}|/(m_{\min}-1)$, giving $\|B_S^{(N)}-A^{(N)}\|_2\le\|B_S^{(N)}-A^{(N)}\|_F\le K_N/(m_{\min}-1)$. By Weyl's eigenvalue perturbation theorem for real symmetric matrices, $|\lambda_k(B_S^{(N)})-\lambda_k(A^{(N)})|<\sigma_{\min}(A^{(N)})$ whenever $m_{\min}(S)>1+K_N/\sigma_{\min}(A^{(N)})$, so no eigenvalue crosses $0$ and the full Sylvester inertia $(n_+,n_-)$ persists (giving the exact wall-avoidance radius for the monotone tile-refinement homotopy $S\preceq T$). ($\Rightarrow$) Under RH, every $A^{(N)}\succ0$ ($\sigma_{\min}=\lambda_{\min}>0$), so $B_S^{(N)}\succ0$ and $N_{\mathrm{jump}}(S)>N$ for all $m_{\min}(S)>1+K_N/\lambda_{\min}(A^{(N)})$. ($\Leftarrow$) If RH fails, Theorem~\ref{Rz} gives a finite $N_*$ with $A^{(N_*)}\not\succeq0$, and the corollary above forces $N_{\mathrm{jump}}(S)\le N_*$ for every finite tile $S$.
+For $S\preceq T$ expand $C_T/C_S$ into geometric series over
+$\mathcal G_S\setminus\mathcal G_T$. The resulting nonnegative
+coefficients express $B_T$ as a positive sum of congruences of $B_S$
+at each order. This proves monotonicity by Theorem~\ref{T}.
+Under RH a nonzero polynomial cannot vanish on all the distinct
+positive $X$, so the full form is strictly positive at each fixed order.
+The following estimate is sufficient. Optimality of its cutoff is unnecessary.
+Write $d=m_{\min}$. For $s>1$, the product inequality yields
+\[
+0\le1-C_S(s)\le\sum_{g\in\mathcal G_S}g^{-s}
+\le\int_{d-1}^{\infty}x^{-s}\,dx=(d-1)^{1-s}/(s-1).
+\]
+At $s=2(i+j)+2$ the entrywise error is at most $|a_{i+j}|/(d-1)$.
+The Frobenius norm therefore bounds the operator error by $K_N/(d-1)$.
+Below the least singular value, Weyl's inequality keeps every eigenvalue
+on its original side of zero. Under RH this proves positivity through
+any prescribed order $N$ for all sufficiently large $d$. If RH fails,
+Theorem~\ref{Rz} supplies a finite order $N_*$ with a negative direction
+in the full matrix. Positive transfer from a tile to the full matrix
+then forces $N_{\mathrm{jump}}(S)\le N_*$ for every finite tile.
 \end{proof}
 
 \begin{inwords}
@@ -255,9 +311,43 @@ Every tile fails at some finite order, whether or not the Riemann Hypothesis hol
 
 \section{Explicit Chebyshev cavitation bounds and Arb-enclosed tile orders}
 
-\emph{How to read the table.} Each row is one tile. $m_{\min}$ is its smallest omitted generator and $K$ the number of zeros of $\zeta$ below height $m_{\min}\gamma_1$. The fourth column is the order at which the tile's form first fails, for the two moment towers, computed with certified interval arithmetic and using nothing about where the zeros lie. The fifth is the upper bound on that order given by an explicit test polynomial, in a sharpened and a basic form. The last is the negative pivot that certifies the failure. Reading down, the smallest omitted generator grows and the failure comes later, in line with Corollary~\ref{cor:div}.
+\emph{How to read the table.} Column four records the first negative
+pivot of $(b_{i+j+s})_{i,j<N}$ for shifts $s=0,1$, with all preceding
+pivots strictly positive by interval arithmetic. The last column rounds
+the unshifted pivot. The factor at six is a control with multiplier
+$1-6^{-2(m+1)}$ at index $m$. Six is neither prime nor a prime square,
+so this control is outside the tile theorem. The two choices at $2$
+have the same smallest missing generator but different shifted orders.
+The smallest omission alone cannot predict both columns.
 
-On the native positive carrier (every $X_j>0$, $m_{\min}\gamma_1\ne\gamma_j$), put $K:=N_\zeta(m_{\min}\gamma_1)$ (the number of zero ordinates below $m_{\min}\gamma_1$), $Y_-:=X_1/m_{\min}^2$, and $a:=\max(X_{K+1},X_1/(m_{\min}(m_{\min}+1))^2)<Y_-$. The explicit Chebyshev test polynomial $P_{K,M}(X):=T_M(2X/a-1)\prod_{i=1}^K(X-X_i)$ (sharpened via $X^\ell T_M((2X-a_r-b)/(a_r-b))\prod_{i=1}^{K+r}(X-X_i)$ on $[b,a_r]$ with exact quadratic cap $(\ell^2-M^2)x^2-\ell^2(a_r+b)x+\ell^2 a_r b=0$) yields an explicit finite cavitation bound $N_{\mathrm{jump}}(S)\le K+M_*+1$ ($M_*$ the least Chebyshev degree at which the single negative atom at $Y_-$ outweighs the rest) matching the Arb-certified interval enclosures (3200 digits through order $96$, zero zero-location assumption):
+Column five is a separate, conditional polynomial estimate under the
+positive real support assumption below. Here $K$ counts positive
+ordinates below $m_{\min}\gamma_1$. The pivot enclosures require no
+such assumption.
+
+Assume all $X_j>0$ in decreasing order with repetitions, and
+$d\gamma_1\ne\gamma_j$ for $d=m_{\min}$. At $Y=X_1/d^2$ the
+coefficient $c_S(d)=-1$ contributes mass $-2m_1Y$ and no other
+scale contributes there. Every remaining positive atom above
+$a=\max(X_{K+1},X_1/(d(d+1))^2)<Y$ lies among $X_1,\ldots,X_K$:
+positive terms at scales greater than one require at least two
+distinct generators. Set $E(X)=\prod_{i=1}^K(X-X_i)$ and
+$P(X)=E(X)T_M(2X/a-1)$, where $T_M(\cos t)=\cos(Mt)$.
+The positive mass is bounded by $U=2\sum_j X_j\sum_k|c_S(k)|/k^2$.
+Consequently a sufficient condition for failure by order $K+M+1$ is
+\[
+2m_1Y P(Y)^2>U\max_{0\le X\le a}|E(X)|^2 .
+\]
+The left side grows without bound since $2Y/a-1>1$.
+For the shifted estimate remove $r$ further full atoms, replace
+$a$ by $a_r$ using $K+r$ and try $X^\ell T_M((2X-a_r-b)/(a_r-b))$
+in place of $T_M$, with $0<b<a_r$. Bound this factor by $a_r^\ell$
+on $[b,a_r]$. Below $b$, use $x^\ell\exp(M\operatorname{arcosh}
+((a_r+b-2x)/(a_r-b)))$. Its interior stationary points satisfy
+$(\ell^2-M^2)x^2-\ell^2(a_r+b)x+\ell^2a_rb=0$ by differentiation.
+Include both endpoints and count the extra $r+\ell$ degrees.
+These estimates explain why a negative direction eventually appears.
+The first failing orders in column four come from the pivots themselves.
 \begin{center}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -270,10 +360,10 @@ $S=\{2\}$ (Euler / sqfree) & 3 & 7 & $16/16$ ($16/15$) & $\le 18$; $\le 29$ & $-
 $\mathrm{sqfree}\{2,3\}$ & 4 & 12 & $26/26$ & $\le 30$; $\le 39$ & $-4.25\times 10^{-107}$ \\
 $\mathrm{sqfree}(2)\cdot\mathrm{Euler}\{3,5\}$ & 4 & 12 & $26/26$ & $\le 30$; $\le 39$ & $-1.87\times 10^{-107}$ \\
 $\mathrm{Euler}(2)\cdot\mathrm{sqfree}(3)$ & 5 & 17 & $34/33$ & $\le 38$; $\le 63$ & $-5.36\times 10^{-148}$ \\
-Single factor $1-6^{-2m}$ & 6 & 23 & $47/46$ & $\le 53$; $\le 77$ & $-5.45\times 10^{-222}$ \\
+Single factor at $6$ & 6 & 23 & $47/46$ & $\le 53$; $\le 77$ & $-5.45\times 10^{-222}$ \\
 $\mathrm{Euler}(2)\cdot\mathrm{sqfree}\{3,5\}$ & 7 & 29 & $56/56$ & $\le 64$; $\le 99$ & $-9.65\times 10^{-277}$ \\
 Full Euler $\{2,3,5\}$ & 7 & 29 & $56/56$ & $\le 64$; $\le 99$ & $-8.33\times 10^{-277}$ \\
-Full Euler $\{2,3,5,7\}$ & 11 & 55 & $92/91$ (PD $\le 68$) & $\le 128$; $\le 306$ & $-7.22\times 10^{-507}$ \\
+Full Euler $\{2,3,5,7\}$ & 11 & 55 & $92/91$ & $\le 128$; $\le 306$ & $-7.22\times 10^{-507}$ \\
 \hline
 \end{tabular}
 \end{center}
