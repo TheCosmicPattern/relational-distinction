@@ -4,6 +4,19 @@
 
 One page for every result of the monograph: what it says, its standing, the command that tests it alone, the author's assessment of the argument, and the classical work it stands against. Through `v7.3.76` these were three pages (what is open; original results; the verification ledger). Every row, bullet and paragraph of those pages is here, grouped by the section of the manuscript it belongs to, so that a result's statement, standing, test and assessment are read together. They are here whole, with one exception: two of those pages each had a row for the same result, and the two are now one row, which holds every formula, label and number of both. Each section opens with a few plain sentences saying what is looked at, what the reading used there leaves out, and what is proved about what it leaves out. A check that serves several sections is listed once; each section ends its tests with a line, *Tested elsewhere on this page*, saying where its other checks are reported.
 
+## Cross-repository return: when the carrier itself moves
+
+The following are linked workshop results, **not additions to the v7.3.77 monograph's theorem or Lean census**. The source-arity proof in [Face IV](https://github.com/TheCosmicPattern/axioms/blob/main/axioms/residual_closure.md#source-arity-and-retained-return) retains every source even when the output is one bit. The changing-carrier identity retains the equation that relates successive readings: $y=T_t(x)$, $x'=F_t(x)$ imply $y'-G_t(y)=\partial_tT_t(x)+DT_t(x)F_t(x)-G_t(T_t(x))$. An invertible observation alone does not erase this defect.
+
+| Scene | Attained return | Standing |
+| --- | --- | --- |
+| [Independent nonlinear planes](https://github.com/TheCosmicPattern/navier-stokes/blob/main/docs/analysis/trajectory_return.md#arbitrary-amplitude-nonlinear-scenes-in-different-planes) | Explicit critical bound for arbitrary-amplitude planar packets with all cross interactions | Analytic theorem for the stated family |
+| [Every datum's regular carrier](https://github.com/TheCosmicPattern/navier-stokes/blob/main/docs/analysis/trajectory_return.md#every-datum-has-a-lossless-regular-carrier) | Exact critical Fourier norm, involutive exchange and global critical amplification bound | Analytic theorem for transported data; not a conjugacy |
+| [Original arbitrary-data fluid](https://github.com/TheCosmicPattern/navier-stokes/blob/main/docs/analysis/trajectory_return.md#6-an-all-data-signed-trajectory-bound-on-the-original-scene) | Uniform total variation for both weighted chiral budgets; derivative of the changing scene is retained in the exact surplus | Analytic theorem; original unweighted regularity is not inferred |
+
+The canonical proof and its 32,997 exact arithmetic checks live in the fluid repository. For discrete changes of carrier see [the Collatz carrier audit](https://github.com/TheCosmicPattern/collatz/blob/main/CARRIER_BIAS.md) and [the prismatic-lens remainder walk](https://github.com/TheCosmicPattern/prismatic-lens/blob/main/proof/PROOF.md). Their returns do not yield an automatic cross-problem implication.
+
+
 ## How to use this page
 
 File by file — what each program is for, what it reads and what runs it — is in [`MAP.md`](MAP.md), generated from the files and held current by the consistency gate.

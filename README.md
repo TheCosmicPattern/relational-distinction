@@ -8,6 +8,8 @@
 
 The [four calculations below](#5-three-guiding-rules-four-small-calculations--theorem-2a) expose the joint obstruction and stability margin; [`RESULTS.md`](RESULTS.md) connects the laws to their proofs and executable checks. Their applications reach spectral detection, arithmetic, coding, and Collatz dynamics. The Riemann native-fibre decision and universal Collatz termination remain explicit open obligations there. A proved transport law or detector retains its force without being mistaken for a proof that its obstruction never occurs.
 
+**What if the description itself moves?** [Changing-carrier consequences across the workshop](RESULTS.md#cross-repository-return-when-the-carrier-itself-moves) connect the monograph's retained relations to exact fluid trajectory estimates, including the original-data signed weighted return. The dynamics of a changed carrier are part of the scene, not inferred from the carrier's invertibility.
+
 > **Draft Research Release `v7.3.77` · Apache-2.0:** [Interactive Reader](https://thecosmicpattern.github.io/relational-distinction/) · [Compiled Monograph PDF (`v7.3.77`)](https://github.com/TheCosmicPattern/relational-distinction/releases/tag/v7.3.77) · [`RH_UNIFIED_MANUSCRIPT.md`](RH_UNIFIED_MANUSCRIPT.md) · [`shipping_pack/`](shipping_pack/) (`7` standalone LaTeX papers) · [`lean/`](lean/README.md) (`147` zero-`sorry` Lean 4 theorems over `Init`) · `python3 verify.py` (`--full` adds Lean 4, Arb `22/22`, Z3 `21/21`, PARI/GP `8/8`). Every theorem carries its standing (`unconditional`, `conditional`, or `measured`) directly on its statement line.
 
 ---
