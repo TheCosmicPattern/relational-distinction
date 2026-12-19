@@ -238,6 +238,7 @@ with $\mathcal{S}_V(r)=0\iff r\in\mathrm{Packing}$ and Pythagorean split $\|r\|^
 \section{$V_4$ projector algebra and joint-image compatibility functionals}
 
 Let $K=\{a+ib:0<a<1,\ b\in\R\}$ with commuting involutions $C(\rho):=\bar\rho$, $V(\rho):=1-\bar\rho$, and $R(\rho):=C(V(\rho))=1-\rho$, and set $t(\rho):=-(\rho-\tfrac12)^2$.
+On functions these letters denote precomposition, for example $(Vf)(\rho)=f(1-\bar\rho)$. Use the counting inner product on each finite orbit. Its points may coincide under the symmetries, and each distinct point is counted once. The permutations are self-adjoint involutions. In particular the affine reflection of points acts linearly on functions.
 
 \begin{theorem}[$V_4$ resolution and joint-image functionals; exact]\label{thm:v4}
 \begin{enumerate}
@@ -251,12 +252,19 @@ vanishes on $y\in\prod_{i=1}^4 q_i(K)$ if and only if $y\in\mathbf{q}(K)$, and t
 \end{theorem}
 
 \begin{proof}
-(a) $C^2=V^2=I$ and $CV=VC$ imply $(I+\epsilon C)(I+\epsilon' C)=2(1+\epsilon\epsilon')(I+\epsilon C)$, giving idempotence and orthogonality; summing over $\epsilon,\delta\in\{\pm1\}$ yields $I$. Expanding $t(\rho)=-(a-\tfrac12+ib)^2=(b^2-(a-\tfrac12)^2)-2ib(a-\tfrac12)$ identifies $P_{+,+}t$ and $P_{-,-}t=-2(a-\tfrac12)(ib)$.
+(a) For $U=C$ or $V$, expand using $U^2=I$ and $\epsilon^2=1$:
+\[
+(I+\epsilon U)(I+\epsilon' U)=(1+\epsilon\epsilon')I+(\epsilon+\epsilon')U
+=(1+\epsilon\epsilon')(I+\epsilon U).
+\]
+Thus $(I+\epsilon U)/2$ projects onto the $\epsilon$ eigenspace. Opposite signs have zero product and the projections sum to $I$. Since $CV=VC$, their joint projections have the claimed properties. Expanding $t(\rho)=-(a-\tfrac12+ib)^2=(b^2-(a-\tfrac12)^2)-2ib(a-\tfrac12)$ identifies $P_{+,+}t$ and $P_{-,-}t=-2(a-\tfrac12)(ib)$.
 (b) Membership $y\in\mathbf{q}(K)$ is equivalent to $y_4=\tfrac12$ and $y_3=-2y_1y_2$ for $(y_1,y_2)\in(-\tfrac12,\tfrac12)\times\R$. For $\{t,\bar t\}$ with unit weights, $\det H_2=(t-\bar t)^2=-4(\im t)^2=-4y_3^2=-16y_1^2y_2^2$, so $J_{\mathrm{pair}}=4y_3^2=16y_1^2y_2^2$.
 \end{proof}
 
 \begin{inwords}
-A point $\rho=a+ib$ of the strip has two mirror images, its complex conjugate and its reflection in the line $a=\tfrac12$. Sorting by behaviour under the two mirrors splits $\rho$ into four parts, and only three are nonzero: $\tfrac12$, unchanged by both; $a-\tfrac12$, the distance from the line; and $ib$, the height. Each of the three is blind to one mirror, and no two are blind to the same one. The fourth part first appears for the square: the doubly odd part of $t$ is minus twice the product of the distance and the height. That one identity is the reason a zero off the line shows up in tests built from squares. For $\rho=\tfrac34+i$ the parts are $\tfrac12$, $\tfrac14$ and $i$, and the doubly odd part of $t$ is $-\tfrac{i}{2}$. (b)~Four numbers are the readings of some point of the strip exactly when two equations hold, so $J_{\mathrm{amb}}$ measures whether readings are jointly realizable at all, while $J_{\mathrm{pair}}$ measures, for readings that are realizable, whether the point is on the line.
+The constant $\tfrac12$ survives both reflections. The signed offset $a-\tfrac12$ changes sign under $V$, and $ib$ changes sign under $C$. The coordinate $\rho$ has no term changing sign under both. Its shifted negative square has such a term whenever both offset and height are nonzero. At $\tfrac34+i$ the term is $-i/2$.
+
+Why keep the height? The points $\tfrac34$ and $\tfrac12+i$ both pass the compatibility test and both have $J_{\mathrm{pair}}=0$. Only the second lies on the line. In the first case the height vanishes, in the second the offset vanishes. At nonzero height the quotient $J_{\mathrm{pair}}/(16b^2)$ recovers the squared offset exactly. Its sum over a finite list vanishes precisely when every listed point lies on the line. It leaves the number of such points free.
 \end{inwords}
 
 \begin{corollary}[Quantitative reflection-defect bound; exact]\label{cor:refl_defect}

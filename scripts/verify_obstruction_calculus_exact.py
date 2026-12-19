@@ -257,6 +257,8 @@ def check_oc4():
         return res
 
     test_pts = [
+        (Fr(1, 2), Fr(0)),     # both reflections fix the point
+        (Fr(3, 4), Fr(0)),     # conjugation fixes it, vertical reflection moves it
         (Fr(1, 2), Fr(3, 5)),   # on-line
         (Fr(1, 2), Fr(-7, 3)),  # on-line
         (Fr(3, 4), Fr(2, 5)),   # off-line
@@ -267,6 +269,20 @@ def check_oc4():
     ok_syz = True
     for rho in test_pts:
         a, b = rho
+        # Test the unnormalized product in the proof on a basis of functions
+        # on each actual orbit, including orbits of sizes one and two.
+        orbit = {rho, C(rho), V(rho), R(rho)}
+        for U in (C, V):
+            for e, h in signs:
+                for point in orbit:
+                    def f(z):
+                        return int(z == point)
+                    def inner(z):
+                        return f(z) + h * f(U(z))
+                    composed = inner(rho) + e * inner(U(rho))
+                    factored = (1 + e*h) * (f(rho) + e*f(U(rho)))
+                    if composed != factored:
+                        ok_proj = False
         # Check P_{eps,delta} on f(z) = z (identity) and t(z) = -(z - 1/2)^2
         f_id = lambda z: z
         f_t = lambda z: scal(Fr(-1), mul((z[0] - Fr(1, 2), z[1]), (z[0] - Fr(1, 2), z[1])))
@@ -331,12 +347,14 @@ def check_oc5():
     ok_pair = True
     for a_num in range(1, 8):
         a = Fr(a_num, 8)
-        for b_num in (-5, -2, 1, 4):
+        for b_num in (-5, -2, 0, 1, 4):
             b = Fr(b_num, 3)
             y = Pi(a, b)
             if J_amb(y) != 0:
                 ok_amb = False
-            if (J_pair(y) == 0) != (a == Fr(1, 2)):
+            if (J_pair(y) == 0) != (b == 0 or a == Fr(1, 2)):
+                ok_pair = False
+            if b and J_pair(y) / (16*b*b) != (a - Fr(1, 2))**2:
                 ok_pair = False
             # Also check exact identity J_pair == 16 * y1^2 * y2^2
             if J_pair(y) != 16 * (y[0] ** 2) * (y[1] ** 2):

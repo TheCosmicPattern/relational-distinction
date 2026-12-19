@@ -644,10 +644,32 @@ def audit_c15_curation():
     return len(tracked), dups, unhomed, twin_dup and twin_home, causes
 
 
+def projector_expansion(tex):
+    """Bind OC4 to the displayed calculation in the standalone proof."""
+    body = tex.partition(r"\label{thm:v4}")[2].partition(r"\begin{proof}")[2]
+    proof = body.partition(r"\end{proof}")[0]
+    display = proof.partition(r"\[")[2].partition(r"\]")[0]
+    lhs, expansion, rhs = (
+        r"(I+\epsilon U)(I+\epsilon' U)",
+        r"(1+\epsilon\epsilon')I+(\epsilon+\epsilon')U",
+        r"(1+\epsilon\epsilon')(I+\epsilon U)",
+    )
+    observed = "".join(display.split()).removesuffix(".")
+    return observed == "".join("=".join((lhs, expansion, rhs)).split())
+
+
 def audit_c16_holistic_foundations(ms_body, not_text, tex_map, pointer_map):
     """Gate 7: Holistic foundations scanner (unoverloaded pi, discrete flatness, implicit lens, Theorem 2F)."""
     issues = []
     calc_tex = tex_map["obstruction_calculus_and_finite_witnesses.tex"]
+    if not projector_expansion(calc_tex):
+        issues.append("Check the unnormalized projector expansion against OC4")
+    # Changing only the paper must fail even when all numerical projections pass.
+    factor = r"(1+\epsilon\epsilon')(I+\epsilon U)"
+    for replacement in ("2" + factor, ""):
+        altered = calc_tex.replace(factor, replacement)
+        if altered == calc_tex or projector_expansion(altered):
+            issues.append("Unchallenged projector coefficient in the standalone proof")
     anchors = {
         "thm2f_heading": ("### Theorem 2F" in ms_body),
         "implicit_lens_eq": (r"P_s + Q_s \;=\; I" in ms_body and "implicit locality lens" in not_text),
