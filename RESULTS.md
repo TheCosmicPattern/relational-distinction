@@ -305,6 +305,33 @@ For a tile passing at this order, take $B=A_{M_S}^{(N)}$, $t=k^{-2}$ and $w=d(k)
 
 ## §5.2A, §5.2B — The same question as inequalities on primes, and the local factor as a digit cycle (Lemma D0 to Theorem D3-T; Theorems P1, P2, P2+)
 
+### When do two winding rows cancel in the comparison?
+
+Give each point $a/n$ of row $n$ weight $1/\gcd(a,n)$, including weight $1/n$ at zero. For a uniformly placed arc of uniformly chosen length, subtract that length times the row's mass from its mass in the arc. Write $K(m,n)$ for six times the mean product of the two resulting discrepancies on the **same arc**.
+
+**Rows 4 and 6.** The mean square for their sum is $25/96$, exactly the sum of their separate mean squares. Moving both together preserves that value. Moving six alone by $1/12$ gives $23/64$. At the original placement, the two rows even share the points zero and one half. A zero cross term does not certify disjointness.
+
+**All pairs.** The cross term vanishes precisely when the two exponents of 2 are $\{0,1\}$ or $\{1,2\}$. No odd prime forces such a zero. For example rows 8 and 16 again differ by a factor of two, yet have a strictly positive cross term. This concerns reciprocal repeats at the original positions.
+
+Here is a derivation from the [common placement calculation in §5.2A](RH_UNIFIED_MANUSCRIPT.md#how-much-does-the-common-placement-cost). Write $b=\mu*u*u$ for Dirichlet convolution with $u(n)=1/n$. For one row $n$ the coefficient $B_d$ in that proof is $b(n/d)$ when $d\mid n$, zero otherwise. Expanding the square for the sum of two rows therefore gives
+
+$$K(m,n)=\sum_{d\mid\gcd(m,n)}\frac{J_2(d)}{d^2}b(m/d)b(n/d).$$
+
+This factors prime by prime. At one prime write the two exponents in increasing order as $a,a+r$. Put $L_j=1-(p-1)j$. Since $b(p^j)=p^{-j}L_j$, the local factor is
+
+$$p^{-r}\left(\mathbb E L_X^2-r(p-1)\mathbb E L_X\right),\qquad
+\Pr(X\ge j)=p^{-2j}\quad(0\le j\le a),\quad X\le a.$$
+
+Indeed $X=a-v_p(d)$ has weights $(1-p^{-2})p^{-2j}$ for $j<a$ and $p^{-2a}$ at $a$ in this formula. These weights are a finite sum identity. No independence model for the positions is assumed.
+
+For $r=0$ the factor is positive. The first moment is $(p+p^{-2a})/(p+1)$. Raising the cap from $a-1$ to $a$ changes the second moment by $(p-1)((p-1)(2a-1)-2)p^{-2a}$. For odd primes it increases weakly to $2p^2/(p+1)^2$ by geometric summation. This is less than $(p-1)p/(p+1)$, making every unequal-exponent factor negative. For two the second moment starts at one, drops to $3/4$ and increases to $8/9$. It is less than twice the first. Their difference, second minus first, is $\mathbb E[X(X-1)]$, zero exactly for $a=0,1$. This proves the classification, including the positive sign for $p=2,r=1,a\ge2$ and the negative sign for $p=2,r\ge2$.
+
+**What remains at growing scope?** For rows through $N$, the aligned energy is $\sum_{m,n\le N}K(m,n)/6$. Rotating row $n$ by $n\theta$ and averaging over $\theta$ leaves $\sum_{n\le N}K(n,n)/6$. The [open estimate](https://github.com/TheCosmicPattern/relational-distinction/issues/1) in this form asks whether the first sum is at most $N^\epsilon$ times the second for arbitrarily large $N$ for each $\epsilon>0$. The classification supplies every individual sign. It leaves the sizes and cancellations of the entire sum to be controlled.
+
+For an intervention that keeps every row's internal distances and weights, move each row whose first harmonic is negative by half a turn. The first harmonics now add in absolute value. Primes alone contribute $\sum_{p\le N}(1-1/p)$, of order $N/\log N$ by the prime number theorem. The energy is at least the square of that sum divided by $\pi^2$. Thus a bound uniform over arbitrary independent placements would be false. The original arithmetic placement is essential.
+
+[Run PF19](scripts/verify_prime_lattice_flux_exact.py) with `python3 scripts/verify_prime_lattice_flux_exact.py`. The finite check integrates the discrepancy, resolves the same sum through the floor quotients and checks the local factors. It cannot establish the growing-scope estimate.
+
 ### Which rows keep the whole norm in view?
 
 **Eight rows suffice, but the first eight fail.** For a constant and the remainders modulo 2 through 8, keep rows 1 through 7 and row 10 with their original weights. The infinite squared norm lies between this sum and six times this sum. Replacing row 10 by row 8 breaks the factor six. The issue is the relative weight of different directions, even when the rows are independent.

@@ -67,6 +67,30 @@ jobs:
           python3 verify.py --exact
           cp witnesses/exact_verifiers_report.json release_assets/
 
+      - name: Compare shared arcs and reject a lost winding interaction
+        working-directory: scripts
+        run: |
+          python3 -B - <<'PY'
+          from unittest.mock import patch
+          import verify_prime_lattice_flux_exact as flux
+
+          flux.pf19_tessellation_covariance_truncation_and_pure_integer_mertens()
+          if (flux.PASSES, flux.FAILS) != (1, 0):
+              raise SystemExit("PF19 did not pass")
+          original = flux.winding_product
+          def lose_one(m, n):
+              return 0 if {m,n} == {4,12} else original(m,n)
+          with patch.object(flux, 'winding_product', side_effect=lose_one):
+              try:
+                  flux.winding_checks()
+              except AssertionError as exc:
+                  if exc.args != ((4,12),):
+                      raise
+                  print("Direct shared arcs rejected the missing (4,12) interaction")
+              else:
+                  raise SystemExit("PF19 accepted a missing interaction")
+          PY
+
       - name: Require G3 to reject lost and misplaced witnesses
         working-directory: scripts
         run: |

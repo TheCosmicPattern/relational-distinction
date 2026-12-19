@@ -1688,6 +1688,99 @@ def pf18_one_sided_rational_mertens_and_one_cell() -> None:
           f"1-cell@Y=20,a=2: A1_+={float(A1_20_p):.4f}, A1_-={float(A1_20_m):.4f}; offline twin A_bad_+^3={float(A_bad_p**3):.1f}>40")
 
 
+def winding_product(m: int, n: int) -> F:
+    """Six times the mean product on a shared arc, by local factorization."""
+    value = F(1)
+    p = 2
+    while m*n > 1:
+        a = b = 0
+        while m % p == 0:
+            a += 1
+            m //= p
+        while n % p == 0:
+            b += 1
+            n //= p
+        low, gap = min(a, b), abs(a-b)
+        factor = F(0)
+        for j in range(low+1):
+            prob = F(1, p**(2*j))
+            if j < low:
+                prob -= F(1, p**(2*j+2))
+            L = 1-(p-1)*j
+            factor += prob*L*(L-gap*(p-1))
+        value *= factor / p**gap
+        p += 1
+    return value
+
+
+def winding_checks() -> tuple[int, int]:
+    """Direct locations, actual arc integrals, signed quotient counts and PF19."""
+    def points(n, shift=F(0)):
+        return [((F(a,n)+shift)%1, F(1,math.gcd(a,n))) for a in range(n)]
+
+    def energy(atoms):
+        # For uniform start and length the two endpoints are independent.
+        # Twice the variance of the piecewise linear primitive is the answer.
+        masses = {F(0): F(0)}
+        for x,w in atoms:
+            masses[x] = masses.get(x, F(0)) + w
+        cuts = sorted(masses) + [F(1)]
+        total = sum(masses.values())
+        count = first = second = F(0)
+        for u,v in zip(cuts,cuts[1:]):
+            count += masses[u]
+            lo,hi = count-total*u, count-total*v
+            first += (v-u)*(lo+hi)/2
+            second += (v-u)*(lo*lo+lo*hi+hi*hi)/3
+        return 2*(second-first*first)
+
+    assert energy(points(4)+points(6)) == F(25,96)
+    assert energy(points(4,F(1,12))+points(6,F(1,12))) == F(25,96)
+    assert energy(points(4)+points(6,F(1,12))) == F(23,64)
+    assert winding_product(4,8) == F(1,16) and winding_product(8,16) == F(3,32)
+
+    def twos(n):
+        return (n & -n).bit_length()-1
+
+    limit = 32
+    single = {n:energy(points(n)) for n in range(1,limit+1)}
+    pairs = zeros = 0
+    for n in single:
+        for m in range(1,n+1):
+            product = 3*(energy(points(n)+points(m))-single[n]-single[m])
+            assert product == winding_product(m,n) == winding_product(n,m), (m,n)
+            assert (product==0) == ({twos(m),twos(n)} in ({0,1},{1,2})), (m,n)
+            zeros += int(product==0)
+            pairs += 1
+
+    mu = mobius_upto(limit)
+    M = [sum(mu[1:n+1]) for n in range(limit+1)]
+    def T(v, inverse=False):
+        return [F(0)] + [sum(F(mu[r] if inverse else 1,r)*v[d*r]
+                              for r in range(1,(len(v)-1)//d+1))
+                         for d in range(1,len(v))]
+
+    atoms = []
+    for N in range(1,limit+1):
+        atoms.extend(points(N))
+        v = [F(0)]+[F(M[N//d]) for d in range(1,N+1)]
+        assert all(sum(v[d::d])==1 for d in range(1,N+1))
+        A = T(v)
+        B = T(A)
+        assert T(T(B,True),True)==v
+        weight = [F(0)] + [F(sum(math.gcd(math.gcd(i,j),d)==1
+                             for i in range(d) for j in range(d)),d*d)
+                            for d in range(1,N+1)]
+        jordan = sum(w*x*x for w,x in zip(weight,B))
+        shared = sum(F(math.gcd(i,j)**2,i*j)*A[i]*A[j]
+                     for i in range(1,N+1) for j in range(1,N+1))
+        assert 6*energy(atoms)==jordan==shared, N
+        if N==6:
+            assert jordan/6==F(1453,2400) and sum(single[i] for i in range(1,7))==F(751,800)
+            assert v[1:]==[-1,-1,0,1,1,1]
+    return pairs, zeros
+
+
 def pf19_tessellation_covariance_truncation_and_pure_integer_mertens() -> None:
     """PF19 [EXACT_RATIONAL]: Theorem D3-T & Theorem D3-L(3) pure-integer eversion:
     (1) commuting floor-difference algebra S_a^* S_b = S_{b/g} S_{a/g}^*, C_a C_b = C_{ab},
@@ -1918,7 +2011,9 @@ def pf19_tessellation_covariance_truncation_and_pure_integer_mertens() -> None:
     # the two covariances worked in the text: (a, b) = (2, 4) on a period of four, (2, 3) on a period of six
     ok = ok and sum(F(k % 2) * F(k % 4) for k in range(4)) / 4 - F(1, 2) * F(3, 2) == F(1, 4) == F(2 * 2 - 1, 12)
     ok = ok and sum(F(k % 2) * F(k % 3) for k in range(6)) / 6 - F(1, 2) * F(1) == 0
-    check("PF19", ok,
+    pairs, zeros = winding_checks()
+    check("PF19", ok and (pairs, zeros)==(528,160),
+          f"{pairs} winding pairs, {zeros} zero products, 32 aligned prefixes, "
           f"D3-T exact floor-diff cocycle zeta(s+1)/zeta(s), J2 period Cov_ell (a,b<=10), "
           f"h_{{6,40}}={float(h_mK):.5f} (tail<=L1^2/41={float(L1_cap*L1_cap/41):.4f}<=8*6^3/41), "
           f"pure-int K_+(4)={K4_p}, K_-(4)={K4_m}")
