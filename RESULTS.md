@@ -246,6 +246,10 @@ After 2C(4), [what can be encoded?](RH_UNIFIED_MANUSCRIPT.md#what-information-ca
 
 ### Which zeros survive a change of scale?
 
+**An exact zero can also rule out RH.** For the full moments under RH the cost of a nonzero polynomial $P$ is $\sum_X 2X P(X)^2$ over infinitely many distinct positive locations with repetitions. It is strictly positive because a nonzero polynomial has only finitely many roots. An exact zero cost would contradict this. An interval straddling zero settles neither sign. A zero for a modified matrix raises a different question.
+
+In any positive extension, zero cost requires zero cross term with every extra column. Otherwise adding a small multiple of that column with the opposite sign produces negative cost. For example, $L(1)=L(x)=L(x^2)=1$ leaves $L((1-x)^2)=0$. Testing against $x^2$ forces $L(x^3)=1$ before any choice of $L(x^4)$ can help. [The general recurrence](shipping_pack/honda_valuation_and_fixed_tile_exclusion.tex) · [The same obstruction in a recording](#can-these-signals-share-one-recording).
+
 Try the square $(x-y)^2$. It vanishes for $x=y$. Add $(x-y/4)^2/4$ and only $(0,0)$ remains. Repeat the first square with weight $1/4$ instead and the entire line survives. Both added terms are nonnegative. What matters is where they can vanish **together**.
 
 Here is a fixed-order consequence of [Theorem A(i)](RH_UNIFIED_MANUSCRIPT.md#theorem-a-universal-fixed-tile-exclusion). Take a positive semidefinite $N$ by $N$ matrix $B$. Write $D(t)=\mathrm{diag}(1,t,\ldots,t^{N-1})$. For a convergent sum $A=\sum_j w_jD(t_j)BD(t_j)$ with all weights positive and at least $N$ distinct real scales,
@@ -464,6 +468,8 @@ Why insist on a whole orbit? For every positive odd $q$, $(3x+q)/2$ sends 1 upwa
 ## §6B — Two ways a family of readings can fail (Theorems 6–8, Proposition 6B.1, Theorems 6B.2–6B.4, 8B)
 
 ### Can these signals share one recording?
+
+With uncorrelated standardized $A,C$, correlations $3/5,4/5$ with $B$ force $B=(3A+4C)/5$ in mean square. The prediction error has variance zero. A fourth signal with correlations $4/5,3/5$ with $A,C$ must then have correlation $24/25$ with $B$. Record zero there and every three-signal report still works separately. Change $4/5$ for the fourth signal to $-4/5$ and the zero is required. [The chain at equality](shipping_pack/stieltjes_jacobi_chain_identities.tex) · [All possible completions](shipping_pack/obstruction_persistence_and_gram_phase.tex).
 
 Three standardized signals $X,Y,Z$ have reported correlations $4/7,4/7,-4/7$ in the order $XY,YZ,ZX$. Each two-signal matrix has determinant $33/49>0$. Yet the proposed variance of $X-Y+Z$ is $3-24/7=-3/7$. **Reject the joint report.** It gives no way to blame one instrument. Changing *any one* of the three signs restores consistency.
 

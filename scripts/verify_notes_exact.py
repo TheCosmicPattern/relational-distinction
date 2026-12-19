@@ -280,6 +280,22 @@ def g3():
         for omit in range(4):
             keep = [i for i in range(4) if i != omit]
             two_ok &= inertia([[square[i][j] for j in keep] for i in keep]) == (3, 0, 0)
+    # Unit rows A,C orthogonal. Even a perfect local prediction can
+    # contradict a prescribed fourth column. A blank admits both signs.
+    a, b = Fr(3, 5), Fr(4, 5)
+    for d, forced in ((b, Fr(24, 25)), (-b, Fr(0))):
+        accepted = []
+        for s in (Fr(0), Fr(1, 25), Fr(24, 25)):
+            gram = [[Fr(1), a, Fr(0), d], [a, Fr(1), b, s],
+                    [Fr(0), b, Fr(1), a], [d, s, a, Fr(1)]]
+            if s == 0:
+                for omit in range(4):
+                    ix = [i for i in range(4) if i != omit]
+                    two_ok &= charpoly([[gram[i][j] for j in ix] for i in ix]) == [1, -3, 2, 0]
+            if inertia(gram)[2] == 0:
+                accepted.append(s)
+                two_ok &= inertia(gram) == (2, 2, 0)
+        two_ok &= accepted == [forced]
     check(f"G3 both thresholds by inertia ({n_cases} cases, 3 <= n <= 8): worst phase PSD iff r <= 1/2; "
           "best phase PD iff the chain of n - 1 is PD iff r < 1/(2 cos(pi/n))", two_ok)
     d = cdet(cycle_gram(5, Fr(1, 2), G(Fr(3, 5), Fr(4, 5))))
