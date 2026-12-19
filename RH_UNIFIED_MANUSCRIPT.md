@@ -1007,6 +1007,27 @@ There is a fixed signed total $\sum_{d\le N}v_d=1$. More strongly $\sum_{m\le N/
 
 **Return to the same integer quotients.** Under RH the Mertens bound used in D3-L(3) gives $S_N\ll_\delta N^{1+\delta}$ for every $\delta>0$, by summing $(N/d)^{1+\delta}$. Absorbing the logarithms proves the eventual comparison. Conversely the proposed inequalities give $S_N\le N^{1+\delta}$ for arbitrarily large $N$ for each $\delta>0$ by choosing smaller exponents first. Set $Y=\lfloor N^{1/4}\rfloor$. Every $Y\le n<Y^2$ occurs as $\lfloor N/d\rfloor$ at least $N/(2n(n+1))$ times, since $n(n+1)\le N$. Hence the sum of both one-sided energies of D3-L(3) is at most $2S_N/N$. For each integer $k\ge3$ take $\delta<1/(4k)$. The $k$th power of this bound is eventually at most $Y$ along the chosen sequence. D3-L(3) gives RH. No agreement between separately chosen maximizing positions was assumed.
 
+#### What changes when more frequencies must agree?
+
+There is a return from the arc calculation to finite divisibility, with a variable number of observations. Keep the same reciprocal repeats, all rows through $N$, $A=Tv$ and $L_j=\sum_{m\le j}1/m$. Choose $r$ independent uniform residues modulo $P=\mathrm{lcm}(1,\ldots,N)$. Keep a grid $G_h$ when **every** residue is a multiple of $h$. The sum $Z=\sum_{h\ {\rm kept}}hA_h$ is the original Fourier coefficient at the gcd of $P$ and the residues. This uses just one common frequency, computed from the whole tuple. Summing the coefficients at the separate residues would change the question.
+
+Two grids survive together with probability $\mathrm{lcm}(h,j)^{-r}$. The same probabilities make sense for every real $r\ge1$. At each prime dividing $P$ independently choose an exponent with tail $p^{-ra}$ for $0\le a\le v_p(P)$, capped there. Use their product of prime powers as the frequency. For nonintegral $r$ this specifies a sampling law. Put $J_r(d)=d^r\prod_{p\mid d}(1-p^{-r})$. Resolving $\gcd(h,j)^r$ by its divisors gives
+
+$$E_r(N)=\mathbb E |Z|^2
+=\sum_{d\le N}J_r(d)d^{2-2r} C_r(N/d)^2,\qquad
+C_r(y)=\sum_{mu\le y}\frac{M(y/(mu))}{m^{r-1}u}.$$
+
+At **one** frequency summing over $m$ gives one for each $u$, so $C_1(y)=L_{\lfloor y\rfloor}$. The entire average is determined by the squared masses at each distinct point, by finite Fourier orthogonality. Its order is $N^2$. Indeed it is at most the number of points counted with repeats times $L_N^2$, and the sharper upper bound follows by summing $d(1+\log(N/d))^2$ on dyadic intervals. For the lower bound count primitive points. Of the $N^2$ ordered pairs in $[1,N]^2$ at most $N^2\sum_{m\ge2}m^{-2}$ share a factor. At least half the remaining pairs have first entry at most the second. These give distinct points of mass at least one.
+
+At **two** frequencies $E_2(N)=6V_N$ exactly. The two experiments agree in mean square even though one varies arcs continuously and the other samples finite divisibility. The power of this average has a precise dependence on the sampling law. Write $\alpha$ for the infimum of $a\ge0$ with $M(y)=O(y^a)$ for $y\ge1$. Then
+
+$$\limsup_{N\to\infty}\frac{\log(1+E_r(N))}{\log N}
+=\max(3-r,2\alpha)\qquad(r\ge1).$$
+
+For $r=1$ use $\alpha\le1$. For $r>1$ the terms $N/2<d\le N$ have $C_r=1$ and $J_r(d)\ge d^r/\zeta(r)$, supplying the power $3-r$. For any $a>\max(\alpha,(3-r)/2)$ we have $a+r-1>1$ and $a+1>1$. Absolute summation gives $C_r(y)=O(y^a)$, then $E_r(N)\ll N^{2a}\sum_d d^{2-r-2a}\ll N^{2a}$. Conversely if the displayed exponent were below $2\alpha$, take $2a$ strictly between them. The $d=1$ term bounds $C_r(y)=O(y^a)$, since $C_r$ is constant between successive integers. Invert the two sums with coefficients $\mu(m)\mu(u)/(m^{r-1}u)$. The same two convergent series give $M(y)=O(y^a)$, a contradiction.
+
+Consequently at $r=3$ the exponent is exactly $2\alpha$, with no positive power forced by the copies at the upper end. At $r=2$ the question is whether any power above one persists. By the preceding comparison and the Mertens bound under RH this is equivalent to asking whether RH fails. A single averaged exponent can conceal a whole range of smaller growth rates. The finite divisibility patterns themselves still recover all $A_h$ by inversion from frequencies dividing $P$.
+
 ### 5.2B Prime-Side Arithmetic Engines and All-Order Theta-Cell Flux (`Theorems P1, P2, P2+`)
 
 > *The idea.* §5.2A compared two nonnegative quantities across all the primes at once; §5.2B asks whether that localizes to one prime, or one heat-cell. Each prime's Euler factor is recovered independently of radix base by a unitary permutation determinant, while single-prime $2 \times 2$ blocks are strictly indefinite — proving positivity cannot be built one prime at a time. On the archimedean side, every order-$r$ theta-cell alternant factors identically into a positive $\chi_3^2$ expectation with exact limit $e^{-\pi^2/(4X)}$, yet single-cell positivity holds for every heat time $\tau \in \mathbb{R}$, isolating why global all-places coupling is unavoidable.

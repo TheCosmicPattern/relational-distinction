@@ -1778,6 +1778,38 @@ def winding_checks() -> tuple[int, int]:
         if N==6:
             assert jordan/6==F(1453,2400) and sum(single[i] for i in range(1,7))==F(751,800)
             assert v[1:]==[-1,-1,0,1,1,1]
+    # Independent experiment on the actual frequency residues. The product
+    # of the primes to their common orders is the frequency tested.
+    P = math.lcm(*range(1,7))
+    def coefficient(k):
+        # Split a row by its reduced denominator q. The coprime phase
+        # sum follows by inclusion-exclusion on the numerator.
+        return sum(F(q,n)*sum(e*mu[q//e] for e in range(1,q+1)
+                               if q%e==0 and k%e==0)
+                   for n in range(1,7) for q in range(1,n+1) if n%q==0)
+    coeff = {k:coefficient(k) for k in range(1,P+1) if P%k==0}
+    population = {P:1}
+    for r in (1,2,3):
+        after = {}
+        for k,count in population.items():
+            for t in range(P):
+                g = math.gcd(k,t)
+                after[g] = after.get(g,0)+count
+        population = after
+        assert sum(after.values())==P**r
+        sample = sum(count*coeff[k]**2 for k,count in after.items())/P**r
+        expanded = F(0)
+        for d in range(1,7):
+            jordan_r = sum(mu[d//e]*e**r for e in range(1,d+1) if d%e==0)
+            C = sum(F(M[6//(d*m*u)],m**(r-1)*u) for m in range(1,6//d+1)
+                    for u in range(1,6//(d*m)+1))
+            if r==1:
+                assert C==sum(F(1,u) for u in range(1,6//d+1))
+            expanded += F(jordan_r,d**(2*r-2))*C**2
+        assert sample==expanded, r
+        if r==2:
+            assert sample==6*energy([p for n in range(1,7) for p in points(n)])
+
     return pairs, zeros
 
 
