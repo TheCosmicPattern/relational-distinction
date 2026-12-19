@@ -587,8 +587,23 @@ def pf7_schoenberg_whitney_and_mobius_lock() -> None:
         if abs(s_nomu - float(z(n))) > 1e-7:
             twin_no_mu_ok = True
 
-    check("PF7", prefix_zero and tail_sum != 0 and Dm_nonzero and inv_ok and twin_no_mu_ok,
-          f"prefix-killed c has tail_sum={tail_sum} != 0, D_2={D(2)} != 0, Mobius inversion exact")
+    def placement(xs):
+        return [math.prod(-y/(x-y) for y in xs if x != y) for x in xs]
+
+    # Compare interpolation with the original signed minors, including
+    # the magnitude and sign of the first surviving power.
+    places_ok = sum(c) != 0 and placement(rho) == [x/sum(c) for x in c]
+    places_ok &= z(r) == -sum(c)*math.prod(-x for x in rho)
+    places_ok &= placement([F(0),*rho]) == [1,0,0,0,0]
+    # On 1,-1,i, the real and imaginary rows at powers 1,2 have
+    # rank three over the reals. Complex changes escape both powers.
+    places_ok &= det([[1,-1,0],[0,0,1],[1,1,-1]]) != 0
+    places_ok &= [sum(w*x**h for w,x in zip((1-1j,1+1j,2),(1,-1,1j)))
+                  for h in range(3)] == [4,0,0]
+    places_ok &= all(sum(x**h for x in (1,-1,1j,-1j)) == 0 for h in range(1,4))
+    check("PF7", prefix_zero and tail_sum != 0 and D(2) != 0 and Dm_nonzero
+          and inv_ok and twin_no_mu_ok and places_ok,
+          f"tail_sum={tail_sum}, D_2={D(2)} both nonzero, real/complex placements, numerical Mobius inversion")
 
 
 def pf8_flag_abel_three_lobe() -> None:

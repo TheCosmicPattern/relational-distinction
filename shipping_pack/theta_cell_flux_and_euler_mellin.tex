@@ -288,6 +288,37 @@ in every report. Separate gains would leave every time available.
 
 For the finite observations in (2), take distinct $0<r_j<1$ and $z_n=\sum_{j=1}^{N+1}c_jr_j^n$ with $z_1=\cdots=z_N=0$ and nonzero coefficients. The series $\sum_{n\ge1} z_n t^{n-1}$ has denominator $\prod_j(1-r_jt)$ and numerator a nonzero multiple of $t^N$ by the Vandermonde determinant. Hence the tail at $t=1$ cannot vanish. For $D(m)=\sum_{k\ge1}z_{mk}$, $\sum_{k\ge1}\mu(k)D(mk)=z_m$ by absolute convergence and divisor cancellation. In the summation identity put $U_j=\sum_{i\le j}u_i$, $V_j=\sum_{i\le j}r_i u_i$ and $\delta_j=r_j-r_{j+1}$. Subtract successive partial sums to check it. Two nonzero opposite masses of equal magnitude cannot also balance distinct scores. The masses $(1,-2,1)$ at scores $(1,2,3)$ do. Finally differentiating the cell gives the stated quadratic times $e^{\tau u^2+u}X_n e^{-X_n}$.
 
+\paragraph{When is uniform spacing a consequence?}
+For $m\ge2$ distinct complex positions $r_j$ consider signed changes
+$c_j$ with $\sum_j c_j r_j^h=0$ for $1\le h<m$. Put $C=\sum_j c_j$.
+For every polynomial $f$ of degree below $m$ the conditions say
+$\sum_j c_j f(r_j)=C f(0)$. Taking the polynomials equal to one at
+one position and zero at all others gives
+\[
+ c_j=C\prod_{\ell\ne j}\frac{-r_\ell}{r_j-r_\ell},
+ \qquad \sum_j c_j r_j^m=-C\prod_j(-r_j).
+\]
+Conversely those polynomials span by interpolation. The last equality
+uses $f(t)=t^m-\prod_j(t-r_j)$. This identifies the entire freedom in
+the finite example above. With distinct positive positions and $C=1$
+every change is real and nonzero. If one position is zero, only its
+coefficient is free, even with all positive powers available.
+At repeated positions the argument applies to the sums there.
+
+Now require real changes on a circle $|r_j|=R>0$. Divide the
+positions by $R$, writing $u_j=r_j/R$. For any nontrivial solution
+$C\ne0$. Put $V_{jh}=u_j^h$ for $0\le h<m$ and
+$W=\operatorname{diag}(c_j/C)$. Negative powers also cancel by
+conjugation, so $V^*WV=I$. Since $V$ is square and invertible,
+$VV^*W=I$. Its diagonal forces every $c_j=C/m$. Off the diagonal
+the geometric sums vanish, so each ratio $u_j/u_\ell$ is an
+$m$th root of unity. The positions form a regular polygon.
+Conversely equal changes there cancel in all the stated powers.
+Thus unequal angular gaps exclude every nonzero real change.
+With complex changes even $1,-1,i$ allow
+$(1-i,1+i,2)/4$ at degrees one and two. The permission to take
+conjugates with the same coefficients matters.
+
 \section*{Verification}
 To run the checks, from the repository root with Python~3 and no further packages: \texttt{python3 scripts/verify\_prime\_lattice\_flux\_exact.py}. Each check is paired with a \emph{failing twin}, a nearby false statement that the same code must reject.
 
