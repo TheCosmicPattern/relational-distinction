@@ -345,6 +345,25 @@ Indeed $R^*w=(-B^*w,w)$ describes every vector perpendicular to the graph. The s
 
 For finite-dimensional $X$ we can keep improving the lower bound without selecting a new data set. Maximize the same projection over $w$ in the span of $z,Qz,\ldots,Q^{j-1}z$. Each step keeps every earlier candidate. The span stabilizes by $j=\dim X+1$ because all the vectors lie in the sum of the span of $z$ and the range of $B$. At stabilization $Q$ maps the span onto itself by injectivity, so it contains $Q^{-1}z$. Attaining this distance does not put it above any prescribed threshold. [The exact calculation](scripts/verify_prime_lattice_flux_exact.py) tests the examples by minimizing over the graph. The [global prime question](https://github.com/TheCosmicPattern/relational-distinction/issues/1) still needs control as the degree grows.
 
+**The actual theta matrices.** The [Arb check A2 and A4](scripts/verify_arb_certified.py) uses the two columns $s=0,1$ in the tile table. Here is how to reproduce the comparison. Number rows and columns from zero. At $k=1+s+i+j$ take the native entry $m_k=(4\pi^2)^k p_k$ from §5. Multiply by $1/\zeta(2k)$ in A2 and by $(1+2^{-2k})/\zeta(2k)$ in A4. At the first negative pivot write the resulting tile in blocks $(A,b;b^*,c)$ and the native matrix in blocks $(C,g;g^*,w c)$, with leading size $n$. Here $w$ is the reciprocal of the tile multiplier at $k=1+s+2n$. Both leading matrices are positive definite.
+
+Put $v=A^{-1}b$, $d=w(b^*v-c)>0$, $u=g-Cv$ and $E=w b^*v-2\Re(v^*g)+v^*Cv$. The three quantities above, divided by $d$, are
+
+$$\frac{E}{d\,\lambda_{\max}(A^{-1/2}CA^{-1/2})},\qquad
+\frac{E^2}{d(E+u^*A^{-1}u)},\qquad
+\frac{E-u^*C^{-1}u}{d}=1+\frac{wc-g^*C^{-1}g}{d}.$$
+
+To see the graph, sum over all integers $h\ge1$ in A2, and those with even exponent of two in A4. Their Dirichlet sums at $2k$ undo exactly the respective multipliers. With $D_h=\mathrm{diag}(h^{-2j})_{0\le j<n}$ and $t_h=h^{-1-s}$, graph vectors have components $t_h A^{1/2}D_h a$ for a common $a$. Their first component is $A^{1/2}a$. The others define $B$ on that component. Compare the vector with components $t_h h^{-2n}A^{1/2}v$ to the graph. At $h=1$ it fixes $a=v$ for an exact first-component match. The squared residual on the other components is $E$. Summing the products gives $I+B^*B=A^{-1/2}CA^{-1/2}$ and $B^*z=A^{-1/2}u$. Minimizing over $a$ replaces $v$ by $C^{-1}g$, giving the last expression.
+
+| Tile, size, column | Worst direction | Actual direction | Full squared distance |
+|---|---:|---:|---:|
+| A2, 7, 0 | above 1 | 3.175794 | 3.629876 |
+| A2, 7, 1 | below 1 | 1.048172 | 1.279615 |
+| A4, 15, 1 | above 1 | 21.964943 | 27.963736 |
+| A4, 16, 0 | above 1 | 1.450866 | 1.738768 |
+
+All entries are relative to the corresponding deficit $d$. Run `python3 scripts/verify_arb_certified.py --strict` with python-flint installed for the enclosures behind the rounded values. The first sign follows by testing $(E/d)A-C$ for positive definiteness or a negative pivot. Only the second row changes the verdict at one. The native pivots were already enclosed by A1. This comparison explains why one sufficient test misses a positive pivot. It does not settle any untested size.
+
 ### Which rows keep the whole norm in view?
 
 **Eight rows suffice, but the first eight fail.** For a constant and the remainders modulo 2 through 8, keep rows 1 through 7 and row 10 with their original weights. The infinite squared norm lies between this sum and six times this sum. Replacing row 10 by row 8 breaks the factor six. The issue is the relative weight of different directions, even when the rows are independent.

@@ -208,6 +208,40 @@ def pivots_arb(seq, N):
     return None, None, width, M[N - 1][N - 1]
 
 
+def directional_cost(m, mult, kind, S, shift, size):
+    """Use the original tile and its actual complementary factors at this border."""
+    from flint import arb_mat
+    ids = range(1+shift, 2*size+shift)
+    raw = [m[k]*mult(kind,S,k) for k in ids]
+    full = [m[k] for k in ids]
+    n = size-1
+    def parts(seq):
+        return (arb_mat([[seq[i+j] for j in range(n)] for i in range(n)]),
+                arb_mat([[seq[i+n]] for i in range(n)]))
+    A,b = parts(raw)
+    C,g = parts(full)
+    y = A.solve(b)
+    weight = 1/mult(kind,S,2*n+1+shift)
+    d = weight*((b.transpose()*y)[0,0]-raw[-1])
+    u = g-C*y
+    E = weight*(b.transpose()*y)[0,0] - (y.transpose()*(g+u))[0,0]
+    cost = (u.transpose()*A.solve(u))[0,0]
+    actual = E*E/((E+cost)*d)
+    exact = (E-(u.transpose()*C.solve(u))[0,0])/d
+    # Independent pivot elimination, with no direction chosen.
+    neg,undec,_,last = pivots_arb(full,size)
+    if neg or undec or not exact.overlaps(1+last/d):
+        raise ArithmeticError("full pivot disagrees with the residual distance")
+    if not (d>0 and E>0 and cost>0 and exact>actual>1):
+        raise ArithmeticError("unresolved directional test")
+    # E/(lambda_max*d) is below one iff (E/d)A-C has a negative direction.
+    test = [E*x/d-y0 for x,y0 in zip(raw,full)]
+    bad,unknown,_,_ = pivots_arb(test,n)
+    if unknown or (bad is not None) != (size==7 and shift==1):
+        raise ArithmeticError("lost the shifted seven contrast")
+    return f"order {size} shift {shift} worst {'below' if bad else 'above'} 1, direction {actual.str(13)}, full {exact.str(13)}"
+
+
 def verify_tile_towers():
     t0 = time.time()
     dps, hinv, nmax = (3200, 2600, 96) if FULL else (700, 600, 40)
@@ -275,6 +309,8 @@ def verify_tile_towers():
             row_ok = row_ok and good
             desc = f"pos<={nmax}" if neg is None and undec is None else f"UNDEC@{undec}" if undec is not None else f"neg@{neg} (piv {piv.str(4)})"
             cells.append(f"col {s}: {desc}")
+            if tag in ("A2","A4") and good:
+                cells.append(directional_cost(m,mult,kind,S,s,neg))
         ok(tag, row_ok, f"{label} -> " + "; ".join(cells))
 
     ok("A_twin", got[("A: square-free {2,3}", 0)] != got[("S = {2} square-free", 0)],
