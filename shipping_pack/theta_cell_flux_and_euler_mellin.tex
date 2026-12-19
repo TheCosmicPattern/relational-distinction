@@ -16,7 +16,7 @@
 \begin{document}
 \begin{abstract}
 We establish three unconditional prime-lattice and theta-cell flux theorems.
-First, for any prime $p$ and coprime base $b$ of multiplicative order $L=\ord_p(b)$ ($c=(p-1)/L$ cycles), the radix-cycle permutation operator $U_{p,b}$ on $(\Z/p\Z)^\times$ satisfies $\det(I-zU_{p,b})=(1-z^L)^c$, recovering the local Euler factor $(1-p^{-s})^{-1}$ independently of $b$; on the same operator, the oriented phase-index $N_L=\sum_{j=0}^{L-1}j P_{L,j}$ recovers $\Gamma_{\R}(s)$ along unbounded prime orders $L_p\to\infty$, the cycle Laplacian obeys $\det'(H_L)=L^2$, and each $U_L$ sits as the unitary boundary-symbol quotient of the Bost--Connes unilateral shift $S$ ($I-SS^*=P_0$). Conversely, single-prime $2\times 2$ blocks have strictly negative determinant ($-p^{-2s}<0$ and $-1<0$), proving that positivity cannot be established one prime at a time (accompanied by top-prime peeling for reciprocal Euler masses and $S_3$ Frobenius splitting in Dedekind's non-monogenic cubic $x^3+x^2-2x+8=0$).
+For a prime $p$ and coprime base $b$ of multiplicative order $L=\ord_p(b)$, put $c=(p-1)/L$. The radix-cycle permutation $U_{p,b}$ on $(\Z/p\Z)^\times$ satisfies $\det(I-zU_{p,b})=(1-z^L)^c$, recovering the local Euler factor $(1-p^{-s})^{-1}$ independently of $b$. Its oriented phase index $N_L=\sum_{j=0}^{L-1}j P_{L,j}$ recovers $\Gamma_{\R}(s)$ along unbounded prime orders, the cycle Laplacian obeys $\det'(H_L)=L^2$, and $U_L$ has a Toeplitz realization with unilateral shift defect $I-SS^*=P_0$. Two specific local blocks are indefinite. We also treat reciprocal Euler masses, $S_3$ splitting in Dedekind's cubic $x^3+x^2-2x+8$ and the first signed moment visible across a finite set of primes.
 
 Second, for every order $r\ge 1$, the $r\times r$ theta-cell alternant $A_r(a_1,\dots,a_r;X)=\det\bigl((-1)^k a_i^{k-1}(2k+1-2a_i X)\bigr)$ factors identically as $\prod_{1\le i<j\le r}(a_i-a_j)\,P_r(a;X)$ via a four-line row-multilinearity proof.
 Third, normalizing $Q_r(a;X):=P_r(a;X)/\bigl((2X)^r\prod a_i\bigr)$ yields uniform positivity $Q_r(a;X)\ge 1-\pi^2/(4X)>0$ for all $r\ge 1$, $a_i\ge i^2$, $X>\pi^2/4$; the exact $\chi_3^2$ expectation identity $Q_r(a;X)=\E[\prod_{i=1}^r(1-Y/(2Xa_i))]$; the exact limit $Q_\infty(X)=e^{-\pi^2/(4X)}>0$ for every $X>0$; and non-asymptotic and $O(1/r)$ error bounds, paired with the single-cell $\tau$-uniform $\mathrm{rTP}_2$ identity and its scope guard separating cell positivity from global spectral positivity.
@@ -26,7 +26,7 @@ Third, normalizing $Q_r(a;X):=P_r(a;X)/\bigl((2X)^r\prod a_i\bigr)$ yields unifo
 \section*{What this note shows, and what it does not}
 Which changes leave every local comparison intact? The prime calculation removes the choice of base from an Euler factor. The cell calculation removes a common heat weight from every ratio at a given position. In the first problem that is exactly the desired independence. In the second the weight still matters to the integral. We give a way to recover it from two positions and explain why the position of every zero remains a separate question.
 
-\emph{First question: where does the factor of a prime come from?} Multiplying by a base $b$ permutes the nonzero residues modulo a prime $p$ in cycles of equal length. Modulo $7$, multiplication by $10$ is one cycle of length six and multiplication by $2$ is two cycles of length three; either way the characteristic polynomial returns the same Euler factor $(1-7^{-s})^{-1}$ (Theorem~\ref{thm:P1}(1)). The factor belongs to the prime, not to the base. The same theorem shows that one prime taken alone always produces a block with negative determinant, so positivity cannot be assembled one prime at a time.
+\emph{Where does the factor of a prime come from?} Multiplication by a coprime base permutes the nonzero residues in cycles of equal length. Modulo $7$, multiplication by $10$ is one cycle of length six and multiplication by $2$ is two cycles of length three. The normalized determinants recover the same Euler factor $(1-7^{-s})^{-1}$ (Theorem~\ref{thm:P1}(1)). With several primes, which differences first become visible in their combined product? At $2,3,5$ the signed counts, sums and sums of squares of logarithmic positions all vanish. The cubes distinguish the joint participation. The fourth powers distinguish the placement of zero.
 
 \emph{Second question: do the terms of the theta kernel keep a fixed sign pattern?} The kernel is a sum of terms, one for each $n$; call each a \emph{cell}. The determinant that tests $r$ cells factors as a Vandermonde product times one explicit polynomial (Theorem~\ref{thm:P2}), and that polynomial, suitably normalized, is bounded below by a positive margin that does not shrink with $r$ (Theorem~\ref{thm:P2p}). The smallest case is $r=1$: $Q_1(a;X)=1-3/(2Xa)$, which at $a=1$, $X=4$ is $5/8$, above the uniform margin $1-\pi^2/16\approx 0.383$.
 
@@ -39,7 +39,7 @@ Which changes leave every local comparison intact? The prime calculation removes
 \item[(1)] \emph{Radix-cycle Euler--Mellin recovery and unitary permutation determinant.} Partitioning $1\le n\le N$ into residue classes modulo any radix $B\ge 2$ recovers $\zeta_N(s)=\sum_{n=1}^N n^{-s}$ identically. Independently, for any prime $p$ and coprime base $b$ of multiplicative order $L=\ord_p(b)$ ($c=(p-1)/L$ cycles), the permutation operator $U_{p,b}$ on $(\Z/p\Z)^\times$ obeys $\det(I-zU_{p,b})=(1-z^L)^c$; evaluating at $z=p^{-s/L}$ (with holomorphic branch normalized at $p^{-s}=0$) recovers the local Euler factor
 \[ (1-p^{-s})^{-1} \;=\; \det\bigl(I-p^{-s/L}U_{p,b}\bigr)^{-1/c} \]
 independently of the base $b$.
-\item[(2)] \emph{Local $p$-adic positivity no-go.} For real $s$, the unnormalized local $2\times 2$ real-symmetric block $\bigl(\begin{smallmatrix}1&p^{-s}\\ p^{-s}&0\end{smallmatrix}\bigr)$ has determinant $-p^{-2s}<0$, and the normalized radix-cycle indicator block $Q_{b,p}^{(2)}=\bigl(\begin{smallmatrix}0&1\\ 1&0\end{smallmatrix}\bigr)$ (from $q(j)=\mathbf{1}_{L\nmid j}$ on $\Z/L\Z$, $L\ge 2$) has determinant $-1<0$ and Fourier modes $-1/L<0$; hence local prime factors cannot be proved positive one prime at a time.
+\item[(2)] \emph{Local $p$-adic positivity no-go.} For real $s$ the block $\bigl(\begin{smallmatrix}1&p^{-s}\\ p^{-s}&0\end{smallmatrix}\bigr)$ has determinant $-p^{-2s}$. For $L\ge2$ the function $q(j)=\mathbf{1}_{L\nmid j}$ on $\Z/L\Z$ has normalized Fourier coefficients $-1/L$ at nonzero frequencies. The principal block of $(q(i-j))$ at $0,1$ is $\bigl(\begin{smallmatrix}0&1\\1&0\end{smallmatrix}\bigr)$ with determinant $-1$. Both blocks exclude a positive semidefinite extension containing them.
 \item[(3)] \emph{Reciprocal Euler mass peeling.} Truncated Euler reciprocals obey $\prod_{p\le P}(1-p^{-s})=\sum_{d\mid\prod_{p\le P}p}(-1)^{\omega(d)}\mu^2(d)\,d^{-s}$ identically, and the reciprocal Euler mass $M(S)=\prod_{p\in S}\frac{p}{p-1}$ determines every finite prime set $S$ injectively by top-prime peeling.
 \item[(4)] \emph{Number-field $S_3$ Frobenius lift and Dedekind cubic splitting.} Over the non-abelian $S_3$ Galois closure and Dedekind's non-monogenic cubic $x^3+x^2-2x+8=0$, the Frobenius conjugacy classes $(1^3),(1,2),(3)$ govern Dedekind zeta local factors, and $\mathcal O_K/2\mathcal O_K$ splits into three pairwise-orthogonal $\F_2$ idempotents summing to $1$ despite $x^3+x^2-2x+8\equiv x^2(x+1)\pmod 2$.
 \item[(5)] \emph{Oriented phase-index $\Gamma_{\R}(s)$ lift, cycle Laplacian $\det'(H_L)=L^2$, and Bost--Connes Toeplitz quotient.} On any directed $L$-cycle of $U_{p,b}$ with eigenprojections $P_{L,j}$ at $e^{2\pi ij/L}$ ($0\le j<L$), put $N_L:=\sum_{j=0}^{L-1}j\,P_{L,j}$ and $H_L:=2I-U_L-U_L^{-1}$. Then $\det(sI+N_L)=\prod_{j=0}^{L-1}(s+j)$ and $\det'(H_L):=\prod_{k=1}^{L-1}4\sin^2(\pi k/L)=L^2$. Along primes with unbounded orders $L_p=\ord_p(b)\to\infty$,
@@ -65,8 +65,127 @@ For clarity, the quotient in (5) is on the algebra generated by the shift. For a
 \end{proof}
 
 \begin{inwords}
-(1)~For any permutation, $\det(I-zU)$ is the product over its cycles of $1-z^{\text{length}}$; here that is $(1-z^L)^c$, and choosing $z$ with $z^L=p^{-s}$ gives the Euler factor of $p$. The base enters only through $L$ and $c$, and cancels. (2)~Take one prime alone: its natural $2\times 2$ block has a negative determinant. If a positivity statement about $\zeta$ holds, it holds between primes. (3)~The number $\prod_{p\in S}p/(p-1)$ determines the finite set $S$: the largest prime in its numerator is the largest prime of $S$, and removing that factor and repeating recovers the rest. (4)~Dedekind's cubic is the classical warning: read through one generator, the prime $2$ appears to have a repeated factor, while the ring itself splits into three distinct pieces. One reading of the ring has lost what the ring holds. (5)~The same cycle, read by which eigenvalue instead of by which element, has $\det(sI+N_L)=s(s+1)\cdots(s+L-1)$. As the cycle length grows this is Gauss's product for the Gamma function, so the factor of $\zeta$ at the real place appears as a limit of objects built at finite primes.
+(1)~Every permutation contributes a determinant factor $1-z^L$ per cycle of length $L$. The exponent $1/c$ removes the repeated factors. (2)~The scalar factor is positive for real $s>0$. A zero diagonal in a positive semidefinite table forces the whole corresponding row to vanish, so the displayed nonzero off-diagonal entries prevent positivity. (3)~From $\prod_{p\in S}p/(p-1)$ recover the largest prime in the numerator, remove its factor and repeat. (4)~Dedekind's cubic appears to have a repeated factor modulo two while the ring splits into three pieces. (5)~Ordering the eigenvalues on the cycle yields $\det(sI+N_L)=s(s+1)\cdots(s+L-1)$. Gauss's limit then recovers the Gamma factor at the real place.
 \end{inwords}
+
+\subsection*{Which offsets first become distinguishable?}
+The finite reciprocal in (3) has a zero whose order measures
+participation. Let $S$ contain $k\ge2$ distinct primes, $N=\prod_{p\in S}p$,
+and $d_J=\prod_{p\in J}p$ for $J\subseteq S$, including $d_\varnothing=1$.
+Write $t_J=\log d_J$. For real $x,y$ put
+\[
+ M_j=\sum_{J\subseteq S}(-1)^{|J|}(x+y t_J)^j,
+ \qquad j\ge0
+\]
+with the constant polynomial at degree zero. The exact identity
+\[
+ \sum_{j\ge0}M_j\frac{z^j}{j!}
+ =e^{xz}\prod_{p\in S}(1-e^{yz\log p})
+\]
+holds by expansion. This is the finite reciprocal Euler product at
+$s=-yz$ with a common translation. For $z$ imaginary it compares
+phases, by $e^{iu}=\cos u+i\sin u$. For $y\ne0$ the zero at $z=0$
+has order exactly $k$. In particular
+\[
+ M_0=\cdots=M_{k-1}=0,\qquad
+ M_k=(-1)^k k!\,y^k\prod_{p\in S}\log p,\qquad
+ \frac{M_{k+1}}{(k+1)M_k}=x+\frac{y}{2}\log N .
+\]
+The last equality follows by taking one quadratic term in the
+product or the linear term of the prefactor. For $y=0$ every
+moment vanishes. On the imaginary axis away from zero at most
+one prime factor can vanish for $y\ne0$: two would give a rational
+ratio of distinct prime logarithms, contrary to unique factorization.
+These are zeros of a finite product. No conclusion about the
+nontrivial zeros of the zeta function follows.
+
+Even a common rate of phase variation is optional. For each prime
+let $h_p$ be analytic near zero and consider
+$\prod_p(1-e^{h_p(z)})$ over the same finite set.
+Only places with $h_p(0)\in2\pi i\Z$ contribute to the order.
+If $h_p(z)-h_p(0)$ begins with $b_p z^{r_p}$ there, its factor
+begins with $-b_p z^{r_p}$. Thus the orders add, while every
+nonvanishing factor enters the leading coefficient at its actual
+value. One identically vanishing factor makes the product
+identically zero. For example take $h_2=z\log2$, $h_3=z^2\log3$,
+$h_5=i\pi+z\log5$. At zero the factor for five equals two.
+The product starts with $2\log2\log3\,z^3$.
+Set the phase offset at five to zero instead and the first term
+is $-\log2\log3\log5\,z^4$. These varying arguments extend the
+finite identity beyond a single complex exponent.
+
+\paragraph{The same occurrences at different placements.}
+For $S=\{2,3,5\}$ the positive signs occur at $1,6,10,15$ and
+the negative signs at $2,3,5,30$. Take $y=1$ and $x=-\log d$
+for any divisor $d$ of 30. Exactly that occurrence sits at zero.
+Across all eight choices the moments through degree three agree.
+Yet $M_4/(4M_3)=\tfrac12\log(30/d^2)$ distinguishes every choice.
+Changing the scope to a proper subset of the primes lowers the
+order. Deleting a single divisor term instead already breaks the
+constant cancellation. Giving the term value zero at positive
+degrees still leaves its signed occurrence at degree zero.
+
+The positions also specify distinct lines $x+y\log d=0$ in a
+plane. Take the divisors in increasing order, with the last
+adjacent to the first in the space of directions. Write
+$L_d=x+y\log d$. For each $d$, let $a,b$ be its neighbours.
+The condition
+\[
+        \frac{L_a L_b}{\log(a/d)\log(b/d)}\le0
+\]
+excludes exactly the open sector between those neighbours
+containing the line of $d$, with zero retained. The sign is
+positive at $(-\log d,1)$ and changes at each boundary.
+On a listed line just its own condition fails away from zero.
+Between lines just the two bordering conditions fail.
+Thus all conditions leave only zero and deleting any one permits
+precisely its line. The logarithmic gaps need not agree.
+These inequalities are an explicit comparison on the Euler
+positions. The Euler identity alone does not impose them.
+
+\paragraph{What if an offset belongs to several primes together?}
+Allow arbitrary real positions $T_J$. There is a unique expansion
+$T_J=\sum_{A\subseteq J}c_A$, by subtracting the terms of all
+proper subsets successively, or by inclusion--exclusion. Then
+\[
+ \sum_{J\subseteq S}(-1)^{|J|}T_J^j
+ =(-1)^k\!\!\sum_{\substack{A_1,\dots,A_j\subseteq S\\
+                         A_1\cup\cdots\cup A_j=S}}
+                 c_{A_1}\cdots c_{A_j}.
+\]
+Indeed each ordered tuple occurs for every $J$ containing its
+union. If the union misses any prime, including or omitting that
+prime cancels its contribution. Repeats are allowed. Thus the
+first possible degree is the least number of nonzero terms whose
+sets cover $S$. It is attained for positive nonconstant coefficients
+when such a cover exists. With signed coefficients the surviving
+products can still cancel. Without any cover all moments vanish.
+
+Add $\eta$ to $\log d$ exactly at multiples of six among the eight
+divisors above. Only $c_{\{2,3\}}$ changes, by $\eta$.
+The first moment stays zero and the second becomes
+$-2\eta\log5$. For $0<\eta<\log(5/3)$ no divisor changes its
+place in the order. The sector comparisons retain their incidence
+using the new positions, although the first surviving moment has
+changed. The altered positions need not factor into Euler factors.
+For a signed control take singleton coefficients $1,2,h$ at
+$2,3,5$ respectively. Also set $c_{\{2,3\}}=1$ and
+$c_{\{3,5\}}=-1$, all others zero. The second moment is
+$-2(h-1-1)$. It vanishes at $h=2$ despite three unordered covers.
+At $h=2$ the positive positions are $0,3,3,4$ and the negative
+positions $1,2,2,5$. Their third moments differ by $-24$.
+The sum formula counts each occurrence even where two lines coincide.
+
+There is a finite stopping rule for arbitrary offsets. The positive
+and negative lists each contain $n=2^{k-1}$ entries. If the first
+$n$ signed power sums vanish, the multisets agree and every moment
+vanishes. Indeed for either list $T$ put $P(z)=\prod_{t\in T}(1-tz)$.
+Then $-zP'(z)/P(z)$ has the power sums as coefficients in positive
+degrees by geometric expansion. With $P(0)=1$ the coefficient
+equations recursively fix $P$ through degree $n$, hence completely.
+Its roots recover the nonzero entries with multiplicity. The known
+list size recovers the number of zeros. Without that size, adding
+zeros to either list would escape every positive degree.
 
 \section{All-order theta-cell alternant factorization and $\chi_3^2$ limit}
 

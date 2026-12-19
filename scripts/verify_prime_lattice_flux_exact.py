@@ -2,7 +2,7 @@
 """Standard-library verifier (exact Fraction + composite quadrature + live prime/Mobius checks)
 for Lemma D0, Proposition D1, Remark P2.1, Theorems P1, P2, P2+, D3-L, D3-0+ (subsuming precursors D3+,
 D3-0, Prop. D3.1), D3-M, D3-T, and Theorem 2A(4) (2.7d):
-radix-cycle Euler factor recovery (PF1), global-mixing necessity (PF2), reciprocal Euler-mass
+radix-cycle Euler factor recovery (PF1), indefinite local blocks (PF2), reciprocal Euler-mass
 top-prime peeling (PF3), Frobenius & Dedekind essential index-divisor splitting (PF4), all-order
 theta-cell Wronskian alternant sign-regularity (PF5), heat-uniform reverse-TP2 (PF6),
 complete-tail Schoenberg-Whitney return & absolute Mobius divisor boundary-lock (PF7),
@@ -219,13 +219,17 @@ def pf1_radix_cycle_euler() -> None:
 def pf2_local_positivity_nogo() -> None:
     """PF2: Virtual-character Fourier expansion & local-positivity no-go (Theorem P1(2))."""
     ok = True
-    for L in (2, 3, 4, 5, 6, 10, 12):
+    for p in (2,3,5,7):
+        for s in (1,2,3):
+            a = F(1, p**s)
+            ok &= det([[F(1),a],[a,F(0)]]) == -a*a and 1/(1-a) > 0
+    for L in range(2,13):
         # q(j) = [L does not divide j] on Z/LZ
         q = [F(0) if j % L == 0 else F(1) for j in range(L)]
         # 2x2 principal minor on {0, 1}: [[0, 1], [1, 0]] has det = -1 < 0
         minor_2x2 = q[0] * q[0] - q[1] * q[1]
         ok &= (minor_2x2 == F(-1))
-        # Exact Fourier expansion at j = 0..L-1 (complex check)
+        # Numerical reconstruction of the exact Fourier expansion.
         for j in range(L):
             chi_sum = sum(cmath.exp(2j * math.pi * r * j / L) for r in range(1, L))
             recon = (L - 1) / L - (1.0 / L) * chi_sum
@@ -235,6 +239,52 @@ def pf2_local_positivity_nogo() -> None:
     twin_L1 = (q_L1 == [F(0)] and q_L1[0] >= 0)
     check("PF2", ok and twin_L1,
           "q_{b,p} has -1/L < 0 Fourier modes & 2x2 minor -1 < 0 for all L in {2..12}")
+
+
+def signed_position_moments(weights, degree):
+    """All subset occurrences, including the empty one and equal positions.
+
+    Keys are square-free divisors of the stipulated product, supplied as
+    frozensets of prime labels. Retain singleton keys even at zero weight.
+    Weights are exact rational offsets, not rounded logarithms.
+    """
+    primes = sorted(set().union(*weights))
+    if any(type(c) not in (int, F) for c in weights.values()):
+        raise TypeError("use exact rational offsets")
+    positions = {}
+    for size in range(len(primes)+1):
+        for chosen in combinations(primes, size):
+            key = frozenset(chosen)
+            positions[key] = sum(c for group, c in weights.items() if group <= key)
+    moments = [sum((-1)**len(key)*t**j for key,t in positions.items())
+               for j in range(degree+1)]
+    return positions, moments
+
+
+def check_prime_offsets():
+    primes = (2,3,5,7,11,13,17,19)
+    for k in range(1,len(primes)+1):
+        steps = {frozenset([p]): F(p, p+1) for p in primes[:k]}
+        first = (-1)**k * math.factorial(k) * math.prod(steps.values())
+        for shift in (0, -sum(steps.values()), F(2,7)):
+            rows, values = signed_position_moments({**steps, frozenset(): shift}, k+1)
+            if len(rows) != 2**k or values[:k+1] != [0]*k + [first]:
+                return False
+            if values[k+1] != (k+1)*first*(shift + sum(steps.values())/2):
+                return False
+    # Rational examples exercise the argument without rounding.
+    # The text proves the logarithmic identity.
+    steps = {frozenset([2]): 1, frozenset([3]): 2, frozenset([5]): 4}
+    old, first = signed_position_moments(steps, 3)
+    steps[frozenset([2,3])] = F(1,3)
+    new, second = signed_position_moments(steps, 3)
+    if sorted(old,key=old.get) != sorted(new,key=new.get):
+        return False
+    if first != [0,0,0,-48] or second[:3] != [0,0,F(-8,3)]:
+        return False
+    steps.update({frozenset([2,3]): 1, frozenset([3,5]): -1, frozenset([5]): 2})
+    rows, values = signed_position_moments(steps, 3)
+    return len(rows) == 8 and len(set(rows.values())) == 6 and values == [0,0,0,-24]
 
 
 def pf3_reciprocal_mass_peeling() -> None:
@@ -277,8 +327,8 @@ def pf3_reciprocal_mass_peeling() -> None:
     ok &= order == [5, 3, 2]
     # Failing twin: non-prime {3, 4} collides with {2}
     twin_collision = (F(3, 2) * F(4, 3) == F(2, 1) == M_of({2}))
-    check("PF3", ok and twin_collision,
-          "M(S) top-prime peeling recovers all 10 finite prime sets exactly; non-prime {3,4} collides with {2}")
+    check("PF3", ok and twin_collision and check_prime_offsets(),
+          "10 prime sets, non-prime collision, orders 1..8, joint offsets and coincident positions")
 
 
 def pf4_frobenius_and_dedekind_p2() -> None:

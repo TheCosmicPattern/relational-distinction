@@ -276,6 +276,50 @@ by testing all principal minors of $H$ for nonnegativity. On a
 positive semidefinite table the largest nonsingular principal order
 counts a largest independent set of Gram vectors.
 
+\paragraph{What fixes a direction when there is no prescribed length?}
+Take any $m\ge3$ distinct lines through zero in a real plane.
+Their directions have a cyclic order up to reversal. Choose any
+nonzero representative $u_i$ on each line, and let $[v,w]$ be the
+determinant in any basis. With indices read cyclically put
+\[
+ F_i(x)=\frac{[u_{i-1},x][x,u_{i+1}]}
+                  {[u_{i-1},u_i][u_i,u_{i+1}]} .
+\]
+Ask for all $F_i(x)\le0$ simultaneously. These are exact relations.
+There is no measurement error, radial scale or distinguished
+first line. Rescaling $u_i$ changes the denominator by a positive
+square. The other scalings cancel. Changing basis, reversing the
+cyclic order or reversing $x$ preserves every sign.
+
+For $x\ne0$, the sign is positive precisely on the open arc of
+directions from the preceding to the following line through $i$.
+Indeed it is positive at $u_i$ and changes sign exactly at those
+two boundary lines. Consequently the complete list of violations is
+\[
+ \begin{array}{c|c}
+ \text{position of }x&\{i:F_i(x)>0\}\\ \hline
+ 0&\varnothing\\
+ \text{on line }j,\ x\ne0&\{j\}\\
+ \text{strictly between consecutive lines }j,j+1&\{j,j+1\}.
+ \end{array}
+\]
+All conditions together leave just zero. Omit any set of conditions.
+Precisely the omitted lines return, together with the open sectors
+whose two bordering conditions were both omitted. In particular
+one omission admits a whole line, at every magnitude. Each of its
+nonzero points is a zero of the two neighbouring forms. Those
+equalities are exactly where the neighbours permit its return.
+Requiring strict negativity there would lose the entire witness.
+
+Thus exclusion of a \emph{nonzero} displacement can require arbitrarily
+many simultaneous relations even in a plane. This construction uses
+the actual incidence of the lines, including the spaces between them.
+An arbitrary listing of the same lines need not give the same signs.
+Coincident directions must retain their multiplicities: duplicating a
+condition leaves that exclusion in force after deleting just one copy.
+The sign conditions are an additional mathematical choice. A list
+of lines alone does not prescribe which sectors to exclude.
+
 \paragraph{How far can a surviving direction tilt?}
 Let $K$ now denote a residual Gram matrix after projection.
 For a further unit vector perpendicular to the previous predictors,
@@ -327,6 +371,16 @@ a common column while the entire family does not. If the column
 may vary with calibration, squared length $a$ always works.
 The distinction can require arbitrarily many simultaneous
 constraints even in this two-dimensional calculation.
+
+To recover the exact four-axis example take $a=4/5$, $b=1/5$,
+$r^2=8/25$, with axes a quarter of a half turn apart. The forbidden
+directions for each axis are precisely the open sector about its
+perpendicular bounded by the adjacent perpendiculars. These are
+the positive sets of the four $F_i$ above. Lifting the allowed
+directions to whole lines preserves this incidence and forgets
+length. It does not preserve the original rank test at other lengths.
+Under a common invertible shear the signs survive, while the original
+equal angles generally do not.
 
 For a nonempty convex family of feasible tables the largest rank is
 the size of the table minus the dimension of the common kernel.

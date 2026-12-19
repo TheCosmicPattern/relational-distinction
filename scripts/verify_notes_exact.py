@@ -247,6 +247,61 @@ def gram_dimensions(candidates):
     return witnesses
 
 
+def sector_signs(lines, point):
+    """Signs at an exact displacement. Lines must be supplied in cyclic order.
+
+    Entries are representatives of distinct directions, with either sign
+    and any nonzero length. Use projective order, including the last gap.
+    """
+    def bracket(a, b):
+        return a[0]*b[1] - a[1]*b[0]
+
+    if len(lines) < 3 or any(len(x) != 2 or any(type(t) not in (int, Fr) for t in x)
+                             for x in (*lines, point)):
+        raise ValueError("expected exact planar directions and a displacement")
+    # The directions after the first must be strictly monotone in the
+    # chart with that first line removed. Either orientation works.
+    if any(not bracket(lines[0], x) for x in lines[1:]):
+        raise ValueError("coincident or zero directions")
+    chart = [Fr(bracket(lines[1], x), bracket(lines[0], x)) for x in lines[1:]]
+    if not (all(a < b for a, b in zip(chart, chart[1:])) or
+            all(a > b for a, b in zip(chart, chart[1:]))):
+        raise ValueError("expected distinct lines in cyclic order")
+    signs = []
+    for i, u in enumerate(lines):
+        a, b = lines[i-1], lines[(i+1) % len(lines)]
+        z = bracket(a, point)*bracket(point, b)*bracket(a, u)*bracket(u, b)
+        signs.append((z > 0) - (z < 0))
+    return tuple(signs)
+
+
+def exact_sector_checks():
+    # Bracket every gap, including the one through infinity. Change
+    # representative signs and lengths, then shear and reverse orientation.
+    for slopes in ((0,1,5), (1,2,3,5,6,10,15,30), tuple(i*i for i in range(19))):
+        n = len(slopes)
+        for transform in (lambda x,y: (x,y), lambda x,y: (3*x+5*y,2*x+y)):
+            lines = [transform((-2)**i, t*(-2)**i) for i,t in enumerate(slopes)]
+            if sector_signs(lines, (0,0)) != (0,)*n:
+                return False
+            for i, t in enumerate(slopes):
+                expected = tuple(1 if j == i else 0 if (j-i)%n in (1,n-1)
+                                 else -1 for j in range(n))
+                if sector_signs(lines, transform(1,t)) != expected:
+                    return False
+                v = transform(2,t+slopes[i+1]) if i+1<n else transform(0,1)
+                gap = tuple(1 if j in (i,(i+1)%n) else -1 for j in range(n))
+                if sector_signs(lines, v) != gap or sector_signs(lines[::-1], v) != gap[::-1]:
+                    return False
+    for invalid in (lines + [lines[0]], lines[:1]+lines[2:4]+lines[1:2]+lines[4:]):
+        try:
+            sector_signs(invalid, (0,0))
+        except ValueError:
+            continue
+        return False
+    return True
+
+
 def uncertainty_checks():
     a, b = Fr(3, 5), Fr(4, 5)
 
@@ -401,7 +456,7 @@ def g3():
                 two_ok &= inertia(gram) == (2, 2, 0)
         two_ok &= accepted == [forced]
     counts = uncertainty_checks()
-    two_ok &= counts == (16, 16)
+    two_ok &= counts == (16, 16) and exact_sector_checks()
     check(f"G3 bounds, shared offsets and singular path/triangle counts {counts}. Both thresholds by inertia ({n_cases} cases, 3 <= n <= 8): worst phase PSD iff r <= 1/2; "
           "best phase PD iff the chain of n - 1 is PD iff r < 1/(2 cos(pi/n))", two_ok)
     d = cdet(cycle_gram(5, Fr(1, 2), G(Fr(3, 5), Fr(4, 5))))
