@@ -276,6 +276,58 @@ by testing all principal minors of $H$ for nonnegativity. On a
 positive semidefinite table the largest nonsingular principal order
 counts a largest independent set of Gram vectors.
 
+\paragraph{How far can a surviving direction tilt?}
+Let $K$ now denote a residual Gram matrix after projection.
+For a further unit vector perpendicular to the previous predictors,
+let $v$ list its inner products with these residuals. The remaining
+table is $K-vv^\top$. In an orthonormal eigenbasis of $K$ write
+$v_i$ for the components of $v$ and $\lambda_i$ for the eigenvalues.
+Feasibility is exactly
+\[
+ v_i=0\quad(\lambda_i=0),\qquad
+ \sum_{\lambda_i>0} v_i^2/\lambda_i\le1.
+\]
+Indeed testing a null direction gives the first requirement.
+On the positive eigenspace rescale by the inverse square roots.
+The resulting matrix is the identity minus one outer product.
+Equality in the sum removes exactly one more residual dimension.
+At rank one the admitted columns form a segment. At rank zero
+only the zero column remains.
+
+For eigenvalues $a>b>0$ let $v$ have length $r>0$ and make angle
+$\theta$ with the major axis. Then
+\[
+ \sin^2\theta\le \frac{b(a-r^2)}{r^2(a-b)} .
+\]
+Every direction works for $r^2\le b$, none for $r^2>a$.
+Between these regimes a slight tilt can be decisive. A zero column
+requires no choice of angle. The restriction at $b=0$ is exact
+alignment for every nonzero feasible column.
+
+Suppose one column must work across several calibrations with those
+same eigenvalues. Each calibration is a possible setting. For
+$a\le1$ all orientations are realizable even for standardized signals:
+use $I-K$ as the Gram matrix of the projections on two predictors,
+and realize $K$ in their orthogonal complement. The total is $I$.
+The unknown common direction must lie within the allowed angular
+distance of every major axis. Regard directions modulo $\pi$.
+For any nonempty finite set of axes let $g$ be the largest circular
+gap, including the wraparound gap. The least possible maximum
+distance to the axes is $\delta=(\pi-g)/2$. Removing a largest
+gap leaves a covering arc whose midpoint works. Any shorter arc
+would leave a larger empty gap. Thus the greatest common squared
+length is
+\[
+ \frac{ab}{b+(a-b)\sin^2\delta}.
+\]
+All tied largest gaps give witnesses. With $m\ge2$ equally spaced
+axes the gap is $\pi/m$. Omitting any one doubles it. At the
+larger length then allowed, \emph{every proper selection} admits
+a common column while the entire family does not. If the column
+may vary with calibration, squared length $a$ always works.
+The distinction can require arbitrarily many simultaneous
+constraints even in this two-dimensional calculation.
+
 For a nonempty convex family of feasible tables the largest rank is
 the size of the table minus the dimension of the common kernel.
 Indeed the kernel of a positive mixture is the intersection of the

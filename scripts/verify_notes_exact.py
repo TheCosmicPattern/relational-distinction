@@ -283,6 +283,21 @@ def uncertainty_checks():
     cases = [(x, [[1,1,a], [1,1,x], [a,x,1]]) for x in (a, a, -a)]
     if gram_dimensions(cases) != {2: [a, a]}:
         return False
+    # Four calibration axes, in eighth-turn increments. Squared
+    # length 8/25 permits a tilt of exactly pi/4 at the boundary.
+    # Retain the actual labels of the missing and attained directions.
+    axes = ((1,0), (1,1), (0,1), (-1,1))
+    def projector(axis):
+        return [[Fr(x*y, sum(z*z for z in axis)) for y in axis] for x in axis]
+    for i, axis in enumerate(axes):
+        p = projector(axis)
+        k = [[(int(x == y)+3*p[x][y])/5 for y in range(2)] for x in range(2)]
+        trials = []
+        for j, direction in enumerate(axes):
+            v = projector(direction)
+            trials.append((j, [[k[x][y]-Fr(8,25)*v[x][y] for y in range(2)] for x in range(2)]))
+        if gram_dimensions(trials) != {2: [i], 1: sorted(((i+1)%4, (i-1)%4))}:
+            return False
     # Four phases on each link of the 3:4 path. A single strict
     # tightening removes every singularity. The missing edge is exact zero.
     phases = (G(1), G(-1), G(0,1), G(0,-1))

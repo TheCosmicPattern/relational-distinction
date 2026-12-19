@@ -67,7 +67,7 @@ jobs:
           python3 verify.py --exact
           cp witnesses/exact_verifiers_report.json release_assets/
 
-      - name: Require G3 to reject the loss of repeated witnesses
+      - name: Require G3 to reject lost and misplaced witnesses
         working-directory: scripts
         run: |
           python3 -B - <<'PY'
@@ -79,10 +79,19 @@ jobs:
               result = original(candidates)
               return {rank: list(dict.fromkeys(labels)) for rank, labels in result.items()}
 
-          with patch.object(notes, 'gram_dimensions', side_effect=collapse_occurrences) as faulty:
-              notes.g3()
-          if not faulty.called or len(notes.FAILS) != 1 or not notes.FAILS[0].startswith("G3 bounds"):
-              raise SystemExit("G3 missed the loss of a repeated occurrence or failed elsewhere")
+          def exchange_axes(candidates):
+              result = original(candidates)
+              if result == {2: [0], 1: [1, 3]}:
+                  return {2: [1], 1: [0, 3]}
+              return result
+
+          for change in (collapse_occurrences, exchange_axes):
+              notes.FAILS.clear()
+              with patch.object(notes, 'gram_dimensions', side_effect=change) as faulty:
+                  notes.g3()
+              if not faulty.called or len(notes.FAILS) != 1 or not notes.FAILS[0].startswith("G3 bounds"):
+                  raise SystemExit(f"G3 missed {change.__name__} or failed elsewhere")
+              print(f"Rejected {change.__name__} in the required comparison")
           PY
 
       - name: Generate SHA256SUMS.txt
