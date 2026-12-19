@@ -45,7 +45,7 @@ Read flat — stripped of its surrounding scene, or collapsing containment-NOT, 
 \lVert r\rVert^2 \;=\; \lVert P_+ r\rVert^2 + \lVert P_- r\rVert^2 \;=\; \mathrm{KEPT}(r) + \mathrm{LOST}(r), \qquad \mathcal{S}_V(r) \;:=\; \mathrm{dist}(r, \mathrm{Packing})^2 \;=\; \lVert P_- r\rVert^2 \;\ge\; 0.
 ```
 
-That single nonnegative functional $`\mathcal{S}_V(r)`$ drives every domain in the monograph without changing a coefficient:
+For an orthogonal involution this measures the cost of imposing its symmetry. Other questions require other tests. A negative variance can rule out three reported correlations. A vanishing digit difference can leave a carry undecided. [Try the eight examples and follow each to its own proof](FOR_REVIEWERS.md#how-the-eight-vignettes-connect).
 - **Riemann zeta (`§§1, 5, 8.1`):** on $`u(\rho) = 1/\rho`$ under critical-line reflection $`(Vu)(\rho) = 1/(1 - \bar\rho)`$, $`\mathcal{S}_V(u)`$ is the reciprocal reflection defect $`\mathfrak{D} = \sum_\rho \frac{(\mathrm{Re}\,\rho - 1/2)^2}{\lvert\rho\rvert^2\lvert 1-\rho\rvert^2}`$ (`Corollary 8A.1`, $`\mathfrak{D} = 0 \iff \mathrm{RH}`$), while $`V_4`$ zero orbits isolate off-line quadruples via $`J_{\mathrm{pair}} = 16(a - \tfrac12)^2 b^2`$ (`Theorem 8A`).
 - **Collatz & pure-order dynamics (`§§6–6A`):** paired with its $2$-adic carry scene (`Theorem 6A.2(2)`), clean negation $x \mapsto -x$ preserves `4096/4096` length $L = 12$ parity words while two's-complement $V(x) = -1 - x$ preserves `0/4096` and deposits a uniform `-2` carry defect across every odd step — alongside unrestricted all-base ($b \ge 2$) pure-order uniqueness (`Prop. 5A(d)`), multi-base prismatic exclusivity selecting $(b, a, q) = (2, 3, 1)$, `(With Scene) vs. (Without Scene)` inward coalescing-diamond continuation (`Thm 2E`), cone-free virtual-lens collapse (`Prop. 5C(4)`), and zero-seam odd/even $(u, 3u+1)$ pair collapse (`Prop. 5C(5)`). *(See companion [`collatz`](https://github.com/TheCosmicPattern/collatz) for the full discrete-dynamics packet.)*
 - **Codes, formal groups, & observer loops (`§§4, 6A–6B`):** specializes to syndrome energy and Koszul torsion (`Prop. 6A.1`, `Theorem 8B`), $p$-adic Honda carry deficits (`Lemma 2`), and the sharp $n$-reader loop holonomy threshold $r \le \tfrac12$ (`Theorem 6B.2`).
@@ -155,7 +155,9 @@ Holding the entire annihilator scene together yields exact equality, a computabl
 
 ## 6. Flagship Vignette: How the Pieces Fit on the Riemann Zeta Function
 
-Like a tomographic scan (*Radon, 1917*), no single partial view of $\zeta(s)$ tells the whole story — and every known family of rival functions lacks a specific structural nature of $\zeta$:
+**A negative result at order seven. Has RH fallen?** The matrix made with no prime factors fails at order seven. Include the Euler factor at 2 and that same order passes. Every fixed finite selection eventually fails. RH asks whether the full matrix passes at **every** order. [See why the distinction matters, and which zeros survive restoring the omitted factors](RESULTS.md#which-zeros-survive-a-change-of-scale).
+
+There is a separate identification problem. Which properties exclude the following named alternatives to $\zeta$?
 
 - **(F1) Multiplicative factorization (Euler product)** excludes non-Euler combinations ($`f_{\mathrm{DH}}, F_5, \Xi_\lambda`$);
 - **(F2) All-primes completeness** excludes every finite prime truncation ($M_S$);

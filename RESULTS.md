@@ -2,7 +2,7 @@
 
 > **Draft Products for Whole Assessment (`v7.3.77`, `2026-12-14`):** [`README.md`](README.md) · [`RH_UNIFIED_MANUSCRIPT.md`](RH_UNIFIED_MANUSCRIPT.md) ([PDF](https://github.com/TheCosmicPattern/relational-distinction/releases/tag/v7.3.77)) · [`shipping_pack/`](shipping_pack/) (`7` standalone `.tex` papers) · [`lean/`](lean/README.md) (`147` zero-`sorry` Lean 4 theorems) · [`FOR_REVIEWERS.md`](FOR_REVIEWERS.md) · [`ERRATA.md`](ERRATA.md)
 
-One page for every result of the monograph: what it says, its standing, the command that tests it alone, the author's assessment of the argument, and the classical work it stands against. Through `v7.3.76` these were three pages (what is open; original results; the verification ledger). Every row, bullet and paragraph of those pages is here, grouped by the section of the manuscript it belongs to, so that a result's statement, standing, test and assessment are read together. They are here whole, with one exception: two of those pages each had a row for the same result, and the two are now one row, which holds every formula, label and number of both. Each section opens with a few plain sentences saying what is looked at, what the reading used there leaves out, and what is proved about what it leaves out. A check that serves several sections is listed once; each section ends its tests with a line, *Tested elsewhere on this page*, saying where its other checks are reported.
+**Which claim can I use?** [A negative variance](#can-these-signals-share-one-recording) rules out a proposed recording. [A negative direction in a moment matrix](#which-zeros-survive-a-change-of-scale) can rule out a proposed positive measure. The distinction that matters for RH is **which matrix failed**. Use the statements, cited inputs and checks below to follow each inference. [Open problems](#what-is-open) · [Review by example](FOR_REVIEWERS.md)
 
 ## Cross-repository return: when the carrier itself moves
 
@@ -42,6 +42,12 @@ The result concerns one declared exponential mode. For an aggregate of zero cont
 ## How to use this page
 
 File by file — what each program is for, what it reads and what runs it — is in [`MAP.md`](MAP.md), generated from the files and held current by the consistency gate.
+
+<details><summary>Following a citation to a retired results page?</summary>
+
+Open Statements, Original Results and the Verification Ledger were joined by subject. Every row, bullet and paragraph of those pages is here in that arrangement, with duplicate statements combined in one row which holds every formula, label and number of both. [E-92 and E-107](ERRATA.md) document the comparison and the decisions where standing labels differed.
+
+</details>
 
 Three levels, shortest first:
 
@@ -236,7 +242,21 @@ After 2C(4), [what can be encoded?](RH_UNIFIED_MANUSCRIPT.md#what-information-ca
 
 ## §5.1, §6C — A positivity test run on finitely many primes fails at a finite order (Theorem 4, Lemma A.0, Theorems A, A+)
 
-*What is looked at.* A positivity test for $\zeta$, a tower of Hankel matrices built from its moments, run on a finite set of primes (a tile) instead of on all of them. *What the tile leaves out* is the rest of the primes, and that is what makes it fail: the missing primes force a whole progression of would-be ordinates, which the mean of $\zeta$ along a progression forbids (Lemma A.0). *What is proved.* Every tile fails at a finite order, and of two nested tiles the smaller fails no later, the larger being the smaller with primes added or with a square-free factor completed to a full Euler factor (Theorems A, A+). Theorem 4 bounds the order explicitly, as an implication from the native positive carrier; the first orders are computed and enclosed, $7, 16, 26, 34, 47, 56$. No closed form for them is known.
+**What would a failure at order 7 mean?** For the empty set of primes it is expected. Including the Euler factor at 2 moves the first failure to 16. For the full product a single negative direction at *any* order would refute RH. A finite choice of factors is called a tile. Every fixed tile eventually fails (Theorem A). Otherwise the omitted factors would force a progression of zero heights forbidden by Lemma A.0. Adding primes or completing square-free factors cannot move the failure earlier (A+). Theorem 4 supplies a conditional bound. [The table and proofs](RH_UNIFIED_MANUSCRIPT.md#L644-L714) include orders 7, 16, 26, 34, 47, 56 and 92. A general closed formula remains open.
+
+### Which zeros survive a change of scale?
+
+Try the square $(x-y)^2$. It vanishes for $x=y$. Add $(x-y/4)^2/4$ and only $(0,0)$ remains. Repeat the first square with weight $1/4$ instead and the entire line survives. Both added terms are nonnegative. What matters is where they can vanish **together**.
+
+Here is a fixed-order consequence of [Theorem A(i)](RH_UNIFIED_MANUSCRIPT.md#theorem-a-universal-fixed-tile-exclusion). Take a positive semidefinite $N$ by $N$ matrix $B$. Write $D(t)=\mathrm{diag}(1,t,\ldots,t^{N-1})$. For a convergent sum $A=\sum_j w_jD(t_j)BD(t_j)$ with all weights positive and at least $N$ distinct real scales,
+
+$$\ker A=\mathrm{span}\{e_i:B_{ii}=0\}.$$
+
+Indeed write $B$ as the Gram matrix of vectors $b_i$. The cost of $v$ is the sum of $w_j\|\sum_i v_i b_i t_j^i\|^2$. Zero requires the vector polynomial to vanish at every scale. Its degree is below $N$, so each coefficient $v_i b_i$ vanishes. Conversely those coefficients suffice. A missing diagonal means $b_i=0$, so that whole coordinate remains free.
+
+The bound is sharp uniformly over $B$. With every entry one and only $N-1$ distinct scales, the coefficients of $\prod_j(t-t_j)$ over those distinct scales give a nonzero null vector. [T1](scripts/verify_obstruction_transfer_exact.py) checks orders 2 through 7, a repeated scale at unchanged count, and each possible missing diagonal.
+
+For a tile passing at this order, take $B=A_{M_S}^{(N)}$, $t=k^{-2}$ and $w=d(k)/k^2$ on the positive support. The progression in Theorem A supplies as many distinct scales as needed. Even a singular tile with positive diagonal would certify **strict** positivity of the full matrix at that order. An indefinite tile supplies no such certificate. For a larger tile with primes added or with a square-free factor completed, A+ preserves a pass. [Corollary A.3](RH_UNIFIED_MANUSCRIPT.md#L708-L714) asks for arbitrarily high passing orders with the tile allowed to vary. That remains open.
 
 **Results.**
 
@@ -434,6 +454,14 @@ In [D3-T(3)](RH_UNIFIED_MANUSCRIPT.md) overlapping triangular windows bound the 
 | **Collatz continuation, all-base exclusivity, & inward-coalescence collapse** (Thms 5, 5B, 6A.2, Props. 5A, 5C, §§6–6A) | Affine parity-word composition & cycle equations (Lagarias; Böhm–Sontacchi) | All-scope descent, variable-word triangular transport, generalized odd $a$ duality ($2q=a-1$, homogeneous uniquely at $`(3,1)`$), all-base ($b \ge 2$) all-map pure-order uniqueness $`\mathrm{Inv}^\downarrow_F(x)=x`$, universal root diamond & seam offset, 4-way multiplicity-of-exclusivity interlock isolating $b=2$, zero-remainder scene-floor elimination, unmasked-vs.-early-masked inward-coalescence & cone-free partial-order seam collapse, uniform `-2` complement-carry defect | Scope-2 strictness ($1\le q\le 2^k$), $b=2$ vs. $`T_3`$ cycle $7$ / $`T_4`$ cycle $23$ / $`T_{3,-1}`$ seam $`5\to 3`$ separation | Arithmetic realization of residual continuation, all-base radix selection, inward coalescence, & carry-accounted mirror |
 
 ## §6B — Two ways a family of readings can fail (Theorems 6–8, Proposition 6B.1, Theorems 6B.2–6B.4, 8B)
+
+### Can these signals share one recording?
+
+Three standardized signals $X,Y,Z$ have reported correlations $4/7,4/7,-4/7$ in the order $XY,YZ,ZX$. Each two-signal matrix has determinant $33/49>0$. Yet the proposed variance of $X-Y+Z$ is $3-24/7=-3/7$. **Reject the joint report.** It gives no way to blame one instrument. Changing *any one* of the three signs restores consistency.
+
+Why any one? Reversing a signal reverses two signs. A positive product of the three signs allows all three correlations to be made positive, with eigenvalues $3/7,3/7,15/7$. A negative product allows all three to be made negative, so the sum has negative variance. [G2 checks all eight assignments](scripts/verify_notes_exact.py). [Theorem 6B.2](RH_UNIFIED_MANUSCRIPT.md#L1540-L1548) extends the question to arbitrary loop lengths and phases. The threshold $1/2$ guarantees feasibility for **every** phase. Above it, the actual phase matters.
+
+The [workshop's four-signal example](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/START_HERE.md#2-can-all-four-signals-coexist) uses a different negative square. For [zeta](#which-zeros-survive-a-change-of-scale) the coefficients belong to a polynomial and the matrix entries are moments. In each case a single negative quadratic value suffices to reject positivity of the matrix actually tested.
 
 [After Corollary 8.1](RH_UNIFIED_MANUSCRIPT.md#which-distinctions-survive-identification), compare an assignment that extends with an explanation that actually works. The proof covers reciprocal preservation, expression, unrestricted arity and compatible witnesses. X5 in [the exact checks](scripts/verify_notes_exact.py) examines remainders on 24 states, every setting of the five places modulo 2 through 5 and two populations of 144. It checks these finite examples only.
 

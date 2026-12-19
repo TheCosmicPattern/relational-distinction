@@ -272,6 +272,32 @@ def transfer(B, Ts, ws):
 
 
 def t1():
+    # A rank-one matrix tests a polynomial at each scale. Keep the number
+    # of reports fixed while repeating a scale or suppressing one coordinate.
+    for size in range(2, 8):
+        factors = [Fr(1, k*k) for k in range(1, size+1)]
+        def dilations(points):
+            return [[[x**i if i == j else Fr(0) for j in range(size)]
+                     for i in range(size)] for x in points]
+        ones = [[Fr(1)] * size for _ in range(size)]
+        full = transfer(ones, dilations(factors), factors)
+        repeat = transfer(ones, dilations(factors[:-1] + [factors[0]]), factors)
+        # Coefficients in ascending order, with precisely the retained roots.
+        v = [Fr(1)]
+        for x in factors[:-1]:
+            v = [a-x*b for a, b in zip([0]+v, v+[0])]
+        expected = factors[-1]
+        for x in factors[:-1]:
+            expected *= (factors[-1]-x)**2
+        if not (rank(full) == size and rank(repeat) == size-1
+                and quad(v, repeat) == 0 and quad(v, full) == expected > 0):
+            raise AssertionError(("changed scale", size))
+        for i in range(size):
+            masked = [[Fr(a != i and b != i) for b in range(size)] for a in range(size)]
+            result = transfer(masked, dilations(factors), factors)
+            if rank(result) != size-1 or any(result[i]):
+                raise AssertionError(("missing coordinate", size, i))
+    print("T1 distinct scales, repeated scales and every zero diagonal position, orders 2-7")
     gen = lcg(20261201)
     n = 5
     for trial in range(4):

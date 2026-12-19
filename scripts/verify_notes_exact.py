@@ -203,6 +203,19 @@ def g1_g2():
     for r in (Fr(1, 3), Fr(1, 2), Fr(4, 7), Fr(3, 4)):
         dmin = cdet(cycle_gram(3, r, G(-1))).a
         check(f"G1 r={r}: minimum over phase = (1+r)^2 (1-2r)", dmin == (1 + r) ** 2 * (1 - 2 * r))
+    # All eight ways to sign the same three overlaps. Each two-variable
+    # determinant stays 33/49. Check a concrete forbidden variance as well.
+    for a, b, c in product((-1, 1), repeat=3):
+        r = Fr(4, 7)
+        M = [[Fr(1), a*r, c*r], [a*r, Fr(1), b*r], [c*r, b*r, Fr(1)]]
+        v = [1, -a, a*b]
+        if any(1-M[i][j]**2 != Fr(33, 49) for i, j in ((0, 1), (1, 2), (2, 0))):
+            raise AssertionError("two-signal marginals")
+        if a*b*c == -1:
+            if sum(v[i]*M[i][j]*v[j] for i in range(3) for j in range(3)) != Fr(-3, 7):
+                raise AssertionError("negative variance")
+        elif inertia(M) != (3, 0, 0):
+            raise AssertionError("realizable signs")
     check("G2 r=4/7, theta=pi: det = -121/343", cdet(cycle_gram(3, Fr(4, 7), G(-1))).a == Fr(-121, 343))
     r = Fr(3, 4)
     check("G2 r=3/4: det vanishes exactly at cos(theta) = 22/27",

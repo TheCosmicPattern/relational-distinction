@@ -3,13 +3,27 @@
 > **Draft Products for Whole Assessment (`v7.3.77`, updated `2026-12-14`):** [`README.md`](README.md) · [`RH_UNIFIED_MANUSCRIPT.md`](RH_UNIFIED_MANUSCRIPT.md) ([PDF](https://github.com/TheCosmicPattern/relational-distinction/releases/tag/v7.3.77)) · [`shipping_pack/`](shipping_pack/) (`7` standalone `.tex` papers) · [`lean/`](lean/README.md) (`147` zero-`sorry` Lean 4 theorems) · [`RESULTS.md`](RESULTS.md) (`python3 verify.py`) · [`ERRATA.md`](ERRATA.md)
 
 ## If You Have Ten Minutes
-1. Run `python3 scripts/worked_example.py`. It prints the whole idea on one example, carrying in addition, in six computed steps and under a second.
-2. Read the opening of §1 and §2 of [`RH_UNIFIED_MANUSCRIPT.md`](RH_UNIFIED_MANUSCRIPT.md), where the primordial cut of any distinction becomes the four-law operator calculus (`Theorems 2A–2G`) and the harmonic packing-distance functional $\mathcal{S}_V(r) = \mathrm{dist}(r, \mathrm{Packing})^2 = \lVert P_- r\rVert^2$ (`Corollary 2G.1`).
-3. Pick the area closest to your specialty from the seven standalone papers below. Each opens with a crisp scope statement, works its smallest case with explicit numbers, and follows every proof with a plain-language paragraph headed *In words*.
-4. Check the **two explicit wards** and the calibrated two-register boundary:
-   - **Ward 1 (Standing labels):** Every statement carries its warrant (`unconditional`, `conditional` on an explicitly named hypothesis, or `measured`) directly on its statement line.
-   - **Ward 2 (Finite checks vs. universal proofs):** Every executable check in `verify.py` is finite and paired with a failing twin that must reject a broken twin statement; no finite sample is ever counted as certifying an infinite or analytic claim.
-   - **Scene comparator vs. early-masked projection:** Rather than splitting mathematics into two independent worlds, `Theorem 2E` (`UT1–UT3`) and `Theorem 2C(1),(4)` show that `"without-scene"` single-carrier recursion is an `UT2`-violating early-masking projection $q_{\mathrm{mask}}$: comparing full variable-interactivity tessellation openly against $q_{\mathrm{mask}}$ un-masks inward defect chords and post-duality $m$-branch inward coalescence syzygies (eliminating $(q, z)$ at $m \ge 3$ and reconstructing $(a, q, z) = (3, 1, 9i+2)$ at $m = 4$ even inside $q_{\mathrm{mask}}$, alongside an all-scale dyadic adjacent-coalescence tower), closing every structural alternative nonsymmetrically by interlocking exclusivity (for Collatz, `Proposition 5A(d)` singles out $T_b$ across *all* bases $b \ge 2$ with zero monotonicity premise, `Proposition 5C` selects $(b, a, q) = (2, 3, 1)$ uniquely across all $(b, a, q)$ without base-$2$ bias or shared-divisor splitting, and `Theorem 6A.2(2)` settles the $n = 0$ transition via $\lambda(\mathbf{1}) = 1$; for RH, `(F1)–(F5)` eliminate rival deformations and collapse the refined native fibre onto $\zeta$'s vertical-shift gauge orbit, while `Theorem 8(b)` and `Theorem 8A` make $a = \tfrac12$ the unique multi-way equipoise). Evaluating $\mathfrak{D}(\zeta) = 0$ on $\zeta$'s native fibre across the §5.2A ladder (§7 item 6) and universal Collatz termination (§6, simplified without any seam or modular grid by `Proposition 5C(5)`'s odd/even $(u, 3u+1)$ pair collapse to $(\forall y \ge 1,\ \exists s, t,\ T^s(6y+1) = T^t(y)) \iff (\forall x \ge 1,\ \exists t,\ T^t(x) = 1)$) are isolated cleanly in [`RESULTS.md`](RESULTS.md).
+
+**Try to disprove a claim.** Three instruments have correlations $4/7,4/7,-4/7$. Which linear combination would have negative variance? [Check your answer](RESULTS.md#can-these-signals-share-one-recording). Try reversing an instrument, then correcting one reported sign. Why does only the second repair the data?
+
+In [the prime calculation](RESULTS.md#which-zeros-survive-a-change-of-scale), a negative weighted sum of squares rules out a positive measure. A calculation with finitely many Euler factors tests a different matrix. Trace the implication in Theorem A(i). To challenge the fixed-order argument, repeat one scale in place of another. Run `python3 scripts/verify_obstruction_transfer_exact.py` and inspect T1.
+
+## How the eight vignettes connect
+
+The older subject guide and the [paper index](README.md#4-the-eight-areas-paper-lean-kernel--isolated-check) group the work differently. Match them by what a calculation permits you to conclude.
+
+| Question to try | What makes the difference? | Where to check |
+|---|---|---|
+| Can three instruments share a recording? | Signs around a loop can contradict a common recording even when every smaller report works. | §6B, [G2–G4](scripts/verify_notes_exact.py) |
+| Can one finite calculation settle RH? | One negative direction in the full moment matrix would suffice. A passing order leaves higher orders open. | §§5.1, 5.3, [Theorem R](RESULTS.md#what-is-open) |
+| Can positive cells establish that global sign? | Each theta cell can stay positive while the relative contributions across cells vary. Keep the cross terms. | §5.2B, [prime lattice](scripts/verify_prime_lattice_flux_exact.py) |
+| What does a cut in a chain omit? | Restoring a neighboring site changes the effective diagonal. Check the coupling term in the continued fraction. | §5.4, [chain identities](scripts/verify_chain_identities_exact.py) |
+| What does a collision of zeros establish? | A certified fold locates a local change. The time range and the particular function limit the conclusion. | §5.5, [interval checks](scripts/verify_arb_certified.py) |
+| Could cancellation erase the leading digit? | In the Honda calculation one term has strictly smaller valuation than all the others. | §4, [Lemma 2](scripts/honda_height_h_exact.py) |
+| Can the same message conceal a changed placement? | In $s_a-s_b=(b-a)p$ the common message cancels. Recovering $p$ still depends on multiplication by $b-a$ in the given ring. | §6A, [carry example](scripts/worked_example.py) and Proposition 6A.1 |
+| Does identifying a rule settle every trajectory? | Reconstructing the rule in Proposition 5C leaves the unbounded trajectory question open. | §6, [order and continuation](scripts/verify_collatz_duality_and_order_exact.py) |
+
+For a proposed transfer, name the common quantity and an alteration that would invalidate the inference. Check the hypotheses of Theorems 2C and 2E when an intermediate observation is suppressed. The §2 distance formula requires an orthogonal involution. Each numerical example tests its own assumptions. [Results](RESULTS.md) separates proofs, conditional reductions and measurements.
 
 Read **this repository at its current commit**, not a prior upload. The full flagship manuscript is [`RH_UNIFIED_MANUSCRIPT.md`](RH_UNIFIED_MANUSCRIPT.md), accompanied by seven self-contained LaTeX companion papers in `shipping_pack/`:
 - `obstruction_calculus_and_finite_witnesses.tex`
