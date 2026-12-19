@@ -8,6 +8,8 @@ The [four calculations below](#5-three-guiding-rules-four-small-calculations--th
 
 ---
 
+**Workshop connection.** Two applications now sharpen the distinction between an attained rule and a closed scene: [unrestricted native source arity and exact fiber ambiguity](https://github.com/TheCosmicPattern/axioms/blob/main/axioms/residual_closure.md#source-arity-and-retained-return), and [signed trajectory return](https://github.com/TheCosmicPattern/navier-stokes/blob/main/docs/analysis/trajectory_return.md), which uses a full equation residual to prove a Galerkin-cutoff-uniform trajectory bound on an explicitly certified nonlinear three-dimensional family. These are domain-specific results in their owning repositories, not further claims about the Riemann or Collatz frontiers. [Shared atlas](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/ATLAS.md#when-the-missing-relation-becomes-the-next-calculation).
+
 ## 1. The Idea on One Example (Under a Second)
 
 Take the integer `47` and read only its last digit:
@@ -190,4 +192,4 @@ Build the unified PDF locally via `python3 bin/build_tex.py && tectonic -o build
 
 **Part of [`TheCosmicPattern`](https://github.com/TheCosmicPattern):** research center of the workshop alongside [`axioms`](https://github.com/TheCosmicPattern/axioms), [`exact-residuals`](https://github.com/TheCosmicPattern/exact-residuals), [`dossiers`](https://github.com/TheCosmicPattern/dossiers), [`collatz`](https://github.com/TheCosmicPattern/collatz), [`kernels`](https://github.com/TheCosmicPattern/kernels), [`Rubicon`](https://github.com/TheCosmicPattern/Rubicon), [`prismatic-lens`](https://github.com/TheCosmicPattern/prismatic-lens), [`notes`](https://github.com/TheCosmicPattern/notes), and [`mathlint`](https://github.com/TheCosmicPattern/mathlint).
 
-*Draft working release · `v7.3.77` · Last updated: `2026-12-14` · Canonical repository: [`TheCosmicPattern/relational-distinction`](https://github.com/TheCosmicPattern/relational-distinction)*
+*Draft working release · `v7.3.77` · Last updated: `2026-12-18` · Canonical repository: [`TheCosmicPattern/relational-distinction`](https://github.com/TheCosmicPattern/relational-distinction)*
