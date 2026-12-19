@@ -2360,6 +2360,19 @@ def pf21_hilbert_displacement_period_m3_head_cost_and_schur_gains() -> None:
     and D3-T(8) composite/prime doubling Schur gains (3->6, 4->8, 6->12), transported lower bound,
     & correlation stability — exact Fraction.
     """
+    # Same squared residual length, different losses from worst-direction pricing.
+    # Compare directly with the nearest point (t,2t,0) on the graph.
+    for x,y,expected in ((1,0,(F(1,5),F(1,5),F(1,5))),
+                         (0,1,(F(1,5),F(1),F(1))),
+                         (1,1,(F(2,5),F(2,3),F(6,5)))):
+        E = x*x+y*y
+        t = F(2*x,5)
+        exact = t*t+(x-2*t)**2+y*y
+        assert (F(E,5),F(E**2,E+4*x*x),exact)==expected
+        # Q=diag(5,1). Q^-1 z=(6z-Qz)/5 on both eigenspaces.
+        u,v = F(6*x-5*x,5),F(6*y-y,5)
+        assert (u*x+v*y)**2/(5*u*u+v*v)==exact
+
     # 1. Theorem 2A(4): General Hilbert-space displacement law (2.7d) in Q^6
     #    W = span{w1, w2, w3} with orthogonal complement annihilator h in W^perp, P_N = first 3 coords
     w_basis = [

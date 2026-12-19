@@ -332,6 +332,19 @@ For an intervention that keeps every row's internal distances and weights, move 
 
 [Run PF19](scripts/verify_prime_lattice_flux_exact.py) with `python3 scripts/verify_prime_lattice_flux_exact.py`. The finite check integrates the discrepancy, resolves the same sum through the floor quotients and checks the local factors. It cannot establish the growing-scope estimate.
 
+### Which direction pays the cost of the comparison?
+
+A worst-case constant can fail to certify a distance even when the same observations already suffice. Consider a bounded operator $B:X\to Y$ between Hilbert spaces. Compare $g=(x,y)$ with the graph of $B$. Put $R=[-B,I]$, $z=Rg=y-Bx$, $E=\|z\|^2$ and $Q=RR^*=I+BB^*$. For $z\ne0$ the squared distance $V$ satisfies
+
+$$\frac{E}{1+\|B\|^2}\ \le\ \frac{E^2}{E+\|B^*z\|^2}\ \le\ V
+=\langle z,Q^{-1}z\rangle.$$
+
+Indeed $R^*w=(-B^*w,w)$ describes every vector perpendicular to the graph. The squared projection on its span is $|\langle w,z\rangle|^2/\langle w,Qw\rangle$ for nonzero $w$. Take $w=z$ for the middle bound. The exact projection uses $w=Q^{-1}z$ since subtracting $R^*w$ leaves residual zero. The first inequality bounds the cost on this particular direction by its supremum over all directions. At $z=0$ the distance vanishes. For nonzero $z$ the middle bound is exact precisely when $z$ is an eigenvector of $Q$.
+
+**Try the same residual length in different places.** Let $Bt=(2t,0)$. At $z=(1,0)$ both bounds and the answer are $1/5$. At $(0,1)$ the first bound stays at $1/5$ and the other two values are one. At $(1,1)$ the three values are $2/5,2/3,6/5$. Testing a threshold of one here would still fail using the middle bound.
+
+For finite-dimensional $X$ we can keep improving the lower bound without selecting a new data set. Maximize the same projection over $w$ in the span of $z,Qz,\ldots,Q^{j-1}z$. Each step keeps every earlier candidate. The span stabilizes by $j=\dim X+1$ because all the vectors lie in the sum of the span of $z$ and the range of $B$. At stabilization $Q$ maps the span onto itself by injectivity, so it contains $Q^{-1}z$. Attaining this distance does not put it above any prescribed threshold. [The exact calculation](scripts/verify_prime_lattice_flux_exact.py) tests the examples by minimizing over the graph. The [global prime question](https://github.com/TheCosmicPattern/relational-distinction/issues/1) still needs control as the degree grows.
+
 ### Which rows keep the whole norm in view?
 
 **Eight rows suffice, but the first eight fail.** For a constant and the remainders modulo 2 through 8, keep rows 1 through 7 and row 10 with their original weights. The infinite squared norm lies between this sum and six times this sum. Replacing row 10 by row 8 breaks the factor six. The issue is the relative weight of different directions, even when the rows are independent.
