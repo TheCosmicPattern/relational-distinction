@@ -471,6 +471,21 @@ def pf6_heat_uniform_reverse_tp2() -> None:
                 for n in range(1, 5):
                     ok &= math.isclose(independent * p_cell(t+1, n, x),
                                        gain * p_cell(t, n, x), rel_tol=1e-12)
+    # A single log gain must occur at all three positions.
+    reports = [(F(0), F(0)), (F(1), F(1)), (F(4), F(0))]
+    def gain_range(rows, time, radius):
+        shifts = [z - time*x for x, z in rows]
+        return max(shifts)-radius, min(shifts)+radius
+    for i in range(3):
+        rows = reports[:i] + reports[i+1:]
+        (x, z), (y, w) = rows
+        left, right = gain_range(rows, (z-w)/(x-y), F(0))
+        ok &= left == right
+    for time in (F(-1,100), F(0), F(1,100)):
+        left, right = gain_range(reports, time, F(1,2))
+        ok &= (left == right == F(1,2)) if not time else (left > right)
+    left, right = gain_range(reports, F(0), F(49,100))
+    ok &= left > right
     # Failing twin: swapping m < n (a=4, b=1) reverses sign to > 0
     twin_rev = (-4 * X * (a - b) * (1 + F(6) / ((2 * b * X - 3) * (2 * a * X - 3))) > 0)
     check("PF6", ok and twin_rev,

@@ -153,6 +153,20 @@ Let $W_\tau(u)=\sum_n p_{\tau,n}(u)$ on $u\ge0$. Its Fourier cosine integral $2\
 \]
 Thus any $0\le u<v$ suffice. One position permits every time by varying $g$. Independent gains at the two positions restore that ambiguity. The same proof works with any one cell retained throughout. This is a way to tell which integral is being tested. It does not locate its zeros.
 
+With finitely many intervals $[L_j,U_j]$ for
+$\log(A(u_j)/W_0(u_j))$, a proposed time $\tau$ is possible exactly when
+\[
+ \max_j(L_j-\tau u_j^2)\le \min_j(U_j-\tau u_j^2).
+\]
+Any number between these bounds serves as $\log g$ throughout.
+For example, take positions $0,1,2$ with reports $0,1,0$, each
+within $\delta$. Any two reports fit exactly if time is free.
+Together the true middle value must be three quarters of the first
+plus one quarter of the last, hence at most $\delta$ and at least
+$1-\delta$. At the least tolerance $1/2$ all three values must
+equal $1/2$. The time is then exactly zero despite the uncertainty
+in every report. Separate gains would leave every time available.
+
 For the finite observations in (2), take distinct $0<r_j<1$ and $z_n=\sum_{j=1}^{N+1}c_jr_j^n$ with $z_1=\cdots=z_N=0$ and nonzero coefficients. The series $\sum_{n\ge1} z_n t^{n-1}$ has denominator $\prod_j(1-r_jt)$ and numerator a nonzero multiple of $t^N$ by the Vandermonde determinant. Hence the tail at $t=1$ cannot vanish. For $D(m)=\sum_{k\ge1}z_{mk}$, $\sum_{k\ge1}\mu(k)D(mk)=z_m$ by absolute convergence and divisor cancellation. In the summation identity put $U_j=\sum_{i\le j}u_i$, $V_j=\sum_{i\le j}r_i u_i$ and $\delta_j=r_j-r_{j+1}$. Subtract successive partial sums to check it. Two nonzero opposite masses of equal magnitude cannot also balance distinct scores. The masses $(1,-2,1)$ at scores $(1,2,3)$ do. Finally differentiating the cell gives the stated quadratic times $e^{\tau u^2+u}X_n e^{-X_n}$.
 
 \section*{Verification}

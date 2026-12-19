@@ -160,6 +160,302 @@ Its rank is exactly the least number of extra dimensions needed.
 A zero diagonal entry forces its entire residual row to vanish,
 since every two-index principal minor must be nonnegative.
 
+\subsection*{How much error would make all four reports possible?}
+Keep the unit diagonal. In cyclic order $A,B,C,D$ the reported edges
+are $a,b,a,b$ with $0<a\le b$ and $a^2+b^2=1$. Both opposite
+entries are reported as zero. Allow \emph{all six} true correlations
+to differ from their reports by at most $\varepsilon$. Dimension
+means the dimension of the real span. A larger room can always
+contain a smaller realization.
+
+\begin{center}
+\begin{tabular}{lcc}
+Requirement & Separate errors & One common additive error\\
+\hline
+Any dimension & $(a+b-1)/3$ & $a+b-1$\\
+A plane suffices & $a/2$ & impossible\\
+A line suffices & $1$ & impossible
+\end{tabular}
+\end{center}
+Entries are the least allowed error bounds. For $a=3/5,b=4/5$
+the first row reads $2/15$ and $2/5$. Each individual report
+has the same error allowance in both experiments.
+
+\begin{proof}
+Put $h=a+b-1>0$. The reported squared length of $A-B+C-D$
+is $-4h$. Each adjustable entry can increase it by at most
+$2\varepsilon$. Thus $3\varepsilon\ge h$. Equality forces every
+edge down and both opposite entries up by $\varepsilon$.
+This corrected matrix has eigenvalues
+\[
+ 1+a+b-\varepsilon,\quad -h+3\varepsilon,\quad
+ 1-\varepsilon\pm(b-a).
+\]
+Use the constant, alternating and two remaining orthogonal sign
+patterns of length four. At $\varepsilon=h/3$ the last two values
+are positive since $h<a$. This unique matrix has rank three.
+An arbitrarily small further correction in the same directions
+allows rank four. The equality $A+C=B+D$ fixes no preferred origin.
+
+For $\varepsilon<a/2$ every edge exceeds both opposite entries
+and is positive. In a plane the vectors are points of a unit circle.
+The shorter arc from $A$ to $C$ has length strictly between zero
+and $\pi$ (they share a positive neighbour). Both $B,D$ must be
+strictly inside this arc. Indeed each lies within a quarter turn of
+both ends and is closer to either end than the ends are to each other.
+Thus the distance from $B$ to $D$ is strictly smaller than that
+from $A$ to $C$. Interchanging the diagonals contradicts this.
+At equality take $A=D$, $B=C$ with $\langle A,B\rangle=a/2$.
+The large edges cost $1-b=a^2/(1+b)\le a/2$, since
+$2a\le1+b$ for $a\le b$ and $a\le1$. On a line each opposite
+entry has magnitude one. Taking all four vectors equal attains
+the bound one.
+
+With the \emph{same} correction $t$ on every off-diagonal entry
+the eigenvalues instead are $1+a+b+3t,-h-t,1-t\pm(b-a)$.
+Hence the entire feasible interval is
+\[
+ -(1+a+b)/3\ \le t\le -h .
+\]
+It has positive length since $a+b\le\sqrt2$. Both ends have
+rank three, with different null vectors. The lower end forces
+$A+B+C+D=0$, the upper $A-B+C-D=0$. Every interior point has
+rank four. Intersect with $[-\varepsilon,\varepsilon]$ to obtain
+exactly the permitted offsets.
+\end{proof}
+
+\paragraph{How reliable were the zeros?}
+Let the four edge errors have bound $e$ and the opposite errors
+bound $s$, all separately variable. The full condition is
+\[
+                       2e+s\ge h .
+\]
+Necessity follows from the same squared length. For sufficiency
+put $d=\min(e,h/2)$ and $q=h-2d$. Reduce all edges by $d$ and
+put $q$ at both opposite entries. The four eigenvalues are
+$1+a+b-2d+q,0,1-q\pm(b-a)$. The last two are positive since
+$q+b-a\le 2b-1<1$. Thus the entire boundary has rank three.
+Here an exact zero at each opposite entry costs $h/2$ in edge
+precision. Leaving just $BD$ unread and keeping $AC=0$ allows
+the original edges without error, with $BD=2ab$ forced by
+$B=aA+bC$ and $D=bA+aC$.
+
+Even the least separate correction retains a geometric freedom of
+description. Write $M=(A+C)/2=(B+D)/2$, $U=(A-C)/2$ and
+$V=(B-D)/2$. Then $M$ is perpendicular to $U$ and $V$ by the
+unit lengths. At the least error, $U,V$ have squared length $(1-\varepsilon)/2$
+and $\langle U,V\rangle=(a-b)/2$. The vanishing alternating
+combination coexists with both diagonals and their relative angle.
+Changing the names of the vectors changes none of the dimension tests
+when the reports and their allowed errors are transported with them.
+
+\paragraph{Uncertain references, arbitrary finite families.}
+Let $\mathcal F$ consist of all symmetric tables allowed by the
+measurements, including any shared calibration, repeated places
+and omitted entries. No reference family has to be fixed.
+The attainable span dimensions are precisely the ranks of the
+positive semidefinite members of $\mathcal F$, by Gram factorization.
+For a proposed split into old and new vectors write one candidate as
+\[
+ H=\begin{pmatrix}K&C\\ C^\top&G\end{pmatrix}.
+\]
+The exact conditions, including singular $K$, are
+\[
+ K\succeq0,\qquad KX=C,\qquad R=G-X^\top KX\succeq0
+\]
+for some $X$. Indeed a null vector of $K$ must annihilate $C$
+by testing the quadratic form against small variations in each new
+coordinate. Thus each column of $C$ lies in the range of $K$.
+Completing the square gives
+$(x+Xy)^\top K(x+Xy)+y^\top Ry$, proving the converse and
+$\operatorname{rank}H=\operatorname{rank}K+\operatorname{rank}R$.
+Different solutions of $KX=C$ differ by null columns and leave
+$R$ unchanged. All three conditions must hold at the same values
+of every uncertain quantity. The block split can be removed entirely
+by testing all principal minors of $H$ for nonnegativity. On a
+positive semidefinite table the largest nonsingular principal order
+counts a largest independent set of Gram vectors.
+
+For a nonempty convex family of feasible tables the largest rank is
+the size of the table minus the dimension of the common kernel.
+Indeed the kernel of a positive mixture is the intersection of the
+kernels by nonnegativity of every summand. Finitely many members
+suffice since each strict reduction lowers dimension. The smaller
+ranks can have gaps. With unit diagonal and one common off-diagonal
+entry $t$, the eigenvalues are $1+(n-1)t$ and $1-t$ with the latter
+repeated $n-1$ times. Even allowing the whole interval $[-1,1]$
+leaves just ranks $1,n-1,n$ for $n\ge3$. A report of zero with
+unrestricted common error permits precisely those possibilities.
+Allowing separate errors of the same size admits every rank from
+one to $n$ by repeating members of an orthonormal family.
+
+\paragraph{When all the reported correlations vanish.}
+With separate bounds $|H_{ij}|\le\varepsilon$ for $i\ne j$
+and $H_{ii}=1$, writing $r$ for the rank of a feasible table,
+\[
+ n^2=(\operatorname{tr}H)^2\le r\operatorname{tr}(H^2)
+ \le rn(1+(n-1)\varepsilon^2).
+\]
+The first inequality is Cauchy--Schwarz on the positive eigenvalues.
+Thus the first loss of a dimension requires $\varepsilon\ge1/(n-1)$.
+At equality rank $n-1$ requires every off-diagonal entry to reach
+its bound and every positive eigenvalue to equal $n/(n-1)$. Hence
+$H=n(I-ww^\top)/(n-1)$ with $w$ a unit null vector. The diagonal
+forces $w_i=\pm1/\sqrt n$. Conversely every such choice works.
+There are $2^{n-1}$ distinct labelled boundary tables since the
+overall sign cancels. Every one permits the same measured zeros.
+The missing direction is specified by the relative signs throughout
+the table. If even one bound is tightened, all $n$ dimensions are
+again required. If one observation is omitted, two vectors can
+coincide while every other measured overlap stays exactly zero.
+
+For complex unit vectors replace transposes by conjugate transposes
+and bound absolute values. The same proof leaves arbitrary phases
+$w_j=e^{i\phi_j}/\sqrt n$ up to one common phase. The edge values
+are $-e^{i(\phi_i-\phi_j)}/(n-1)$. Their product along any directed
+cycle of length $k$ is $(-1/(n-1))^k$. Conversely these products
+and magnitudes suffice. Divide the entries by $-1/(n-1)$ and
+multiply along paths. Closed products equal one, so a phase
+assignment is independent of the paths. Any choice of reference
+multiplies all phases by the same scalar. Their relative values
+remain. These are phases of possible realizations. No motion or
+clock is assumed.
+
+\paragraph{What if the precisions differ?}
+Let $W$ be a symmetric nonnegative table of error bounds with zero
+diagonal, with positive entries connecting all $n\ge2$ places.
+The observations are still zero. Allow $|H_{ij}|\le tW_{ij}$ off
+the diagonal, $H_{ii}=1$, with $t\ge0$. For any vector $x$,
+\[
+ x^*Hx\ge\|x\|^2-t\,|x|^\top W|x|
+ \ge (1-t\lambda)\|x\|^2,\qquad\lambda=\lambda_{\max}(W).
+\]
+Here $|x|$ lists the magnitudes. Equality at the first singular
+scale $t=1/\lambda$ is attained by $I-W/\lambda$. A maximizing
+unit vector for $W$ can be taken nonnegative by the same magnitude
+comparison. It is strictly positive since a zero in its eigenvector
+equation forces zeros at every neighbour. The top eigenspace is
+one-dimensional: otherwise a real maximizer with a zero coordinate
+could be formed and its absolute values would still maximize.
+Consequently every singular table at this scale has the form
+\[
+ H=D(I-W/\lambda)D^*,\qquad
+ D=\operatorname{diag}(e^{i\phi_j}).
+\]
+Indeed a null vector must have the maximizing magnitudes, so every
+edge term must attain its most negative allowed value in that
+vector. Conversely all these tables work. This proves strict loss
+of singularity if any positive allowance is decreased at that scale.
+For disconnected supports apply the test on each component. Only
+components attaining the largest eigenvalue can lose a dimension
+at first contact. A zero bound requires orthogonality. An omitted
+entry has no direct restriction beyond the unit disk. The other
+entries can still force its value.
+
+\paragraph{Where is the displacement when the whole is zero?}
+At the critical scale take the strictly positive eigenvector $u$
+above. On every edge $i<j$ write
+$H_{ij}=-(W_{ij}/\lambda)\rho_{ij}z_{ij}$ with
+$0\le\rho_{ij}\le1$ and $|z_{ij}|=1$. For $x_i=u_i y_i$,
+\[
+ x^*Hx=\sum_{i<j:\,W_{ij}>0}\frac{W_{ij}u_i u_j}{\lambda}
+ \left[\rho_{ij}|y_i-z_{ij}y_j|^2+
+ (1-\rho_{ij})(|y_i|^2+|y_j|^2)\right].
+\]
+Expand the squares. The diagonal terms sum to $\|x\|^2$ because
+$Wu=\lambda u$. This expresses the entire cost in relative
+displacements and unused allowances. A nonzero null vector needs
+every allowance saturated and every displacement zero. A single
+slack edge would force its two coordinates to vanish, and then
+connectedness would force all the others to vanish.
+
+Suppose the admissible phases are themselves restricted. Reverse
+an edge by conjugating its phase. A dimension can disappear exactly
+when one allowed assignment at full magnitude has product one around
+every closed path. Indeed the zero displacements require this by
+multiplication. Conversely the path products then supply compatible
+$y_i$ of equal nonzero magnitude, up to common phase and scale.
+For instance take two triangles $ABC,ABD$ with weight seven on
+$AB$, six on the other four edges and $W_{CD}=0$. Here
+$u=(4,4,3,3)$ and $\lambda=16$. Fix $z_{AC}=z_{BC}=z_{AD}=1$,
+$z_{BD}=-1$, leaving $z_{AB}$ free. Closing $ABC$ requires
+$z_{AB}=1$ while closing $ABD$ requires $z_{AB}=-1$.
+Changing just $z_{BD}$ to $1$ admits a common choice. With the
+original signs all four dimensions are necessary at the critical
+scale even though both triangle conditions separately have solutions.
+
+How far can the correlations grow along that conflicting pattern?
+Keep all five magnitudes exactly $tW_{ij}$ and retain the four
+specified phases. The rows of the cross block from $A,B$ to
+$C,D$ are $-6t(1,1)$ and $-6t(1,-1)$. They are orthogonal.
+Removing the projections on the orthonormal $C,D$ leaves diagonal
+$1-72t^2$ and off-diagonal $-7t z_{AB}$. Its smaller eigenvalue
+is $1-72t^2-7t$, independent of the free phase. Thus on this
+family the first rank loss moves from $1/16$ to
+$(\sqrt{337}-7)/144$. At equality the rank is three. Beyond it
+no dimension works with those exact magnitudes. If the numbers
+are merely upper bounds, smaller correlations remain possible.
+
+\emph{In fact the first loss with those bounds requires one
+correlation to vanish.} Retain the prescribed signs wherever
+the entries are nonzero and allow all five magnitudes to vary
+from zero to their bounds. The first loss is at the root in
+$(7/100,3/40)$ of
+\[
+ (1-72t^2)(1-36t^2)=(7t+36t^2)^2 .
+\]
+To see this, hold the free $AB$ entry fixed. The table is a
+convex combination of tables with each of the four cross entries
+either zero or at its bound. At these corners the two cross rows
+have inner product zero or $\pm36t^2$. With zero product, the
+remaining two-dimensional block has least eigenvalue at least
+$1-72t^2-7t$, still positive at $3/40$. With nonzero product
+one row has at most one entry, the other at most two. The residual
+diagonals are therefore at least $1-36t^2$ and $1-72t^2$ in some
+order. The off-diagonal magnitude is at most $7t+36t^2$.
+All bounds are attained together by setting $BD=0$, keeping the
+other cross magnitudes full and taking $H_{AB}=-7t$.
+The left side decreases and the right side increases up to $3/40$,
+with order reversed between the stated endpoints. At equality
+only corners with three full cross entries can be singular, and
+the rank is three. Any strictly intermediate cross magnitude
+mixes in a positive definite corner since neighbouring corners
+differ in their number of full entries. Thus every first loss
+requires exactly one of the four cross entries to be zero. The
+freedom to fall short of a bound changes which dimension is possible.
+
+For example, keep exact orthogonality between the ends of a chain
+of length three and use allowances $3t,4t$ on its edges. The top
+eigenvalue of $W$ is five and its positive eigenvector is $(3,5,4)$.
+The first contact is at $t=1/5$. Reversing the middle sign gives
+exactly $3A-5B+4C=0$ from the earlier four-signal example.
+The relation used to predict a fourth measurement has emerged from
+the relative uncertainties of three measurements reported as zero.
+For real signals at that first loss of dimension write
+$B=(3xA+4yC)/5$ with $x,y\in\{-1,1\}$. All four choices work.
+Now require $D=(4A+3C)/5$. Then
+$\langle B,D\rangle=12(x+y)/25$. A further exact zero leaves
+both opposite sign assignments and excludes both equal ones.
+The same zero says nothing about either sign separately.
+For complex phases the cancellation requires opposite phases,
+with their common rotation free.
+
+\paragraph{No last observation required.}
+For any family of real unit vectors with closed constraints on
+finite sets of entries, a fixed positive dimension bound $d$ works
+globally if every finite collection of constraints admits a
+realization in $\R^d$. In the compact product of unit spheres,
+each constraint defines a closed set. Extend finite witnesses by
+arbitrary unmeasured unit vectors and apply the finite intersection
+property. The same argument allows jointly constrained auxiliary
+parameters in compact spaces. A common bound matters: any finite
+list of mutually orthogonal unit vectors fits some finite space,
+while an infinite such family fits no single finite space. Closedness
+matters too. In the plane require one inner product to be strictly
+positive and at most $1/k$ for each positive integer $k$.
+Every finite selection works. All the upper bounds together force
+the very zero the strict condition excludes.
+
 \begin{inwords}
 Put $n$ observers in a ring, each overlapping its two neighbours by the same amount $r$ with some phase. Re-choosing the observers' own phases removes every phase but one, the total $\theta$ around the ring. If $r\le\tfrac12$ every value of $\theta$ is consistent. Above $\tfrac12$ some loop phases cannot be realized. Up to a second threshold, $r<1/(2\cos(\pi/n))$, any $n-1$ of the observers, who form an open chain with no loop, remain consistent whatever the phases; in that band the inconsistency belongs to the closed ring and to no part of it. For three observers the second threshold is $1$; for four it is $1/\sqrt2$, and at overlap $\tfrac34$ three in a row already fail, with determinant $-\tfrac18$.
 \end{inwords}

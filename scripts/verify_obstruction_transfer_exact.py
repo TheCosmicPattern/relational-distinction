@@ -272,6 +272,18 @@ def transfer(B, Ts, ws):
 
 
 def t1():
+    # One uncertain moment occurs three times in this Hankel matrix.
+    def moment_matrix(t, middle, s):
+        return [[Fr(1), Fr(0), t], [Fr(0), middle, s], [t, s, Fr(1)]]
+
+    lo, mid, hi = Fr(1, 4), Fr(1, 2), Fr(3, 4)
+    for t, expected in ((lo, (2, 0, 1)), (mid, (3, 0, 0)), (hi, (2, 0, 1))):
+        if inertia(moment_matrix(t, t, Fr(3, 5))) != expected:
+            raise AssertionError(("interior moment", t))
+    # Splitting the second moment admits an otherwise impossible form.
+    if inertia(moment_matrix(lo, hi, Fr(5, 8))) != (3, 0, 0) or Fr(5, 8)**4 <= Fr(4, 27):
+        raise AssertionError("second moment must agree across all placements")
+
     # A rank-one matrix tests a polynomial at each scale. Keep the number
     # of reports fixed while repeating a scale or suppressing one coordinate.
     for size in range(2, 8):

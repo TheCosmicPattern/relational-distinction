@@ -12,6 +12,8 @@ In [the prime calculation](RESULTS.md#which-zeros-survive-a-change-of-scale), a 
 
 ## How the eight vignettes connect
 
+Try allowing errors. Can three uncertain amplitudes specify an exact heat time? In the [theta calculation](shipping_pack/theta_cell_flux_and_euler_mellin.tex), all three together force time zero at the smallest admissible tolerance. Any two fit even without error. In the [four-signal calculation](RESULTS.md#can-these-signals-share-one-recording), keeping one calibration across the reports can exclude every dimension. In the [moment calculation](RESULTS.md#which-zeros-survive-a-change-of-scale), ask which entries must agree because they refer to the same measurement.
+
 **What could change the verdict while the evidence in front of you stays the same?** With the three signals above, every smaller recording is possible. With the prime factors below, even a genuine failure can belong to a different matrix. In each row the first link opens a self-contained argument. Section numbers locate a further use in the monograph.
 
 | Try this change | What it settles | Further check |

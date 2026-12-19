@@ -67,6 +67,24 @@ jobs:
           python3 verify.py --exact
           cp witnesses/exact_verifiers_report.json release_assets/
 
+      - name: Require G3 to reject the loss of repeated witnesses
+        working-directory: scripts
+        run: |
+          python3 -B - <<'PY'
+          from unittest.mock import patch
+          import verify_notes_exact as notes
+
+          original = notes.gram_dimensions
+          def collapse_occurrences(candidates):
+              result = original(candidates)
+              return {rank: list(dict.fromkeys(labels)) for rank, labels in result.items()}
+
+          with patch.object(notes, 'gram_dimensions', side_effect=collapse_occurrences) as faulty:
+              notes.g3()
+          if not faulty.called or len(notes.FAILS) != 1 or not notes.FAILS[0].startswith("G3 bounds"):
+              raise SystemExit("G3 missed the loss of a repeated occurrence or failed elsewhere")
+          PY
+
       - name: Generate SHA256SUMS.txt
         run: |
           (cd release_assets && sha256sum *.pdf exact_verifiers_report.json > SHA256SUMS.txt)

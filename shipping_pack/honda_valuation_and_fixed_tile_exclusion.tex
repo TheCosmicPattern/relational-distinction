@@ -319,6 +319,32 @@ then forces $N_{\mathrm{jump}}(S)\le N_*$ for every finite tile.
 Every tile fails at some finite order, whether or not the Riemann Hypothesis holds; the hypothesis is about how late. A tile that omits less fails no earlier. The tile's form differs from the true form by an explicit amount that shrinks as the smallest omitted generator grows, and once that amount is below the smallest singular value of the true form, the two have the same numbers of positive and negative directions. So if the true forms are all positive, the failing order of a tile tends to infinity as the tile fills in; and if some true form is not positive, every tile has failed by that order.
 \end{inwords}
 
+\paragraph{Uncertainty belongs to the moment, wherever it occurs.}
+For a positive form $L$ the same quadratic in $t$ gives
+$|L(PQ)|^2\le L(P^2)L(Q^2)$. Thus a cost known only to lie in
+$[0,\eta]$ constrains every cross term, with the \emph{same}
+choice of moments throughout. In fact with $L(P^2)=e>0$,
+$b_i=L(PQ_i)$ and $C_{ij}=L(Q_iQ_j)$, joint positivity requires
+and suffices that $eC-bb^\top\succeq0$ by completing the square.
+At $e=0$ one needs $b=0$ and $C\succeq0$. Separate bounds on
+the $b_i$ ignore the cross terms between the $Q_i$.
+
+For an exact test of uncertainty, prescribe moments
+$(1,0,t,s,1)$ with $1/4\le t\le3/4$. On $1,x,x^2$ the matrix is
+\[
+ \begin{pmatrix}1&0&t\\0&t&s\\t&s&1\end{pmatrix}.
+\]
+Subtracting $t$ times the first vector from the last leaves the
+two-dimensional block with diagonal $t,1-t^2$ and cross term $s$.
+Thus $s^2\le t(1-t^2)$ is exact for this matrix, with rank two at
+equality and three under strict inequality. The maximum of the
+right side is $2/(3\sqrt3)$ at $1/\sqrt3$ by differentiation.
+For $s=3/5$ both ends of the reported interval fail but $t=1/2$
+works. For $s=5/8$ every choice fails. If one uses $1/4$ in the
+corners and $3/4$ at the centre, the matrix passes even at $5/8$.
+It no longer represents one second moment. These examples concern
+finite forms. They make no assertion about the numerical zeta moments.
+
 \section{Explicit Chebyshev cavitation bounds and Arb-enclosed tile orders}
 
 \emph{How to read the table.} Column four records the first negative

@@ -246,6 +246,8 @@ After 2C(4), [what can be encoded?](RH_UNIFIED_MANUSCRIPT.md#what-information-ca
 
 ### Which zeros survive a change of scale?
 
+**A measurement used three times still has one value.** On $1,x,x^2$, take moments $(1,0,t,s,1)$ with $1/4\le t\le3/4$. Positivity of the matrix requires exactly $s^2\le t(1-t^2)$ by subtracting the constant $t$ from $x^2$. At $s=3/5$ both ends fail but the midpoint works. At $5/8$ the maximum $2/(3\sqrt3)$ is too small. Using $1/4$ for the two corners and $3/4$ for the centre would wrongly admit it. [Finite proof](shipping_pack/honda_valuation_and_fixed_tile_exclusion.tex) · [Test both errors in T1](scripts/verify_obstruction_transfer_exact.py)
+
 **An exact zero can also rule out RH.** For the full moments under RH the cost of a nonzero polynomial $P$ is $\sum_X 2X P(X)^2$ over infinitely many distinct positive locations with repetitions. It is strictly positive because a nonzero polynomial has only finitely many roots. An exact zero cost would contradict this. An interval straddling zero settles neither sign. A zero for a modified matrix raises a different question.
 
 In any positive extension, zero cost requires zero cross term with every extra column. Otherwise adding a small multiple of that column with the opposite sign produces negative cost. For example, $L(1)=L(x)=L(x^2)=1$ leaves $L((1-x)^2)=0$. Testing against $x^2$ forces $L(x^3)=1$ before any choice of $L(x^4)$ can help. [The general recurrence](shipping_pack/honda_valuation_and_fixed_tile_exclusion.tex) · [The same obstruction in a recording](#can-these-signals-share-one-recording).
@@ -470,6 +472,8 @@ Why insist on a whole orbit? For every positive odd $q$, $(3x+q)/2$ sends 1 upwa
 ### Can these signals share one recording?
 
 With uncorrelated standardized $A,C$, correlations $3/5,4/5$ with $B$ force $B=(3A+4C)/5$ in mean square. The prediction error has variance zero. A fourth signal with correlations $4/5,3/5$ with $A,C$ must then have correlation $24/25$ with $B$. Record zero there and every three-signal report still works separately. Change $4/5$ for the fourth signal to $-4/5$ and the zero is required. [The chain at equality](shipping_pack/stieltjes_jacobi_chain_identities.tex) · [All possible completions](shipping_pack/obstruction_persistence_and_gram_phase.tex).
+
+**Suppose the six reported correlations can each be wrong by $1/5$.** With the positive signs and zero in the blank, a three-dimensional realization exists if the errors can vary separately. Lower each edge by $1/5$ and keep both zeros exact. Now $A-B+C-D$ has zero variance. With one shared additive correction $t$, its variance is $-8/5-4t$, still negative throughout the allowed range. The same precision describes incompatible experiments. [Derive the least errors and the allowed dimensions](shipping_pack/obstruction_persistence_and_gram_phase.tex) · [Check the witnesses in G3](scripts/verify_notes_exact.py)
 
 Three standardized signals $X,Y,Z$ have reported correlations $4/7,4/7,-4/7$ in the order $XY,YZ,ZX$. Each two-signal matrix has determinant $33/49>0$. Yet the proposed variance of $X-Y+Z$ is $3-24/7=-3/7$. **Reject the joint report.** It gives no way to blame one instrument. Changing *any one* of the three signs restores consistency.
 

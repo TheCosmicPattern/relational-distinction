@@ -14,7 +14,8 @@ Rational arithmetic only (fractions.Fraction; Gaussian rationals for phases).
   G1  det of the 3x3 unit-diagonal Hermitian Gram form; minimum (1+r)^2 (1-2r)
   G2  r = 4/7, theta = pi  ->  -121/343 ;  r = 3/4 threshold cos(theta) = 22/27
   G3  cycle formula  det G = 2 r^n [T_n(1/(2r)) - (-1)^n cos(theta)],  3 <= n <= 8; at r = 1/2 the worst
-      phase makes the loop singular for every n; the three-reader form does not extend
+      phase makes the loop singular for every n; the three-reader form does not extend.
+      Test shared and separate errors, singular extensions, unequal zero bounds and loop phases.
   G4  equicorrelation: every (n-1)-marginal PD, the whole indefinite, 3 <= n <= 8
   G5  signed update: n_-(H - V V^T) = #{eig(V^T H^-1 V) > 1}; rank-one determinant
   G6  Pauli: XZ = -ZX and Hilbert-Schmidt Gram = 2 I
@@ -224,6 +225,94 @@ def g1_g2():
           Fr(4, 7) ** 2 < Fr(1, 3) and cdet(cycle_gram(3, Fr(4, 7), G(-1))).a < 0)
 
 
+def gram_dimensions(candidates):
+    """All feasible real span dimensions and their supplied witnesses.
+
+    One full candidate per occurrence, including any shared calibration.
+    No mixing entries across candidates. No rounding or zero imputation.
+    This enumerates the supplied family, never an unsampled interval.
+    """
+    witnesses = {}
+    for label, matrix in candidates:
+        n = len(matrix)
+        if any(len(row) != n for row in matrix):
+            raise ValueError("incomplete square")
+        if any(type(x) not in (int, Fr) for row in matrix for x in row):
+            raise TypeError("exact real entries required")
+        if any(matrix[i][j] != matrix[j][i] for i in range(n) for j in range(i)):
+            raise ValueError("asymmetric Gram candidate")
+        pos, _, neg = inertia([[Fr(x) for x in row] for row in matrix])
+        if not neg:
+            witnesses.setdefault(pos, []).append(label)
+    return witnesses
+
+
+def uncertainty_checks():
+    a, b = Fr(3, 5), Fr(4, 5)
+
+    def square(x, y, z):
+        return [[1, x, z, y], [x, 1, y, z], [z, y, 1, x], [y, z, x, 1]]
+
+    # Check witnesses at both rank-three boundaries and on either side.
+    separate = [(e, square(a-e, b-e, e)) for e in (Fr(1,8), Fr(2,15), Fr(1,7))]
+    separate.extend([("plane", square(Fr(3,10), 1, Fr(3,10))), ("line", square(1,1,1))])
+    if gram_dimensions(separate) != {3: [Fr(2,15)], 4: [Fr(1,7)], 2: ["plane"], 1: ["line"]}:
+        return False
+    offsets = [Fr(i, 10) for i in range(-10, 11)]
+    for d in (Fr(0), Fr(1,10), Fr(2,15), Fr(1,5)):
+        q = a+b-1-2*d
+        trials = [(z, square(a-d, b-d, z)) for z in (q-Fr(1,100), q, q+Fr(1,100))]
+        if gram_dimensions(trials) != {3: [q], 4: [q+Fr(1,100)]}:
+            return False
+    for x, y in product((-1, 1), repeat=2):
+        def completion(z):
+            return [[1,x*a,0,b], [x*a,1,y*b,z], [0,y*b,1,a], [b,z,a,1]]
+        possible = [(z, completion(z)) for z in (-2*a*b, 0, 2*a*b)]
+        if gram_dimensions(possible) != {2: [Fr(12,25)*(x+y)]}:
+            return False
+    shared = [(t, square(a+t, b+t, t)) for t in offsets]
+    if gram_dimensions(shared) != {3: [Fr(-4,5), Fr(-2,5)], 4: [Fr(-7,10), Fr(-3,5), Fr(-1,2)]}:
+        return False
+    # A zero at one reference does not fix the null direction at another.
+    for t, signs in ((Fr(-4,5), [1]*4), (Fr(-2,5), [1,-1,1,-1])):
+        M = square(a+t, b+t, t)
+        if any(sum(x*y for x,y in zip(row, signs)) for row in M):
+            return False
+    # Singular K: two copies of one reference. The two columns of
+    # evidence must agree on that occurrence even with admissible magnitudes.
+    cases = [(x, [[1,1,a], [1,1,x], [a,x,1]]) for x in (a, a, -a)]
+    if gram_dimensions(cases) != {2: [a, a]}:
+        return False
+    # Four phases on each link of the 3:4 path. A single strict
+    # tightening removes every singularity. The missing edge is exact zero.
+    phases = (G(1), G(-1), G(0,1), G(0,-1))
+    hits = 0
+    for x, y in product(phases, repeat=2):
+        for factor in (Fr(1), Fr(99,100)):
+            u, v = x*(factor*a), y*b
+            det = cdet([[G(1),u,G(0)], [u.conj(),G(1),v], [G(0),v.conj(),G(1)]])
+            if det.b or det.a != (1-factor**2)*a*a:
+                return False
+            hits += det.a == 0
+    # Close a triangle. Same absolute values everywhere. The cycle
+    # product, not a separately chosen phase per occurrence, decides.
+    singular = 0
+    for x, y, z in product(phases, repeat=3):
+        u, v, w = (p*Fr(1,2) for p in (x,y,z))
+        det = cdet([[G(1),u,w.conj()], [u.conj(),G(1),v], [w,v.conj(),G(1)]])
+        if det.b or det.a != (1+(x*y*z).a)/4:
+            return False
+        singular += det.a == 0
+    # Two triangles on one common edge. Weights AB=7, other edges=6: lambda=16, u=(4,4,3,3).
+    for outer, expected in ((-1, {4: [-1, 1]}), (1, {4: [-1], 3: [1]})):
+        p, q = Fr(-7,16), Fr(-6,16)
+        overlaps = [(z, [[1,p*z,q,q], [p*z,1,q,q*outer],
+                         [q,q,1,0], [q,q*outer,0,1]]) for z in (-1,1)]
+        if gram_dimensions(overlaps) != expected:
+            return False
+    return (hits, singular)
+
+
 def g3():
     # rational points on the unit circle: (3+4i)/5, (5+12i)/13, -1, 1
     phases = [G(1), G(-1), G(Fr(3, 5), Fr(4, 5)), G(Fr(5, 13), Fr(-12, 13))]
@@ -296,7 +385,9 @@ def g3():
                 accepted.append(s)
                 two_ok &= inertia(gram) == (2, 2, 0)
         two_ok &= accepted == [forced]
-    check(f"G3 both thresholds by inertia ({n_cases} cases, 3 <= n <= 8): worst phase PSD iff r <= 1/2; "
+    counts = uncertainty_checks()
+    two_ok &= counts == (16, 16)
+    check(f"G3 bounds, shared offsets and singular path/triangle counts {counts}. Both thresholds by inertia ({n_cases} cases, 3 <= n <= 8): worst phase PSD iff r <= 1/2; "
           "best phase PD iff the chain of n - 1 is PD iff r < 1/(2 cos(pi/n))", two_ok)
     d = cdet(cycle_gram(5, Fr(1, 2), G(Fr(3, 5), Fr(4, 5))))
     check("G3 twin: dropping the loop phase changes the determinant",
