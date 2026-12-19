@@ -17,6 +17,28 @@ The following are linked workshop results, **not additions to the v7.3.77 monogr
 The canonical proof and its 32,997 exact arithmetic checks live in the fluid repository. For discrete changes of carrier see [the Collatz carrier audit](https://github.com/TheCosmicPattern/collatz/blob/main/CARRIER_BIAS.md) and [the prismatic-lens remainder walk](https://github.com/TheCosmicPattern/prismatic-lens/blob/main/proof/PROOF.md). Their returns do not yield an automatic cross-problem implication.
 
 
+
+### Quantitative skew multiplier return (single mode)
+
+The attained three-point reconstruction and joint-null algebra in [RelationalDifference.lean](lean/ResidualObstruction/RelationalDifference.lean) give a *stable*, not merely exact-null, separation. Use arbitrary positive real steps h,k and a single complex exponent w. Define A=e^(−hw), C=e^(kw), center B=1, D₁=(C−A)/(h+k), D₂=2[h(C−1)−k(1−A)]/[hk(h+k)]. Reconstruction gives A−1=−hD₁+hkD₂/2 and C−1=kD₁+hkD₂/2. The two cross terms cancel in the following **exact positive energy**:
+
+    |A−1|²/h + |C−1|²/k
+        = (h+k)( |D₁|² + hk |D₂|²/4 ).
+
+With α=Re(w), use ||z|−1|≤|z−1| on the exponentials. This supplies the phase-independent lower bound
+
+    |D₁|² + hk|D₂|²/4
+        ≥ [ (e^(−hα)−1)²/h + (e^(kα)−1)²/k ]/(h+k).
+
+In particular a measured upper bound ε on the left implies
+
+    −log(1+√(h(h+k)ε))/h ≤ α ≤ log(1+√(k(h+k)ε))/k.
+
+No assumption of equal spacings is required. The energy bound is sharp as a bound in α alone: take w=α (real), which makes both elementary reverse-triangle inequalities equalities. Exact joint null forces α=0 and A=C=1; if h/k is irrational this also forces Im(w)=0. A lone skew second reading fails, as witnessed by e^(hw)=−2 at k=2h in the formal source. The new energy is a return of both readings rather than discarding the first or enforcing symmetric sampling.
+
+The result concerns one declared exponential mode. For an aggregate of zero contributions or of prime-side terms, the squared norm has cross terms, and a bound on the aggregate does not bound the individual mode energy without a justified separation of modes. It is an available quantitative instrument for such a separated scene, **not** a proof of the missing native-fibre RH estimate. The existing Lean theorems formalize the cleared-denominator identities; the positive weighted complex norm calculation here is an additional elementary proof, not an addition to the formal theorem census. Compare the exact target-relative [measurement gain](https://github.com/TheCosmicPattern/exact-residuals/blob/main/docs/PROOFS_AND_PLAYBOOKS.md#select-the-next-linear-measurement-by-its-actual-returned-residual) and [single-bit rectangle discriminator](https://github.com/TheCosmicPattern/kernels/blob/main/docs/bf16_secded_inplace.md#optimal-one-bit-rectangle-check-opt-in-balanced-format): in each, the retained relations decide what the actual rival can do, not a preferred symmetric carrier.
+
+
 ## How to use this page
 
 File by file — what each program is for, what it reads and what runs it — is in [`MAP.md`](MAP.md), generated from the files and held current by the consistency gate.
