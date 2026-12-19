@@ -1,4 +1,8 @@
-# Relational Distinction
+# Relational Distinction — mathematics of admissible relations
+
+**Research monograph · proofs · Lean 4.** Quantifiable relational discernment of qualitative nature: use measurable effects to discern how participants may relate, then let the attained rules participate in further relating. A scene specifies its participants, admissible configurations, readings and transformations; the same reading need not have the same meaning in different scenes.
+
+[Results and evidence](RESULTS.md) · [Review the proofs](FOR_REVIEWERS.md) · [Lean kernel](lean/README.md) · [Explore the scenes](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/ATLAS.md)
 
 **Every pair of measurements can be consistent while their joint system is impossible: here each two-coordinate minor is `7/16 > 0`, but the full determinant is `−49/32`.** Relational Distinction turns such hidden incompatibilities into explicit witnesses and gives laws for carrying the unresolved information through changes of coordinates, composition, and elimination. Two partial solvers that each leave at most a tenth of their input leave at most a hundredth together when their residual operators compose.
 
@@ -7,8 +11,6 @@ The [four calculations below](#5-three-guiding-rules-four-small-calculations--th
 > **Draft Research Release `v7.3.77` · Apache-2.0:** [Interactive Reader](https://thecosmicpattern.github.io/relational-distinction/) · [Compiled Monograph PDF (`v7.3.77`)](https://github.com/TheCosmicPattern/relational-distinction/releases/tag/v7.3.77) · [`RH_UNIFIED_MANUSCRIPT.md`](RH_UNIFIED_MANUSCRIPT.md) · [`shipping_pack/`](shipping_pack/) (`7` standalone LaTeX papers) · [`lean/`](lean/README.md) (`147` zero-`sorry` Lean 4 theorems over `Init`) · `python3 verify.py` (`--full` adds Lean 4, Arb `22/22`, Z3 `21/21`, PARI/GP `8/8`). Every theorem carries its standing (`unconditional`, `conditional`, or `measured`) directly on its statement line.
 
 ---
-
-**Workshop connection.** Two applications now sharpen the distinction between an attained rule and a closed scene: [unrestricted native source arity and exact fiber ambiguity](https://github.com/TheCosmicPattern/axioms/blob/main/axioms/residual_closure.md#source-arity-and-retained-return), and [signed trajectory return](https://github.com/TheCosmicPattern/navier-stokes/blob/main/docs/analysis/trajectory_return.md), which uses a full equation residual to prove a Galerkin-cutoff-uniform trajectory bound on an explicitly certified nonlinear three-dimensional family. These are domain-specific results in their owning repositories, not further claims about the Riemann or Collatz frontiers. [Shared atlas](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/ATLAS.md#when-the-missing-relation-becomes-the-next-calculation).
 
 ## 1. The Idea on One Example (Under a Second)
 
