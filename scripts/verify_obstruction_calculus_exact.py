@@ -2341,8 +2341,42 @@ def check_oc15():
     twin_three_way = R4(lambda x: (x & 1) * ((x >> 1) & 1) * ((x >> 2) & 1)) != 16
     masks_2222 = {tuple(par4(x ^ a) for x in range(16)) for a in range(16)}
     ok_four = ok_four and twin_three_way and (len(masks_2222) == 2 < 16)
+    # Reference-independent interaction and signed marginals on the actual scene.
+    ok_actual = True
+    for sizes in ((2, 3), (1, 3, 2), (2, 2, 3), (2, 2, 2, 2)):
+        grid = tuple(product(*(range(n) for n in sizes)))
+        k = len(sizes)
+        def contrast(F, x, a):
+            return sum((-1)**(k-sum(mask))*F(tuple(x[j] if mask[j] else a[j]
+                                                  for j in range(k)))
+                       for mask in product((0,1),repeat=k))
+        for a in grid:
+            for x in grid:
+                lower = lambda u: sum((j+1)*sum(u[i]**2 for i in range(k) if i != j)
+                                      for j in range(k))
+                ok_actual &= contrast(lower,x,a) == 0
+                # Every interior indicator is its own anchored residual;
+                # any anchor-coordinate occurrence has zero full contrast.
+                if all(x[j] != a[j] for j in range(k)):
+                    ok_actual &= all(contrast(lambda u: int(u==x),y,a) == int(y==x)
+                                     for y in grid)
+    cycle = ((0,0),(0,1),(1,1),(1,2),(2,2),(2,0))
+    weights = (1,-1,1,-1,1,-1)
+    ok_actual &= all(sum(w for p,w in zip(cycle,weights) if p[j]==v)==0
+                     for j in range(2) for v in range(3))
+    ok_actual &= sum(w*int(p==cycle[0]) for p,w in zip(cycle,weights))==1
+    ok_actual &= not any(all((i,j) in cycle for i in rr for j in cc)
+                         for rr in combinations(range(3),2)
+                         for cc in combinations(range(3),2))
+    parity = tuple(x for x in product((0,1),repeat=3) if sum(x)%2==0)
+    ok_actual &= all(len({x[:j]+x[j+1:] for x in parity})==len(parity)
+                     for j in range(3))
+    # Nonprimitive frequencies give fewer phases than the ambient order.
+    phases = {Fr(2*a,4)+Fr(3*b,6) for a in range(4) for b in range(6)}
+    ok_actual &= len({v % 1 for v in phases}) == 2
+    ok_actual &= len({(Fr(a,4),Fr(b,6)) for a in range(4) for b in range(6)})==24
     check("OC15d Theorem 2D: multi-base interaction annihilation P_d & scene-mask collapse no-go (12->6; the stated instances 36->6 at (2,3,6) and 16->2 at (2,2,2,2) with its four-way residual 16*lambda; twin: a three-way term is not four-way)",
-          ok_dyn and twin_mask_collapse and ok_236 and ok_four)
+          ok_dyn and twin_mask_collapse and ok_236 and ok_four and ok_actual)
 
 
 def check_oc16():
