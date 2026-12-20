@@ -18,7 +18,7 @@ The [four calculations below](#5-three-guiding-rules-four-small-calculations--th
 
 Take the integer `47` and read only its last digit:
 
-1. **A reading and what it leaves out.** The reading shows `7` and leaves out `40`. Nothing is lost: `7 + 40 = 47`.
+1. **A reading and what it leaves out.** The reading shows `7` and leaves out `40`. Retaining the latter makes reconstruction exact: `7 + 40 = 47`. The reading alone does not distinguish 47 from 57.
 2. **The left-out part obeys a rule.** Add `47 + 38`. The digits `7` and `8` give `5`. The left-out parts, `40` and `30`, sum to `70`, yet `85` leaves out `80`. The missing `10` is the **carry**. Keep it and the sum is exact; drop it and `47 + 38` reads `75`.
 3. **Changing the description moves it, exactly, and cannot erase it.** Write digits as `-5 … 4` instead of `0 … 9`. Now `7 + 8` no longer carries, while `1 + 4` does. Total the carries of `1 + 0, …, 1 + 9` in any digit system and the result is always `10` more than a multiple of `100`, never zero. Carrying belongs to the integers and their last digit, not to how the digit is written.
 4. **A reading of zero deletes nothing.** `30` reads `0`. All of `30` is still there in what the reading left out, and the tens digit shows it as `3`.
@@ -28,11 +28,11 @@ Take the integer `47` and read only its last digit:
 python3 scripts/worked_example.py    # runs all five steps, plus a sixth, computed and asserted
 ```
 
-Everything in the monograph is this example at full scale: Step 2's carry is the fractional part $\{x\}$ continuing $\zeta(s)$ past its pole; Step 3 is why no coordinate change removes an intrinsic obstruction; Step 4 is why a single zero reading settles nothing alone (`Theorem 2C`); Step 5 is why no finite set of primes stands in for all of them (`Theorem A`). Moving to composite transformations (`Theorem 2G`), each reading gets its transport rule from its own definition: There is no one formula for what composition does ($G = J^{\mathsf{T}} J$ pulls back, $B = J J^{\mathsf{T}}$ pushes forward, $\det J$ multiplies, $\mathrm{adj}(J)$ reverses order, $\mathrm{tr}(J)$ is cyclic), and sequential solver defects multiply (two partial solvers that each leave at most a tenth of what they are given leave at most a hundredth together, $E_2 E_1$).
+The carry illustrates the section-change law developed in §2. Zeta continuation uses the fractional part in a different native identity; the scope of a zero or a finite prime selection has its own proof (Theorems 2C and A). For composed transformations, Theorem 2G distinguishes the actual laws: Gram pullback, adjugate order reversal, determinant multiplication and cyclic trace. The tenth-times-tenth estimate applies when residual operators compose. [Find each statement and its check in the results ledger](RESULTS.md).
 
-Three words keep fixed roles throughout (mapped 1-to-1 to standard notation in **[`NOTATION.md`](NOTATION.md)**):
+The introductory example uses three recurring terms; their mathematical definitions and scope are in **[`NOTATION.md`](NOTATION.md)**:
 - A **reading** is a partial projection or shadow (a quotient map $q$, coordinate view, or test).
-- A **residual** is what survives inside that shadow ($r = x - s(q(x))$, retained rather than discarded).
+- In an additive sectioned scene a **residual** is what the selected representative leaves out ($r = x - s(q(x))$). Other scenes require their own retained relation.
 - A **scene** is the whole together with all its coupled readings, including the descriptive frame chosen.
 
 ---
@@ -46,11 +46,9 @@ Read flat — stripped of its surrounding scene, or collapsing containment-NOT, 
 ```
 
 For an orthogonal involution this measures the cost of imposing its symmetry. Other questions require other tests. A negative variance can rule out three reported correlations. A vanishing digit difference can leave a carry undecided. [Try the eight examples and follow each to its own proof](FOR_REVIEWERS.md#how-the-eight-vignettes-connect).
-- **Riemann zeta (`§§1, 5, 8.1`):** on $`u(\rho) = 1/\rho`$ under critical-line reflection $`(Vu)(\rho) = 1/(1 - \bar\rho)`$, $`\mathcal{S}_V(u)`$ is the reciprocal reflection defect $`\mathfrak{D} = \sum_\rho \frac{(\mathrm{Re}\,\rho - 1/2)^2}{\lvert\rho\rvert^2\lvert 1-\rho\rvert^2}`$ (`Corollary 8A.1`, $`\mathfrak{D} = 0 \iff \mathrm{RH}`$), while $`V_4`$ zero orbits isolate off-line quadruples via $`J_{\mathrm{pair}} = 16(a - \tfrac12)^2 b^2`$ (`Theorem 8A`).
-- **Collatz & pure-order dynamics (`§§6–6A`):** paired with its $2$-adic carry scene (`Theorem 6A.2(2)`), clean negation $x \mapsto -x$ preserves `4096/4096` length $L = 12$ parity words while two's-complement $V(x) = -1 - x$ preserves `0/4096` and deposits a uniform `-2` carry defect across every odd step — alongside unrestricted all-base ($b \ge 2$) pure-order uniqueness (`Prop. 5A(d)`), multi-base prismatic exclusivity selecting $(b, a, q) = (2, 3, 1)$, `(With Scene) vs. (Without Scene)` inward coalescing-diamond continuation (`Thm 2E`), cone-free virtual-lens collapse (`Prop. 5C(4)`), and zero-seam odd/even $(u, 3u+1)$ pair collapse (`Prop. 5C(5)`). *(See companion [`collatz`](https://github.com/TheCosmicPattern/collatz) for the full discrete-dynamics packet.)*
-- **Codes, formal groups, & observer loops (`§§4, 6A–6B`):** specializes to syndrome energy and Koszul torsion (`Prop. 6A.1`, `Theorem 8B`), $p$-adic Honda carry deficits (`Lemma 2`), and the sharp $n$-reader loop holonomy threshold $r \le \tfrac12$ (`Theorem 6B.2`).
+For zeta's reciprocal zero reading the specific reflection cost is zero exactly on the RH condition (Corollary 8A.1); that does not establish that the cost vanishes. In Collatz, exact parity-word and carry comparisons distinguish ordinary negation from bitwise NOT, while universal termination is a different obligation. Codes, formal groups and loop thresholds have their own proofs; the projection norm is not a compulsory model for them. The [eight-area map](#4-the-eight-areas-paper-lean-kernel--isolated-check) locates those results, and [RESULTS.md](RESULTS.md) gives their statements and evidence.
 
-**Scene comparator vs. early-masked projection (nothing hidden, nothing overstated):** comparing full variable-interactivity tessellation openly against an early-masked `"without-scene"` projection $q_{\mathrm{mask}}$ (`Theorem 2E`, `Theorem 2C(1)`) un-masks inward defect chords under coalescence and closes every named structural alternative nonsymmetrically by interlocking exclusivity (`Props. 5A(d), 5C`, `Theorem 6A.2` on Collatz; `(F1)–(F5)`, `Theorems 8(b), 8A` on $\zeta$). Deciding State `(1, 0)` on $\zeta$'s native fibre ($\mathfrak{D}(\zeta) = 0$, `§7 item 6`) and universal Collatz termination (`§6`, `§7 item 3`, simplified via `Prop. 5C(5)` to $\forall y \ge 1,\ \exists s, t,\ T^s(6y+1) = T^t(y)$) remain isolated cleanly in **[`RESULTS.md`](RESULTS.md)**.
+Comparing the full scene with early masking can expose coalescence defects (Theorem 2E). Exclusion of the named alternative dynamics or zeta models is not evaluation of the remaining native scene. Those two open questions are stated directly in the [results and standing](RESULTS.md#what-is-open).
 
 ---
 
