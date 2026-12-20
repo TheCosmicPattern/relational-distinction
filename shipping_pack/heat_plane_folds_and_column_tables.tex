@@ -1,5 +1,6 @@
 \documentclass[11pt]{amsart}
 \usepackage{amssymb,amsthm,mathtools,xurl}
+\usepackage{float}
 \usepackage[margin=1.15in]{geometry}
 \emergencystretch=2.5em
 \newtheorem{theorem}{Theorem}
@@ -127,7 +128,10 @@ derivative through order three. Both row sums of absolute errors in
 $I-Yf'(B)$ must be below one for the contraction argument.
 The derivative has rows $(F_x,-F_{xx})$ and $(F_{xx},-F_{xxx})$. A positive determinant throughout and a strict contraction isolate a double root at negative time. The reported coordinates are rounded. Continuation supplies the row labels. Local uniqueness cannot count folds outside these boxes or label their incoming branches. The predictions freeze $R$ at time zero or use the periodic row at the smooth density above. The later numerical meeting of 17 and 18 near $-7.3140$ lies outside this list.
 
-\begin{center}
+\begin{table}[H]
+\caption{Ten isolated double zeros. The height and the Arb value of $\tau_*$ are rounded coordinates of the enclosed collision. Compare the Arb time with the prediction from frozen $R_0$, or the rescaled time $\sigma_*$ with the periodic-row prediction at its right.}
+\label{tab:collisions}
+\centering
 \small
 \begin{tabular}{lrrrrrr}
 \hline
@@ -145,24 +149,35 @@ Zeros & Height $\gamma_*$ & $\delta$ & Pred.\ $\tau_*$ ($R_0$) & Arb $\tau_*$ & 
 2, 3 & 27.321 & 0.823 & $-13.04$ & $-12.4945$ & $-1.316$ & $-1.295$ \\
 \hline
 \end{tabular}
-\end{center}
+\end{table}
 
 \subsection*{Can the coefficients detect a zero off the real axis?}
 The first table locates individual collisions. The second tests a consequence of all zeros being real at one specified time. Expand $F(2\sqrt z,\tau)/F(0,\tau)$ at zero. Its negative logarithmic derivative has coefficient $\sum_j t_j^{k+1}$ at degree $k$, with $t_j=4/x_j^2$ once per opposite pair. Real zeros give positive $t_j$, so the quadratic form $\sum_j t_j^{s+1}P(t_j)^2$ is nonnegative for every real polynomial $P$. A rigorously negative pivot would therefore exclude an entirely real zero set at that time.
 
-The entries below are numerical measurements at 400 to 2600 digits. For example, at $\tau=-0.5$ the first negative pivot in column $s=0$ occurs at order 63. The calculation does not locate the zero responsible. At the four sampled times $0,-0.125,-0.25,-0.375$, columns $s=0,1$ have no observed failure through order 105. The table prints the outer two of these times. The next three displayed times include shifts $0$ through $6$, and the rest include $0$ through $20$. A positive result through the tested orders leaves higher orders open.
-\begin{center}
-\scriptsize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{lrrrrrrrrrrrr}
+Table~\ref{tab:pivots} reports numerical measurements at 400 to 2600 digits. At $\tau=-0.5$ the first negative pivot for $s=0$ occurs at order 63. Another tested shift detects a negative pivot at order 60. Neither result locates the zero responsible. The four times in the first row have no observed failure in the two columns tested through order 105. Higher orders remain open.
+\begin{table}[H]
+\caption{First observed negative pivot order $n$ at each heat time. The range covers the shifts shown in that row. A dash in the last column means no negative pivot was observed through order 105 for either shift.}
+\label{tab:pivots}
+\centering
+\small
+\begin{tabular}{lrrr}
 \hline
-$\tau$ & $0$ & $-0.375$ & $-0.5$ & $-1$ & $-1.25$ & $-1.5$ & $-2$ & $-3$ & $-4$ & $-6$ & $-8$ & $-12$ \\
+Heat time $\tau$ & Shifts $s$ & $n$ at $s=0$ & Range of $n$ \\
 \hline
-First failing $n$ ($s=0$) & $>105$ & $>105$ & 63 & 51 & 45 & 25 & 19 & 18 & 11 & 9 & 8 & 8 \\
-Range over tested shifts & $>105$ & $>105$ & 63..60 & 51..48 & 45..42 & 25..18 & 19..13 & 18..12 & 11..6 & 9..5 & 8..5 & 8..4 \\
+$0,-0.125,-0.25,-0.375$ & 0--1 & $>105$ & --- \\
+$-0.5$  & 0--6  & 63 & 60--63 \\
+$-1$    & 0--6  & 51 & 48--51 \\
+$-1.25$ & 0--6  & 45 & 42--45 \\
+$-1.5$  & 0--20 & 25 & 18--25 \\
+$-2$    & 0--20 & 19 & 13--19 \\
+$-3$    & 0--20 & 18 & 12--18 \\
+$-4$    & 0--20 & 11 & 6--11 \\
+$-6$    & 0--20 & 9  & 5--9 \\
+$-8$    & 0--20 & 8  & 5--8 \\
+$-12$   & 0--20 & 8  & 4--8 \\
 \hline
 \end{tabular}
-\end{center}
+\end{table}
 
 \section*{Verification}
 Verified by \path{scripts/heat_plane.py} (groups \texttt{propagation}, 5/5, and \texttt{rebuild}, 16/16), \path{scripts/tiles.py} (group \texttt{columns}, 8/8), \path{scripts/verify_notes_exact.py} (\texttt{D1}, \texttt{D2}: Hermite $\lfloor m/2\rfloor$ inertia), and Arb Krawczyk enclosures in \path{scripts/verify_arb_certified.py} (\texttt{A13}, \texttt{A13\_twin}) (cf.\ \cite{deBruijn,CSV,Polymath,RodgersTao,PlattTrudgian,Szego}).

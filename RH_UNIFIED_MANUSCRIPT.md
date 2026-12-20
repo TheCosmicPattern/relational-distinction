@@ -1382,12 +1382,21 @@ Why examine the surrounding slopes? For $F=x^2-2\tau$ and $F=x^2(x-d)-\tau(6x-2d
 | 7, 8 | 43.403 | 0.729 | $-4.0512$ | $-4.0338$ | $-0.913$ | $-0.885$ |
 | 2, 3 | 27.321 | 0.823 | $-13.04$ | $-12.4945$ | $-1.316$ | $-1.295$ |
 
-First negative Hankel pivots measured from the theta jet at 400 to 2600 digits. At $0,-0.375$ only shifts $s=0,1$ reach depth 105. The next three columns of times use shifts 0 through 6 and the rest use 0 through 20. The fold enclosures above do not certify these pivots.
+The fold enclosures locate particular double zeros. To check for a failure of positivity at a specified time, the next calculation uses Hankel pivots from the theta jet at 400 to 2600 digits. These are numerical measurements. For example, at $\tau=-0.5$ the unshifted column first fails at order 63, while one of the shifted columns fails at 60. The pivot does not locate the zero responsible.
 
-| $\tau$ | $0$ | $-0.375$ | $-0.5$ | $-1$ | $-1.25$ | $-1.5$ | $-2$ | $-3$ | $-4$ | $-6$ | $-8$ | $-12$ |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| First failing $n$ ($s = 0$) | $>105$ | $>105$ | 63 | 51 | 45 | 25 | 19 | 18 | 11 | 9 | 8 | 8 |
-| Range over tested shifts | $>105$ | $>105$ | 63..60 | 51..48 | 45..42 | 25..18 | 19..13 | 18..12 | 11..6 | 9..5 | 8..5 | 8..4 |
+| Heat time $\tau$ | Shifts tested | First negative order at $s=0$ | Range over those shifts |
+|---|---:|---:|---:|
+| $0,-0.125,-0.25,-0.375$ | 0–1 | $>105$ | None through 105 |
+| $-0.5$ | 0–6 | 63 | 60–63 |
+| $-1$ | 0–6 | 51 | 48–51 |
+| $-1.25$ | 0–6 | 45 | 42–45 |
+| $-1.5$ | 0–20 | 25 | 18–25 |
+| $-2$ | 0–20 | 19 | 13–19 |
+| $-3$ | 0–20 | 18 | 12–18 |
+| $-4$ | 0–20 | 11 | 6–11 |
+| $-6$ | 0–20 | 9 | 5–9 |
+| $-8$ | 0–20 | 8 | 5–8 |
+| $-12$ | 0–20 | 8 | 4–8 |
 
 ---
 
