@@ -72,13 +72,15 @@ An exact finite positive match need not come with an imposed bound on *other* me
 
 ### When can a family of congruences reflect positivity?
 
-For a finite family of real linear maps $T_i$ and strictly positive weights $w_i$, the reading $A(B)=\sum_i w_iT_i^\top B T_i$ reflects positivity for every symmetric form $B$ exactly when, for every nonzero target $y$, there exists $x$ with all $T_ix$ in $\mathbb R y$ and at least one nonzero. The simultaneous collinearity supplies a positive multiple of the test $y^\top By$ by evaluating $x^\top A(B)x$.
+For a finite family of linear maps $T_i:X\to Y$ between finite-dimensional real inner-product spaces and strictly positive weights $w_i$, the reading $A(B)=\sum_i w_iT_i^\top B T_i$ reflects positivity for every symmetric form $B$ exactly when, for every nonzero target $y$, there exists $x$ with all $T_ix$ in $\mathbb R y$ and at least one nonzero. The simultaneous collinearity supplies a positive multiple of the test $y^\top By$ by evaluating $x^\top A(B)x$.
 
 There is an elementary constructive converse. Normalize a target $y$ to unit length, and remove the common kernel of the maps from the input space. If the remaining space is zero the reading vanishes for all $B$ and reflection fails for a nonzero target. Otherwise on its unit sphere the denominator in
 
 $$q(x)=\frac{\sum_i w_i|\langle y,T_ix\rangle|^2}{\sum_i w_i\|T_ix\|^2}$$
 
 is positive. Without a common collinear realization, $q(x)<1$ everywhere; compactness supplies a strict uniform upper bound below one. Choose $t>1$ with $tq(x)\le1$ throughout the sphere. The actual form $B=I-tyy^\top$ is negative on $y$ but returns a positive semidefinite $A(B)$, by multiplication of the displayed inequality by its denominator. This gives a concrete failing form from the quantitative directional gap, not merely nonexistence of a reflection proof. For identity and coordinate-swap maps on $\mathbb R^2$ with unit weights and $y=(1,0)$, $q(x)=1/2$ throughout, so $t=3/2$ already provides a failing form.
+
+The dimension hypothesis matters for the converse. On real $\ell^2$, the diagonal map $(Tx)_n=x_n/n$ has dense range, since every finitely supported sequence lies in its range. If a bounded symmetric form is nonnegative on that range, continuity makes it nonnegative everywhere. Yet $y=(1/n)_{n\ge1}$ belongs to $\ell^2$ and its line meets the range only at zero: $Tx=cy$ would require $x_n=c$ for every $n$. Truncations approach $y$ without ever attaining its direction. Thus positivity can be detected even when a direction has only approximating witnesses.
 
 Joint collinearity, or its quantitative failure, is a relation across the actual maps. The [partial Gram completion calculation](https://github.com/TheCosmicPattern/yang-mills/blob/main/SCENE.md#exact-completion-and-least-rank-of-a-four-contact-loop) distinguishes a different kind of simultaneous positive realization. Neither finite criterion establishes native zeta positivity.
 
