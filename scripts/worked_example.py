@@ -51,7 +51,7 @@ def main():
     r = residual(x, standard)
     assert standard(reading(x)) + r == x and r % BASE == 0
     print(f"1. Read {x} by its last digit: the reading shows {reading(x)} and leaves out {r}.")
-    print(f"   Nothing is lost: {standard(reading(x))} + {r} = {standard(reading(x)) + r}.")
+    print(f"   The digit and the residual together recover it: {standard(reading(x))} + {r} = {x}.")
 
     # ---- step 2
     c = carry(reading(x), reading(z), standard)
@@ -59,8 +59,13 @@ def main():
     assert rsum == rx + rz + c and rsum != rx + rz
     print(f"2. Add {x} + {z}.  The digits {reading(x)} and {reading(z)} give the digit {reading(x + z)}.")
     print(f"   The left-out parts are {rx} and {rz}, which sum to {rx + rz}; but {x + z} leaves out {rsum}.")
-    print(f"   The difference, {c}, is the carry.  Keep it and the sum is exact; drop it and "
-          f"{x} + {z} would read {rx + rz + standard(reading(x + z))}.")
+    digit_sum = reading(reading(x) + reading(z))
+    without_carry = rx + rz + standard(digit_sum)
+    assert digit_sum == reading(x + z) == reading(without_carry)
+    assert without_carry != x + z and without_carry + c == x + z
+    print(f"   For the last digit alone, {digit_sum} is already exact. Adding it to the "
+          f"two residuals gives {without_carry}. Both {without_carry} and {x + z} end in "
+          f"{digit_sum}. To recover the whole sum, include the carry: {without_carry} + {c} = {x + z}.")
 
     # ---- step 3
     shift = residual(x, balanced) - residual(x, standard)
