@@ -9,15 +9,16 @@ body:
   - type: input
     id: command
     attributes:
-      label: Command you ran
-      placeholder: e.g. python3 verify.py  or  python3 scripts/worked_example.py
+      label: Where did you encounter the check?
+      description: A command, a workflow run link, or the file and function you inspected.
+      placeholder: e.g. scripts/verify_notes_exact.py, function g3
     validations:
       required: true
   - type: textarea
     id: output
     attributes:
       label: What happened vs. what you expected?
-      description: Paste the relevant output or explain why the check looks vacuous.
+      description: For a crash, include the relevant output. For a check that can pass incorrectly, describe what could change while it still passes.
     validations:
       required: true
   - type: input

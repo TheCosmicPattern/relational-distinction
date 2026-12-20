@@ -327,6 +327,18 @@ def uncertainty_checks():
     if gram_dimensions(separate) != {3: [Fr(2,15)], 4: [Fr(1,7)], 2: ["plane"], 1: ["line"]}:
         return False
     offsets = [Fr(i, 10) for i in range(-10, 11)]
+    # Same marginal allowance 1/5 throughout. At maximal alternating
+    # variance the edges are 2/5 and 3/5, the diagonals are 1/5 - 2c.
+    for c in (Fr(0), Fr(1,20), Fr(99,1000), Fr(1,10), Fr(101,1000), Fr(1,5)):
+        e = Fr(1,5) - c
+        trials = []
+        for z in sorted({Fr(0), e-c}):
+            if abs(z+c) <= e:  # same shared offset -c also applies here
+                trials.append((z, square(a-c-e, b-c-e, z)))
+        want = {3: [Fr(0)], 4: [e-c]} if c < Fr(1,10) else (
+            {3: [Fr(0)]} if c == Fr(1,10) else {})
+        if gram_dimensions(trials) != want:
+            return False
     for d in (Fr(0), Fr(1,10), Fr(2,15), Fr(1,5)):
         q = a+b-1-2*d
         trials = [(z, square(a-d, b-d, z)) for z in (q-Fr(1,100), q, q+Fr(1,100))]

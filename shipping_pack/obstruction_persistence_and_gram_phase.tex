@@ -240,6 +240,36 @@ precision. Leaving just $BD$ unread and keeping $AC=0$ allows
 the original edges without error, with $BD=2ab$ forced by
 $B=aA+bC$ and $D=bA+aC$.
 
+\paragraph{How much of the error is shared?}
+Allow one correction $t$, with $|t|\le c$, on all six entries.
+In addition, each edge has its own correction of magnitude at most $e$,
+and each opposite entry one of magnitude at most $s$. A realization exists
+in some dimension exactly when
+\[
+                         c+2e+s\ge h .
+\]
+Indeed the shared correction contributes $-4t$ to the squared length of
+$A-B+C-D$. The four edge corrections can contribute at most $8e$ and
+the two opposite corrections at most $4s$, against the initial $-4h$.
+For sufficiency choose nonnegative $c'\le c$, $e'\le e$, $s'\le s$
+with $c'+2e'+s'=h$. Three rank-three tables were established above:
+the common correction $-h$, the edge corrections $-h/2$ with the
+opposites exact, and the opposite corrections $+h$ with the edges exact.
+Their convex combination with weights $c'/h,2e'/h,s'/h$ realizes the
+chosen corrections. All three have precisely the alternating null
+direction, so their combination also has rank three.
+
+For $a=3/5,b=4/5$, keep the allowance on each individual entry at $1/5$
+by setting $e=s=1/5-c$, $0\le c\le1/5$. The attainable span dimensions are
+three and four for $c<1/10$, only three at $c=1/10$, and none above.
+To see the fourth dimension, take $t=-c$ and lower every edge by the
+remaining $e$. With both final opposite entries $z=0$ the table has rank
+three; with $z=1/5-2c>0$ its eigenvalues are $2+z,z,1-z\pm1/5$.
+At $c=1/10$ equality forces every correction to its extremum and $z=0$.
+The plane already requires an individual allowance of $3/10$.
+The change of dimension therefore occurs while all six individual
+measurement intervals stay exactly the same.
+
 Even the least separate correction retains a geometric freedom of
 description. Write $M=(A+C)/2=(B+D)/2$, $U=(A-C)/2$ and
 $V=(B-D)/2$. Then $M$ is perpendicular to $U$ and $V$ by the
