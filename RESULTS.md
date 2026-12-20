@@ -2,7 +2,7 @@
 
 > **Draft Products for Whole Assessment (`v7.3.77`, `2026-12-14`):** [`README.md`](README.md) · [`RH_UNIFIED_MANUSCRIPT.md`](RH_UNIFIED_MANUSCRIPT.md) ([PDF](https://github.com/TheCosmicPattern/relational-distinction/releases/tag/v7.3.77)) · [`shipping_pack/`](shipping_pack/) (`7` standalone `.tex` papers) · [`lean/`](lean/README.md) (`147` zero-`sorry` Lean 4 theorems) · [`FOR_REVIEWERS.md`](FOR_REVIEWERS.md) · [`ERRATA.md`](ERRATA.md)
 
-**Which claim can I use?** [A negative variance](#can-these-signals-share-one-recording) rules out a proposed recording. [A negative direction in a moment matrix](#which-zeros-survive-a-change-of-scale) can rule out a proposed positive measure. The distinction that matters for RH is **which matrix failed**. Use the statements, cited inputs and checks below to follow each inference. [Open problems](#what-is-open) · [Review by example](FOR_REVIEWERS.md)
+**Which claim can I use?** [A negative variance](#can-these-signals-share-one-recording) rules out a proposed recording. [A negative direction in a moment matrix](#which-zeros-survive-a-change-of-scale) can rule out a proposed positive measure. Strict [first Laguerre positivity](RH_UNIFIED_MANUSCRIPT.md#L1349-L1352) alone allows infinitely many nonreal zeros even in an even entire function with only two real zeros; simultaneous complex readings reveal the polynomial family's full negative index. The distinction that matters for RH is **which mathematical reading has actually failed**. Use the statements, cited inputs and checks below to follow each inference. [Open problems](#what-is-open) · [Review by example](FOR_REVIEWERS.md)
 
 ## Cross-repository return: when the carrier itself moves
 
