@@ -28,7 +28,7 @@ Run:  python3 scripts/developments.py
 """
 from fractions import Fraction as Fr
 from itertools import product
-from math import gcd, log
+from math import comb, gcd, log
 import os
 import sys
 
@@ -505,10 +505,37 @@ lag6 = laguerre(sextic)
 squarefree = len(pgcd(sextic, pderiv(sextic))) == 1               # then Sturm's distinct count is the full count
 check("L2", squarefree and real_roots(sextic) == 2 and len(sextic) - 1 - real_roots(sextic) == 4,
       "F = (x^2 - 1)((x - 1)^2 + 1)((x + 1)^2 + 1), the product of two translates of x(x^2 + 1): 2 real and 4 nonreal zeros")
-check("L3", real_roots(lag6) == 0 and peval(lag6, Fr(0)) > 0 and len(lag6) - 1 == 10
-      and all(peval(lag6, Fr(-6) + Fr(3 * i, 500)) > 0 for i in range(2001)),
-      f"and F'^2 - F F'' (degree 10) has no real zero and is positive at 0, so it is positive on the whole line "
-      f"(Sturm, exact; value at 0 = {peval(lag6, Fr(0))}; also evaluated at 2001 rational points of [-6, 6])")
+def product_laguerre(f, g):
+    """L(fg) = g² L(f) + f² L(g)."""
+    return padd(polymul(polymul(g, g), laguerre(f)), polymul(polymul(f, f), laguerre(g)))
+
+
+def shifted(p, a):
+    return [sum(c * comb(j, k) * a**(j-k) for j, c in enumerate(p) if j >= k)
+            for k in range(len(p))]
+
+
+def family_check(m):
+    p = [Fr(0), Fr(1)]
+    for j in range(1, m + 1):
+        p = polymul(p, [Fr(4**j), Fr(0), Fr(1)])
+    q = laguerre(p)
+    a, b = shifted(p, -1), shifted(p, 1)
+    even = polymul(a, b)
+    # The analytic margin is proved in Prop. 5.5.4; these are exact controls.
+    return (real_roots(p) == 1 and peval(q, Fr(0)) > 0
+            and all(x*x*peval(q, x) >= peval(p, x)**2/12
+                    for x in (Fr(1, 3), Fr(1), Fr(2), Fr(3), Fr(8), Fr(21)))
+            and all(c == 0 for c in even[1::2])
+            and laguerre(even) == product_laguerre(a, b)
+            and real_roots(even) == 2)
+
+
+check("L3", real_roots(lag6) == 0 and peval(lag6, Fr(0)) > 0
+      and lag6 == product_laguerre(shifted(cubic, -1), shifted(cubic, 1))
+      and all(family_check(m) for m in range(1, 5)),
+      "strict Laguerre positivity can conceal arbitrarily many nonreal zeros, with one simple real zero "
+      "or two in the even polynomial scene; exact product identities and root counts supplement the analytic margin")
 note("L3", "the Laguerre inequalities of higher order and the orders at which a Hankel form first shows a pair (I3, I7) "
            "are two readings of one concealment: the first inequality is the first level of a hierarchy, and a pair it does "
            "not see is seen at a later level; pairing the two hierarchies index for index is not done here")
