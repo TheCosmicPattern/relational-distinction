@@ -327,6 +327,24 @@ def uncertainty_checks():
     if gram_dimensions(separate) != {3: [Fr(2,15)], 4: [Fr(1,7)], 2: ["plane"], 1: ["line"]}:
         return False
     offsets = [Fr(i, 10) for i in range(-10, 11)]
+    # Both edge calibrations also act on the opposite entries.
+    alternating = (1, -1, 1, -1)
+    for u, v, w in product((Fr(-1,10), Fr(0), Fr(1,10)),
+                           (Fr(-1,10), Fr(0), Fr(1,10)),
+                           (Fr(0), Fr(2,5), Fr(41,100))):
+        matrix = square(a+u, b+v, u+v+w)
+        variance = sum(x*y*entry for x, row in zip(alternating, matrix)
+                       for y, entry in zip(alternating, row))
+        if variance != 4*(w-(a+b-1)):
+            return False
+        if w == 0 and gram_dimensions([(0, matrix)]):
+            return False
+    if gram_dimensions([(w, square(a, b, w)) for w in (Fr(2,5), Fr(41,100))]) != {
+            3: [Fr(2,5)], 4: [Fr(41,100)]}:
+        return False
+    if gram_dimensions([("separate", square(Fr(1,2), Fr(7,10), Fr(1,5)))]) != {
+            3: ["separate"]}:
+        return False
     # Same marginal allowance 1/5 throughout. At maximal alternating
     # variance the edges are 2/5 and 3/5, the diagonals are 1/5 - 2c.
     for c in (Fr(0), Fr(1,20), Fr(99,1000), Fr(1,10), Fr(101,1000), Fr(1,5)):
