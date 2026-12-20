@@ -57,7 +57,7 @@ The RH reductions and $7$-way equivalence circuit of §§1–5 and §8.1 have **
 3. *"What is proved unconditionally vs. what remains open for RH?"* The five-stage certificate in §8.1 (**Compatibility $\to$ Detection $\to$ Transfer $\to$ Closure $\to$ Reconstruction**) establishes unconditionally the four-nature exclusion `(F1)–(F4)` of all four named rival classes on $\mathcal{A}$, the $7$-way RH equivalence, the quantitative reflection-defect bound (**Corollary 8A.1**), finite-witness detection, and the scale-native prime, Möbius, and finite-table Báez-Duarte equivalences (**Lemma D0**, **Proposition D1**, **Theorems D3-L, D3-0+, D3-M, D3-T**). Deciding State `(1, 0)` ($\mathfrak{D}(\zeta) = 0$) on $\zeta$'s fibre $S = \mathbf{q}^{-1}(\mathbf{1})$ remains explicitly open in §7 item 6 and [`RESULTS.md`](RESULTS.md).
 
 ## Reporting a Defect
-File any objection, counterexample, or footing challenge in [`OUTSIDE_REPORTS.md`](OUTSIDE_REPORTS.md). An objection need not be a pull request, need not be certain, and need not be polite about the work.
+[Open a GitHub issue](https://github.com/TheCosmicPattern/relational-distinction/issues/new) with the passage and what led you to question it. An input, a calculation or a missing hypothesis is enough to start. The [reporting guide](OUTSIDE_REPORTS.md) explains how objections are recorded.
 
 ---
 

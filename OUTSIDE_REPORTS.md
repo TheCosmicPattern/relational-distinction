@@ -2,7 +2,7 @@
 
 > **Draft Products for Whole Assessment (`v7.3.77`, updated `2026-12-14`):** [`README.md`](README.md) · [`RH_UNIFIED_MANUSCRIPT.md`](RH_UNIFIED_MANUSCRIPT.md) ([PDF](https://github.com/TheCosmicPattern/relational-distinction/releases/tag/v7.3.77)) · [`shipping_pack/`](shipping_pack/) (`7` standalone `.tex` papers) · [`lean/`](lean/README.md) (`147` zero-`sorry` Lean 4 theorems) · [`RESULTS.md`](RESULTS.md) (`python3 verify.py`) · [`ERRATA.md`](ERRATA.md)
 
-**This is the channel.** It exists because opening a pull request is a high bar for a mathematical objection, and the objection is worth far more than its formatting.
+[Report a problem on GitHub](https://github.com/TheCosmicPattern/relational-distinction/issues/new) or [find an existing report](https://github.com/TheCosmicPattern/relational-distinction/issues). A file, the passage you questioned and the reason are enough. If you found a counterexample, send the inputs.
 
 | | |
 | :--- | :--- |
@@ -16,7 +16,7 @@
 
 ## How to Report
 
-1. **Open an issue.** Say what is wrong and where. A file and a line number is ideal; a paragraph in your own words is fine.
+1. **Identify the edition.** A link to the passage, a commit, or the page of a tagged PDF lets someone check the same claim you saw.
 2. **A counterexample needs no prose.** If you have inputs that break a stated claim, the inputs *are* the whole report.
 3. **You do not have to be sure.** A suspicion with a reason attached is useful. Say which it is and it will be filed accordingly rather than overstated.
 4. **The most valuable report attacks a standing label.** Each piece in [`RESULTS.md`](RESULTS.md) carries a word saying what kind of warrant it claims. If something labelled **unconditional** turns out to lean on an unproved assumption, that is the single most useful thing you can send.
