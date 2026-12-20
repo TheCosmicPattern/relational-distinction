@@ -184,13 +184,16 @@ def run_review(only: str | None) -> int:
         r = subprocess.run([sys.executable, "-B", name] + args, cwd=os.path.join(ROOT, "scripts"), capture_output=True, text=True)
         lines = r.stdout.splitlines()
         npass = sum(1 for ln in lines if ln.startswith(("[PASS]", "PASS ")))
-        nfail = sum(1 for ln in lines if ln.startswith(("[FAIL]", "FAIL ")))
+        failed_lines = [ln for ln in lines if ln.startswith(("[FAIL]", "FAIL "))]
+        nfail = len(failed_lines)
         ok = r.returncode == 0 and nfail == 0 and npass > 0
         bad += 0 if ok else 1
         stderr_lines = r.stderr.strip().splitlines()
         last = lines[-1] if lines else (stderr_lines[-1] if stderr_lines else "")
         report["runs"].append({"script": "scripts/" + name, "args": args, "rows": rows, "pass": npass, "fail": nfail,
-                               "returncode": r.returncode, "seconds": round(time.time() - t0, 1), "last_line": last})
+                               "returncode": r.returncode, "seconds": round(time.time() - t0, 1), "last_line": last,
+                               "clean": ok, "failed_lines": failed_lines,
+                               "stderr_last_line": stderr_lines[-1] if stderr_lines else ""})
         label = " ".join([name] + [x for x in args if not x.startswith("-") and not x.isdigit()])
         print(f"[{'PASS' if ok else 'FAIL'}] {label:32s} {npass:3d} pass {nfail:2d} fail  {time.time() - t0:6.1f}s   {rows}", flush=True)
         if not ok and r.returncode != 0:
@@ -198,6 +201,7 @@ def run_review(only: str | None) -> int:
             print(f"       {name} exited {r.returncode}: {err}", flush=True)
     report["total_pass"] = sum(x["pass"] for x in report["runs"])
     report["total_fail"] = sum(x["fail"] for x in report["runs"])
+    report["unclean_scripts"] = bad
     os.makedirs(WITNESSES_DIR, exist_ok=True)               # a fresh clone of the published set has no witnesses/
     with open(os.path.join(WITNESSES_DIR, "review_report.json"), "w") as f:
         json.dump(report, f, indent=2)
