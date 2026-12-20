@@ -88,10 +88,15 @@ jobs:
               "B15_allscope_collatz_theorem5", "B10_B12_mpmath_320dps",
           ]
           missing = [k for k in required if k not in r]
-          assert not missing, f"missing or skipped checks (mpmath run must not be skipped): {missing}"
+          assert not missing, f"missing result sections: {missing}"
+          assert r["strict"] is True, "expected the report from verify_all.py --strict"
+          numerical = r["B10_B12_mpmath_320dps"]
+          expected = {"B10_staircase_N40", "B11_surgical_cavitation", "B12_theorem4_chebyshev_bounds"}
+          assert set(numerical) == expected, f"unexpected numerical result sections: {list(numerical)}"
+          assert all(numerical.values()), "empty numerical result section"
           assert r["B14_detection_scene_theorem6"]["status"] == "PASS"
           assert r["B15_allscope_collatz_theorem5"]["status"] == "PASS"
-          print("report well-formed: all 15 expected checks present and passing, zero skips")
+          print("Strict report contains the twelve core sections and all three numerical sections.")
           PY
 
   review:
