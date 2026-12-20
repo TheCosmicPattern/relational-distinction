@@ -38,8 +38,23 @@ jobs:
       - name: Install Tectonic
         uses: wtfjoke/setup-tectonic@v3
 
-      - name: Build monograph TeX and verify counts
+      - name: Build monograph TeX and check it against the manuscript
         run: python3 bin/build_tex.py && python3 bin/build_tex.py --check
+
+      - name: Reject stale prose with the same structural counts
+        run: |
+          work=$(mktemp -d)
+          printf '%s\n' '# Measurement' '' 'The slope is known.' > "$work/source.md"
+          python3 bin/build_tex.py --src "$work/source.md" --out "$work/paper.tex"
+          printf '%s\n' '# Measurement' '' 'The slope is unknown.' > "$work/source.md"
+          if python3 bin/build_tex.py --src "$work/source.md" --out "$work/paper.tex" --check > "$work/result"; then
+            echo 'The stale conclusion was accepted.'
+            exit 1
+          fi
+          grep -F 'STALE' "$work/result"
+          grep -Fx 'CHECK FAILED' "$work/result"
+          python3 bin/build_tex.py --src "$work/source.md" --out "$work/paper.tex"
+          python3 bin/build_tex.py --src "$work/source.md" --out "$work/paper.tex" --check
 
       - name: Compile the monograph and each paper in isolation
         run: |

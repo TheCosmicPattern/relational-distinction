@@ -57,22 +57,30 @@ At an isolated double collision ($m=2$) where all other zeros stay bounded away 
 \item[(2)] \emph{Exact evolving-rest solution and backward-time bracket.} With integrating factor $A(\tau):=4\int_0^\tau R(\sigma)\,d\sigma$,
 \[ g(\tau)\;=\;e^{-A(\tau)}\Bigl[g(0)+2\!\int_0^\tau e^{A(\sigma)}\,d\sigma\Bigr], \]
 For constant $R_0\ne0$ and $g_0=g(0)>0$, put $e_0=2g_0R_0$. Then $g(\tau)=[1-(1-e_0)e^{-4R_0\tau}]/(2R_0)$. In backward time $s=-\tau$ define $s_*(R)=-\log(1-2Rg_0)/(4R)$ when $2Rg_0<1$, with $s_*(0)=g_0/2$. If $R_-\le R(-s)\le R_+$ up to the first contact and $2R_+g_0<1$, then $s_*(R_-)\le s_*\le s_*(R_+)$. Indeed while $g\ge0$, $dg/ds=-2+4Rg$ lies between the two constant-coefficient fields. Scalar comparison up to the first zero proves the bracket, provided the isolated continuation persists that far.
-\item[(3)] \emph{Error-propagation law and composition zipper.} Comparing true rest $R_1$ against model $R_2$ ($|R_1-R_2|\le\delta$, $\Delta g:=g_1-g_2$) obeys $\Delta g'+4R_1\Delta g=-4(R_1-R_2)g_2$, yielding
-\[ |\Delta g(\tau)|\;\le\;e^{-\re A_1(\tau)}\Bigl(|\Delta g(0)|+4\delta\Bigl|\int_0^\tau e^{\re A_1(\sigma)}|g_2(\sigma)|\,d\sigma\Bigr|\Bigr), \]
-which for real constant $R_1\equiv R_0>0$, $\Delta g(0)=0$, and $|g_2|\le g_0$ specializes to $|g_1(\tau)-g_2(\tau)|\le \delta g_0\frac{|e^{-4R_0\tau}-1|}{R_0}$ (certifying the true sign of $g_1(\tau)$ whenever strictly less than $|g_2(\tau)|$). Splitting dynamic minus static stage $R=D-S$ obeys the composition zipper $R_{u\gg v}=R_v D_u+S_v R_u$.
+\item[(3)] \emph{Error from modelling the surrounding zeros.} Let $R_1$ be their actual contribution and $R_2$ its approximation, with $|R_1-R_2|\le\delta$. The difference $\Delta g:=g_1-g_2$ between the resulting squared half-gaps satisfies $\Delta g'+4R_1\Delta g=-4(R_1-R_2)g_2$. Hence
+\[ |\Delta g(\tau)|\;\le\;e^{-\re A_1(\tau)}\Bigl(|\Delta g(0)|+4\delta\Bigl|\int_0^\tau e^{\re A_1(\sigma)}|g_2(\sigma)|\,d\sigma\Bigr|\Bigr), \qquad A_1(\tau)=4\int_0^\tau R_1(\sigma)\,d\sigma. \]
+For real constant $R_1\equiv R_0>0$, $\Delta g(0)=0$, and $|g_2|\le g_0$, this gives $|g_1(\tau)-g_2(\tau)|\le \delta g_0|e^{-4R_0\tau}-1|/R_0$. If this bound is smaller than $|g_2(\tau)|$, the model certifies which side of the collision the actual gap occupies.
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
 (1) Differentiating $g=(x_b-x_a)^2/4$ via $\dot x_b-\dot x_a=\frac{4}{x_b-x_a}+2\sum_{k\ne a,b}(\frac{1}{x_b-x_k}-\frac{1}{x_a-x_k})=\frac{4}{x_b-x_a}-2(x_b-x_a)R$ gives $dg/d\tau=2-4gR$. Evaluating $v_j=F_\tau''(x_j)/F_\tau'(x_j)=2\sum_{k\ne j}(x_j-x_k)^{-1}$ yields $e=2gR=1-\frac{x_b-x_a}{4}(v_b-v_a)$.
-(2)--(3) Integrating factors $e^{A(\tau)}$ and $e^{A_1(\tau)}$ integrate $g'+4Rg=2$ and $\Delta g'+4R_1\Delta g=-4(R_1-R_2)g_2$ directly; taking moduli gives the error-propagation bound. Expanding $D_v D_u - S_v S_u=(D_v-S_v)D_u+S_v(D_u-S_u)$ gives the composition zipper.
+(2)--(3) Apply the integrating factors $e^{A(\tau)}$ and $e^{A_1(\tau)}$ to the equations for $g$ and $\Delta g$, respectively. Taking absolute values in the second integral gives the error bound.
 \end{proof}
 
 \begin{inwords}
 For two neighbouring zeros, the square of half their gap obeys $dg/d\tau=2-4gR$: the $2$ is the two pushing each other apart, and $-4gR$ is everything else. (1)~At the instant of contact the gap is zero, the second term vanishes whatever the others are doing, and the rate is exactly $2$. Run backward, the two leave the real axis as a conjugate pair. (2)~When the rest $R$ is known the equation is solved in closed form, and when $R$ is only known between two bounds the meeting time is enclosed between two explicit values. (3)~An error of at most $\delta$ in $R$ produces an error in the gap bounded by an explicit multiple of $\delta$, so a model can certify the true sign of $g$.
 \end{inwords}
 
-\section{Stationary row law, lap ledger, and collective Hermite unfolding}
+\begin{remark}[Comparing two successive linear stages]
+If $D_u,D_v$ are composable linear operators and $S_u,S_v$ their approximations on the same spaces, write $E_j=D_j-S_j$. Adding and subtracting $S_vD_u$ gives
+\[
+ D_vD_u-S_vS_u=E_vD_u+S_vE_u.
+\]
+The first term measures the error in the second stage on the actual intermediate input. The second term carries the first-stage error through the approximate second stage. Here $E_j$ is an operator difference. The coefficient $R$ in the gap equation is a sum over zeros.
+\end{remark}
+
+\section{A periodic comparison and collisions of several zeros}
 
 \begin{theorem}[Stationary row law, collective closure, and Hermite unfolding; unconditional]\label{thm:coll}\mbox{}
 \begin{enumerate}
@@ -139,7 +147,10 @@ Zeros & Height $\gamma_*$ & $\delta$ & Pred.\ $\tau_*$ ($R_0$) & Arb $\tau_*$ & 
 \end{tabular}
 \end{center}
 
-For the second table expand $F(2\sqrt z,\tau)/F(0,\tau)$ at zero. Its negative logarithmic derivative has coefficients $\sum_j t_j^{k+1}$ at degree $k$, with $t_j=4/x_j^2$ once per opposite pair, by the same product argument. If all roots are real then the form $\sum_j t_j^{s+1}P(t_j)^2$ cannot be negative. A negative pivot would contradict this at that time. The table reports numerical first negative pivots from the integral at 400 to 2600 digits. These are measurements, without interval guarantees. At $0,-0.375$ the depth 105 applies only to $s=0,1$. The next three times use $s=0,\ldots,6$ and the rest use $s=0,\ldots,20$.
+\subsection*{Can the coefficients detect a zero off the real axis?}
+The first table locates individual collisions. The second tests a consequence of all zeros being real at one specified time. Expand $F(2\sqrt z,\tau)/F(0,\tau)$ at zero. Its negative logarithmic derivative has coefficient $\sum_j t_j^{k+1}$ at degree $k$, with $t_j=4/x_j^2$ once per opposite pair. Real zeros give positive $t_j$, so the quadratic form $\sum_j t_j^{s+1}P(t_j)^2$ is nonnegative for every real polynomial $P$. A rigorously negative pivot would therefore exclude an entirely real zero set at that time.
+
+The entries below are numerical measurements at 400 to 2600 digits. For example, at $\tau=-0.5$ the first negative pivot in column $s=0$ occurs at order 63. The calculation does not locate the zero responsible. At the four sampled times $0,-0.125,-0.25,-0.375$, columns $s=0,1$ have no observed failure through order 105. The table prints the outer two of these times. The next three displayed times include shifts $0$ through $6$, and the rest include $0$ through $20$. A positive result through the tested orders leaves higher orders open.
 \begin{center}
 \scriptsize
 \setlength{\tabcolsep}{3pt}

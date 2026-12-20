@@ -4,7 +4,7 @@
 The manuscript is read, never written.  Standard library only.
 
     python3 bin/build_tex.py            # writes build/RH_UNIFIED_MANUSCRIPT.tex
-    python3 bin/build_tex.py --check    # regenerate to a temp file, compare counts
+    python3 bin/build_tex.py --check    # compare counts and check any existing TeX
     tectonic build/RH_UNIFIED_MANUSCRIPT.tex
 
 Design rules
@@ -1312,7 +1312,7 @@ def main(argv=None):
     ap.add_argument("--src", default=DEFAULT_SRC)
     ap.add_argument("--out", default=DEFAULT_OUT)
     ap.add_argument("--check", action="store_true",
-                    help="regenerate into a temp file and compare md/tex counts")
+                    help="check structural counts and compare existing TeX with freshly generated text")
     ap.add_argument("-v", "--verbose", action="store_true", help="list warnings")
     a = ap.parse_args(argv)
 
@@ -1348,8 +1348,10 @@ def main(argv=None):
         if os.path.exists(a.out):
             with open(a.out, "r", encoding="utf-8") as f:
                 cur = f.read()
+            current = cur == regenerated
+            ok = ok and current
             print("build output %s: %s" % (os.path.relpath(a.out, ROOT),
-                                           "up to date" if cur == regenerated else "STALE (rerun without --check)"))
+                                           "up to date" if current else "STALE (rerun without --check)"))
         else:
             print("build output %s: not built yet" % os.path.relpath(a.out, ROOT))
         print("CHECK %s" % ("PASSED" if ok else "FAILED"))

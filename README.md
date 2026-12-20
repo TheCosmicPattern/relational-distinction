@@ -28,7 +28,9 @@ Take the integer `47` and read only its last digit:
 python3 scripts/worked_example.py    # runs all five steps, plus a sixth, computed and asserted
 ```
 
-The carry illustrates the section-change law developed in §2. Zeta continuation uses the fractional part in a different native identity; the scope of a zero or a finite prime selection has its own proof (Theorems 2C and A). For composed transformations, Theorem 2G distinguishes the actual laws: Gram pullback, adjugate order reversal, determinant multiplication and cyclic trace. The tenth-times-tenth estimate applies when residual operators compose. [Find each statement and its check in the results ledger](RESULTS.md).
+The carry illustrates the section-change law in §2. Zeta continuation also uses the fractional part. Its identity and the conclusions available from a zero or a finite prime selection have their own proofs in Theorems 2C and A.
+
+There is no one formula for what composition does. In Theorem 2G the Gram matrix pulls back, adjugates multiply in reverse order, determinants multiply, and the trace permits cyclic rearrangement. The tenth-times-tenth estimate applies when the residual operators themselves compose. [Find each statement and its check in the results ledger](RESULTS.md).
 
 The introductory example uses three recurring terms; their mathematical definitions and scope are in **[`NOTATION.md`](NOTATION.md)**:
 - A **reading** is a partial projection or shadow (a quotient map $q$, coordinate view, or test).
