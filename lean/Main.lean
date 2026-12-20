@@ -5,14 +5,31 @@ import ResidualObstruction.PositiveTransfer
 import ResidualObstruction.EulerCocycle
 import ResidualObstruction.RelationalDifference
 import ResidualObstruction.NonsymmetricPrimeFlux
+import Lean
 
 /-!
 # ResidualObstruction Kernel Axiom Audit Entry Point
 
-`lake build` prints the exact Lean 4 axioms used by every headline theorem below
-(confirming zero `sorryAx` and zero custom axioms); `lake exe check` prints the
-verified summary count checked by `scripts/audit_consistency.py`.
+The named reports cover all 147 headline theorems and the supporting theorems
+listed below. C5 compares this catalogue with the public source declarations.
+The compiler checks dependencies in the imported namespace, including generated lemmas.
 -/
+
+open Lean in
+elab "compiledTheoremAudit" : term => do
+  let env ← getEnv
+  let mut checked : Nat := 0
+  for (name, info) in env.constants do
+    if (`ResidualObstruction).isPrefixOf name && info.isTheorem then
+      for ax in ← collectAxioms name do
+        unless [`propext, `Classical.choice, `Quot.sound].contains ax do
+          throwError "unapproved dependency {ax} in {name}"
+      checked := checked + 1
+  if checked == 0 then throwError "no ResidualObstruction theorem declarations imported"
+  logInfo m!"Checked axiom dependencies for {checked} compiled ResidualObstruction theorems"
+  return mkNatLit checked
+
+private def auditedCount : Nat := compiledTheoremAudit
 
 -- Theorem 2A(1)–(4), Corollary 2A.1, & Proposition 6A.1
 #print axioms ResidualObstruction.two_step_comparative_transport
@@ -232,4 +249,4 @@ group are the lemmas those proofs rest on.
 #print axioms ResidualObstruction.sumRange_cyclic_shift
 
 def main : IO Unit :=
-  IO.println "Lean 4 ResidualObstruction kernel: all 147 headline theorems verified (zero sorry)."
+  IO.println s!"Dependencies checked at build time for {auditedCount} compiled ResidualObstruction theorems. To replay: lake env lean Main.lean"

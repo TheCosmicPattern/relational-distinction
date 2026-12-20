@@ -133,4 +133,15 @@ jobs:
           lake-package-directory: lean
           build: false
       - name: Lean 4 formal kernel (147 headline theorems, zero sorry)
-        run: cd lean && lake build && lake exe check
+        working-directory: lean
+        run: |
+          lake build
+          lake exe check
+          # A new theorem need not be named in the catalogue to depend on an extra axiom.
+          trial="$RUNNER_TEMP/Trial.lean"
+          awk '/^open Lean in$/ {
+            print "axiom trialAssumption : True"
+            print "theorem ResidualObstruction.trialClaim : True := trialAssumption"
+          } { print }' Main.lean > "$trial"
+          if lake env lean "$trial" > "$RUNNER_TEMP/trial.log" 2>&1; then exit 1; fi
+          grep -F 'unapproved dependency trialAssumption in ResidualObstruction.trialClaim' "$RUNNER_TEMP/trial.log"

@@ -3,10 +3,10 @@
 Self-contained Lean 4 (`leanprover/lean4:v4.36.0`) formalization built strictly over Lean's core `Init` library (**zero Mathlib, zero `sorry`, `warningAsError = true`**).
 
 ```bash
-cd lean && lake build && lake exe check
+cd lean && lake build && lake env lean Main.lean
 ```
 
-`lake build` prints `#print axioms` for every public theorem across all seven modules (confirming standard Lean axioms only, zero `sorryAx`, zero custom axioms); `lake exe check` prints the verified headline count checked programmatically by `scripts/audit_consistency.py` (`C4`, `C5`).
+The last command replays the audit even after a cached build. It rejects a theorem in the imported `ResidualObstruction` namespace if its dependencies include an axiom other than `propext`, `Classical.choice` or `Quot.sound`. The printed compiler count includes generated lemmas. The individual `#print axioms` reports below cover the manuscript catalogue. From the repository root, `python3 scripts/audit_consistency.py` checks its counts and public source names.
 
 ---
 
@@ -37,5 +37,5 @@ This kernel machine-checks the **algebraic, relational, order-theoretic, and fin
 
 1. Find the declaration name in the table above (or in [`Main.lean`](Main.lean)).
 2. Open the linked `.lean` module to inspect its exact type signature, hypotheses, and proof body.
-3. Run `cd lean && lake build` to verify that `#print axioms` reports only standard Lean axioms (`propext`, `Quot.sound`, and/or `Classical.choice` where classical logic is used) and zero `sorryAx`.
+3. Run the commands above and find the declaration’s named dependency report. A theorem may use none of the permitted axioms. The build rejects a dependency outside the permitted set even when its theorem has no individual report.
 4. Cross-check the corresponding finite-instance failing twin in [`RESULTS.md`](../RESULTS.md).
