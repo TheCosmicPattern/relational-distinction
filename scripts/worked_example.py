@@ -113,8 +113,16 @@ def main():
              for u in range(-50, 51) for h in range(m) for k in range(n))
     total_kept = all(sum((d + rho) // m for rho in range(m)) == d for d in range(-50, 51))
     assert ok and total_kept
-    print(f"6. The carry out of blocks of {m}, carried again out of blocks of {n}, is the carry out of blocks of {m * n},")
-    print(f"   and the {m} carries of a number sum back to the number.  This is the rule the monograph runs at every scale.")
+    print(f"6. The carry out of blocks of {m}, carried again out of blocks of {n}, is the carry out of blocks of {m * n}.")
+    displacement = -6
+    crossings = [(start + displacement) // m for start in range(m)]
+    for start, count in enumerate(crossings):
+        # On a backward step the block changes exactly when we leave a multiple of m.
+        assert count == -sum(place % m == 0 for place in range(start, start + displacement, -1))
+    assert sum(crossings) == displacement
+    print(f"   A displacement of {displacement} crosses {m}-block boundaries a different number of times")
+    print(f"   depending on its starting place. From places {list(range(m))}, the signed counts are")
+    print(f"   {crossings}. Their sum is {sum(crossings)}, the original displacement.")
     print("\n[PASS] worked example: all six steps computed and asserted")
     return 0
 

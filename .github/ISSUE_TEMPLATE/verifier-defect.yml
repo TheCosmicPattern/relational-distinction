@@ -24,7 +24,7 @@ body:
   - type: input
     id: env
     attributes:
-      label: Python version & OS (optional)
-      placeholder: e.g. Python 3.12 on macOS / Ubuntu
+      label: Revision and environment (optional)
+      description: A commit link or release tag helps us rerun the same check. Include the Python version and OS if relevant.
     validations:
       required: false

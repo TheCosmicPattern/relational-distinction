@@ -1,7 +1,9 @@
 # Contributing
 
-The most useful contribution to this repository is a **challenge to a stated
-footing**. Read on for what that means and what else is welcome.
+If a proof uses an assumption its statement leaves out, quote the step and the
+claim it affects. If a check passes after you change an input that should break
+it, give the command, the change and the result. Both reports can go straight
+to the [issue forms](https://github.com/TheCosmicPattern/relational-distinction/issues/new/choose).
 
 ## What this repository claims, so you know what to attack
 
@@ -161,9 +163,11 @@ writes `witnesses/review_report.json`.
       read from what it misses.
     - *Two writers, two trees.* A rule that lives on one branch does not reach
       work done on another. A gate protects only the tree it runs in. **Policy
-      (single live branch `main`):** every contributor and AI session works
-      directly on `main` in the primary working tree (re-reading live bytes
-      before each anchored edit and reconciling concurrent changes in place).
+      (single live branch `main`):** editors sharing the primary working tree
+      reread the passage on `main` and reconcile concurrent edits there.
+      To propose a patch from outside the project, use `main` in your own fork.
+      Open a pull request from your fork’s `main` to this repository’s `main`
+      and include the check someone else can run to see the difference.
       Do not silo ongoing work on parallel side branches (`realign/*`, etc.) or
       leave commits unmerged off `main`. Gate `C15` enforces this locally
       (`branch_silo_issues`, skipped in CI so PR checks and tag builds stay

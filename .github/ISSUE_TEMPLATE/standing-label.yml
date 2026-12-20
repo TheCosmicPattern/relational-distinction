@@ -1,5 +1,5 @@
 name: A standing label looks too strong (or too weak)
-description: Every result is marked unconditional, conditional, or measured. Flag any label that doesn't match what the proof actually establishes.
+description: Flag a claim whose label omits a hypothesis, describes a measurement as a proof, or obscures reliance on a cited result.
 labels: ["standing-label"]
 body:
   - type: markdown
