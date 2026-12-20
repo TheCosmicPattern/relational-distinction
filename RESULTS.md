@@ -39,6 +39,18 @@ No assumption of equal spacings is required. The energy bound is sharp as a boun
 The result concerns one declared exponential mode. For an aggregate of zero contributions or of prime-side terms, the squared norm has cross terms, and a bound on the aggregate does not bound the individual mode energy without a justified separation of modes. It is an available quantitative instrument for such a separated scene, **not** a proof of the missing native-fibre RH estimate. The existing Lean theorems formalize the cleared-denominator identities; the positive weighted complex norm calculation here is an additional elementary proof, not an addition to the formal theorem census. Compare the exact target-relative [measurement gain](https://github.com/TheCosmicPattern/exact-residuals/blob/main/docs/PROOFS_AND_PLAYBOOKS.md#select-the-next-linear-measurement-by-its-actual-returned-residual) and [single-bit rectangle discriminator](https://github.com/TheCosmicPattern/kernels/blob/main/docs/bf16_secded_inplace.md#optimal-one-bit-rectangle-check-opt-in-balanced-format): in each, the retained relations decide what the actual rival can do, not a preferred symmetric carrier.
 
 
+### Arbitrarily placed readings of one exponential mode
+
+For actual nonzero or zero real offsets $t_i$ and positive weights $a_i$, retain all sampled increments $u_i=e^{t_i w}-1$ from the declared reference. Writing $\alpha=\operatorname{Re}w$, the energy has the exact decomposition
+
+$$\sum_i a_i|u_i|^2=
+\sum_i a_i(e^{t_i\alpha}-1)^2+
+2\sum_i a_i e^{t_i\alpha}(1-\cos(t_i\operatorname{Im}w)).$$
+
+Every term in the second sum is nonnegative. The identity follows by expanding the modulus at each supplied offset, and is sharp in $\alpha$ alone by taking $w=\alpha$. A measured energy bound $\varepsilon$ therefore permits exactly those real parts satisfying the first sum $\le\varepsilon$ when the imaginary part is unrestricted. If some offset is nonzero, the first sum is strictly increasing as $\alpha$ moves away from zero on either side: each derivative $2a_it_i e^{t_i\alpha}(e^{t_i\alpha}-1)$ has the sign of $\alpha$ for $t_i\ne0$. A finite upper endpoint exists for every finite $\varepsilon$ if any $t_i>0$; if all nonzero offsets are negative, the sum instead approaches $\sum_{t_i\ne0}a_i$ as $\alpha\to+\infty$, so a bound at or above that value imposes no finite upper endpoint. The lower side follows by changing the signs of the offsets. With exact zero energy, $\alpha=0$ (unless every offset is zero) and each $t_i\operatorname{Im}w$ is an integral multiple of $2\pi$. Thus the actual set of offsets decides the entire invisible phase subgroup, not a default two-sided arrangement.
+
+This includes the skew formula above by its weighted reconstruction. It is a statement about the admitted single exponential mode and actual increments; if only some mixtures of the increments are known, their joint fibres must first be discerned. In particular this does not replace the distinct aggregate zero/prime native-fibre obligation. See [joint trace support](https://github.com/TheCosmicPattern/axioms/blob/main/axioms/residual_closure.md#when-differences-and-traces-retain-nonuniform-freedom) for the corresponding issue with finite readings. The proof here is elementary, not a change in the formal theorem census.
+
 ## How to use this page
 
 File by file — what each program is for, what it reads and what runs it — is in [`MAP.md`](MAP.md), generated from the files and held current by the consistency gate.
