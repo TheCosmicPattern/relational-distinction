@@ -107,11 +107,47 @@ def read_text(rel):
         return f.read()
 
 
-def strip_lean_comments(src):
-    # Remove /- ... -/ block comments (non-nested) and -- line comments
-    no_block = re.sub(r"/-.*?-/", "", src, flags=re.DOTALL)
-    no_line = re.sub(r"--[^\n]*", "", no_block)
-    return no_line
+_LEAN_NONCODE = re.compile(
+    r'--[^\n]*|/-|(?<!\w)r(?P<hashes>\#*)".*?"(?P=hashes)|'
+    r'"(?:\\.|[^"\\])*"|«[^»]*»|'
+    r"""'(?:\\.|[^'\\\n])'""",
+    re.DOTALL,
+)
+_LEAN_BLOCK = re.compile(r"/-|-/")
+
+
+def lean_source_inventory(source):
+    r"""Return code at its original offsets and the supporting catalogue boundary.
+
+    >>> listing = '/- outer /- inner -/ sorry -/\n#print axioms Real'
+    >>> lean_source_inventory(listing)[0].split()
+    ['#print', 'axioms', 'Real']
+    >>> listing = 'def s := r#"\n#print axioms Example\n"#\ntheorem live : True := by sorry'
+    >>> lean_source_inventory(listing)[0].split()
+    ['def', 's', ':=', 'theorem', 'live', ':', 'True', ':=', 'by', 'sorry']
+    """
+    pieces = []
+    heading = None
+    start = 0
+    while match := _LEAN_NONCODE.search(source, start):
+        pieces.append(source[start:match.start()])
+        end = match.end()
+        if match.group() == "/-":
+            depth = 1
+            end = len(source)
+            for delimiter in _LEAN_BLOCK.finditer(source, match.end()):
+                depth += 1 if delimiter.group() == "/-" else -1
+                if depth == 0:
+                    end = delimiter.end()
+                    break
+            if source.startswith("/-!\n## SUPPORTING THEOREMS ", match.start()):
+                if heading is not None:
+                    raise ValueError("duplicate supporting-theorems heading")
+                heading = match.start()
+        pieces.append(re.sub(r"[^\n]", " ", source[match.start():end]))
+        start = end
+    pieces.append(source[start:])
+    return "".join(pieces), heading
 
 
 def print_manual_read_checklist():
@@ -787,9 +823,14 @@ def main():
             if fn.endswith(".lean"):
                 lean_files.append(os.path.join(dirpath, fn))
     bad_lean = []
+    code_files = {}
+    main_heading = None
     for lf in lean_files:
-        cleaned = strip_lean_comments(open(lf, "r", encoding="utf-8").read())
-        cleaned = re.sub(r'"[^"]*"', '""', cleaned)
+        with open(lf, encoding="utf-8") as source:
+            cleaned, heading = lean_source_inventory(source.read())
+        code_files[lf] = cleaned
+        if lf == os.path.join(lean_root, "Main.lean"):
+            main_heading = heading
         if re.search(r"\b(sorry|admit)\b", cleaned):
             bad_lean.append(os.path.relpath(lf, ROOT))
     ok("C4", len(lean_files) >= 5 and not bad_lean,
@@ -820,16 +861,18 @@ def main():
     # and require every file that states a Lean theorem count to state that number.
     # Main.lean has two parts: the headline theorems (counted) and, after the SUPPORTING THEOREMS heading,
     # every other public theorem (audited, not counted).
-    main_lean = read_text("lean/Main.lean")
-    headline_part, _, supporting_part = main_lean.partition("## SUPPORTING THEOREMS")
+    main_lean = code_files[os.path.join(lean_root, "Main.lean")]
+    if main_heading is None:
+        stale_lean.append("lean/Main.lean(missing supporting-theorems heading)")
+    headline_part = main_lean[:main_heading]
     lean_printed = len(re.findall(r"^#print axioms ", headline_part, re.MULTILINE))
     if lean_n is None or str(lean_printed) != lean_n:
         stale_lean.append(f"lean/Main.lean(sentence={lean_n}, audited={lean_printed})")
     # No public theorem in lean/ may escape the axiom audit, and no audited name may be undefined or listed twice.
     audited_all = re.findall(r"^#print axioms ResidualObstruction\.([A-Za-z0-9_']+)", main_lean, re.MULTILINE)
     public_thms = set()
-    for lf in lean_files:
-        public_thms.update(re.findall(r"^theorem\s+([A-Za-z0-9_']+)", open(lf, "r", encoding="utf-8").read(), re.MULTILINE))
+    for code in code_files.values():
+        public_thms.update(re.findall(r"^[ \t]*theorem\s+([A-Za-z0-9_']+)", code, re.MULTILINE))
     for name in sorted(public_thms - set(audited_all)):
         stale_lean.append(f"lean/Main.lean(public theorem not axiom-audited: {name})")
     for name in sorted(set(audited_all) - public_thms):
@@ -850,8 +893,8 @@ def main():
                 stale_lean.append(f"{d}(states {n})")
     # Every Lean theorem the ledger names in its Lean row must be a theorem defined in lean/.
     lean_defined = set()
-    for lf in lean_files:
-        lean_defined.update(re.findall(r"^(?:private\s+)?theorem\s+([A-Za-z0-9_']+)", open(lf, "r", encoding="utf-8").read(), re.MULTILINE))
+    for code in code_files.values():
+        lean_defined.update(re.findall(r"^[ \t]*(?:private\s+)?theorem\s+([A-Za-z0-9_']+)", code, re.MULTILINE))
     for line in read_text("RESULTS.md").splitlines():
         if "Lean 4 formal core" in line:
             for name in re.findall(r"`([a-z][a-z0-9]*(?:_[a-z0-9]+)+)`", line):

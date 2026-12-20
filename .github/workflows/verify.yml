@@ -66,7 +66,9 @@ jobs:
         run: python3 bin/build_tex.py && python3 bin/build_tex.py --check
 
       - name: Programmatic consistency audit (version, counts, Lean zero-sorry, zero warnings)
-        run: python3 scripts/audit_consistency.py
+        run: |
+          python3 -m doctest scripts/audit_consistency.py
+          python3 scripts/audit_consistency.py
 
       # A runner must not report success when it ran nothing.
       - name: Runner guard — an unknown review group is rejected
