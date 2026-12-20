@@ -870,9 +870,30 @@ def main():
         stale_lean.append(f"lean/Main.lean(sentence={lean_n}, audited={lean_printed})")
     # No public theorem in lean/ may escape the axiom audit, and no audited name may be undefined or listed twice.
     audited_all = re.findall(r"^#print axioms ResidualObstruction\.([A-Za-z0-9_']+)", main_lean, re.MULTILINE)
-    public_thms = set()
-    for code in code_files.values():
-        public_thms.update(re.findall(r"^[ \t]*theorem\s+([A-Za-z0-9_']+)", code, re.MULTILINE))
+    headline_names = set(re.findall(r"^#print axioms ResidualObstruction\.([A-Za-z0-9_']+)", headline_part, re.MULTILINE))
+    public_by_file = {
+        path: set(re.findall(r"^[ \t]*theorem\s+([A-Za-z0-9_']+)", code, re.MULTILINE))
+        for path, code in code_files.items()
+    }
+    # Moving reports between modules can preserve the total and every audited name.
+    guide_rows = re.findall(
+        r"^\| \*\*\[`[^`]+`\]\((ResidualObstruction/[^)]+\.lean)\)\*\* \| \*\*(\d+)\*\* \|",
+        read_text("lean/README.md"), re.MULTILINE,
+    )
+    remaining_modules = {os.path.relpath(path, lean_root) for path in code_files
+                         if os.path.dirname(path) == os.path.join(lean_root, "ResidualObstruction")}
+    for module, count in guide_rows:
+        if module not in remaining_modules:
+            stale_lean.append(f"lean/README.md(duplicate or unknown module {module})")
+            continue
+        remaining_modules.remove(module)
+        definitions = public_by_file[os.path.join(lean_root, module)]
+        actual_count = len(definitions & headline_names)
+        if actual_count != int(count):
+            stale_lean.append(f"lean/README.md({module}: {count} headline claims listed, {actual_count} audited)")
+    for module in sorted(remaining_modules):
+        stale_lean.append(f"lean/README.md(missing module {module})")
+    public_thms = set().union(*public_by_file.values())
     for name in sorted(public_thms - set(audited_all)):
         stale_lean.append(f"lean/Main.lean(public theorem not axiom-audited: {name})")
     for name in sorted(set(audited_all) - public_thms):
