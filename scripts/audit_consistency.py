@@ -397,7 +397,7 @@ def run_gate_sensitivity_self_test(ms_body, not_text, tex_map, scripts_map, poin
 
 
 # ---- Gate 6: curation.  One subject, one file; a finding is not recorded until it names where the work now holds it.
-FILE_COUNT = 76        # includes the repository's AGENTS.md alongside the mathematical files.
+FILE_COUNT = 77        # includes the repository's AGENTS.md alongside the mathematical files.
 FILE_TARGET = 55        # not a quota: the count the shape in CONTRIBUTING.md rule 9 comes to (one file per question a reader asks)
 DUPLICATE_DEFS = 2     # function bodies typed in more than one file; each merge by subject lowers it
 HOME_MARK = re.compile(r'Now in `([^`]+)`: "([^"]+)"')
