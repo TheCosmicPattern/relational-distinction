@@ -135,7 +135,7 @@ jobs:
         with:
           lake-package-directory: lean
           build: false
-      - name: Lean 4 formal kernel (179 headline theorems, zero sorry)
+      - name: Lean 4 formal kernel (183 headline theorems, zero sorry)
         working-directory: lean
         run: |
           lake build

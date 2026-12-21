@@ -52,7 +52,7 @@ abstract: >-
   flatness, arbitrary-arity circuits, and Gorenstein socle duality
   (Theorem 8B), and Dirichlet
   L-function tiles. Named algebraic identities, finite-domain witnesses, and
-  certified enclosures are mechanically verified across 179 zero-sorry Lean 4
+  certified enclosures are mechanically verified across 183 zero-sorry Lean 4
   theorems, the stdlib exact suites, Arb ball enclosures, Z3 SMT, PARI/GP,
   and 18 measured-record checks.
 license: "Apache-2.0"
