@@ -480,35 +480,113 @@
     }
 
     .footer-links { display: flex; flex-wrap: wrap; gap: 1rem; }
+
+    .stat-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin: 0.85rem 0 1.15rem;
+    }
+
+    .stat-pill {
+      font-family: var(--mono);
+      font-size: 0.77rem;
+      padding: 0.26rem 0.62rem;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .stat-pill strong { color: var(--accent); }
+
+    .findings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.8rem;
+      margin-top: 0.8rem;
+    }
+
+    .finding-tile {
+      display: block;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+      color: var(--text);
+      transition: border-color 0.15s ease;
+    }
+
+    .finding-tile:hover {
+      border-color: var(--accent);
+      text-decoration: none;
+    }
+
+    .finding-tile .tag {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      margin-bottom: 0.28rem;
+      display: block;
+    }
+
+    .finding-tile .num {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+      display: block;
+    }
+
+    .finding-tile p {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <div class="topbar">
-      <a href="https://thecosmicpattern.github.io/TheCosmicPattern/">&larr; TheCosmicPattern Workshop</a>
+    <nav class="topbar" aria-label="Breadcrumb">
+      <div>
+        <a href="https://github.com/TheCosmicPattern/TheCosmicPattern">TheCosmicPattern</a> &rsaquo;
+        <a href="https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/ATLAS.md#where-can-i-check-a-claim">Scene Atlas</a> &rsaquo;
+        <strong>relational-distinction</strong> &middot;
+        Interactive Monograph Reader
+      </div>
       <div class="topbar-links">
+        <a href="https://thecosmicpattern.github.io/TheCosmicPattern/">Playground</a>
         <a href="https://github.com/TheCosmicPattern/relational-distinction">Repository</a>
         <a href="https://github.com/TheCosmicPattern/relational-distinction/blob/main/lean/README.md">Lean 4 Ledger</a>
-        <a href="https://github.com/TheCosmicPattern/relational-distinction/wiki">Wiki</a>
+        <a href="https://github.com/TheCosmicPattern/axioms">axioms</a>
+        <a href="https://github.com/TheCosmicPattern/kernels">kernels</a>
         <a href="https://github.com/TheCosmicPattern/relational-distinction/discussions">Discussions</a>
         <a href="https://github.com/TheCosmicPattern/relational-distinction/issues">Issues</a>
       </div>
-    </div>
+    </nav>
 
     <header class="hero">
-      <div class="eyebrow">Relational Distinction &middot; Interactive Research Reader</div>
+      <div class="eyebrow">Research Monograph &amp; Lean 4 Kernel &middot; TheCosmicPattern</div>
       <h1>What One Reading Leaves Unresolved</h1>
       <p class="lead">
-        A summary, a marginal total, a coordinate chart, or a pairwise check is real &mdash; yet it is never the whole object.
-        Two opposite states can produce identical readings, and passing every local check can conceal a global impossibility.
-        Relational Distinction derives the exact laws governing how readings restrict one another, how remainders transform when you change frame, and when an obstruction cannot be removed by changing coordinates.
+        Use measurable effects to discern how participants may relate, then let the attained rules participate in further relating. Every pairwise check can pass (<code>7/16 &gt; 0</code>) while the joint system is impossible (<code>det = &minus;49/32</code>), and strict positivity along the real axis can conceal infinitely many nonreal zeros. Explore three live mechanisms below alongside <strong>147 zero-<code>sorry</code> Lean 4 theorems (bare <code>Init</code>, zero Mathlib)</strong>, 7 standalone papers, and peer code and frontier repositories across <a href="https://github.com/TheCosmicPattern/TheCosmicPattern">TheCosmicPattern</a>.
       </p>
-      <div class="formula-pill">object &rarr; reading + unresolved fiber &nbsp;&middot;&nbsp; &Vert;r&Vert;&sup2; = kept + lost</div>
+      <div class="formula-pill">object &rarr; reading + unresolved fiber &nbsp;&middot;&nbsp; &Vert;r&Vert;&sup2; = kept + lost &nbsp;&middot;&nbsp; C(P) = sup |&langle;f,h&rangle;|&sup2; / &Vert;(I&minus;P)h&Vert;&sup2;</div>
+      <div class="stat-bar" aria-label="Verified counts">
+        <span class="stat-pill"><strong>147</strong> Lean 4 theorems (bare <code>Init</code>)</span>
+        <span class="stat-pill"><strong>7</strong> standalone LaTeX papers</span>
+        <span class="stat-pill"><strong>22/22</strong> Arb enclosures</span>
+        <span class="stat-pill"><strong>21/21</strong> Z3 proofs</span>
+        <span class="stat-pill"><strong>8/8</strong> PARI/GP checks</span>
+        <span class="stat-pill"><strong>136/136</strong> exact OC suite</span>
+      </div>
 
       <div class="door-bar">
         <div class="door">
-          <strong>Three Structural Mechanisms (2 min)</strong>
-          <span>Inspect marginal blindness, coordinate-invariant carry, and pairwise-valid global impossibility directly below.</span>
+          <strong>Outstanding Findings (1 min)</strong>
+          <span>Jump straight to the <a href="#headline-findings">6 flagship theorems</a> below, or test the three live mechanisms directly on this page.</span>
         </div>
         <div class="door">
           <strong>Papers &amp; Formal Core (10 min)</strong>
@@ -521,7 +599,47 @@
       </div>
     </header>
 
+    <section class="card" id="headline-findings">
+      <h2>Outstanding Findings &mdash; Direct Links to Proofs and Verifiers</h2>
+      <p class="subtitle">
+        Every card below is a verified result inside this repository. Global Riemann native-fibre evaluation and universal Collatz termination remain explicitly marked open in <a href="https://github.com/TheCosmicPattern/relational-distinction/blob/main/RESULTS.md"><code>RESULTS.md</code></a>.
+      </p>
+      <div class="findings-grid">
+        <a class="finding-tile" href="https://github.com/TheCosmicPattern/relational-distinction/blob/main/lean/README.md">
+          <span class="tag">Hilbert Duality &middot; Lean 4 &middot; Shared with kernels &amp; axioms</span>
+          <span class="num">Exact displacement equality C(P)</span>
+          <p>Holding the full annihilator scene gives exact duality C(P) = sup |&langle;f,h&rangle;|&sup2;/&Vert;(I&minus;P)h&Vert;&sup2; and Pythagorean conservation across nested scopes.</p>
+        </a>
+        <a class="finding-tile" href="https://github.com/TheCosmicPattern/relational-distinction/blob/main/RESULTS.md#which-zeros-survive-a-change-of-scale">
+          <span class="tag">Riemann Zeta &middot; 22/22 Arb &middot; Changing Descriptions</span>
+          <span class="num">Every fixed prime tile fails (92/91)</span>
+          <p>Zero primes fail at order 7; adding p=2 passes 7 and fails later; every finite prime selection loses Hankel positivity at finite order (interval-certified).</p>
+        </a>
+        <a class="finding-tile" href="https://github.com/TheCosmicPattern/relational-distinction/blob/main/RESULTS.md">
+          <span class="tag">Analytic Number Theory &middot; 21/21 Z3</span>
+          <span class="num">Unconditional 7-way RH equivalence</span>
+          <p>Four structural faces (F1)&ndash;(F4) exclude all named rival classes and equate Hankel, Jacobi, tile cavitation, Toeplitz, integer Mertens/B&aacute;ez-Duarte, and &Lambda; &le; 0.</p>
+        </a>
+        <a class="finding-tile" href="https://github.com/TheCosmicPattern/relational-distinction/blob/main/shipping_pack/honda_valuation_and_fixed_tile_exclusion.tex">
+          <span class="tag">p-Adic Formal Groups &middot; 8/8 PARI/GP &middot; Peer: bsd</span>
+          <span class="num">Exact Honda valuation for all h &ge; 1</span>
+          <p>Closed formula v_p(c_{1+mq}) = m(p^h&minus;p)/(p&minus;1) explains why height 1 stalls while every h &ge; 2 unlocks linear derivative gain.</p>
+        </a>
+        <a class="finding-tile" href="https://github.com/TheCosmicPattern/relational-distinction/blob/main/shipping_pack/obstruction_persistence_and_gram_phase.tex">
+          <span class="tag">Loop Holonomy &middot; 62/62 Exact &middot; Peer: dossiers E3</span>
+          <span class="num">Sharp loop phase threshold r &le; 1/2</span>
+          <p>Every 2-way pair stays positive up to r &lt; 1 while joint 3-way positivity collapses sharply at r = 1/2 (7/16 vs. &minus;49/32 witness).</p>
+        </a>
+        <a class="finding-tile" href="https://github.com/TheCosmicPattern/relational-distinction/blob/main/shipping_pack/collatz_continuation_duality_and_order.tex">
+          <span class="tag">Discrete Dynamics &middot; 31/31 Exact &middot; Peers: collatz &amp; notes D2</span>
+          <span class="num">All-map Collatz uniqueness &amp; &minus;2 defect</span>
+          <p>Inversion counts uniquely determine T_b with zero affine assumptions; prismatic exclusivity locks (2,3,1); two's-complement forces a uniform &minus;2 carry defect.</p>
+        </a>
+      </div>
+    </section>
+
     <nav class="toc">
+      <a href="#headline-findings">Outstanding Findings</a>
       <a href="#marginal">1. Same Totals, Opposite Tables</a>
       <a href="#carry">2. Changing Frame Moves the Carry</a>
       <a href="#scene">3. Every Pair Passes, Whole Fails</a>
@@ -1126,7 +1244,7 @@
         desc: 'Universal n-reader loop threshold r \u2264 1/2, independence of merging vs. missing targets, and Koszul torsion\u2013inertia comparison (Theorems 6\u20138, 8B; §6B).',
         file: 'obstruction_persistence_and_gram_phase',
         cmd: 'python3 scripts/verify_notes_exact.py',
-        count: '61/61 exact'
+        count: '62/62 exact'
       }
     ];
 
