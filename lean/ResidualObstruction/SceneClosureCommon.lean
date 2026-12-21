@@ -610,4 +610,146 @@ theorem stereoscopic_sum_diff_coboundary_and_local_shift_separation
       rw [heq, Nat.mod_self]
       omega
 
+/-- Binary/hex Fano-plane trap vs. decimal plane exchange (`dossiers`, `kernels`, `Rubicon`,
+    `prismatic-lens`, `TheCosmicPattern`): every power-of-two radix `2^k` (binary `2`, octal `8`,
+    hex `16`, byte `256`, ...) satisfies `2^k mod 7 ∈ {1, 2, 4} = A` (`χ_7(2^k) = +1`) and never
+    visits the complementary Fano plane `B = {3, 5, 6}`, whereas decimal `10 ≡ 3 (mod 7) ∈ B`
+    exchanges `A ↔ B` on every shift step (`10^2 ≡ 2 ∈ A`). -/
+theorem binary_power_radices_trapped_on_plane_A_vs_decimal_exchange (k : Nat) :
+    ((2 ^ k) % 7 = 1 ∨ (2 ^ k) % 7 = 2 ∨ (2 ^ k) % 7 = 4) ∧
+    (10 % 7 = 3) ∧ ((10 ^ 2) % 7 = 2) ∧
+    ((2 ^ k) % 7 ≠ 3 ∧ (2 ^ k) % 7 ≠ 5 ∧ (2 ^ k) % 7 ≠ 6) := by
+  have hA : (2 ^ k) % 7 = 1 ∨ (2 ^ k) % 7 = 2 ∨ (2 ^ k) % 7 = 4 := by
+    induction k with
+    | zero => exact Or.inl (by decide)
+    | succ n ih =>
+      have hstep : (2 ^ (n + 1)) % 7 = (2 * ((2 ^ n) % 7)) % 7 := by
+        rw [Nat.pow_succ, Nat.mul_comm, Nat.mul_mod]
+      rcases ih with h1 | h2 | h4
+      · exact Or.inr (Or.inl (by rw [hstep, h1]))
+      · exact Or.inr (Or.inr (by rw [hstep, h2]))
+      · exact Or.inl (by rw [hstep, h4])
+  refine ⟨hA, by decide, by decide, ?_, ?_, ?_⟩ <;> rcases hA with h1 | h2 | h4 <;> omega
+
+/-- Dimension de-centering — Desarguesian spread saturation closes uniquely at `d = 3`
+    (`dossiers`, `prismatic-lens`, `TheCosmicPattern`): among all `d ≥ 2`, `2d = 2^d - 2`
+    holds if and only if `d = 3` (forcing `(k, m, leftover, b, p) = (8, 7, 3, 10, 6)`), and fails
+    immediately at `d = 4` (`2^4 - 2 = 14 ≠ 8`, `14 ∤ 8` and `8 ∤ 14`). -/
+theorem desarguesian_spread_saturation_unique_d3 (d : Nat) (hd : 2 ≤ d) :
+    (2 * d = 2 ^ d - 2 ↔ d = 3) ∧
+    (2 ^ 4 - 2 = 14 ∧ 2 * 4 = 8 ∧ 8 % 14 ≠ 0 ∧ 14 % 8 ≠ 0) := by
+  have hgt : ∀ n : Nat, 2 * (n + 4) < 2 ^ (n + 4) - 2 := by
+    intro n
+    induction n with
+    | zero => decide
+    | succ m ih =>
+      have hpow : 2 ^ (m + 1 + 4) = 2 * 2 ^ (m + 4) := by
+        have heq : m + 1 + 4 = (m + 4) + 1 := by omega
+        rw [heq, Nat.pow_succ, Nat.mul_comm]
+      omega
+  refine ⟨?_, by decide⟩
+  constructor
+  · intro heq
+    by_cases h2 : d = 2
+    · subst h2; simp at heq
+    · by_cases h3 : d = 3
+      · exact h3
+      · obtain ⟨n, rfl⟩ : ∃ n, d = n + 4 := ⟨d - 4, by omega⟩
+        have hlt := hgt n
+        omega
+  · intro h3
+    subst h3
+    decide
+
+/-- Conservation of spectral information, 5-component involution `J² = I`, and the Mask-61
+    visible-zero / full-carry witness (`dossiers`, `exact-residuals`, `Rubicon`, `prismatic-lens`):
+    on the cyclic carry ring `U_j = d_j + 10 * c_j - c_{j+1}`, complementing
+    `(U, d, c, z) ↦ (27 - U, 9 - d, 2 - c, 1 - z)` is an exact involution preserving the carry
+    equation identically; and Mask `61` exhibits `d_j = 0` at every place with `c_j = 2` and
+    `U_j = 18` (`∑ U_j = 108`), relocating `100%` of state into the carry channel. -/
+theorem mask61_visible_zero_full_carry_and_five_component_involution
+    (U d c cNext z : Int) (hRel : U = d + 10 * c - cNext) :
+    (27 - U = (9 - d) + 10 * (2 - c) - (2 - cNext)) ∧
+    (27 - (27 - U) = U ∧ 9 - (9 - d) = d ∧ 2 - (2 - c) = c ∧ 1 - (1 - z) = z) ∧
+    (0 + 10 * 2 - 2 = (18 : Int) ∧ 6 * (18 : Int) = 108 ∧ 6 * (0 : Int) + 9 * (6 * 2) = 108) := by
+  refine ⟨by omega, ⟨by omega, by omega, by omega, by omega⟩, by decide⟩
+
+/-- Universal composite readout-complement terminal-kernel identity (`dossiers`, `prismatic-lens`,
+    `bsd`, `hodge`): for every base `b ≥ 2`, modulus `m ≥ 1`, depth `N`, and residue `0 ≤ r < m`,
+    `⌊b^N r / m⌋ + ⌊b^N ((-r) mod m) / m⌋ = (b^N - 1)[r ≠ 0] + [r ∈ K_N ∧ r ≠ 0]` where
+    `K_N = {r : m ∣ b^N r}`, proving the exact terminal-kernel structured null universally. -/
+theorem composite_readout_complement_kernel_identity
+    (b m N r : Nat) (hb : 2 ≤ b) (hm : 1 ≤ m) (hr : r < m) :
+    ((b ^ N * r) / m) + ((b ^ N * ((m - r) % m)) / m) =
+      (if r = 0 then 0 else b ^ N - 1) + (if r ≠ 0 ∧ (b ^ N * r) % m = 0 then 1 else 0) := by
+  have hbpos : 1 ≤ b ^ N := Nat.one_le_pow N b (by omega)
+  by_cases hr0 : r = 0
+  · subst hr0
+    simp
+  · have hmod : (m - r) % m = m - r := Nat.mod_eq_of_lt (by omega)
+    rw [hmod]
+    have hsum : b ^ N * r + b ^ N * (m - r) = b ^ N * m := by
+      rw [← Nat.mul_add, Nat.add_sub_of_le (Nat.le_of_lt hr)]
+    have hdiv1 := Nat.div_add_mod (b ^ N * r) m
+    have hdiv2 := Nat.div_add_mod (b ^ N * (m - r)) m
+    have hlt1 : (b ^ N * r) % m < m := Nat.mod_lt _ (by omega)
+    have hlt2 : (b ^ N * (m - r)) % m < m := Nat.mod_lt _ (by omega)
+    let q1 := (b ^ N * r) / m
+    let rem1 := (b ^ N * r) % m
+    let q2 := (b ^ N * (m - r)) / m
+    let rem2 := (b ^ N * (m - r)) % m
+    have hcomb : m * (q1 + q2) + (rem1 + rem2) = m * b ^ N := by
+      dsimp only [q1, rem1, q2, rem2]
+      rw [Nat.mul_add, Nat.mul_comm m (b ^ N)]
+      omega
+    by_cases hrem : rem1 = 0
+    · have hrem' : (b ^ N * r) % m = 0 := hrem
+      simp only [hr0, ↓reduceIte, hrem', ne_eq, not_false_eq_true, and_self]
+      have hrem2_zero : rem2 = 0 := by
+        have hmul : m * (q1 + q2) + rem2 = m * b ^ N := by omega
+        have hle : q1 + q2 ≤ b ^ N := by
+          by_cases hle : q1 + q2 ≤ b ^ N
+          · exact hle
+          · have h1 : m * (b ^ N + 1) ≤ m * (q1 + q2) := Nat.mul_le_mul_left m (by omega)
+            rw [Nat.mul_add, Nat.mul_one] at h1
+            omega
+        have hdiff : rem2 = m * (b ^ N - (q1 + q2)) := by
+          rw [Nat.mul_sub]
+          omega
+        cases hsub : b ^ N - (q1 + q2) with
+        | zero => rw [hsub, Nat.mul_zero] at hdiff; exact hdiff
+        | succ k =>
+          rw [hsub, Nat.mul_succ] at hdiff
+          omega
+      have hq : m * (q1 + q2) = m * b ^ N := by omega
+      have hqeq : q1 + q2 = b ^ N := Nat.eq_of_mul_eq_mul_left (by omega) hq
+      dsimp only [q1, q2] at hqeq
+      omega
+    · have hrem' : (b ^ N * r) % m ≠ 0 := hrem
+      simp only [hr0, ↓reduceIte, hrem', ne_eq, not_false_eq_true, and_false, Nat.add_zero]
+      have hrem_eq : rem1 + rem2 = m := by
+        have hlt_q : q1 + q2 < b ^ N := by
+          by_cases hlt_q : q1 + q2 < b ^ N
+          · exact hlt_q
+          · have h1 : m * b ^ N ≤ m * (q1 + q2) := Nat.mul_le_mul_left m (by omega)
+            omega
+        have hdiff : rem1 + rem2 = m * (b ^ N - (q1 + q2)) := by
+          rw [Nat.mul_sub]
+          omega
+        have hpos_d : 1 ≤ b ^ N - (q1 + q2) := by omega
+        have hle1 : b ^ N - (q1 + q2) = 1 := by
+          by_cases hle1 : b ^ N - (q1 + q2) = 1
+          · exact hle1
+          · have h2 : 2 ≤ b ^ N - (q1 + q2) := by omega
+            have hmul2 : m * 2 ≤ m * (b ^ N - (q1 + q2)) := Nat.mul_le_mul_left m h2
+            omega
+        rw [hle1, Nat.mul_one] at hdiff
+        exact hdiff
+      have hq : m * (q1 + q2 + 1) = m * b ^ N := by
+        rw [Nat.mul_add, Nat.mul_one]
+        omega
+      have hqeq : q1 + q2 + 1 = b ^ N := Nat.eq_of_mul_eq_mul_left (by omega) hq
+      dsimp only [q1, q2] at hqeq
+      omega
+
 end ResidualObstruction

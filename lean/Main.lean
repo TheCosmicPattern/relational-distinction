@@ -112,6 +112,9 @@ verified summary count checked by `scripts/audit_consistency.py`.
 #print axioms ResidualObstruction.affine_commutator_constant
 #print axioms ResidualObstruction.involution_duality_iff_q_eq_1
 #print axioms ResidualObstruction.general_involution_duality_parity_cancel
+#print axioms ResidualObstruction.complement_pair_conservation_general
+#print axioms ResidualObstruction.complement_pair_conservation_iff_3x_plus_1
+#print axioms ResidualObstruction.adjacent_offset_alias
 #print axioms ResidualObstruction.theorem5_scope_factorization
 #print axioms ResidualObstruction.theorem5_descent_bound
 #print axioms ResidualObstruction.prop5A_d_sum
@@ -216,6 +219,10 @@ verified summary count checked by `scripts/audit_consistency.py`.
 #print axioms ResidualObstruction.abelian_order_census_xor_mod4_trichotomy
 #print axioms ResidualObstruction.unbounded_order_witness_prime_divisor
 #print axioms ResidualObstruction.stereoscopic_sum_diff_coboundary_and_local_shift_separation
+#print axioms ResidualObstruction.binary_power_radices_trapped_on_plane_A_vs_decimal_exchange
+#print axioms ResidualObstruction.desarguesian_spread_saturation_unique_d3
+#print axioms ResidualObstruction.mask61_visible_zero_full_carry_and_five_component_involution
+#print axioms ResidualObstruction.composite_readout_complement_kernel_identity
 
 /-!
 ## SUPPORTING THEOREMS (axiom-audited; not counted among the headline theorems)
@@ -279,4 +286,4 @@ group are the lemmas those proofs rest on.
 #print axioms ResidualObstruction.sumRange_cyclic_shift
 
 def main : IO Unit :=
-  IO.println "Lean 4 ResidualObstruction kernel: all 183 headline theorems verified (zero sorry)."
+  IO.println "Lean 4 ResidualObstruction kernel: all 190 headline theorems verified (zero sorry)."

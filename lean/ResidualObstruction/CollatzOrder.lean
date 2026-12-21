@@ -50,6 +50,61 @@ def T3q (q x : Int) : Int :=
 def Taq (a q x : Int) : Int :=
   if x % 2 = 0 then x / 2 else (a * x + q) / 2
 
+/-- The odd member of the signed complement pair `{x, -1 - x}`. -/
+def oddTwin (x : Int) : Int := if x % 2 = 0 then -1 - x else x
+
+/-- Complement-pair conservation across arbitrary odd slopes `a = 2*m + 1` and odd offsets
+    `q = 2*k + 1`: summing the two actual arrivals at `{x, -1 - x}` cancels parity branching
+    identically and returns `m * oddTwin x + k`. -/
+theorem complement_pair_conservation_general (m k x : Int) :
+    Taq (2 * m + 1) (2 * k + 1) x + Taq (2 * m + 1) (2 * k + 1) (V_inv x) =
+      m * oddTwin x + k := by
+  unfold Taq V_inv oddTwin
+  by_cases hx : x % 2 = 0
+  · have hy : (-1 - x) % 2 ≠ 0 := by omega
+    simp only [hx, hy, ↓reduceIte]
+    have hev : ∃ t : Int, x = 2 * t := ⟨x / 2, by omega⟩
+    rcases hev with ⟨t, rfl⟩
+    have hnum : (2 * m + 1) * (-1 - 2 * t) + (2 * k + 1) = 2 * (m * (-1 - 2 * t) + k - t) := by
+      grind
+    have hdiv1 : (2 * t) / 2 = t := by omega
+    have hdiv2 : (2 * (m * (-1 - 2 * t) + k - t)) / 2 = m * (-1 - 2 * t) + k - t := by omega
+    rw [hnum, hdiv1, hdiv2]
+    omega
+  · have hy : (-1 - x) % 2 = 0 := by omega
+    simp only [hx, hy, ↓reduceIte]
+    have hodd : ∃ t : Int, x = 2 * t + 1 := ⟨(x - 1) / 2, by omega⟩
+    rcases hodd with ⟨t, rfl⟩
+    have hnum : (2 * m + 1) * (2 * t + 1) + (2 * k + 1) = 2 * (m * (2 * t + 1) + k + t + 1) := by
+      rw [Int.add_mul, Int.one_mul, Int.mul_assoc 2 m (2 * t + 1)]
+      omega
+    have hdiv1 : (2 * (m * (2 * t + 1) + k + t + 1)) / 2 = m * (2 * t + 1) + k + t + 1 := by omega
+    have hdiv2 : (-1 - (2 * t + 1)) / 2 = -t - 1 := by omega
+    rw [hnum, hdiv1, hdiv2]
+    omega
+
+/-- Uniqueness of `(3, 1)` under exact complement-pair conservation: `Taq (2*m+1) (2*k+1)`
+    conserves `oddTwin x` across every signed complement pair `{x, -1 - x}` if and only if
+    `m = 1` and `k = 0` (i.e., `3x + 1`). -/
+theorem complement_pair_conservation_iff_3x_plus_1 (m k : Int) :
+    (∀ x : Int, Taq (2 * m + 1) (2 * k + 1) x + Taq (2 * m + 1) (2 * k + 1) (V_inv x) =
+      oddTwin x) ↔ (m = 1 ∧ k = 0) := by
+  simp only [complement_pair_conservation_general]
+  constructor
+  · intro h
+    have h0 := h 0
+    have h1 := h 1
+    simp [oddTwin] at h0 h1
+    omega
+  · rintro ⟨rfl, rfl⟩ x
+    simp
+
+/-- Floor division conceals the next even offset for slope three (`Taq 3 (2k+2) = Taq 3 (2k+1)`). -/
+theorem adjacent_offset_alias (k x : Int) :
+    Taq 3 (2 * k + 2) x = Taq 3 (2 * k + 1) x := by
+  unfold Taq
+  split <;> omega
+
 /-- General Proposition 5A(a) for odd `a = 2*m + 1` and odd `q = 2*k + 1`:
     parity branching cancels in `Taq a q x + V_inv (Taq a q (V_inv x))` iff `2*q = a - 1`
     (yielding `(m + 1) * x + k`, which is homogeneous with `k = 0` uniquely at `(a, q) = (3, 1)`
