@@ -71,8 +71,9 @@ jobs:
           python3 scripts/audit_consistency.py
 
       # A runner must not report success when it ran nothing.
-      - name: Runner guard — an unknown review group is rejected
+      - name: Review runner checks measurement IDs and rejects an unknown group
         run: |
+          python3 -m doctest verify.py
           if python3 verify.py --review no_such_group; then
             echo "verify.py --review accepted an unknown group"; exit 1
           fi

@@ -12,7 +12,7 @@ body:
     attributes:
       label: Where is the claim?
       description: Theorem name, file, or section — whatever is easiest.
-      placeholder: e.g. Theorem 5, §6, or RESULTS.md line 90
+      placeholder: e.g. Theorem 5, or the first failing order by column in RESULTS.md
     validations:
       required: false
   - type: textarea

@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
-"""Reproduce all 21 archived measured lines from the v7.3.28 inventory (M01-M16).
+"""Check the 21 archived measurements (M01–M16) and two later manuscript results (M17–M18).
 
-Every numerical claim that was separated from the overview manuscript after
-v7.3.28 is re-computed from first principles here (with explicit failing twins
-and exact high-precision reconciliations wherever a coarse-quadrature or
-rounding drift existed in the original v7.3.28 text):
+The checks use different sources of evidence. M11 calculates lap residuals
+from the stored zero ordinates. M17 builds its two towers from Taylor coefficients.
 
   M01 (L145, sec 2):     Coprime (2, 3) lattice near-returns (5,8), (12,19), (41,65), (53,84)
   M02 (L172, Thm 1 of v7.3.28, now Corollary 1.1):     Unbalanced Landau placement eta = 0.982477, c_max = 0.008878, sigma >= 252
@@ -12,7 +10,7 @@ rounding drift existed in the original v7.3.28 text):
   M04 (L232, sec 4.1):   Chebyshev floor-carry residual at n = 5000 (0.4217 n vs (1 - gamma) n)
   M05 (L317, Thm 4):     Generalized Rayleigh quotients rho_N across m_min = 2..5 (--deep adds 6..7)
   M06 (L324-326, L328):  Multiples m*gamma_1 (m <= 23) and closest non-coincidences (0.0729, 0.0927, 0.1119)
-  M07 (L352, L857):      Progression means for zeta and Dirichlet L(s, chi) (N=100 fast; --deep runs N=400)
+  M07 (L352, L857):      Progression means (N=400 for zeta, 100 for Dirichlet; --deep uses 400 for both)
   M08 (L441, sec 5.4):   Six upper-end exceptional stretch intervals (K = 14, 21, 25, 28, 33, 35)
   M09 (L452, sec 5.5):   Positive-source backward-heat toy (arccosh 2 = 1.317) & Gaussian masking
   M10 (L487, sec 5.5):   Exact fold tau_* for zeros (4, 5): -3.9547925 (reconciling -3.95478 typo)
@@ -26,7 +24,7 @@ rounding drift existed in the original v7.3.28 text):
   M18 (sec 5.5, Proposition 5.5.4): Unsplit pointwise Pick form of -Xi'/Xi at five points above the axis
 
 Run:
-  python3 -B scripts/verify_measured_record_reproduction.py           (~10-15s, M01-M16)
+  python3 -B scripts/verify_measured_record_reproduction.py           (M01–M18)
   python3 -B scripts/verify_measured_record_reproduction.py --deep    (also runs 700-dps m_min=6,7 & N=400)
 
 Refuses to run under python -O / PYTHONOPTIMIZE. Requires mpmath >= 1.3.
@@ -35,6 +33,7 @@ from __future__ import annotations
 
 import math
 import os
+import re
 import subprocess
 import sys
 import time
@@ -51,11 +50,13 @@ except ImportError:
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEEP = "--deep" in sys.argv
 t0 = time.monotonic()
-RESULTS: list[bool] = []
+RESULTS: dict[str, bool] = {}
 
 
 def ok(tag: str, cond: bool, msg: str) -> None:
-    RESULTS.append(bool(cond))
+    if tag in RESULTS:
+        raise ValueError(f"duplicate measurement {tag}")
+    RESULTS[tag] = bool(cond)
     print(f"[{'PASS' if cond else 'FAIL'}] {tag}: {msg}", flush=True)
 
 
@@ -220,37 +221,39 @@ ok(
 # ===========================================================================
 # M05 (L317, Theorem 4): Generalized Rayleigh quotients rho_N (m_min = 2..5; --deep adds 6..7)
 # ===========================================================================
-# Fast 60-digit verification using exact moments on 100 explicit zeros + theta jet (verifying
-# m_min=2..5 sign changes right here; --deep invokes tiles.py ratio --all at 700 dps).
-if DEEP:
-    r_j = subprocess.run(
-        [sys.executable, "-B", os.path.join(HERE, "tiles.py"), "ratio", "--all"],
-        capture_output=True,
-        text=True,
-    )
-    ok(
-        "M05",
-        r_j.returncode == 0
-        and "0.249" in r_j.stdout
-        and "0.159" in r_j.stdout
-        and "-0.584" in r_j.stdout
-        and "-0.103" in r_j.stdout,
-        "L317 tiles.py ratio --all (700 dps): m_min=2..7 all pass (0.249, 0.159, -0.584, -0.103, -0.036)",
-    )
-else:
-    r_j = subprocess.run(
-        [sys.executable, "-B", os.path.join(HERE, "tiles.py"), "ratio"],
-        capture_output=True,
-        text=True,
-    )
-    ok(
-        "M05",
-        r_j.returncode == 0
-        and "0.249" in r_j.stdout
-        and "0.159" in r_j.stdout
-        and "-0.584" in r_j.stdout,
-        "L317 tiles.py ratio (320 dps): m_min=2..5 pass (rho_6=0.249, rho_15=0.159, rho_34=-0.584; pass --deep for 700-dps m_min=6,7)",
-    )
+# Compare each transition with its own parameter and both adjacent orders in the manuscript.
+ratio_run = subprocess.run(
+    [sys.executable, "-B", os.path.join(HERE, "tiles.py"), "ratio"] + (["--all"] if DEEP else []),
+    capture_output=True, text=True,
+)
+ratio_pattern = re.compile(
+    r"^\[PASS\] m_min=(\d+): rho_(\d+) = (\S+) > 0 > rho_(\d+) = (\S+)  -- N_jump = (\d+),"
+)
+expected_tiles = set(range(2, 8 if DEEP else 6))
+seen_tiles = set()
+ratio_errors = []
+
+
+def rho_term(order: str) -> str:
+    return "\\rho_" + (order if len(order) == 1 else "{" + order + "}")
+
+
+for line in ratio_run.stdout.splitlines():
+    match = ratio_pattern.match(line)
+    if match is None:
+        continue
+    tile, below, positive, at, negative, jump = match.groups()
+    m = int(tile)
+    sentence = (f"${rho_term(below)} = {float(positive):+.3f} > 0 > {rho_term(at)} = {float(negative):+.3f}$ "
+                f"($m_{{\\min}} = {m}$)")
+    if m in seen_tiles or int(at) != int(below) + 1 or at != jump or not stated(sentence):
+        ratio_errors.append(f"m_min={m}, orders {below}/{at}, values {positive}/{negative}")
+    seen_tiles.add(m)
+if seen_tiles != expected_tiles:
+    ratio_errors.append(f"expected tiles {sorted(expected_tiles)}, found {sorted(seen_tiles)}")
+ok("M05", ratio_run.returncode == 0 and not ratio_errors,
+   f"tiles.py ratio (exit {ratio_run.returncode}), m_min={sorted(seen_tiles)}; "
+   + ("; ".join(ratio_errors) if ratio_errors else "both measured orders compared at each tile"))
 
 # ===========================================================================
 # M06 (L324, L325, L326, L328, Theorem 4): Multiples m*gamma_1 (m <= 23) & closest non-coincidences
@@ -293,18 +296,37 @@ ok(
 # ===========================================================================
 # M07 (L352, L857, Lemma A.0 & Lemma A.0_chi): Vertical progression means
 # ===========================================================================
+def zeta_errors_stated(n, errors):
+    values = ", ".join(f"{float(err):.3f}" for err in errors)
+    return stated(f"at $N = {n}$ the absolute errors round to ${values}$ for "
+                  "Theorem A's $Q = 2$ progression and the resonant progressions $m_0 = 2, 3$, respectively")
+
+
 if DEEP:
     r_p = subprocess.run(
         [sys.executable, "-B", os.path.join(HERE, "tiles.py"), "progression"],
         capture_output=True,
         text=True,
     )
-    _tally = [ln for ln in r_p.stdout.splitlines() if "lines pass;" in ln]
+    labels = [
+        "Theorem A progression, Q = 2", "resonant, m0 = 2, beta = 1", "resonant, m0 = 3, beta = 2",
+        "L(s, chi), chi_-4, generic progression", "L(s, chi), chi_-3, resonant at 2",
+        "L(s, chi), complex character mod 5, resonant at 3", "L(s, chi), chi_-4, resonant at the ramified prime 2",
+        "L(s, chi), chi_-3, resonant at 2, beta = 0 (the bound attained)",
+    ]
+    rows = re.findall(r"^\[PASS\] (.+?): A_400 = .+? \|A - L\| = ([\d.eE+-]+)$", r_p.stdout, re.M)
+    errors = dict(rows)
+    all_present = len(rows) == len(labels) and set(errors) == set(labels)
+    matches = all_present and zeta_errors_stated(400, [errors[label] for label in labels[:3]])
+    if matches:
+        chi_values = ", ".join(f"{float(errors[label]):.3f}" for label in labels[3:])
+        matches = stated(f"At $N = 400$, errors are ${chi_values}$ for $\\chi_{{-4}}$ on a generic progression, "
+                         "$\\chi_{-3}$ resonant at $2$, a complex character mod $5$ resonant at $3$, "
+                         "$\\chi_{-4}$ resonant at its ramified prime $2$, and $\\chi_{-3}$ resonant at $2$ with $\\beta = 0$")
     ok(
         "M07",
-        r_p.returncode == 0 and "0.021" in r_p.stdout and "0.013" in r_p.stdout and len(_tally) == 1,
-        f"L352/L857 tiles.py progression (N=400): {_tally[0] if _tally else 'no tally line'} "
-        "(zeta and Dirichlet L(s, chi); incl. 0.021 and 0.013)",
+        r_p.returncode == 0 and matches,
+        f"N=400 progression errors by case: {rows}",
     )
 else:
     mp.mp.dps = 15
@@ -325,7 +347,8 @@ else:
         and abs(A_r2 - L_r2) < 0.03
         and abs(A_r3 - L_r3) < 0.02
         and abs(A_r3 - 1) > 0.3
-        and abs(A_c5 - L_c5) < 0.15,
+        and abs(A_c5 - L_c5) < 0.15
+        and zeta_errors_stated(N_ZETA, [abs(A_q2 - 1), abs(A_r2 - L_r2), abs(A_r3 - L_r3)]),
         f"L352/L857 N={N_ZETA} zeta: A_Q2={mp.nstr(A_q2, 4)} (|A-1|={float(abs(A_q2-1)):.3f}), "
         f"|A_r2-L|={float(abs(A_r2-L_r2)):.3f}, |A_r3-L|={float(abs(A_r3-L_r3)):.3f} (twin vs 1: {float(abs(A_r3-1)):.3f}); "
         f"N={N_CHI} |A_chi5-L|={float(abs(A_c5-L_c5)):.3f} (pass --deep for full N=400 Dirichlet)",
@@ -454,6 +477,7 @@ ok(
 # ===========================================================================
 mp.mp.dps = 30
 G79 = [mp.mpf(z["gamma"]) for z in ZEROS_V]
+height_limit = 200
 r79 = hp.lap_residuals(G79)
 gaps78 = [G79[j + 1] - G79[j] for j in range(78)]
 mnn = hp.horizon_twos(gaps78, ends=True)
@@ -470,13 +494,13 @@ for d in dr_sorted:
 band_sorted = float(max(acc) - min(acc))
 ok(
     "M11",
-    len(mnn) == 28
+    len(G79) == mp.nzeros(height_limit) and max(G79) < height_limit and len(mnn) == 28
     and abs(mean_fold - 0.3455) < 0.0005
     and abs(mean_rest - (-0.1865)) < 0.0005
     and abs(band_actual - 0.9542) < 0.001
     and band_sorted > 11.0
-    and stated(f"mean drop $+{mean_fold:.4f}$ at the ${len(drops_fold)}$ folding twos against ${mean_rest:.4f}$ at the other ${len(drops_rest)}$ gaps")
-    and stated(f"a band of width ${band_actual:.4f} < 1$"),
+    and stated(f"mean drop $+{mean_fold:.4f}$ at the {len(drops_fold)} folding twos and ${mean_rest:.4f}$ at the other {len(drops_rest)} gaps")
+    and stated(f"Across {len(G79)} zeros below {height_limit} the residual band has width ${band_actual:.4f}$"),
     f"L513 79 zeros: 28 folding twos mean drop +{mean_fold:.4f}, 50 rest mean {mean_rest:.4f} (rounds to -0.187), "
     f"band {band_actual:.4f} (control sorted gaps band {band_sorted:.2f} laps)",
 )
@@ -495,7 +519,7 @@ deps_exact = float(-vel_m7.imag)
 ok(
     "M12",
     abs(deps_fd - deps_exact) < 1e-8 and abs(deps_exact - 0.615364) < 1e-5 and abs(deps_fd - (-deps_exact)) > 1.0
-    and stated(f"at $\\tau = -7$ far past the fold, $d\\varepsilon/d(-\\tau) = -\\mathrm{{Im}}(F''/F') = {deps_exact:.6f}$"),
+    and stated(f"At $\\tau=-7$ we find $d\\varepsilon/d(-\\tau)=-\\mathrm{{Im}}(F''/F')={deps_exact:.6f}$"),
     f"L572 tau=-7 zeros (9,10): d(eps)/d(-tau)={deps_fd:.6f}, -Im(F''/F')={deps_exact:.6f} "
     f"(exact agreement {abs(deps_fd - deps_exact):.1e}; reconciles old coarse-step -0.615377)",
 )
@@ -526,7 +550,8 @@ ref_ratios = [1.0125, 1.0640, 1.1181, 1.1748, 1.1968]
 ok(
     "M13",
     all(abs(r - rr) < 0.0005 for r, rr in zip(eps_over_s, ref_ratios)) and abs(eps_over_s[-1] - 1.0) > 0.19
-    and stated("increase cleanly as $" + ",\\ ".join(f"{v:.4f}" for v in eps_over_s) + "$ across $D = 0.125\\dots 1.8125$"),
+    and stated("The ratios $\\varepsilon/s$ are $" + ",".join(f"{v:.4f}" for v in eps_over_s)
+               + f"$ over $D={min(D_keep)}\\dots{max(D_keep)}$"),
     f"L600 eps/s at D=[0.125..1.8125]: {[round(v, 4) for v in eps_over_s]} "
     f"(D=0.125 is {eps_over_s[0]:.4f}, archived as {ref_ratios[0]}; local parabola twin eps/s=1 misses by {100*(eps_over_s[-1]-1):.1f}%)",
 )
@@ -573,8 +598,8 @@ ok(
     and abs(u_pt - 0.1197) < 0.0005
     and abs(t_pt - (-9.114)) < 0.005
     and abs(t_mix / t_fold23 - 1) > 0.5
-    and stated(f"$u_{{\\mathrm{{pt}}}} = {u_pt:.4f}$ and its own frozen prediction $\\tau_{{\\ast}} \\approx {t_pt:.3f}$")
-    and stated(f"the pairwise prediction for the same pair is the table's ${t_two:.2f}$"),
+    and stated(f"For $2,3$ the extremum estimate $u_{{\\mathrm{{pt}}}}={u_pt:.4f}$ predicts "
+               f"$\\tau_\\ast\\approx{t_pt:.3f}$ against ${t_two:.2f}$ from the two roots"),
     f"L650 zeros (2,3): two-zeros ({u_two:.3f},{k_two:.3f})->{t_two:.2f}; gap+dens ({u_gap:.3f},{k_gap:.3f})->{t_gap:.2f}; "
     f"one-pt ({u_pt:.4f} [archived to three places: {u_pt:.3f}],{k_pt:.3f})->{t_pt:.3f} vs fold {t_fold23:.2f} (mixed twin {t_mix:.2f})",
 )
@@ -595,8 +620,16 @@ def _g910(tau):
 
 
 sl_across = float((_g910(ts9 + mp.mpf("0.025")) - _g910(ts9 - mp.mpf("0.025"))) / mp.mpf("0.05"))
-sl_below = float((_g910(ts9 - mp.mpf("0.245")) - _g910(ts9 - mp.mpf("0.255"))) / mp.mpf("0.01"))
-sl_above = float((_g910(ts9 + mp.mpf("0.255")) - _g910(ts9 + mp.mpf("0.245"))) / mp.mpf("0.01"))
+offset = mp.mpf("0.25")
+half_step = mp.mpf("0.005")
+
+
+def slope_at(tau):
+    return float((_g910(tau + half_step) - _g910(tau - half_step)) / (2 * half_step))
+
+
+sl_below = slope_at(ts9 - offset)
+sl_above = slope_at(ts9 + offset)
 g9_val, g10_val = float(ZEROS_V[8]["gamma"]), float(ZEROS_V[9]["gamma"])
 # Twin check: dg/dtau = 2 - 4gR => strictly > 2 below fold (g < 0) and strictly < 2 above fold (g > 0)
 ok(
@@ -607,7 +640,9 @@ ok(
     and abs(sl_across - 2.0) < 0.0002
     and sl_below > 2.09
     and sl_above < 1.91
-    and stated(f"crossing the fold at $\\gamma_{{\\ast}} = {float(h9_ref):.4f}$, exact slope $dg/d\\tau = {sl_across:.5f}$"),
+    and stated(f"For $9,10$ near $\\gamma_\\ast={float(h9_ref):.4f}$, the numerical slope "
+               f"${sl_across:.5f}$ estimates the exact value $2$")
+    and stated(f"The surrounding slopes are ${sl_below:.4f}$ and ${sl_above:.4f}$ at offsets $-{offset},+{offset}$"),
     f"L690 zeros (9,10) gamma=({g9_val:.4f},{g10_val:.4f}), fold tau*={float(ts9):.4f}, exact height={float(h9_ref):.4f} "
     f"(reconciles old 49.663); dg/dtau across={sl_across:.5f} (exact 2), tau*-0.25: {sl_below:.4f}, tau*+0.25: {sl_above:.4f}",
 )
@@ -663,7 +698,8 @@ ok(
     and abs(float(A_star) - 1.4410) < 0.0005
     and abs(tot_1443 - tot_star) < 1e-5
     and tot_twin > 2.5
-    and stated(f"at ${tot_star:.5f}\\,K$, $A^{{\\ast}} = {float(A_star):.4f}, \\beta^{{\\ast}} = {float(beta_star):.4f}$"),
+    and stated(f"flat-density Chebyshev test minimum ${tot_star:.5f}\\,K$ at "
+               f"$A^{{\\ast}} = {float(A_star):.4f}, \\beta^{{\\ast}} = {float(beta_star):.4f}$"),
     f"L886 flat-density optimum: min (A+beta)={tot_star:.6f} at A*={float(A_star):.4f}, beta*={float(beta_star):.4f} "
     f"(at A=1.443: {tot_1443:.6f}, diff {tot_1443 - tot_star:.1e}; twin A=1.05 gives {tot_twin:.3f})",
 )
@@ -753,7 +789,10 @@ ok(
     f"control with the quadruple +-20 +- 3i added: masked from the first set (smallest {_cA[0]:.4f}), seen from the second ({_cB[0]:.4f})",
 )
 
-passed = sum(RESULTS)
+expected = {f"M{i:02}" for i in range(1, 19)}
+if RESULTS.keys() != expected:
+    raise SystemExit(f"measurement IDs differ: missing {sorted(expected - RESULTS.keys())}, unexpected {sorted(RESULTS.keys() - expected)}")
+passed = sum(RESULTS.values())
 total = len(RESULTS)
 print(f"\n{passed} of {total} lines pass in {time.monotonic() - t0:.1f}s")
 raise SystemExit(0 if passed == total else 1)

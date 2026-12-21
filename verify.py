@@ -32,6 +32,7 @@ import shutil
 import subprocess
 import sys
 import time
+from collections import Counter
 
 if not __debug__ or os.environ.get("PYTHONOPTIMIZE"):
     raise SystemExit("verify.py: refusing to run under python -O or PYTHONOPTIMIZE (assertions disabled).")
@@ -168,6 +169,26 @@ def run_exact() -> bool:
     return all_ok
 
 
+def measured_row_errors(lines: list[str]) -> list[str]:
+    """Every measurement has one labelled verdict, in any order.
+
+    >>> rows = [f"[PASS] M{i:02}: measurement" for i in range(1, 19)]
+    >>> measured_row_errors(rows[::-1])
+    []
+    >>> measured_row_errors(rows[:-1] + [rows[4]])
+    ['missing M18', 'repeated M05']
+    """
+    expected = {f"M{i:02}" for i in range(1, 19)}
+    labels = Counter()
+    for line in lines:
+        if line.startswith(("[PASS]", "[FAIL]", "PASS ", "FAIL ")):
+            label, separator, _ = line.split(maxsplit=1)[-1].partition(":")
+            labels[label if separator else "(unlabelled)"] += 1
+    return ([f"missing {tag}" for tag in sorted(expected - labels.keys())]
+            + [f"repeated {tag}" for tag in sorted(labels) if labels[tag] > 1]
+            + [f"unexpected {tag}" for tag in sorted(labels.keys() - expected)])
+
+
 def run_review(only: str | None) -> int:
     """The review table, or one group of it.  Counts the PASS/FAIL lines each program prints; a JSON report."""
     groups = sorted({g for _, _, _, g in REVIEW})
@@ -186,19 +207,24 @@ def run_review(only: str | None) -> int:
         npass = sum(1 for ln in lines if ln.startswith(("[PASS]", "PASS ")))
         failed_lines = [ln for ln in lines if ln.startswith(("[FAIL]", "FAIL "))]
         nfail = len(failed_lines)
-        ok = r.returncode == 0 and nfail == 0 and npass > 0
+        row_errors = measured_row_errors(lines) if group == "measured" else []
+        ok = r.returncode == 0 and nfail == 0 and npass > 0 and not row_errors
         bad += 0 if ok else 1
         stderr_lines = r.stderr.strip().splitlines()
         last = lines[-1] if lines else (stderr_lines[-1] if stderr_lines else "")
         report["runs"].append({"script": "scripts/" + name, "args": args, "rows": rows, "pass": npass, "fail": nfail,
                                "returncode": r.returncode, "seconds": round(time.time() - t0, 1), "last_line": last,
-                               "clean": ok, "failed_lines": failed_lines,
+                               "clean": ok, "failed_lines": failed_lines, "row_errors": row_errors,
                                "stderr_last_line": stderr_lines[-1] if stderr_lines else ""})
         label = " ".join([name] + [x for x in args if not x.startswith("-") and not x.isdigit()])
         print(f"[{'PASS' if ok else 'FAIL'}] {label:32s} {npass:3d} pass {nfail:2d} fail  {time.time() - t0:6.1f}s   {rows}", flush=True)
+        if row_errors:
+            print("       " + ", ".join(row_errors), flush=True)
+        for line in failed_lines:
+            print(f"       {line}", flush=True)
         if not ok and r.returncode != 0:
-            err = (r.stderr.strip().splitlines() or ["(no message)"])[-1]
-            print(f"       {name} exited {r.returncode}: {err}", flush=True)
+            detail = f": {stderr_lines[-1]}" if stderr_lines else ""
+            print(f"       {name} exited {r.returncode}{detail}", flush=True)
     report["total_pass"] = sum(x["pass"] for x in report["runs"])
     report["total_fail"] = sum(x["fail"] for x in report["runs"])
     report["unclean_scripts"] = bad

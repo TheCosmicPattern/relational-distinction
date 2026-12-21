@@ -443,9 +443,10 @@ def group_enclosed(deep=False):
     relw = max((hi(v) - lo(v)) / lo(v) for v in p)
     print(f"{dps} digits, step 1/{hinv}, strip half-width {mp.nstr(hi(strip), 3)}: error terms relative to the moment -- series cut {mp.nstr(worst_series, 3)} (absolute), "
           f"rule {mp.nstr(worst_rule, 3)}, tail {mp.nstr(worst_tail, 3)}; widest power sum {mp.nstr(relw, 3)} (relative)   [{time.time() - t0:.0f} s]")
-    with mp.workdps(60):
+    # Evaluate the independent numerical control more precisely than the interval endpoints.
+    with mp.workdps(dps + 60):
         p1 = mp.diff(xi, mp.mpf(1) / 2, 2) / (2 * xi(mp.mpf(1) / 2))
-        inside = abs(p1 - lo(p[0])) < mp.mpf(10) ** -40 and lo(p[0]) <= hi(p[0])
+        inside = lo(p[0]) <= p1 <= hi(p[0])
     q.ok("Z0", inside and relw < mp.mpf(10) ** -(dps // 2),
          f"p_1 = sum gamma^-2 enclosed as {mp.nstr(lo(p[0]), 25)}... (width {mp.nstr(hi(p[0]) - lo(p[0]), 3)}); xi''(1/2)/2xi(1/2) = {mp.nstr(p1, 25)}")
 
@@ -462,7 +463,10 @@ def group_enclosed(deep=False):
         Mx = [[seq[r + c_] for c_ in range(nmax)] for r in range(nmax)]
         for k in range(nmax):
             piv = Mx[k][k]
-            width = (hi(piv) - lo(piv)) / max(abs(lo(piv)), abs(hi(piv)))
+            scale = max(abs(lo(piv)), abs(hi(piv)))
+            if scale == 0:  # An exact zero has no relative scale and cannot be a positive pivot.
+                return None, k + 1, mp.nan
+            width = (hi(piv) - lo(piv)) / scale
             if piv.b < 0:
                 return k + 1, None, width
             if not piv.a > 0:
@@ -620,8 +624,8 @@ def group_witness(more_zeros=False):
     only help).  sum_j 1/gamma_j^2 comes from (log xi)''(1/2) on the positive carrier, as in Theorem 4.  The sup is
     enclosed by interval arithmetic; the eigenvector is computed, not enclosed, but any vector gives a valid
     certificate once the inequality holds for it, so the eigen-solver's accuracy does not enter the proof.  Twin: one
-    order fewer admits no such certificate (the explicit form is positive there); with the positivity below the order
-    that group enclosed proves, the certified bound is the exact failure order at these rows."""
+    order lower, the same upper-bound calculation with the plain kernel does not certify negativity. The explicit
+    part alone can already be negative. The enclosed group checks the sign of the full form independently."""
     q = Lines()
     mp.mp.dps = 60; iv.dps = 60
     count = 200 if more_zeros else 100       # zeros read explicitly
@@ -695,9 +699,11 @@ def group_witness(more_zeros=False):
     for m, gens, l in ROWS:
         N = observed(m)
         lam, bound = certify(m, gens, N, l)
-        lam0 = certify(m, gens, N - 1, 0)[0]         # twin: one order fewer, plain kernel
+        lam0, bound0 = certify(m, gens, N - 1, 0)
         q.ok(f"m_min={m}", lam + bound < 0, f"order {N} certified with l={l}: lambda {mp.nstr(lam, 4)} + omitted {mp.nstr(bound, 3)} < 0 (observed {N})")
-        q.ok(f"twin m_min={m}", lam0 > 0, f"at order {N - 1} the explicit form is positive (lambda {mp.nstr(lam0, 4)}), so no certificate of this kind exists there")
+        q.ok(f"twin m_min={m}", lam0 + bound0 >= 0,
+             f"order {N - 1}, plain witness: quotient {mp.nstr(lam0, 4)}, omitted bound {mp.nstr(bound0, 4)}; "
+             f"upper bound {mp.nstr(lam0 + bound0, 4)} (negativity requires a negative upper bound)")
     return q.res
 
 
@@ -896,7 +902,7 @@ def group_progression():
     for label, al, be, L in cases:
         A = mp.fsum(mp.zeta(half + 1j * (al * n + be)) for n in range(N, 2 * N)) / N
         good = abs(A - L) < mp.mpf("0.1") and abs(L) >= 2 - mp.sqrt(2) and abs(A) > half
-        q.ok(label, good, f"A_{N} = {mp.nstr(A, 5)}, L = {mp.nstr(L, 5)}, |A - L| = {mp.nstr(abs(A - L), 2)}")
+        q.ok(label, good, f"A_{N} = {mp.nstr(A, 5)}, L = {mp.nstr(L, 5)}, |A - L| = {mp.nstr(abs(A - L), 9)}")
         if L != 1:
             twin = abs(A - 1) > mp.mpf("0.3")
             q.ok(f"twin ({label})", twin, f"the non-resonant limit 1 is off by {mp.nstr(abs(A - 1), 3)}")
@@ -913,7 +919,7 @@ def group_progression():
         good = abs(A - L) < mp.mpf("0.1") and abs(L) >= 2 - mp.sqrt(2) - mp.mpf(10) ** -18
         if "bound attained" in label:
             good = good and abs(abs(L) - (2 - mp.sqrt(2))) < mp.mpf(10) ** -18
-        q.ok(f"L(s, chi), {label}", good, f"A_{N} = {mp.nstr(A, 5)}, limit {mp.nstr(L, 5)}, |A - L| = {mp.nstr(abs(A - L), 2)}")
+        q.ok(f"L(s, chi), {label}", good, f"A_{N} = {mp.nstr(A, 5)}, limit {mp.nstr(L, 5)}, |A - L| = {mp.nstr(abs(A - L), 9)}")
     return q.res
 
 
@@ -923,10 +929,17 @@ GROUPS = {"orders": group_orders, "steps": group_steps, "enclosed": group_enclos
 
 def main(argv):
     deep = "--all" in argv
-    more = "--zeros" in argv and "200" in argv
+    argv = list(argv)
+    more = "--zeros" in argv
+    if more:
+        i = argv.index("--zeros")
+        if argv[i + 1:i + 2] != ["200"]:
+            print("usage: --zeros 200")
+            return 2
+        del argv[i:i + 2]
     depths = [a[2:] for a in argv if a in ("--mid", "--deep", "--deepest")]
     names = [a for a in argv if a in GROUPS] or list(GROUPS)
-    unknown = [a for a in argv if a not in GROUPS and a not in ("--all", "--zeros", "200", "--mid", "--deep", "--deepest")]
+    unknown = [a for a in argv if a not in GROUPS and a not in ("--all", "--mid", "--deep", "--deepest")]
     if unknown or len(depths) > 1:
         print(f"usage: tiles.py [{' | '.join(GROUPS)}] [--all] [--zeros 200] [--mid | --deep | --deepest]   (got: {' '.join(argv)!r})")
         return 2
