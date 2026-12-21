@@ -19,27 +19,34 @@ ENTRY = ["verify.py", "verify_all.py", ".github/workflows/verify.yml", "lean/Mai
 CODE_EXT = (".py", ".yml", ".lean", ".gp", ".toml")
 NAME = r"(?:[0-9]+[A-Z]?(?:\.[0-9]+)*|[A-Z][0-9]?(?:\.[0-9]+)*(?:-[A-Z0-9]+)?)\+?(?:[′]|'(?!s\b))?(?![A-Za-z])"
 KIND = r"(Theorems?|Thms?\.?|Lemmas?|Propositions?|Props?\.|Corollar(?:y|ies)|Cors?\.|Remarks?)"
-RESULT_PAT = re.compile(r"\b" + KIND + r"\s+(" + NAME + r"(?:\s*(?:,|&|and|–|-|to)\s*(?=[0-9A-Z])" + NAME + r")*)")
+LIST_SEPARATOR = r"(?:,\s*(?:(?:and\b|&)\s*)?|&|\band\b)"
+RESULT_PAT = re.compile(r"\b" + KIND + r"\s+(" + NAME + r"(?:\s*(?:" + LIST_SEPARATOR + r"|–|-|to)\s*" + NAME + r")*)")
 KIND_NORM = [("Theorem", "Th"), ("Lemma", "Lem"), ("Proposition", "Prop"), ("Corollary", "Cor"), ("Remark", "Rem")]
 
 
 def expand(kind, body):
-    """'Theorems 6-8' -> Theorem 6, 7, 8; 'Theorems 2A-2E' -> 2A..2E; lists split on , & and."""
+    """Expand a range within one numbering sequence, keeping compound names such as D3-0+ intact."""
     k = next(full for full, pre in KIND_NORM if kind.startswith(pre))
     out = []
-    for part in re.split(r"\s*(?:,|&|\band\b)\s*", body):
+    for part in re.split(r"\s*" + LIST_SEPARATOR + r"\s*", body):
         if re.fullmatch(NAME, part.strip()):          # a single name such as D3-0+ is not a range
             out.append(part.strip())
             continue
         m = re.fullmatch(r"(" + NAME + r")\s*(?:–|-|to)\s*(" + NAME + r")", part.strip())
         if m:
             lo, hi = m.group(1), m.group(2)
-            if lo.isdigit() and hi.isdigit() and int(lo) < int(hi) <= int(lo) + 12:
-                out += [str(i) for i in range(int(lo), int(hi) + 1)]
+            prefix, _, start = lo.rpartition(".")
+            end_prefix, _, end = hi.rpartition(".")
+            if prefix == end_prefix and start.isdigit() and end.isdigit():
+                step = 1 if int(start) <= int(end) else -1
+                stem = prefix + "." if prefix else ""
+                out.extend(stem + str(i) for i in range(int(start), int(end) + step, step))
                 continue
             ml, mh = re.fullmatch(r"([0-9]+)([A-Z])", lo), re.fullmatch(r"([0-9]+)([A-Z])", hi)
             if ml and mh and ml.group(1) == mh.group(1):
-                out += [ml.group(1) + chr(c) for c in range(ord(ml.group(2)), ord(mh.group(2)) + 1)]
+                start, end = ord(ml.group(2)), ord(mh.group(2))
+                step = 1 if start <= end else -1
+                out.extend(ml.group(1) + chr(c) for c in range(start, end + step, step))
                 continue
             out += [lo, hi]
         elif part.strip():
@@ -240,8 +247,11 @@ def build():
             b = ", ".join(f"`{labels[x]}`" for x in read_by.get(f, [])) or "—"
             out.append(f"| `{f}` | {purpose(f, text[f])} | {r} | {b} |")
         out.append("")
-    out += ["## Results named by the programs that check them", "",
-            "From each program's own description (a script's docstring, a Lean module's header).", "",
+    out += ["<a id=\"results-named-by-the-programs-that-check-them\"></a>", "",
+            "## Results named in program descriptions", "",
+            "Names come from Python module docstrings and the opening text of Lean and PARI/GP files. "
+            "For a numbered range, the table includes each intervening result in the same sequence. "
+            "Consult the cited program for the cases it actually checks.", "",
             "| result | programs |", "|---|---|"]
     def keyf(k):
         return (re.sub(r"^\w+\s+", "", k), k)

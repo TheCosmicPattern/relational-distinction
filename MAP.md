@@ -46,7 +46,7 @@ Follow a reference to find the file a passage names. Comments and documentation 
 | `lean/ResidualObstruction.lean` | ResidualObstruction — Zero-Mathlib Lean 4 Algebraic Core | `RH_UNIFIED_MANUSCRIPT.md`, `CollatzOrder.lean`, `EulerCocycle.lean`, `NonsymmetricPrimeFlux.lean`, `ObstructionCalculus.lean`, `PositiveTransfer.lean`, `RelationalDifference.lean`, `V4Projectors.lean` | `Main.lean`, `CollatzOrder.lean`, `PositiveTransfer.lean` |
 | `lean/ResidualObstruction/CollatzOrder.lean` | Pure-Order Well-Founded Descent, Cone-Free Virtual-Lens Seam Collapse, Zero-gcd Scene Exclusion, Theorem 5, Theorem 5B, Proposition 5A, and Proposition 5C. | `ResidualObstruction.lean`, `EulerCocycle.lean`, `ObstructionCalculus.lean` | `Main.lean`, `ResidualObstruction.lean` |
 | `lean/ResidualObstruction/EulerCocycle.lean` | Theorem E: | — | `Main.lean`, `ResidualObstruction.lean`, `CollatzOrder.lean`, `RelationalDifference.lean` |
-| `lean/ResidualObstruction/NonsymmetricPrimeFlux.lean` | Nonsymmetric Differential & Prime-Lattice Flux Identities (Lean 4 Pure Core) | — | `Main.lean`, `ResidualObstruction.lean` |
+| `lean/ResidualObstruction/NonsymmetricPrimeFlux.lean` | Nonsymmetric Differential & Prime-Lattice Flux Identities (Lean 4 Pure Core) | — | `release-pdfs.yml`, `Main.lean`, `ResidualObstruction.lean` |
 | `lean/ResidualObstruction/ObstructionCalculus.lean` | Theorem 2A(1)–(4), Corollary 2A.1 `(2.8)`, & Proposition 6A.1: | — | `Main.lean`, `ResidualObstruction.lean`, `CollatzOrder.lean`, `PositiveTransfer.lean` |
 | `lean/ResidualObstruction/PositiveTransfer.lean` | Theorem T: | `ResidualObstruction.lean`, `ObstructionCalculus.lean` | `Main.lean`, `ResidualObstruction.lean` |
 | `lean/ResidualObstruction/RelationalDifference.lean` | Relational Difference Reading: | `EulerCocycle.lean` | `Main.lean`, `ResidualObstruction.lean` |
@@ -60,7 +60,7 @@ Follow a reference to find the file a passage names. Comments and documentation 
 | file | what it is | names | named by |
 |---|---|---|---|
 | `scripts/abscissa.py` | Where the zeros sit, read nine ways: | `heat_plane.json`, `heat_plane.py`, `verify_obstruction_transfer_exact.py` | `verify.yml`, `chain.py`, `verify_measured_record_reproduction.py`, `verify_obstruction_transfer_exact.py`, `verify.py` |
-| `scripts/chain.py` | The chain of the whole (section 5.4): | `abscissa.py`, `heat_plane.py`, `tiles.py`, `verify_chain_identities_exact.py`, `whole_chain_1300_70.json` | `verify_measured_record_reproduction.py`, `verify.py` |
+| `scripts/chain.py` | The chain of the whole (section 5.4): | `abscissa.py`, `heat_plane.py`, `tiles.py`, `verify_chain_identities_exact.py`, `whole_chain_1300_70.json` | `release-pdfs.yml`, `verify_measured_record_reproduction.py`, `verify.py` |
 | `scripts/developments.py` | Companion examples for sections 4 to 6B, one check for each statement, grouped by subject. | `verify_obstruction_transfer_exact.py` | `verify.yml`, `verify.py` |
 | `scripts/heat_plane.py` | The heat plane of section 5.5, read from its stored points: | `heat_plane.json` | `verify.yml`, `abscissa.py`, `audit_consistency.py`, `chain.py`, `tiles.py`, `verify_arb_certified.py`, `verify_measured_record_reproduction.py`, `verify.py` |
 | `scripts/honda_height_h_exact.py` | Lemma 2, Corollary 2.1 and Proposition 3 (section 4A), checked exactly (zero float, Fraction + int): | `verify_all.py` | `verify.py` |
@@ -94,7 +94,7 @@ Follow a reference to find the file a passage names. Comments and documentation 
 | `.github/ISSUE_TEMPLATE/counterexample.yml` | Issue form for counterexamples or proof gaps. | `RESULTS.md` | `build_map.py` |
 | `.github/ISSUE_TEMPLATE/standing-label.yml` | Issue form for standing-label challenges. | `RH_UNIFIED_MANUSCRIPT.md` | `build_map.py` |
 | `.github/ISSUE_TEMPLATE/verifier-defect.yml` | Issue form for broken or vacuous verifiers. | `verify_notes_exact.py` | `build_map.py` |
-| `.github/workflows/release-pdfs.yml` | Release PDF & checksum workflow. | `RH_UNIFIED_MANUSCRIPT.md`, `build_tex.py`, `audit_consistency.py`, `verify_notes_exact.py`, `verify_prime_lattice_flux_exact.py`, `verify.py` | `build_map.py` |
+| `.github/workflows/release-pdfs.yml` | Release PDF & checksum workflow. | `RH_UNIFIED_MANUSCRIPT.md`, `build_tex.py`, `NonsymmetricPrimeFlux.lean`, `audit_consistency.py`, `chain.py`, `verify_notes_exact.py`, `verify_prime_lattice_flux_exact.py`, `verify.py` | `build_map.py` |
 | `.github/workflows/verify.yml` | CI workflow. | `build_tex.py`, `Main.lean`, `abscissa.py`, `audit_consistency.py`, `developments.py`, `heat_plane.py`, `tiles.py`, `verify_arb_certified.py`, `verify_z3_adversarial.py`, `verify.py`, `verify_all.py` | `audit_consistency.py`, `build_map.py` |
 | `.gitignore` | Ignore rules. | — | `build_map.py` |
 | `AGENTS.md` | Working in this repository | — | `audit_consistency.py` |
@@ -118,9 +118,11 @@ Follow a reference to find the file a passage names. Comments and documentation 
 | `requirements.txt` | Python requirements. | — | `audit_consistency.py`, `build_map.py` |
 | `sources/README.md` | Primary sources — archival historical comparator register (not redistributed) | — | `audit_consistency.py` |
 
-## Results named by the programs that check them
+<a id="results-named-by-the-programs-that-check-them"></a>
 
-From each program's own description (a script's docstring, a Lean module's header).
+## Results named in program descriptions
+
+Names come from Python module docstrings and the opening text of Lean and PARI/GP files. For a numbered range, the table includes each intervening result in the same sequence. Consult the cited program for the cases it actually checks.
 
 | result | programs |
 |---|---|
@@ -147,8 +149,8 @@ From each program's own description (a script's docstring, a Lean module's heade
 | Remark 5.1 | `verify_all.py` |
 | Proposition 5.4.1 | `chain.py`, `verify_chain_identities_exact.py` |
 | Theorem 5.4.2 | `chain.py`, `verify_chain_identities_exact.py` |
-| Theorem 5.4.3 | `verify_chain_identities_exact.py` |
-| Theorem 5.4.4 | `verify_chain_identities_exact.py` |
+| Theorem 5.4.3 | `chain.py`, `verify_chain_identities_exact.py` |
+| Theorem 5.4.4 | `chain.py`, `verify_chain_identities_exact.py` |
 | Theorem 5.4.5 | `chain.py`, `verify_chain_identities_exact.py` |
 | Proposition 5.4.6 | `verify_obstruction_transfer_exact.py` |
 | Proposition 5.4.7 | `verify_chain_identities_exact.py`, `verify_measured_record_reproduction.py` |
@@ -192,7 +194,7 @@ From each program's own description (a script's docstring, a Lean module's heade
 | Theorem N+ | `verify_obstruction_transfer_exact.py` |
 | Theorem P1 | `ResidualObstruction.lean`, `NonsymmetricPrimeFlux.lean`, `verify_obstruction_calculus_exact.py`, `verify_prime_lattice_flux_exact.py` |
 | Theorem P2 | `ResidualObstruction.lean`, `NonsymmetricPrimeFlux.lean`, `verify_prime_lattice_flux_exact.py` |
-| Theorem P2+ | `ResidualObstruction.lean`, `verify_prime_lattice_flux_exact.py` |
+| Theorem P2+ | `ResidualObstruction.lean`, `NonsymmetricPrimeFlux.lean`, `verify_prime_lattice_flux_exact.py` |
 | Remark P2.1 | `verify_prime_lattice_flux_exact.py` |
 | Theorem R | `verify_obstruction_transfer_exact.py` |
 | Theorem T | `ResidualObstruction.lean`, `PositiveTransfer.lean`, `verify_obstruction_transfer_exact.py` |
