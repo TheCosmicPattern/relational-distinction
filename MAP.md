@@ -111,7 +111,7 @@ Follow a reference to find the file a passage names. Comments and documentation 
 | `NOTICE` | Notice. | — | `audit_consistency.py`, `build_map.py` |
 | `OUTSIDE_REPORTS.md` | Found a Problem? — Relational Distinction | — | `audit_consistency.py` |
 | `PROVENANCE_AND_STANDING.md` | Revision Lineage, Retired Draft Tags, and Historical Archive | — | `audit_consistency.py` |
-| `README.md` | Relational Distinction — mathematics of admissible relations | — | `audit_consistency.py` |
+| `README.md` | Relational Distinction — Mathematics of Admissible Relations | — | `audit_consistency.py` |
 | `REFERENCES.md` | References — external cited work | — | — |
 | `RESULTS.md` | Results — what is proved, what is open, and how each part is tested | — | `counterexample.yml`, `audit_consistency.py`, `verify_collatz_duality_and_order_exact.py` |
 | `SECURITY.md` | Security Policy | — | `audit_consistency.py` |
