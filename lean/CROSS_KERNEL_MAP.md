@@ -40,6 +40,16 @@ Equal rational determinants or rational vanishing can conceal nontrivial integra
 - **Smith Normal Form vs. determinant (`exact-residuals`, `bsd`):** `smith_determinant_separation` exhibits $\mathrm{diag}(1,4)$ and $\mathrm{diag}(2,2)$ sharing $\det = 4$ and rational solvability while $(1,0)$ lifts integrally only for $\mathrm{diag}(1,4)$.
 - **Finite-flat trace & Honda height gain (`hodge`, `relational-distinction`):** `finite_flat_trace_split_exact` separates 3-sheet integral divisibility ($3 \mid x+y+z$) from the obstructed twin $(1,0,0)$, while `honda_height_gain_identity` ($p^2 - p = p(p-1) > p - 1$ for $p \ge 2$) captures the transition from height-1 ordinary stall to height-2 supersingular derivative gain.
 
+### 3. Precipitated Offset Differential Relations & Arbitrary-Width Tessellation (`TheCosmicPattern`, `exact-residuals`, `collatz`, `navier-stokes`, `yang-mills`, `p-vs-np`, `hodge`, `bsd`)
+
+Across all seven frontier kernels and `exact-residuals`, a relation's nature is determined from its **precipitated offset differentials** with the ambient scene kept intact (see [`ATLAS.md#precipitated-offset-differential-relations-across-the-seven-kernels`](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/ATLAS.md#precipitated-offset-differential-relations-across-the-seven-kernels)):
+- **Arbitrary-width rank-free horizon fold (`exact-residuals`):** [`UnboundedTessellation.lean`](https://github.com/TheCosmicPattern/exact-residuals/blob/main/lean/PRCTOne/UnboundedTessellation.lean) subsumes manual width-7/width-10 pinnings (`hInfWindow7`, `hInfWindow10`) into the arbitrary-width recursive fold `hInfFold` (`hInfFold_xor_linear`, `hInfFold_or_and_duality`, `hInfFold_complement_shift`, `hInfWindow_complement_blind_of_zero`) alongside `two_scene_eversion_armature` (exact residual-kept cross-scene eversion across arbitrary odd shift $q$ and dyadic carry $2^s$).
+- **Four shared structural mechanisms across the seven kernels:**
+  1. *Unattained-cell / $3 \nmid 4$ obstruction:* `three_of_four_incidence_non_affine` (`p-vs-np`), `ym_three_link_sweep_gap_trichotomy` (`yang-mills`), `collatz_carry_chord_coalescence` (`collatz`).
+  2. *Non-commuting step-order & over-under differential:* `stereoscopic_sum_diff_coboundary_and_local_shift_separation` (`relational-distinction`), `ns_equal_length_sign_placement_dichotomy` (`navier-stokes`), `mask61_visible_zero_full_carry_and_five_component_involution` (`TheCosmicPattern`, `exact-residuals`).
+  3. *Integral/discrete residual vs. rational/scalar collapse:* `smith_determinant_separation` (`exact-residuals`, `hodge`), `chain_homotopy_annihilator_int` / `binary_height_wall_exponent_two` (`bsd`), `integral_trace_obstruction_iff` (`hodge`).
+  4. *Reciprocal eversion & minimal-packing closure:* `two_scene_eversion_armature` (`exact-residuals`), `complement_pair_conservation_iff_3x_plus_1` (`collatz`), `weyl_casimir_lagrange_packing` (`yang-mills`), `chiral_surplus_one_half_closure` (`navier-stokes`).
+
 ## Cross-Repository Verification Command
 
 ```bash
