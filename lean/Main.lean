@@ -11,7 +11,7 @@ import Lean
 /-!
 # ResidualObstruction Kernel Axiom Audit Entry Point
 
-The named reports cover all 171 headline theorems and the supporting theorems
+The named reports cover all 179 headline theorems and the supporting theorems
 listed below. C5 compares this catalogue with the public source declarations.
 The compiler checks dependencies in the imported namespace, including generated lemmas.
 -/
@@ -220,6 +220,14 @@ private def auditedCount : Nat := compiledTheoremAudit
 #print axioms ResidualObstruction.cographic_cut_distance_repair_bound
 #print axioms ResidualObstruction.fock_parity_even_odd_balance
 #print axioms ResidualObstruction.rectangular_bbp_exact_rational_witness
+#print axioms ResidualObstruction.bbp_shrinkage_loss_vs_signal_inversion
+#print axioms ResidualObstruction.ym_three_link_sweep_gap_trichotomy
+#print axioms ResidualObstruction.ns_equal_length_sign_placement_dichotomy
+#print axioms ResidualObstruction.hodge_e4_degree_four_action_split
+#print axioms ResidualObstruction.axioms_signed_vs_absolute_reconstruction_41
+#print axioms ResidualObstruction.axioms_polar_torsion_vs_metric_residual
+#print axioms ResidualObstruction.prismatic_21_gcd_vs_retained_factors_and_sum999_twin
+#print axioms ResidualObstruction.bounded_graph_five_vs_six_link_repair_collapse
 
 /-!
 ## SUPPORTING THEOREMS (axiom-audited; not counted among the headline theorems)

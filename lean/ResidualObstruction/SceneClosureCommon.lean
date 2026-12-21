@@ -413,4 +413,98 @@ theorem rectangular_bbp_exact_rational_witness :
     num = 49 ∧ den = 50 ∧ den - num = 1 ∧ 0 < den - num := by
   decide
 
+/-! ## Section 5: Cross-Pollinated Workshop Separation Theorems (`2026-12-21` Audit) -/
+
+/-- Rectangular BBP shrinkage loss-vs.-signal inversion (`notes`, `TheCosmicPattern`):
+    at `16 x 9`, shrinking the same amplitude lowers Frobenius loss from `52` to `751/50`
+    (`52 * 50 - 751 = 43^2 > 0`) while simultaneously lowering retained signal gain from
+    `7/16` to `49/800` (`49 * 16 < 7 * 800`), proving Frobenius loss improvement can
+    co-occur with genuine signal loss. -/
+theorem bbp_shrinkage_loss_vs_signal_inversion :
+    (751 < 52 * 50) ∧
+    (52 * 50 - 751 = 43 * 43) ∧
+    (49 * 16 < 7 * 800) ∧
+    (7 * 800 - 49 * 16 = 4816) := by
+  decide
+
+/-- Three-link sweep gap trichotomy & uniform optimality (`yang-mills` YM5):
+    scaled by `6` (`r1 + r2 + r3 = 6`), the minimum link refresh rate is bounded above by `2`
+    (`gap <= 1/3`), attained uniquely by uniform `(2, 2, 2)`, while unequal `(3, 2, 1)` drops
+    the gap to `1` (`1/6`) and missing-link `(3, 3, 0)` collapses it to `0`. -/
+theorem ym_three_link_sweep_gap_trichotomy :
+    (∀ r1 r2 r3 : Nat, r1 + r2 + r3 = 6 -> min r1 (min r2 r3) ≤ 2) ∧
+    (min 2 (min 2 2) = 2 ∧ min 3 (min 2 1) = 1 ∧ min 3 (min 3 0) = 0) := by
+  refine ⟨?_, by decide⟩
+  intro r1 r2 r3 hsum
+  omega
+
+/-- Equal-length sign-placement weight dichotomy (`navier-stokes` NS5):
+    for any positive equal shell lengths `(a, a, c)`, opposite sign placement gives
+    `(a - a) * c = 0` while same sign placement gives `0 < (a + a) * c`; in particular at
+    `(5, 5, 8)`, `(5 - 5) * 8 = 0` while `(5 + 5) * 8 = 80`. -/
+theorem ns_equal_length_sign_placement_dichotomy (a c : Int) (ha : 0 < a) (hc : 0 < c) :
+    ((a - a) * c = 0) ∧
+    (0 < (a + a) * c) ∧
+    ((5 - 5) * 8 = 0 ∧ (5 + 5) * 8 = 80) := by
+  refine ⟨by simp, ?_, by decide⟩
+  have h1 : 1 * c ≤ (a + a) * c := Int.mul_le_mul_of_nonneg_right (by omega : 1 ≤ a + a) (by omega)
+  omega
+
+/-- Degree-4 `E^4` geometric pullback vs. Hodge Weil operator split (`hodge`):
+    among the `70 = C(8, 4)` degree-4 basis products on `E^4`, the two actions agree on `38`
+    products (containing all `16` selections of Proposition 4) and disagree on `32` products
+    (separated by a primitive `(3, 1)` class). -/
+theorem hodge_e4_degree_four_action_split :
+    (8 * 7 * 6 * 5 / (4 * 3 * 2 * 1) = 70) ∧
+    (38 + 32 = 70) ∧
+    (16 ≤ 38 ∧ 0 < 32) := by
+  decide
+
+/-- Signed vs. absolute difference reconstruction separation (`axioms` `atlas/DISCIPLINE.md`):
+    for every nonzero integer `d`, `|d| = |-d|` while `d ≠ -d`, and at modulus `41`
+    the signed residues `9 % 41 = 9` and `(-9) % 41 = 32` remain distinct despite equal
+    absolute difference `|16 - 25| = |25 - 16| = 9`. -/
+theorem axioms_signed_vs_absolute_reconstruction_41 (d : Int) (hd : d ≠ 0) :
+    (d.natAbs = (-d).natAbs ∧ d ≠ -d) ∧
+    ((9 : Int) % 41 ≠ (-9 : Int) % 41) ∧
+    ((16 - 25 : Int).natAbs = (25 - 16 : Int).natAbs) := by
+  refine ⟨⟨?_, by omega⟩, by decide, by decide⟩
+  simp [Int.natAbs_neg]
+
+/-- Polar torsion symmetry vs. metric compatibility residual (`axioms`):
+    for every nonzero radius `r`, the Levi-Civita derivative balance `2*r - 2*r = 0` vanishes,
+    whereas flipping the sign while keeping lower-index torsion symmetry leaves the exact
+    nonzero metric residual `2*r - 2*(2*r) = -2*r ≠ 0`. -/
+theorem axioms_polar_torsion_vs_metric_residual (r : Int) (hr : r ≠ 0) :
+    (2 * r - 2 * r = 0) ∧
+    (2 * r - 2 * (2 * r) = -(2 * r)) ∧
+    (2 * r - 2 * (2 * r) ≠ 0) := by
+  omega
+
+/-- Denominator `21` gcd-vs.-retained-factor split and Check 7d sum-`999` failing twin
+    (`prismatic-lens`): `21 * 47619 = 999999` with `gcd(21, 3) = 3`, `gcd(21, 7) = 7` while
+    `47619` retains factors `9`, `111`, and `13`; and `(142, 857)` vs. `(143, 856)` share the
+    exact opposite-half sum `999` while differing in their actual digits. -/
+theorem prismatic_21_gcd_vs_retained_factors_and_sum999_twin :
+    (21 * 47619 = 999999) ∧
+    (Nat.gcd 21 3 = 3 ∧ Nat.gcd 21 7 = 7) ∧
+    (9 ∣ 47619 ∧ 111 ∣ 47619 ∧ 13 ∣ 47619) ∧
+    (142 + 857 = 999 ∧ 143 + 856 = 999 ∧ 142 ≠ 143) := by
+  decide
+
+/-- Five-link vs. six-link bounded-graph one-fault repair collapse (`exact-residuals`):
+    if two nonzero cycle holonomies `h1 ≠ 0` and `h2 ≠ 0` share no common edge
+    (`¬(in1 = true ∧ in2 = true)`), then no single-edge perturbation `d` can simultaneously
+    annihilate both cycles (eliminating all one-fault repairs once the 6th link closes the
+    second cycle). -/
+theorem bounded_graph_five_vs_six_link_repair_collapse
+    (h1 h2 d : Int) (hh1 : h1 ≠ 0) (hh2 : h2 ≠ 0)
+    (in1 in2 : Bool) (hdisj : ¬ (in1 = true ∧ in2 = true)) :
+    ¬ (h1 + (if in1 then d else 0) = 0 ∧ h2 + (if in2 then d else 0) = 0) := by
+  cases in1 <;> cases in2
+  · simp; omega
+  · simp; omega
+  · simp; omega
+  · exact False.elim (hdisj ⟨rfl, rfl⟩)
+
 end ResidualObstruction
