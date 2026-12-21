@@ -1029,7 +1029,7 @@ def main():
     other = str(len(ea_scripts) + 1)
     if wrong_counts(f"{other}/{other} stdlib verification suites") != [other] or wrong_counts(f"all {ea_n} standard-library verification suites") or wrong_counts(f"`{other}` suites") != [other]:
         stale_ea += ["the suite-count clause did not tell a wrong count from the right one"]
-    # MAP.md is generated from the files; it must be current, and every program must be reached from an entry point.
+    # The map checks references from the entry points. The runners establish which checks execute.
     map_run = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "build_map.py"), "--check"], capture_output=True, text=True)
     map_stale = [] if map_run.returncode == 0 else ["MAP.md: " + (map_run.stdout.strip().splitlines() or ["check failed"])[-1]]
     stale_ea = stale_ea + map_stale

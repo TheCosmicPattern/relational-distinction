@@ -35,6 +35,17 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Check the file map in the distributed source archive
+        run: |
+          archive_dir=$(mktemp -d)
+          git archive HEAD | tar -x -C "$archive_dir"
+          python3 -B "$archive_dir/scripts/build_map.py" --check
+          rm "$archive_dir/.github/workflows/release-pdfs.yml"
+          if python3 -B "$archive_dir/scripts/build_map.py" --check; then
+            echo "Deleting a mapped workflow left the archive map current"
+            exit 1
+          fi
+
       - name: Install Tectonic
         uses: wtfjoke/setup-tectonic@v3
 
