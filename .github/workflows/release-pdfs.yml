@@ -35,6 +35,29 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Check the file map in the distributed source archive
+        run: |
+          archive_dir=$(mktemp -d)
+          git archive HEAD | tar -x -C "$archive_dir"
+          python3 -B "$archive_dir/scripts/build_map.py" --check
+          (cd "$archive_dir/scripts" && python3 -B - <<'PY'
+          from pathlib import Path
+          from audit_consistency import FILE_COUNT, audit_c15_curation
+          count, _, _, twins, _ = audit_c15_curation()
+          if count != FILE_COUNT or not twins:
+              raise SystemExit(f"Archive curation covered {count}/{FILE_COUNT} files, controls passed: {twins}")
+          rows = Path("../MAP.md").read_text().splitlines()
+          for label, program in (("5.4.3", "chain.py"), ("5.4.4", "chain.py"), ("P2+", "NonsymmetricPrimeFlux.lean")):
+              if not any(row.startswith(f"| Theorem {label} |") and f"`{program}`" in row for row in rows):
+                  raise SystemExit(f"Map omitted {program}'s citation of Theorem {label}")
+          PY
+          )
+          rm "$archive_dir/.github/workflows/release-pdfs.yml"
+          if python3 -B "$archive_dir/scripts/build_map.py" --check; then
+            echo "Deleting a mapped workflow left the archive map current"
+            exit 1
+          fi
+
       - name: Install Tectonic
         uses: wtfjoke/setup-tectonic@v3
 

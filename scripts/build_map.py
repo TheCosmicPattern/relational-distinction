@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build MAP.md: what every tracked file is for, what it reads, and what reads it.
+"""Build MAP.md from file descriptions and textual references.
 
 The map is generated from the files themselves, so it cannot go stale by hand: purposes come from each
 file's own first line of description (a script's docstring, a Lean module's header, a document's title),
@@ -8,6 +8,7 @@ with --check to fail if MAP.md is not what this script would write or if a progr
 entry point.  Standard library only.
 """
 import ast
+from collections import Counter
 import os
 import re
 import subprocess
@@ -18,27 +19,34 @@ ENTRY = ["verify.py", "verify_all.py", ".github/workflows/verify.yml", "lean/Mai
 CODE_EXT = (".py", ".yml", ".lean", ".gp", ".toml")
 NAME = r"(?:[0-9]+[A-Z]?(?:\.[0-9]+)*|[A-Z][0-9]?(?:\.[0-9]+)*(?:-[A-Z0-9]+)?)\+?(?:[′]|'(?!s\b))?(?![A-Za-z])"
 KIND = r"(Theorems?|Thms?\.?|Lemmas?|Propositions?|Props?\.|Corollar(?:y|ies)|Cors?\.|Remarks?)"
-RESULT_PAT = re.compile(r"\b" + KIND + r"\s+(" + NAME + r"(?:\s*(?:,|&|and|–|-|to)\s*(?=[0-9A-Z])" + NAME + r")*)")
+LIST_SEPARATOR = r"(?:,\s*(?:(?:and\b|&)\s*)?|&|\band\b)"
+RESULT_PAT = re.compile(r"\b" + KIND + r"\s+(" + NAME + r"(?:\s*(?:" + LIST_SEPARATOR + r"|–|-|to)\s*" + NAME + r")*)")
 KIND_NORM = [("Theorem", "Th"), ("Lemma", "Lem"), ("Proposition", "Prop"), ("Corollary", "Cor"), ("Remark", "Rem")]
 
 
 def expand(kind, body):
-    """'Theorems 6-8' -> Theorem 6, 7, 8; 'Theorems 2A-2E' -> 2A..2E; lists split on , & and."""
+    """Expand a range within one numbering sequence, keeping compound names such as D3-0+ intact."""
     k = next(full for full, pre in KIND_NORM if kind.startswith(pre))
     out = []
-    for part in re.split(r"\s*(?:,|&|\band\b)\s*", body):
+    for part in re.split(r"\s*" + LIST_SEPARATOR + r"\s*", body):
         if re.fullmatch(NAME, part.strip()):          # a single name such as D3-0+ is not a range
             out.append(part.strip())
             continue
         m = re.fullmatch(r"(" + NAME + r")\s*(?:–|-|to)\s*(" + NAME + r")", part.strip())
         if m:
             lo, hi = m.group(1), m.group(2)
-            if lo.isdigit() and hi.isdigit() and int(lo) < int(hi) <= int(lo) + 12:
-                out += [str(i) for i in range(int(lo), int(hi) + 1)]
+            prefix, _, start = lo.rpartition(".")
+            end_prefix, _, end = hi.rpartition(".")
+            if prefix == end_prefix and start.isdigit() and end.isdigit():
+                step = 1 if int(start) <= int(end) else -1
+                stem = prefix + "." if prefix else ""
+                out.extend(stem + str(i) for i in range(int(start), int(end) + step, step))
                 continue
             ml, mh = re.fullmatch(r"([0-9]+)([A-Z])", lo), re.fullmatch(r"([0-9]+)([A-Z])", hi)
             if ml and mh and ml.group(1) == mh.group(1):
-                out += [ml.group(1) + chr(c) for c in range(ord(ml.group(2)), ord(mh.group(2)) + 1)]
+                start, end = ord(ml.group(2)), ord(mh.group(2))
+                step = 1 if start <= end else -1
+                out.extend(ml.group(1) + chr(c) for c in range(start, end + step, step))
                 continue
             out += [lo, hi]
         elif part.strip():
@@ -48,14 +56,21 @@ def expand(kind, body):
 
 def tracked():
     try:
-        out = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split("\n")
+        if not os.path.exists(os.path.join(ROOT, ".git")):
+            raise FileNotFoundError("source archive")
+        out = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split("\0")
         files = sorted(f for f in out if f)
-    except Exception:
+    except (OSError, subprocess.CalledProcessError):
         files = []
-        for d, _, fs in os.walk(ROOT):
-            if any(part in d for part in (".git", "build", "witnesses", ".lake", "__pycache__")):
-                continue
-            files += [os.path.relpath(os.path.join(d, f), ROOT) for f in fs]
+        for d, dirs, fs in os.walk(ROOT):
+            dirs[:] = [name for name in dirs if name not in {".git", "build", "witnesses", ".lake", "__pycache__"}]
+            for name in fs:
+                relative = os.path.relpath(os.path.join(d, name), ROOT).replace(os.sep, "/")
+                if name == ".DS_Store" or name.endswith(".pyc"):
+                    continue
+                if relative.startswith("sources/") and name.endswith((".pdf", ".txt")):
+                    continue
+                files.append(relative)
         files.sort()
     if "MAP.md" not in files:
         files = sorted(files + ["MAP.md"])
@@ -125,10 +140,18 @@ def purpose(f, txt):
             ".github/ISSUE_TEMPLATE/verifier-defect.yml": "Issue form for broken or vacuous verifiers."}.get(f, "")
 
 
-def mentions(g_txt, f):
+def mentions(g_txt, f, source, repeated, paths):
     base = os.path.basename(f)
     if base in g_txt:
-        return True
+        relative = os.path.relpath(f, os.path.dirname(source) or ".").replace(os.sep, "/")
+        spellings = {f, relative, "./" + relative}
+        if base not in repeated or os.path.dirname(source) == os.path.dirname(f):
+            spellings.add(base)
+        elif f == base and os.path.join(os.path.dirname(source), base).replace(os.sep, "/") in paths:
+            spellings.discard(base)
+        for spelling in spellings:
+            if re.search(r"(?<![\w./-])" + re.escape(spelling) + r"(?![\w/-]|\.\w)", g_txt):
+                return True
     stem, ext = os.path.splitext(base)
     if ext == ".py" and re.search(rf"\b(?:import|from)\s+{re.escape(stem)}\b", g_txt):
         return True
@@ -171,7 +194,10 @@ def build():
     files = tracked()
     text = {f: read(f) for f in files}
     code = [f for f in files if f.endswith(CODE_EXT)]
-    reads = {g: sorted(f for f in files if f != g and mentions(text[g], f)) for g in code}
+    repeated = {name for name, count in Counter(map(os.path.basename, files)).items() if count > 1}
+    labels = {f: f if os.path.basename(f) in repeated else os.path.basename(f) for f in files}
+    paths = set(files)
+    reads = {g: sorted(f for f in files if f != g and mentions(text[g], f, g, repeated, paths)) for g in code}
     read_by = {f: sorted(g for g in code if f in reads[g]) for f in files}
     # reachability of programs from the entry points
     seen, stack = set(), [e for e in ENTRY if e in files]
@@ -201,25 +227,31 @@ def build():
         ("Stored data", lambda f: f.startswith("scripts/") and f.endswith(".json")),
         ("Views, record and house rules", lambda f: True),
     ]
-    out = ["# Map — what every file is for, what it reads, what reads it", "",
-           "Generated by `python3 scripts/build_map.py` from the files themselves; do not edit by hand "
-           "(`--check` fails when this file is out of date or a program is reached by no entry point).", "",
-           f"{len(files)} tracked files. Entry points: " + ", ".join(f"`{e}`" for e in ENTRY) + ". "
-           + ("Every program is reached from an entry point." if not unreached else "NOT REACHED: " + ", ".join(unreached)), ""]
+    out = ["# Map of files and references", "",
+           "Follow a reference to find the file a passage names. Comments and documentation count here. "
+           "For repeated filenames, a bare name refers to a file in the same directory if available, otherwise to the root file. "
+           "For evidence that a check ran, consult its runner and output. Regenerate this map with "
+           "`python3 scripts/build_map.py` or compare it with the source using `--check`.", "",
+           f"{len(files)} files. Entry points: " + ", ".join(f"`{e}`" for e in ENTRY) + ". "
+           + ("Every program occurs on a chain of references from these files." if not unreached
+              else "Programs outside those chains: " + ", ".join(unreached)), ""]
     placed = set()
     for title, pred in groups:
         rows = [f for f in files if f not in placed and pred(f)]
         placed.update(rows)
         if not rows:
             continue
-        out += [f"## {title} ({len(rows)})", "", "| file | what it is | reads | read by |", "|---|---|---|---|"]
+        out += [f"## {title} ({len(rows)})", "", "| file | what it is | names | named by |", "|---|---|---|---|"]
         for f in rows:
-            r = ", ".join(f"`{os.path.basename(x)}`" for x in reads.get(f, [])) or "—"
-            b = ", ".join(f"`{os.path.basename(x)}`" for x in read_by.get(f, [])) or "—"
+            r = ", ".join(f"`{labels[x]}`" for x in reads.get(f, [])) or "—"
+            b = ", ".join(f"`{labels[x]}`" for x in read_by.get(f, [])) or "—"
             out.append(f"| `{f}` | {purpose(f, text[f])} | {r} | {b} |")
         out.append("")
-    out += ["## Results named by the programs that check them", "",
-            "From each program's own description (a script's docstring, a Lean module's header).", "",
+    out += ["<a id=\"results-named-by-the-programs-that-check-them\"></a>", "",
+            "## Results named in program descriptions", "",
+            "Names come from Python module docstrings and the opening text of Lean and PARI/GP files. "
+            "For a numbered range, the table includes each intervening result in the same sequence. "
+            "Consult the cited program for the cases it actually checks.", "",
             "| result | programs |", "|---|---|"]
     def keyf(k):
         return (re.sub(r"^\w+\s+", "", k), k)
@@ -281,7 +313,7 @@ def main():
         if bare:
             print("results whose proof names neither a law nor a classical step: " + ", ".join(bare))
             return 1
-        print("MAP.md current; every program reached")
+        print("MAP.md current; every program named on an entry-point reference chain")
         return 0
     with open(path, "w", encoding="utf-8") as fh:
         fh.write(content)
