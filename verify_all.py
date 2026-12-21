@@ -75,8 +75,8 @@ def check_B1() -> dict:
     assert abs(I(0.9 * a_bal) - I((1 + lam) * 0.9 * a_bal)) > 1e-3       # twin: any other placement is unbalanced
     sig = lambda theta: (exp(c_bal) - theta) / (exp(c_bal) - 1)
     # The corollary says "sigma > 49.3" and "sigma > 25.14" SUFFICE, so each stated figure must lie at or above the
-    # computed abscissa (49.2739 and 25.1369), and close to it.  A two-sided tolerance of 0.05 hid that the figure
-    # 25.1 printed until E-154 lies below the abscissa: twin.
+    # computed abscissa (49.2739 and 25.1369), and close to it.  A two-sided tolerance of 0.05 would hide that
+    # 25.1 lies below the abscissa: twin.
     assert sig(0.0) <= 49.3 < sig(0.0) + 0.05 and sig(0.5) <= 25.14 < sig(0.5) + 0.005
     assert 25.1 < sig(0.5)                                               # twin: 25.1 is not sufficient
     # The balanced placement maximises the rate outside the window.  Outside [a', (1 + lam) a'] the least value of I is
@@ -180,7 +180,7 @@ def check_B2() -> dict:
 
 
 # ---------------------------------------------------------------------------
-# B3: Exact base-p Legendre digit-sum carry (Proposition 3(1), section 4A; formerly (4.1)) & base-p periodic split
+# B3: Exact base-p Legendre digit-sum carry (Proposition 3(1), section 4A) & base-p periodic split
 # ---------------------------------------------------------------------------
 def check_B3(PR: list[int]) -> dict:
     def digsum(n: int, p: int) -> int:
@@ -356,8 +356,8 @@ def check_B5() -> dict:
 # ---------------------------------------------------------------------------
 def check_B6() -> dict:
     # A worked two-dimensional example in exact arithmetic, not a search: it exhibits one lattice pair on which
-    # the slope inequality of Remark 4.1 (with mu_max(M); formerly (4.5a)) holds with equality and the same
-    # inequality with mu(M) in place of mu_max(M) (formerly (4.5b)), applied to unequal ranks, is violated.
+    # the slope inequality of Remark 4.1 (with mu_max(M)) holds with equality and the same
+    # inequality with mu(M) in place of mu_max(M), applied to unequal ranks, is violated.
     # The example is stated in Remark 4.1: L = Z, M = Z + c^-1 Z, T(1) = p^e (0, c^-1).
     # Slopes are computed from covolumes, in units of log c (exact rationals):
     # mu(L) = -(1/rank) log covol(L), and covol = c^(-k) gives mu = (k/rank) log c.
@@ -493,7 +493,7 @@ def check_B9() -> dict:
                     m2_noncyc += 1
                 checks += 1
     assert m1_noncyc == 28 and m2_noncyc == 0
-    # failing twin (E-30): dropping the non-cycle guard (mu | q*C) fails strict D2 > 0 at q=5, word 11100 (mu=5, C=19)
+    # failing twin: dropping the non-cycle guard (mu | q*C) fails strict D2 > 0 at q=5, word 11100 (mu=5, C=19)
     W_t, M_t, C_t, q_t = 32, 27, 19, 5
     mu_t = W_t - M_t
     u2_t = (-q_t * C_t * (W_t + M_t) * pow(M_t * M_t, -1, W_t * W_t)) % (W_t * W_t)
@@ -714,7 +714,7 @@ def check_B15() -> dict:
 # ---------------------------------------------------------------------------
 def check_B10_B12_mpmath() -> dict:
     """The tile towers and Theorem 4's first-stated bound, through scripts/tiles.py: one table of orders, one kernel
-    rule, one certificate.  (These three checks used to carry their own copies of all three.)"""
+    rule, one certificate."""
     try:
         import mpmath as mp
     except ImportError:

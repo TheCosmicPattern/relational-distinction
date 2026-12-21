@@ -509,7 +509,7 @@ theorem rectangular_bbp_exact_rational_witness :
     num = 49 ∧ den = 50 ∧ den - num = 1 ∧ 0 < den - num := by
   decide
 
-/-! ## Section 5: Cross-Pollinated Workshop Separation Theorems (`2026-12-21` Audit) -/
+/-! ## Section 5: Cross-Pollinated Separation Theorems -/
 
 /-- Rectangular BBP shrinkage loss-vs.-signal inversion (`notes`, `TheCosmicPattern`):
     at `16 x 9`, shrinking the same amplitude lowers Frobenius loss from `52` to `751/50`

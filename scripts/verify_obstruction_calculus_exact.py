@@ -460,7 +460,7 @@ def check_oc1b_oc1c():
 
 
 def check_oc3b_and_oc5b():
-    # OC3b: Fixed-X vacuous converse counterexample (ERRATA E-34) & subset-quantified equivalences
+    # OC3b: Fixed-X vacuous converse counterexample & subset-quantified equivalences
     X_ce = {0, 1}
     O_X_ce = {0}
     O_Y_ce = {1}
@@ -488,7 +488,7 @@ def check_oc3b_and_oc5b():
         and test_subset_equiv({0, 1, 2}, {0: 0, 1: 1, 2: 1}, {0, 1}, {0})
         and test_subset_equiv({0, 1}, {0: 1, 1: 0}, {0}, {0, 1})
     )
-    check("OC3b fixed-X vacuous converse counterexample (E-34) and exhaustive subset-quantified equivalences",
+    check("OC3b fixed-X vacuous converse counterexample and exhaustive subset-quantified equivalences",
           vacuous_global and (not preserves_ce) and caught_by_subset and ok_equiv)
 
     # OC5b: Compatibility (J_amb == 0) does NOT force vanishing obstruction (J_pair == 0):
