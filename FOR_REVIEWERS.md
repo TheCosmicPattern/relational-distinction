@@ -1,6 +1,6 @@
 # For Reviewers — What Stands Alone, What Is Cited, What Is Companion
 
-**Current sources** · [Seven papers](shipping_pack/) · [Monograph](RH_UNIFIED_MANUSCRIPT.md) · [Checks](RESULTS.md) · [Lean proofs](lean/README.md) · [Errata](ERRATA.md)
+**Current sources** · [Seven papers](shipping_pack/) · [Monograph](RH_UNIFIED_MANUSCRIPT.md) · [Checks](RESULTS.md) · [Lean proofs](lean/README.md) · [Errata](ERRATA.md) · [Workshop Atlas](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/ATLAS.md#navigating-across-charts-chains-and-primordial-cleaves)
 
 For PDFs, choose the [paper build](https://github.com/TheCosmicPattern/relational-distinction/actions/workflows/release-pdfs.yml) with the same commit as the text you are checking. Download the artifact while signed in. [Tagged editions](https://github.com/TheCosmicPattern/relational-distinction/releases) preserve earlier text.
 
