@@ -632,8 +632,9 @@ def unhomed_findings(errata_text, read):
 
 
 def audit_c15_curation():
-    tracked = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True).stdout.split()
-    tracked = [f for f in tracked if os.path.exists(os.path.join(ROOT, f))]
+    import runpy
+    source_map = runpy.run_path(os.path.join(ROOT, "scripts", "build_map.py"))
+    tracked = [f for f in source_map["tracked"]() if os.path.isfile(os.path.join(ROOT, f))]
 
     def read(path):
         full = os.path.join(ROOT, path)
@@ -664,11 +665,13 @@ def audit_c15_curation():
         tracked) == [("_twin.tex", "no_such_program." + "py"), ("_twin.md", "no_such_placed." + "py")]
     unreached = unreached + [(a, "names " + b + ", which is not in the tree") for a, b in missing_names]
     in_ci = bool(os.environ.get("CI") or os.environ.get("GITHUB_ACTIONS"))
-    branch = subprocess.run(["git", "rev-parse", "--abbrev-ref", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
-    head_sha = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
-    main_ref = subprocess.run(["git", "rev-parse", "--verify", "main"], cwd=ROOT, capture_output=True, text=True)
-    main_sha = main_ref.stdout.strip() if main_ref.returncode == 0 else ""
-    silo_issues = branch_silo_issues(branch, head_sha, main_sha, in_ci=in_ci)
+    silo_issues = []
+    if os.path.exists(os.path.join(ROOT, ".git")):
+        branch = subprocess.run(["git", "rev-parse", "--abbrev-ref", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+        head_sha = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+        main_ref = subprocess.run(["git", "rev-parse", "--verify", "main"], cwd=ROOT, capture_output=True, text=True)
+        main_sha = main_ref.stdout.strip() if main_ref.returncode == 0 else ""
+        silo_issues = branch_silo_issues(branch, head_sha, main_sha, in_ci=in_ci)
     if silo_issues:
         unreached = unreached + [("git", msg) for msg in silo_issues]
     twin_branch = (

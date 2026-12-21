@@ -40,6 +40,13 @@ jobs:
           archive_dir=$(mktemp -d)
           git archive HEAD | tar -x -C "$archive_dir"
           python3 -B "$archive_dir/scripts/build_map.py" --check
+          (cd "$archive_dir/scripts" && python3 -B - <<'PY'
+          from audit_consistency import FILE_COUNT, audit_c15_curation
+          count, _, _, twins, _ = audit_c15_curation()
+          if count != FILE_COUNT or not twins:
+              raise SystemExit(f"Archive curation covered {count}/{FILE_COUNT} files, controls passed: {twins}")
+          PY
+          )
           rm "$archive_dir/.github/workflows/release-pdfs.yml"
           if python3 -B "$archive_dir/scripts/build_map.py" --check; then
             echo "Deleting a mapped workflow left the archive map current"
