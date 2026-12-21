@@ -187,7 +187,7 @@ python3 verify.py --full   # also runs Lean 4, Arb, Z3, and PARI/GP when install
 
 | Toolchain / Suite | Verified Count | What It Checks |
 | :--- | :--- | :--- |
-| **Lean 4** (`leanprover/lean4:v4.36.0`, zero Mathlib) | **`190` zero-`sorry` theorems** | Formal kernel for Theorems 2A–2G, Cor. 2G.1, Prop. 4.1, 6A.2, 8B, E(d)(1), 8A, E, T, 5, Props. 5A, 5C, 8 + unified cross-repo `SceneClosureCommon.lean` (`lean/`) |
+| **Lean 4** (`leanprover/lean4:v4.36.0`, zero Mathlib) | **`190` zero-`sorry` theorems** | Formal kernel for Theorems 2A–2G, Cor. 2G.1, Prop. 4.1, 6A.2, 8B, E(d)(1), 8A, E, T, 5, Props. 5A, 5C, 8 + unified cross-repo `SceneClosureCommon.lean` & `JointReciprocity.lean` (`two_scene_eversion_armature`, `precipitated_offset_differential_spine`) (`lean/`) |
 | **Stdlib Python exact verifiers** | **every suite in `EXACT`, each with `-O` guard** | Exact integer / `Fraction` checks with failing twins (`136/136` OC, `28/28` PF+ND, `31/31` Collatz, `5/5` RA; `python3 verify.py --exact`) |
 | **Arb ball arithmetic** (`python-flint>=0.6.0`) | **`22/22` certified enclosures** | Interval-certified tile cavitation (`92/91`), Krawczyk heat-plane folds, $\Xi_\lambda$ enclosures (`scripts/verify_arb_certified.py`) |
 | **Z3 SMT adversarial referee** (`z3-solver`) | **`21/21` `unsat`/`sat` checks** | Universal algebraic identities and countermodel separation (`scripts/verify_z3_adversarial.py`) |

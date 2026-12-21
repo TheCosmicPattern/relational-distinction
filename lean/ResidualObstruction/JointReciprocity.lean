@@ -383,4 +383,55 @@ theorem factor3_boundary_sharpening_and_twins
     rw [h17, f1, ← f2, f3, ← f4, f5, ← f6]
   exact ⟨h4, h18, h3, hb⟩
 
+/-- Residual-kept two-scene eversion armature:
+    coupling Scene A (`3 * r_j * u_j - pow2s * w_j = q`) with its everted partner
+    Scene B (`2 * r_next * u_next - w_j = q`) eliminates `q` into one cross-scene
+    conservation identity `3 * r_j * u_j - 2 * r_next * u_next = (pow2s - 1) * w_j`
+    and anchor residual `pow2s * (2 * r_next * u_next) - 3 * r_j * u_j = q * (pow2s - 1)`
+    while separating `q = +1` from its mirror `q = -1` by exact defect `2 * q`. -/
+theorem two_scene_eversion_armature
+    (r_j pow2s u_j w_j r_next u_next q : Int)
+    (hA : 3 * r_j * u_j - pow2s * w_j = q)
+    (hB : 2 * r_next * u_next - w_j = q) :
+    (3 * r_j * u_j - 2 * r_next * u_next = (pow2s - 1) * w_j) ∧
+    (pow2s * (2 * r_next * u_next) - 3 * r_j * u_j = q * (pow2s - 1)) ∧
+    ((3 * r_j * u_j - pow2s * w_j) - (-(3 * r_j * u_j - pow2s * w_j)) = 2 * q) := by
+  have h1 : 3 * r_j * u_j - 2 * r_next * u_next = (pow2s - 1) * w_j := by
+    have hmul : (pow2s - 1) * w_j = pow2s * w_j - w_j := by
+      rw [Int.sub_mul, Int.one_mul]
+    rw [hmul]
+    omega
+  have h2 : pow2s * (2 * r_next * u_next) - 3 * r_j * u_j = q * (pow2s - 1) := by
+    have hz : 3 * r_j * u_j = pow2s * w_j + q := by omega
+    have hy : 2 * r_next * u_next = w_j + q := by omega
+    rw [hz, hy, Int.mul_add, Int.mul_sub, Int.mul_one, Int.mul_comm q pow2s]
+    omega
+  exact ⟨h1, h2, by omega⟩
+
+/-- Unified Precipitated Offset-Differential Spine:
+    composes all four shared mechanisms across the seven `TheCosmicPattern` kernels
+    in one pure-`Init` theorem:
+      (1) Unattained-cell `3 ∤ 4` XOR obstruction on `F_2^2`;
+      (2) Non-commuting step-order differential `4 O_q E(x) - 4 E O_q(x) = q`;
+      (3) Integral non-square mass `(2^m - 3^k) % 24 ∈ {5, 7, 13, 23}`;
+      (4) Complement-inversion `+2` commutator & residual-kept two-scene eversion armature. -/
+theorem precipitated_offset_differential_spine
+    (S : Bool × Bool → Bool) (h0 : S (false, false) = true) (h3 : cellCount S = 3)
+    (x q : Int)
+    (m k : Nat) (hm : 3 ≤ m) (hk : 1 ≤ k) (hgt : 3 ^ k < 2 ^ m)
+    (μ j : Nat) (hμ : 3 ≤ μ) (hj : j < μ)
+    (r_j pow2s u_j w_j r_next u_next : Int)
+    (hA : 3 * r_j * u_j - pow2s * w_j = q)
+    (hB : 2 * r_next * u_next - w_j = q) :
+    (∃ a b : Bool × Bool, S a = true ∧ S b = true ∧ S (f2xor a b) = false) ∧
+    ((3 * x + 2 * q) - (3 * x + q) = q) ∧
+    (∀ s : Nat, 2 ^ m - 3 ^ k ≠ s * s) ∧
+    ((((μ - (μ - 1 - j)) % μ) + μ - (μ - 1 - ((μ - j) % μ))) % μ = 2) ∧
+    (3 * r_j * u_j - 2 * r_next * u_next = (pow2s - 1) * w_j) := by
+  refine ⟨unattained_cell_xor_obstruction S h0 h3,
+          (step_order_commutator_exact x q).1,
+          (mod24_nonsquare_mass m k hm hk hgt).2,
+          complement_inversion_commutator μ j hμ hj,
+          (two_scene_eversion_armature r_j pow2s u_j w_j r_next u_next q hA hB).1⟩
+
 end ResidualObstruction

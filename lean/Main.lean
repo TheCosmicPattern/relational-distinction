@@ -267,6 +267,8 @@ group are the lemmas those proofs rest on.
 #print axioms ResidualObstruction.one_bit_horizon_parity_uniqueness
 #print axioms ResidualObstruction.complement_inversion_commutator
 #print axioms ResidualObstruction.factor3_boundary_sharpening_and_twins
+#print axioms ResidualObstruction.two_scene_eversion_armature
+#print axioms ResidualObstruction.precipitated_offset_differential_spine
 
 -- lemmas
 #print axioms ResidualObstruction.bezout_nat
