@@ -5,6 +5,7 @@ import ResidualObstruction.PositiveTransfer
 import ResidualObstruction.EulerCocycle
 import ResidualObstruction.RelationalDifference
 import ResidualObstruction.NonsymmetricPrimeFlux
+import ResidualObstruction.SceneClosureCommon
 
 /-!
 # ResidualObstruction — Zero-Mathlib Lean 4 Algebraic Core
@@ -24,4 +25,7 @@ algebraic/integer core of `RH_UNIFIED_MANUSCRIPT.md` and `shipping_pack/*.tex`:
 - `EulerCocycle`: Theorem E divisor-poset resolvent, cumulants, & 2×2 Schur completion
 - `RelationalDifference`: Theorem E(d) 3-point difference reading & Toeplitz pair minor
 - `NonsymmetricPrimeFlux`: Proposition D1 & Theorems P1, P2, P2+ prime-lattice / theta-cell flux
+- `SceneClosureCommon`: Unified bare-`Init` common core bridging all 16 `TheCosmicPattern` repositories
+  (integral/rational annihilators & trace obstructions, moving-carrier/changing-clock returns,
+  arbitrary-arity joint compatibility & coarsened false-join counts, and `[7,4,3]`/cographic/Fock/BBP bridges)
 -/
