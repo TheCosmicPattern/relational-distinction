@@ -2,7 +2,7 @@
 
 Follow a reference to find the file a passage names. Comments and documentation count here. For repeated filenames, a bare name refers to a file in the same directory if available, otherwise to the root file. For evidence that a check ran, consult its runner and output. Regenerate this map with `python3 scripts/build_map.py` or compare it with the source using `--check`.
 
-74 files. Entry points: `verify.py`, `verify_all.py`, `.github/workflows/verify.yml`, `lean/Main.lean`. Every program occurs on a chain of references from these files.
+76 files. Entry points: `verify.py`, `verify_all.py`, `.github/workflows/verify.yml`, `lean/Main.lean`. Every program occurs on a chain of references from these files.
 
 ## The work (1)
 
@@ -37,19 +37,21 @@ Follow a reference to find the file a passage names. Comments and documentation 
 | `verify.py` | The one entry point: | `abscissa.py`, `audit_consistency.py`, `chain.py`, `developments.py`, `heat_plane.py`, `honda_height_h_exact.py`, `tiles.py`, `verify_arb_certified.py`, `verify_chain_identities_exact.py`, `verify_collatz_duality_and_order_exact.py`, `verify_measured_record_reproduction.py`, `verify_notes_exact.py`, `verify_obstruction_calculus_exact.py`, `verify_obstruction_transfer_exact.py`, `verify_pari_arithmetic.gp`, `verify_prime_lattice_flux_exact.py`, `verify_relational_arithmetic.py`, `verify_rh_joins.py`, `verify_z3_adversarial.py`, `worked_example.py`, `verify_all.py` | `release-pdfs.yml`, `verify.yml`, `audit_consistency.py`, `build_map.py`, `verify_all.py` |
 | `verify_all.py` | Core verification suite (B1..B15; invoked by verify.py). | `tiles.py`, `verify_collatz_duality_and_order_exact.py`, `verify.py` | `verify.yml`, `audit_consistency.py`, `build_map.py`, `honda_height_h_exact.py`, `tiles.py`, `verify_collatz_duality_and_order_exact.py`, `verify.py` |
 
-## Formal proofs (13)
+## Formal proofs (15)
 
 | file | what it is | names | named by |
 |---|---|---|---|
-| `lean/Main.lean` | ResidualObstruction Kernel Axiom Audit Entry Point | `ResidualObstruction.lean`, `CollatzOrder.lean`, `EulerCocycle.lean`, `NonsymmetricPrimeFlux.lean`, `ObstructionCalculus.lean`, `PositiveTransfer.lean`, `RelationalDifference.lean`, `V4Projectors.lean` | `verify.yml`, `audit_consistency.py`, `build_map.py` |
+| `lean/CROSS_KERNEL_MAP.md` | Cross-Kernel Formal Map — All 16 `TheCosmicPattern` Repositories | — | — |
+| `lean/Main.lean` | ResidualObstruction Kernel Axiom Audit Entry Point | `ResidualObstruction.lean`, `CollatzOrder.lean`, `EulerCocycle.lean`, `NonsymmetricPrimeFlux.lean`, `ObstructionCalculus.lean`, `PositiveTransfer.lean`, `RelationalDifference.lean`, `SceneClosureCommon.lean`, `V4Projectors.lean` | `verify.yml`, `audit_consistency.py`, `build_map.py` |
 | `lean/README.md` | Lean 4 Formal Core — Manuscript-to-Lean Proposition Ledger | — | `audit_consistency.py` |
-| `lean/ResidualObstruction.lean` | ResidualObstruction — Zero-Mathlib Lean 4 Algebraic Core | `RH_UNIFIED_MANUSCRIPT.md`, `CollatzOrder.lean`, `EulerCocycle.lean`, `NonsymmetricPrimeFlux.lean`, `ObstructionCalculus.lean`, `PositiveTransfer.lean`, `RelationalDifference.lean`, `V4Projectors.lean` | `Main.lean`, `CollatzOrder.lean`, `PositiveTransfer.lean` |
+| `lean/ResidualObstruction.lean` | ResidualObstruction — Zero-Mathlib Lean 4 Algebraic Core | `RH_UNIFIED_MANUSCRIPT.md`, `CollatzOrder.lean`, `EulerCocycle.lean`, `NonsymmetricPrimeFlux.lean`, `ObstructionCalculus.lean`, `PositiveTransfer.lean`, `RelationalDifference.lean`, `SceneClosureCommon.lean`, `V4Projectors.lean` | `Main.lean`, `CollatzOrder.lean`, `PositiveTransfer.lean` |
 | `lean/ResidualObstruction/CollatzOrder.lean` | Pure-Order Well-Founded Descent, Cone-Free Virtual-Lens Seam Collapse, Zero-gcd Scene Exclusion, Theorem 5, Theorem 5B, Proposition 5A, and Proposition 5C. | `ResidualObstruction.lean`, `EulerCocycle.lean`, `ObstructionCalculus.lean` | `Main.lean`, `ResidualObstruction.lean` |
 | `lean/ResidualObstruction/EulerCocycle.lean` | Theorem E: | — | `Main.lean`, `ResidualObstruction.lean`, `CollatzOrder.lean`, `RelationalDifference.lean` |
 | `lean/ResidualObstruction/NonsymmetricPrimeFlux.lean` | Nonsymmetric Differential & Prime-Lattice Flux Identities (Lean 4 Pure Core) | — | `release-pdfs.yml`, `Main.lean`, `ResidualObstruction.lean` |
 | `lean/ResidualObstruction/ObstructionCalculus.lean` | Theorem 2A(1)–(4), Corollary 2A.1 `(2.8)`, & Proposition 6A.1: | — | `Main.lean`, `ResidualObstruction.lean`, `CollatzOrder.lean`, `PositiveTransfer.lean` |
 | `lean/ResidualObstruction/PositiveTransfer.lean` | Theorem T: | `ResidualObstruction.lean`, `ObstructionCalculus.lean` | `Main.lean`, `ResidualObstruction.lean` |
 | `lean/ResidualObstruction/RelationalDifference.lean` | Relational Difference Reading: | `EulerCocycle.lean` | `Main.lean`, `ResidualObstruction.lean` |
+| `lean/ResidualObstruction/SceneClosureCommon.lean` | Unified Scene-Closure Common Core (`SceneClosureCommon.lean`) | — | `Main.lean`, `ResidualObstruction.lean` |
 | `lean/ResidualObstruction/V4Projectors.lean` | Theorem 8A(a)–(b) & Theorem 8: | — | `Main.lean`, `ResidualObstruction.lean` |
 | `lean/lake-manifest.json` | Lake manifest. | — | `build_map.py` |
 | `lean/lakefile.toml` | Lake build file. | — | `audit_consistency.py`, `build_map.py` |

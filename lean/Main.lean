@@ -5,12 +5,13 @@ import ResidualObstruction.PositiveTransfer
 import ResidualObstruction.EulerCocycle
 import ResidualObstruction.RelationalDifference
 import ResidualObstruction.NonsymmetricPrimeFlux
+import ResidualObstruction.SceneClosureCommon
 import Lean
 
 /-!
 # ResidualObstruction Kernel Axiom Audit Entry Point
 
-The named reports cover all 147 headline theorems and the supporting theorems
+The named reports cover all 171 headline theorems and the supporting theorems
 listed below. C5 compares this catalogue with the public source declarations.
 The compiler checks dependencies in the imported namespace, including generated lemmas.
 -/
@@ -194,10 +195,36 @@ private def auditedCount : Nat := compiledTheoremAudit
 #print axioms ResidualObstruction.alternant_r3_concrete_1494
 #print axioms ResidualObstruction.alternant_P1_P2_pos_int
 
+-- Unified Scene-Closure Common Core (bridging all 16 TheCosmicPattern repositories)
+#print axioms ResidualObstruction.chain_homotopy_annihilator_int
+#print axioms ResidualObstruction.bezout_annihilator_combination
+#print axioms ResidualObstruction.binary_height_wall_exponent_two
+#print axioms ResidualObstruction.smith_determinant_separation
+#print axioms ResidualObstruction.finite_flat_trace_split_exact
+#print axioms ResidualObstruction.honda_height_gain_identity
+#print axioms ResidualObstruction.chiral_surplus_one_half_closure
+#print axioms ResidualObstruction.homochiral_vanishing_and_heterochiral_sign_lock
+#print axioms ResidualObstruction.sweep_margin_color_free_bound
+#print axioms ResidualObstruction.weyl_casimir_lagrange_packing
+#print axioms ResidualObstruction.collatz_carry_chord_coalescence
+#print axioms ResidualObstruction.all_base_root_diamond_identity
+#print axioms ResidualObstruction.arbitrary_arity_parity_bit_retention
+#print axioms ResidualObstruction.typed_absence_non_collapse
+#print axioms ResidualObstruction.coarsened_sum_false_join_count
+#print axioms ResidualObstruction.complement_polarized_horn_exact
+#print axioms ResidualObstruction.boolean_law2_and_polar_collapse
+#print axioms ResidualObstruction.exact_order_invariant_sum
+#print axioms ResidualObstruction.hamming_grammar_uniqueness_r3
+#print axioms ResidualObstruction.hamming7_chart_bijection_16_vs_128
+#print axioms ResidualObstruction.rubicon_c3_carrier_bias_separation
+#print axioms ResidualObstruction.cographic_cut_distance_repair_bound
+#print axioms ResidualObstruction.fock_parity_even_odd_balance
+#print axioms ResidualObstruction.rectangular_bbp_exact_rational_witness
+
 /-!
 ## SUPPORTING THEOREMS (axiom-audited; not counted among the headline theorems)
 
-Every other public theorem of the seven modules, so that no proof in `lean/` escapes the axiom audit.
+Every other public theorem of the eight modules, so that no proof in `lean/` escapes the axiom audit.
 The first group are clauses the manuscript states and whose headline form is audited above; the second
 group are the lemmas those proofs rest on.
 -/
