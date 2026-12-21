@@ -5,6 +5,7 @@ import ResidualObstruction.PositiveTransfer
 import ResidualObstruction.EulerCocycle
 import ResidualObstruction.RelationalDifference
 import ResidualObstruction.NonsymmetricPrimeFlux
+import ResidualObstruction.SceneClosureCommon
 import ResidualObstruction.JointReciprocity
 
 /-!

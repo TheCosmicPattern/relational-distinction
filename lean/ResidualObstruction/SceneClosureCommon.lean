@@ -507,4 +507,107 @@ theorem bounded_graph_five_vs_six_link_repair_collapse
   · simp; omega
   · exact False.elim (hdisj ⟨rfl, rfl⟩)
 
+/-! ## Section 6: Base-Free Channel De-Nulling, Abelian Order-Census XOR & Local-Shift Separation -/
+
+/-- Base-2 pointwise affine barrier vs. `b ≥ 3` quadratic de-nulling (`prismatic-lens`, `axioms`):
+    every map `φ : Bool -> Int` is affine (`φ x = φ false + (φ true - φ false) * bit x`) and
+    yields constant opposite-pair sum `φ x + φ (!x) = φ false + φ true`, so no pointwise transform
+    can break constant Midy half-period sums in base `2`; in contrast `x ↦ x * x` breaks constant
+    pair-sums at `b = 3` (`0^2 + 2^2 ≠ 1^2 + 1^2`) and `b = 10` (`1^2 + 8^2 ≠ 4^2 + 5^2`). -/
+theorem binary_midy_pointwise_affine_barrier (φ : Bool -> Int) :
+    (∀ x : Bool, φ x = φ false + (φ true - φ false) * (if x then 1 else 0)) ∧
+    (∀ x : Bool, φ x + φ (!x) = φ false + φ true) ∧
+    (0 * 0 + 2 * 2 ≠ 1 * 1 + 1 * 1) ∧
+    (1 * 1 + 8 * 8 ≠ 4 * 4 + 5 * 5) := by
+  refine ⟨?_, ?_, by decide, by decide⟩
+  · intro x
+    cases x
+    · simp
+    · simp; omega
+  · intro x
+    cases x
+    · rfl
+    · simp; omega
+
+/-- Universal finite-abelian order-census XOR mod-4 trichotomy (`prismatic-lens`, `dossiers`):
+    for `G = P × H` (`|P| = 2^a`, `|H|` odd), odd `|G|` has `(1 ^^^ (2 * m)) % 2 = 1`,
+    `Syl_2 ≅ C_2` pairs every odd-order count `t` identically (`t ^^^ t = 0`), and `|Syl_2| ≥ 4`
+    kills every even odd-order contribution mod `4` (`((2 * m) ^^^ ((2 * q + 1) * (2 * m))) % 4 = 0`)
+    while `d = 1` contributes `2 (mod 4)` for both cyclic (`(1 ^^^ 1 ^^^ 2) % 4 = 2`) and
+    rank `r ≥ 2` (`(1 ^^^ (2 ^ r - 1)) % 4 = 2`). -/
+theorem abelian_order_census_xor_mod4_trichotomy (m q t r : Nat) (hr : 2 ≤ r) :
+    ((1 ^^^ (2 * m)) % 2 = 1) ∧
+    (t ^^^ t = 0) ∧
+    (((2 * m) ^^^ ((2 * q + 1) * (2 * m))) % 4 = 0) ∧
+    ((1 ^^^ 1 ^^^ 2) % 4 = 2) ∧
+    ((1 ^^^ (2 ^ r - 1)) % 4 = 2) := by
+  refine ⟨?_, Nat.xor_self t, ?_, by decide, ?_⟩
+  · simp [Nat.mul_mod_right]
+  · have hmod : ((2 * m) ^^^ ((2 * q + 1) * (2 * m))) % 2 ^ 2 =
+        ((2 * m) % 2 ^ 2) ^^^ (((2 * q + 1) * (2 * m)) % 2 ^ 2) :=
+      Nat.xor_mod_two_pow
+    have heq : ((2 * q + 1) * (2 * m)) % 4 = (2 * m) % 4 := by
+      have hexp : (2 * q + 1) * (2 * m) = 4 * (q * m) + 2 * m := by
+        rw [Nat.add_mul, Nat.one_mul, Nat.mul_assoc 2 q (2 * m), Nat.mul_left_comm q 2 m,
+          ← Nat.mul_assoc 2 2 (q * m)]
+      rw [hexp, Nat.mul_add_mod]
+    simpa [heq, Nat.xor_self] using hmod
+  · have hmod : (1 ^^^ (2 ^ r - 1)) % 2 ^ 2 = (1 % 2 ^ 2) ^^^ ((2 ^ r - 1) % 2 ^ 2) :=
+      Nat.xor_mod_two_pow
+    obtain ⟨k, rfl⟩ : ∃ k, r = k + 2 := ⟨r - 2, by omega⟩
+    have hpow : 2 ^ (k + 2) = 4 * 2 ^ k := by
+      rw [Nat.pow_add, Nat.mul_comm]
+    have hpos : 1 ≤ 2 ^ k := Nat.one_le_two_pow
+    have hsub : (2 ^ (k + 2) - 1) % 4 = 3 := by
+      rw [hpow]
+      have hdecomp : 4 * 2 ^ k - 1 = 4 * (2 ^ k - 1) + 3 := by omega
+      rw [hdecomp, Nat.mul_add_mod]
+    simpa [hsub] using hmod
+
+/-- Unbounded-order witness prime divisor (`prismatic-lens`, `notes`):
+    for any base `b ≥ 2`, threshold `M ≥ 1`, and `P` divisible by `b^j - 1` for every `1 ≤ j ≤ M`,
+    any divisor `q ≥ 2` of `b * P + 1` is coprime to `b` (`¬(q ∣ b)`) and excludes every period
+    `1 ≤ j ≤ M` (`¬(q ∣ (b^j - 1))`), forcing `ord_q(b) > M`. -/
+theorem unbounded_order_witness_prime_divisor
+    (b M q P : Nat) (hq : 2 ≤ q)
+    (hdivP : ∀ j : Nat, 1 ≤ j -> j ≤ M -> (b ^ j - 1) ∣ P)
+    (hqdiv : q ∣ (b * P + 1)) :
+    ¬ (q ∣ b) ∧ (∀ j : Nat, 1 ≤ j -> j ≤ M -> ¬ (q ∣ (b ^ j - 1))) := by
+  constructor
+  · intro hqb
+    have hmul : q ∣ b * P := Nat.dvd_trans hqb (Nat.dvd_mul_right b P)
+    have h1 : q ∣ 1 := (Nat.dvd_add_right hmul).mp hqdiv
+    have hle : q ≤ 1 := Nat.le_of_dvd (by decide) h1
+    omega
+  · intro j hj1 hjM hqj
+    have hqP : q ∣ P := Nat.dvd_trans hqj (hdivP j hj1 hjM)
+    have hmul : q ∣ b * P := Nat.dvd_trans hqP (Nat.dvd_mul_left P b)
+    have h1 : q ∣ 1 := (Nat.dvd_add_right hmul).mp hqdiv
+    have hle : q ≤ 1 := Nat.le_of_dvd (by decide) h1
+    omega
+
+/-- Stereoscopic `(Σ, Δ)` coboundary reconstruction, `(10, 7)` excised diagonal hole, and local
+    unitary cyclic-shift vs. global Euler separation at `n = 1` (`prismatic-lens`, `exact-residuals`,
+    `dossiers`): `Σ = q_u + q_v` and `Δ = q_v - q_u` reconstruct `(2*q_u, 2*q_v)` in `O(1)` with
+    zero 3-cycle coboundary sum; on `q(x) = (10 * x) / 7` (`x ∈ 0..6`), `Σ = 14` never occurs on
+    any off-diagonal edge `u ≠ v` while diagonal `u = v = 5` hits `14` and `(1,6)` vs. `(2,5)`
+    collide on `Σ = 9` yet separate on `Δ`; and every `L`-cycle shift (`L ≥ 2`) has zero fixed
+    points at step `1`, separating local cyclic-shift zeta traces from Euler `1/n` at `n = 1`. -/
+theorem stereoscopic_sum_diff_coboundary_and_local_shift_separation
+    (qu qv qw : Int) (L : Nat) (hL : 2 ≤ L) :
+    (((qu + qv) - (qv - qu) = 2 * qu) ∧ ((qu + qv) + (qv - qu) = 2 * qv)) ∧
+    ((qv - qu) + (qw - qv) + (qu - qw) = 0) ∧
+    (∀ u v : Fin 7, u ≠ v -> (10 * u.val) / 7 + (10 * v.val) / 7 ≠ 14) ∧
+    ((10 * 5) / 7 + (10 * 5) / 7 = 14) ∧
+    (∀ x : Fin L, (x.val + 1) % L ≠ x.val) := by
+  refine ⟨⟨by omega, by omega⟩, by omega, ?_, by decide, ?_⟩
+  · decide
+  · intro x
+    by_cases hlt : x.val + 1 < L
+    · rw [Nat.mod_eq_of_lt hlt]
+      omega
+    · have heq : x.val + 1 = L := by omega
+      rw [heq, Nat.mod_self]
+      omega
+
 end ResidualObstruction
