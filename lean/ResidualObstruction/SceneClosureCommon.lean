@@ -324,6 +324,102 @@ theorem hamming_grammar_uniqueness_r3 (r : Nat) (hr : 1 ≤ r) :
     subst hr3
     decide
 
+/-- Arbitrary-rank `[2^r - 1, 2^r - 1 - r, 3]` Hamming syndrome fold on `(2^r - 1)`-bit words:
+    XORs the 1-based column indices `k + 1` of all set bits (`k < n`). -/
+def hammingFold (r : Nat) : (n : Nat) → BitVec n → BitVec r
+  | 0, _ => 0#r
+  | k + 1, w =>
+      hammingFold r k (w.truncate k) ^^^ (if w.getLsbD k then BitVec.ofNat r (k + 1) else 0#r)
+
+/-- Arbitrary-rank Hamming parity-check syndrome on `BitVec (2^r - 1)`. -/
+def hammingSyndrome (r : Nat) (w : BitVec (2 ^ r - 1)) : BitVec r :=
+  hammingFold r (2 ^ r - 1) w
+
+/-- Arbitrary-rank single-bit error mask (`0` = no flip, `k ∈ 1..2^r - 1` = flip bit `k - 1`). -/
+def hammingErrorMask (r : Nat) (s : BitVec r) : BitVec (2 ^ r - 1) :=
+  if s.toNat = 0 then 0#(2 ^ r - 1) else (1#(2 ^ r - 1)) <<< (s.toNat - 1)
+
+/-- `hammingFold` is strictly XOR-linear for EVERY check rank `r` and width `n`. -/
+theorem hammingFold_xor (r : Nat) :
+    ∀ (n : Nat) (x y : BitVec n),
+      hammingFold r n (x ^^^ y) = hammingFold r n x ^^^ hammingFold r n y
+  | 0, _, _ => by simp [hammingFold]
+  | k + 1, x, y => by
+      have htx : (x ^^^ y).truncate k = x.truncate k ^^^ y.truncate k := by
+        ext i hi
+        simp
+      simp only [hammingFold, htx, BitVec.getLsbD_xor]
+      rw [hammingFold_xor r k (x.truncate k) (y.truncate k)]
+      cases x.getLsbD k <;> cases y.getLsbD k <;> (ext i hi; simp <;> grind)
+
+/-- `hammingFold` of zero is zero for EVERY rank `r` and width `n`. -/
+theorem hammingFold_zero (r : Nat) : ∀ (n : Nat), hammingFold r n 0#n = 0#r
+  | 0 => rfl
+  | k + 1 => by
+      have ht : (0#(k + 1)).truncate k = 0#k := by
+        apply BitVec.eq_of_toNat_eq
+        simp
+      simp [hammingFold, ht, hammingFold_zero r k]
+
+/-- For EVERY rank `r`, width `n`, and bit index `i < n`, a single-bit word `(1#n) <<< i`
+    has exact syndrome `BitVec.ofNat r (i + 1)`. -/
+theorem hammingFold_single_bit (r : Nat) :
+    ∀ (n i : Nat), i < n → hammingFold r n ((1#n) <<< i) = BitVec.ofNat r (i + 1)
+  | 0, _, hi => by omega
+  | k + 1, i, hi => by
+      simp only [hammingFold]
+      by_cases hik : i = k
+      · subst hik
+        have ht : ((1#(i + 1)) <<< i).truncate i = 0#i := by
+          apply BitVec.eq_of_toNat_eq
+          simp
+        have hb : ((1#(i + 1)) <<< i).getLsbD i = true := by
+          simp
+        rw [ht, hb, hammingFold_zero r i]
+        simp
+      · have hilt : i < k := by omega
+        have ht : ((1#(k + 1)) <<< i).truncate k = (1#k) <<< i := by
+          apply BitVec.eq_of_toNat_eq
+          simp
+        have hb : ((1#(k + 1)) <<< i).getLsbD k = false := by
+          simp [show ¬(k < i) by omega, show k - i ≠ 0 by omega]
+        rw [ht, hb, hammingFold_single_bit r k i hilt]
+        simp
+
+/-- Universal arbitrary-rank `[2^r - 1, 2^r - 1 - r, 3]` Hamming single-error decoder:
+    for EVERY check rank `r ≥ 1` and EVERY word `w : BitVec (2^r - 1)`,
+    `w ^^^ hammingErrorMask r (hammingSyndrome r w)` has exact syndrome `0#r`,
+    and every single-bit flip at `i < 2^r - 1` has nonzero syndrome `BitVec.ofNat r (i + 1) ≠ 0#r`. -/
+theorem hamming_single_error_decode (r : Nat) (_hr : 1 ≤ r) (w : BitVec (2 ^ r - 1)) :
+    hammingSyndrome r (w ^^^ hammingErrorMask r (hammingSyndrome r w)) = 0#r ∧
+    (∀ i : Fin (2 ^ r - 1), hammingSyndrome r ((1#(2 ^ r - 1)) <<< i.val) ≠ 0#r) := by
+  constructor
+  · unfold hammingSyndrome hammingErrorMask
+    rw [hammingFold_xor]
+    generalize hs_eq : hammingFold r (2 ^ r - 1) w = s
+    by_cases hs : s.toNat = 0
+    · simp only [hs, ↓reduceIte, hammingFold_zero]
+      have hs0 : s = 0#r := BitVec.eq_of_toNat_eq (by simpa using hs)
+      simp [hs0]
+    · simp only [hs, ↓reduceIte]
+      have hlt : s.toNat - 1 < 2 ^ r - 1 := by
+        have := s.isLt
+        omega
+      rw [hammingFold_single_bit r (2 ^ r - 1) (s.toNat - 1) hlt]
+      have hsucc : s.toNat - 1 + 1 = s.toNat := by omega
+      rw [hsucc, BitVec.ofNat_toNat, BitVec.setWidth_eq]
+      exact BitVec.xor_self
+  · intro i
+    unfold hammingSyndrome
+    rw [hammingFold_single_bit r (2 ^ r - 1) i.val i.isLt]
+    intro heq
+    have hto := congrArg BitVec.toNat heq
+    have hlt : i.val + 1 < 2 ^ r := by
+      have := i.isLt
+      have hpos : 1 ≤ 2 ^ r := Nat.one_le_two_pow
+      omega
+    simp [Nat.mod_eq_of_lt hlt] at hto
+
 /-- `[7,4,3]` Hamming parity-check syndrome on 7-bit words `BitVec 7` (1-indexed columns `1..7`). -/
 def hamming7Syndrome (w : BitVec 7) : BitVec 3 :=
   let b0 := w.getLsbD 0
@@ -427,16 +523,17 @@ theorem bbp_shrinkage_loss_vs_signal_inversion :
     (7 * 800 - 49 * 16 = 4816) := by
   decide
 
-/-- Three-link sweep gap trichotomy & uniform optimality (`yang-mills` YM5):
-    scaled by `6` (`r1 + r2 + r3 = 6`), the minimum link refresh rate is bounded above by `2`
-    (`gap <= 1/3`), attained uniquely by uniform `(2, 2, 2)`, while unequal `(3, 2, 1)` drops
-    the gap to `1` (`1/6`) and missing-link `(3, 3, 0)` collapses it to `0`. -/
+/-- Universal three-link sweep gap upper bound: for ANY total `3 * t` (`r1 + r2 + r3 = 3 * t`),
+    the minimum link refresh rate satisfies `min r1 (min r2 r3) ≤ t`, attained at uniform `(t, t, t)`. -/
+theorem three_link_sweep_gap_bound (t r1 r2 r3 : Nat) (hsum : r1 + r2 + r3 = 3 * t) :
+    min r1 (min r2 r3) ≤ t ∧ min t (min t t) = t := by
+  omega
+
+/-- Three-link sweep gap trichotomy at `t = 2` (total `6`), subsumed by `three_link_sweep_gap_bound`. -/
 theorem ym_three_link_sweep_gap_trichotomy :
     (∀ r1 r2 r3 : Nat, r1 + r2 + r3 = 6 -> min r1 (min r2 r3) ≤ 2) ∧
-    (min 2 (min 2 2) = 2 ∧ min 3 (min 2 1) = 1 ∧ min 3 (min 3 0) = 0) := by
-  refine ⟨?_, by decide⟩
-  intro r1 r2 r3 hsum
-  omega
+    (min 2 (min 2 2) = 2 ∧ min 3 (min 2 1) = 1 ∧ min 3 (min 3 0) = 0) :=
+  ⟨fun r1 r2 r3 h => (three_link_sweep_gap_bound 2 r1 r2 r3 h).1, by decide⟩
 
 /-- Equal-length sign-placement weight dichotomy (`navier-stokes` NS5):
     for any positive equal shell lengths `(a, a, c)`, opposite sign placement gives
@@ -460,16 +557,32 @@ theorem hodge_e4_degree_four_action_split :
     (16 ≤ 38 ∧ 0 < 32) := by
   decide
 
-/-- Signed vs. absolute difference reconstruction separation (`axioms` `atlas/DISCIPLINE.md`):
-    for every nonzero integer `d`, `|d| = |-d|` while `d ≠ -d`, and at modulus `41`
-    the signed residues `9 % 41 = 9` and `(-9) % 41 = 32` remain distinct despite equal
-    absolute difference `|16 - 25| = |25 - 16| = 9`. -/
+/-- Universal odd-modulus signed vs. absolute difference reconstruction separation:
+    for EVERY odd modulus `m > 0` (`m % 2 = 1`) and EVERY `0 < d < m`, `|d| = |-d|` while
+    `d ≠ -d` and `d % m ≠ (-d) % m` (since `(-d) % m = m - d ≠ d` for odd `m`). -/
+theorem odd_modulus_signed_vs_absolute_separation (m d : Int)
+    (_hm : 0 < m) (hodd : m % 2 = 1) (hd1 : 0 < d) (hd2 : d < m) :
+    d.natAbs = (-d).natAbs ∧ d ≠ -d ∧ d % m ≠ (-d) % m := by
+  refine ⟨by simp [Int.natAbs_neg], by omega, ?_⟩
+  have h1 : d % m = d := Int.emod_eq_of_lt (by omega) hd2
+  have h2 : (-d) % m = m - d := by
+    have hadd : (-d + m) % m = (-d) % m := by
+      rw [Int.add_emod, Int.emod_self, Int.add_zero, Int.emod_emod]
+    rw [← hadd]
+    have hlt : 0 ≤ -d + m ∧ -d + m < m := by omega
+    have := Int.emod_eq_of_lt hlt.1 hlt.2
+    omega
+  rw [h1, h2]
+  omega
+
+/-- Modulus-41 specialization of `odd_modulus_signed_vs_absolute_separation`. -/
 theorem axioms_signed_vs_absolute_reconstruction_41 (d : Int) (hd : d ≠ 0) :
     (d.natAbs = (-d).natAbs ∧ d ≠ -d) ∧
     ((9 : Int) % 41 ≠ (-9 : Int) % 41) ∧
     ((16 - 25 : Int).natAbs = (25 - 16 : Int).natAbs) := by
-  refine ⟨⟨?_, by omega⟩, by decide, by decide⟩
-  simp [Int.natAbs_neg]
+  refine ⟨⟨by simp [Int.natAbs_neg], by omega⟩,
+          (odd_modulus_signed_vs_absolute_separation 41 9 (by decide) (by decide) (by decide) (by decide)).2.2,
+          by decide⟩
 
 /-- Polar torsion symmetry vs. metric compatibility residual (`axioms`):
     for every nonzero radius `r`, the Levi-Civita derivative balance `2*r - 2*r = 0` vanishes,
@@ -661,18 +774,32 @@ theorem desarguesian_spread_saturation_unique_d3 (d : Nat) (hd : 2 ≤ d) :
     subst h3
     decide
 
-/-- Conservation of spectral information, 5-component involution `J² = I`, and the Mask-61
-    visible-zero / full-carry witness (`dossiers`, `exact-residuals`, `Rubicon`, `prismatic-lens`):
-    on the cyclic carry ring `U_j = d_j + 10 * c_j - c_{j+1}`, complementing
-    `(U, d, c, z) ↦ (27 - U, 9 - d, 2 - c, 1 - z)` is an exact involution preserving the carry
-    equation identically; and Mask `61` exhibits `d_j = 0` at every place with `c_j = 2` and
-    `U_j = 18` (`∑ U_j = 108`), relocating `100%` of state into the carry channel. -/
+/-- Universal base-free carry-ring involution: for EVERY base `b` and carry ceiling `cMax`,
+    on `U = d + b * c - cNext`, complementing
+    `(U, d, c, z) ↦ ((b - 1) * (cMax + 1) - U, (b - 1) - d, cMax - c, 1 - z)`
+    is an exact involution preserving the carry equation identically. -/
+theorem carry_ring_base_free_involution
+    (b cMax U d c cNext z : Int) (hRel : U = d + b * c - cNext) :
+    let uMax := (b - 1) * (cMax + 1)
+    (uMax - U = ((b - 1) - d) + b * (cMax - c) - (cMax - cNext)) ∧
+    (uMax - (uMax - U) = U ∧ (b - 1) - ((b - 1) - d) = d ∧
+     cMax - (cMax - c) = c ∧ 1 - (1 - z) = z) := by
+  dsimp only
+  have hexp : (b - 1) * (cMax + 1) = (b - 1) + b * cMax - cMax := by
+    rw [Int.mul_add, Int.mul_one, Int.sub_mul, Int.one_mul]
+    omega
+  have hbc : b * (cMax - c) = b * cMax - b * c := Int.mul_sub b cMax c
+  rw [hexp, hbc]
+  omega
+
+/-- Base-10 (`b = 10, cMax = 2, uMax = 27`) Mask-61 specialization of `carry_ring_base_free_involution`. -/
 theorem mask61_visible_zero_full_carry_and_five_component_involution
     (U d c cNext z : Int) (hRel : U = d + 10 * c - cNext) :
     (27 - U = (9 - d) + 10 * (2 - c) - (2 - cNext)) ∧
     (27 - (27 - U) = U ∧ 9 - (9 - d) = d ∧ 2 - (2 - c) = c ∧ 1 - (1 - z) = z) ∧
     (0 + 10 * 2 - 2 = (18 : Int) ∧ 6 * (18 : Int) = 108 ∧ 6 * (0 : Int) + 9 * (6 * 2) = 108) := by
-  refine ⟨by omega, ⟨by omega, by omega, by omega, by omega⟩, by decide⟩
+  have h := carry_ring_base_free_involution 10 2 U d c cNext z hRel
+  exact ⟨h.1, h.2, by decide⟩
 
 /-- Universal composite readout-complement terminal-kernel identity (`dossiers`, `prismatic-lens`,
     `bsd`, `hodge`): for every base `b ≥ 2`, modulus `m ≥ 1`, depth `N`, and residue `0 ≤ r < m`,

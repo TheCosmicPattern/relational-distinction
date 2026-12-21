@@ -269,6 +269,13 @@ group are the lemmas those proofs rest on.
 #print axioms ResidualObstruction.factor3_boundary_sharpening_and_twins
 #print axioms ResidualObstruction.two_scene_eversion_armature
 #print axioms ResidualObstruction.precipitated_offset_differential_spine
+#print axioms ResidualObstruction.hammingFold_xor
+#print axioms ResidualObstruction.hammingFold_zero
+#print axioms ResidualObstruction.hammingFold_single_bit
+#print axioms ResidualObstruction.hamming_single_error_decode
+#print axioms ResidualObstruction.three_link_sweep_gap_bound
+#print axioms ResidualObstruction.odd_modulus_signed_vs_absolute_separation
+#print axioms ResidualObstruction.carry_ring_base_free_involution
 
 -- lemmas
 #print axioms ResidualObstruction.bezout_nat
