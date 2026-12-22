@@ -976,4 +976,271 @@ theorem first_equal_slope_six_flip_families_and_mirror
          pin_family (1024 * t + 1006) (81 * t + 79) 10 f6.1 f6.2,
          fm⟩
 
+/-!
+### End-to-End Trajectory Bridge (`iter3q q → oddIndices3q → wordCarry → Δk → FLIP`)
+
+Connects `first_equal_slope_strict_flip_sign` directly to actual `iter3q q` trajectories
+with zero unlinked `List Nat` assumption:
+1. `oddIndices3q q s x` lists the exact odd-step indices in `[0, s)` of `iter3q q`.
+2. `oddIndices3q_affine` proves `2^s * iter3q q s x = 3^K * x + q * wordCarry (oddIndices3q q s x)`.
+3. `oddIndices3q_majorize_of_lead` proves that `∀ j < S, oddCount3q q j v0 < oddCount3q q (j + 1) u0`
+   forces pointwise `a[i] ≤ b[i]` for every `i < K`.
+4. `first_equal_slope_trajectory_flip` proves `iter3q 1 (S + 1) u0 < iter3q 1 S v0` (`q = +1`)
+   and `iter3q (-1) S v0 < iter3q (-1) (S + 1) u0` (`q = -1`) directly from `u0 = 2 * v0 + q`,
+   the odd-run prefix of length `m`, and the `Δk` lead condition.
+-/
+
+/-- Exact list of odd-step indices in `{0, …, s - 1}` along `iter3q q` starting from `x`. -/
+def oddIndices3q (q : Int) : Nat → Int → List Nat
+  | 0, _ => []
+  | s + 1, x =>
+      let prev := oddIndices3q q s x
+      if (iter3q q s x) % 2 = 0 then prev else prev ++ [s]
+
+/-- Number of odd steps in `{0, …, s - 1}` along `iter3q q` starting from `x`. -/
+def oddCount3q (q : Int) (s : Nat) (x : Int) : Nat :=
+  (oddIndices3q q s x).length
+
+private theorem oddIndices3q_mem_lt (q : Int) (s : Nat) (x : Int) :
+    ∀ t ∈ oddIndices3q q s x, t < s := by
+  induction s with
+  | zero => simp [oddIndices3q]
+  | succ s ih =>
+      intro t ht
+      simp only [oddIndices3q] at ht
+      split at ht
+      · exact Nat.lt_succ_of_lt (ih t ht)
+      · rcases List.mem_append.mp ht with hprev | hlast
+        · exact Nat.lt_succ_of_lt (ih t hprev)
+        · simp at hlast; omega
+
+private theorem oddIndices3q_affine (q : Int) (hq : q = 1 ∨ q = -1) (s : Nat) (x : Int) :
+    (2 : Int) ^ s * iter3q q s x =
+      (3 : Int) ^ oddCount3q q s x * x + q * (wordCarry (oddIndices3q q s x) : Int) := by
+  induction s with
+  | zero => simp [iter3q, oddCount3q, oddIndices3q, wordCarry]
+  | succ s ih =>
+      simp only [iter3q, oddCount3q, oddIndices3q]
+      by_cases hev : (iter3q q s x) % 2 = 0
+      · simp only [hev, ↓reduceIte]
+        have hstep : step3q q (iter3q q s x) = iter3q q s x / 2 := by
+          unfold step3q; simp [hev]
+        rw [hstep, Int.pow_succ]
+        have h2 : 2 * (iter3q q s x / 2) = iter3q q s x := by omega
+        calc (2 : Int) ^ s * 2 * (iter3q q s x / 2)
+            = (2 : Int) ^ s * (2 * (iter3q q s x / 2)) := Int.mul_assoc _ _ _
+          _ = (2 : Int) ^ s * iter3q q s x := by rw [h2]
+          _ = (3 : Int) ^ (oddIndices3q q s x).length * x +
+              q * (wordCarry (oddIndices3q q s x) : Int) := ih
+      · simp only [hev, ↓reduceIte]
+        have hstep : step3q q (iter3q q s x) = (3 * iter3q q s x + q) / 2 := by
+          unfold step3q; simp [hev]
+        have h2 : 2 * ((3 * iter3q q s x + q) / 2) = 3 * iter3q q s x + q := by
+          rcases hq with rfl | rfl <;> omega
+        have hlen : (oddIndices3q q s x ++ [s]).length = (oddIndices3q q s x).length + 1 := by
+          simp
+        have hwc : wordCarry (oddIndices3q q s x ++ [s]) =
+            wordCarry (oddIndices3q q s x) * 3 + 2 ^ s := by
+          simpa [wordCarry] using wordCarry_append (oddIndices3q q s x) [s]
+        rw [hstep, Int.pow_succ, hlen, hwc, Int.pow_succ]
+        push_cast
+        have hmul_lhs : (2 : Int) ^ s * 2 * ((3 * iter3q q s x + q) / 2) =
+            3 * ((2 : Int) ^ s * iter3q q s x) + q * (2 : Int) ^ s := by
+          rw [Int.mul_assoc, h2, Int.mul_add, Int.mul_comm ((2 : Int) ^ s) q]
+          have : (2 : Int) ^ s * (3 * iter3q q s x) = 3 * ((2 : Int) ^ s * iter3q q s x) := by
+            rw [← Int.mul_assoc, Int.mul_comm ((2 : Int) ^ s) 3, Int.mul_assoc]
+          rw [this]
+        rw [hmul_lhs, ih, Int.mul_add, Int.mul_add]
+        unfold oddCount3q
+        have h3x : 3 * ((3 : Int) ^ (oddIndices3q q s x).length * x) =
+            (3 : Int) ^ (oddIndices3q q s x).length * 3 * x := by
+          rw [← Int.mul_assoc, Int.mul_comm 3 ((3 : Int) ^ (oddIndices3q q s x).length)]
+        have h3c : 3 * (q * (wordCarry (oddIndices3q q s x) : Int)) =
+            q * ((wordCarry (oddIndices3q q s x) : Int) * 3) := by
+          rw [← Int.mul_assoc, Int.mul_comm 3 q, Int.mul_assoc,
+              Int.mul_comm (wordCarry (oddIndices3q q s x) : Int) 3]
+        rw [h3x, h3c]
+        omega
+
+private theorem oddIndices3q_prefix_eq (q : Int) (x : Int) {s1 s2 : Nat} (hle : s1 ≤ s2) :
+    ∃ suf, oddIndices3q q s2 x = oddIndices3q q s1 x ++ suf := by
+  induction s2 with
+  | zero =>
+      have : s1 = 0 := by omega
+      subst this; exact ⟨[], by simp⟩
+  | succ s2 ih =>
+      by_cases heq : s1 = s2 + 1
+      · subst heq; exact ⟨[], by simp⟩
+      · rcases ih (by omega) with ⟨suf, hsuf⟩
+        simp only [oddIndices3q]
+        split
+        · exact ⟨suf, hsuf⟩
+        · exact ⟨suf ++ [s2], by rw [hsuf, List.append_assoc]⟩
+
+private theorem oddIndices3q_getElem_of_le (q : Int) (x : Int) {s1 s2 i : Nat}
+    (hle : s1 ≤ s2) (hi : i < oddCount3q q s1 x) :
+    (oddIndices3q q s2 x)[i]'(by
+      rcases oddIndices3q_prefix_eq q x hle with ⟨suf, hsuf⟩
+      unfold oddCount3q at hi
+      rw [hsuf, List.length_append]; omega) =
+    (oddIndices3q q s1 x)[i]'hi := by
+  rcases oddIndices3q_prefix_eq q x hle with ⟨suf, hsuf⟩
+  simp only [hsuf]
+  exact List.getElem_append_left hi
+
+private theorem oddIndices3q_getElem_eq_count (q : Int) (x : Int) :
+    ∀ (s i : Nat) (hi : i < oddCount3q q s x),
+      oddCount3q q ((oddIndices3q q s x)[i]'hi) x = i := by
+  intro s
+  induction s with
+  | zero =>
+      intro i hi
+      simp [oddCount3q, oddIndices3q] at hi
+  | succ s ih =>
+      intro i hi
+      have hhi : i < (oddIndices3q q (s + 1) x).length := hi
+      by_cases hev : (iter3q q s x) % 2 = 0
+      · have heq : oddIndices3q q (s + 1) x = oddIndices3q q s x := by
+          simp [oddIndices3q, hev]
+        have hi' : i < oddCount3q q s x := by
+          unfold oddCount3q; rw [← heq]; exact hhi
+        have hget : (oddIndices3q q (s + 1) x)[i]'hi = (oddIndices3q q s x)[i]'hi' := by
+          have : oddIndices3q q (s + 1) x = oddIndices3q q s x := heq
+          grind
+        rw [hget]
+        exact ih i hi'
+      · have heq : oddIndices3q q (s + 1) x = oddIndices3q q s x ++ [s] := by
+          simp [oddIndices3q, hev]
+        by_cases hlt : i < (oddIndices3q q s x).length
+        · have hget : (oddIndices3q q (s + 1) x)[i]'hi = (oddIndices3q q s x)[i]'hlt := by
+            simp only [heq]; exact List.getElem_append_left hlt
+          rw [hget]
+          exact ih i hlt
+        · have hlen_eq : i = (oddIndices3q q s x).length := by
+            have := hhi; rw [heq, List.length_append] at this; simp at this; omega
+          have hget : (oddIndices3q q (s + 1) x)[i]'hi = s := by
+            subst hlen_eq
+            simp [heq]
+          rw [hget]
+          exact hlen_eq.symm
+
+/-- From the lead-walk condition `∀ j < S, oddCount3q q j v0 < oddCount3q q (j + 1) u0`,
+    every `i`-th odd-step index satisfies `a[i] ≤ b[i]`. -/
+theorem oddIndices3q_majorize_of_lead (q : Int) (u0 v0 : Int) (S : Nat)
+    (hlen : oddCount3q q (S + 1) u0 = oddCount3q q S v0)
+    (hlead : ∀ j : Nat, j < S → oddCount3q q j v0 < oddCount3q q (j + 1) u0) :
+    ∀ i, (hi : i < (oddIndices3q q (S + 1) u0).length) →
+      (oddIndices3q q (S + 1) u0)[i]'hi ≤
+      (oddIndices3q q S v0)[i]'(by unfold oddCount3q at hlen; omega) := by
+  intro i hi
+  have hiv : i < oddCount3q q S v0 := by unfold oddCount3q at hlen ⊢; omega
+  let bj := (oddIndices3q q S v0)[i]'hiv
+  have hbj_lt : bj < S := oddIndices3q_mem_lt q S v0 bj (List.getElem_mem hiv)
+  have hcnt_v : oddCount3q q bj v0 = i := oddIndices3q_getElem_eq_count q v0 S i hiv
+  have hcnt_u : i < oddCount3q q (bj + 1) u0 := by
+    have := hlead bj hbj_lt; omega
+  have hpref : (oddIndices3q q (S + 1) u0)[i]'hi = (oddIndices3q q (bj + 1) u0)[i]'hcnt_u :=
+    oddIndices3q_getElem_of_le q u0 (by omega) hcnt_u
+  have hmem_lt : (oddIndices3q q (bj + 1) u0)[i]'hcnt_u < bj + 1 :=
+    oddIndices3q_mem_lt q (bj + 1) u0 _ (List.getElem_mem hcnt_u)
+  rw [hpref]
+  omega
+
+/-- End-to-end First-Equal-Slope Trajectory Flip Theorem directly on `iter3q q`:
+    no unlinked `List Nat` premise remains between `step3q` and `wordCarry`. -/
+theorem first_equal_slope_trajectory_flip
+    (q : Int) (hq : q = 1 ∨ q = -1) (v0 : Int) (m bm S : Nat)
+    (aTail bTail : List Nat)
+    (hu_def : oddIndices3q q (S + 1) (2 * v0 + q) = List.range (m + 1) ++ aTail)
+    (hv_def : oddIndices3q q S v0 = List.range m ++ (bm :: bTail))
+    (hlen : oddCount3q q (S + 1) (2 * v0 + q) = oddCount3q q S v0)
+    (hbm : m + 1 ≤ bm)
+    (hstrict : m + 2 ≤ bm ∨ aTail ≠ [])
+    (hlead : ∀ j : Nat, j < S → oddCount3q q j v0 < oddCount3q q (j + 1) (2 * v0 + q)) :
+    (q = 1 → iter3q 1 (S + 1) (2 * v0 + 1) < iter3q 1 S v0) ∧
+    (q = -1 → iter3q (-1) S v0 < iter3q (-1) (S + 1) (2 * v0 - 1)) := by
+  have hmaj := oddIndices3q_majorize_of_lead q (2 * v0 + q) v0 S hlen hlead
+  have htlen : aTail.length = bTail.length := by
+    unfold oddCount3q at hlen
+    rw [hu_def, hv_def] at hlen
+    simp [List.length_append] at hlen
+    omega
+  have htail_le : ∀ i, (hi : i < aTail.length) → aTail[i] ≤ bTail[i]'(htlen ▸ hi) := by
+    intro i hi
+    have hidx : m + 1 + i < (oddIndices3q q (S + 1) (2 * v0 + q)).length := by
+      rw [hu_def, List.length_append, List.length_range]; omega
+    have hmaj_i := hmaj (m + 1 + i) hidx
+    have hl : (oddIndices3q q (S + 1) (2 * v0 + q))[m + 1 + i]'hidx = aTail[i]'hi := by
+      simp [hu_def, List.getElem_append_right]
+    have hr : (oddIndices3q q S v0)[m + 1 + i]'(by unfold oddCount3q at hlen; omega) =
+        bTail[i]'(htlen ▸ hi) := by
+      have : (List.range m ++ (bm :: bTail))[m + 1 + i]'(by
+        rw [List.length_append, List.length_range]; simp; omega) = bTail[i]'(htlen ▸ hi) := by
+        rw [List.getElem_append_right (by simp; omega)]
+        simp
+        have hidx2 : m + 1 + i - m = i + 1 := by omega
+        simp [hidx2]
+      simpa [hv_def] using this
+    rw [hl, hr] at hmaj_i
+    exact hmaj_i
+  have hineq := first_equal_slope_strict_flip_sign m bm aTail bTail htlen hbm hstrict htail_le
+  rw [← hu_def, ← hv_def] at hineq
+  have haff_u := oddIndices3q_affine q hq (S + 1) (2 * v0 + q)
+  have haff_v := oddIndices3q_affine q hq S v0
+  rw [hlen] at haff_u
+  have h2_v : (2 : Int) ^ (S + 1) * iter3q q S v0 =
+      (3 : Int) ^ oddCount3q q S v0 * (2 * v0) + q * (2 * (wordCarry (oddIndices3q q S v0) : Int)) := by
+    have hstep2 : (2 : Int) ^ (S + 1) * iter3q q S v0 = 2 * ((2 : Int) ^ S * iter3q q S v0) := by
+      rw [Int.pow_succ, ← Int.mul_assoc, Int.mul_comm ((2 : Int) ^ S) 2, Int.mul_assoc]
+    rw [hstep2, haff_v, Int.mul_add]
+    have h1 : 2 * ((3 : Int) ^ oddCount3q q S v0 * v0) =
+        (3 : Int) ^ oddCount3q q S v0 * (2 * v0) := by
+      rw [← Int.mul_assoc, Int.mul_comm 2 ((3 : Int) ^ oddCount3q q S v0), Int.mul_assoc]
+    have h2 : 2 * (q * (wordCarry (oddIndices3q q S v0) : Int)) =
+        q * (2 * (wordCarry (oddIndices3q q S v0) : Int)) := by
+      rw [← Int.mul_assoc, Int.mul_comm 2 q, Int.mul_assoc]
+    rw [h1, h2]
+  have hdiff : (2 : Int) ^ (S + 1) * (iter3q q (S + 1) (2 * v0 + q) - iter3q q S v0) =
+      q * ((3 : Int) ^ oddCount3q q S v0 +
+           (wordCarry (oddIndices3q q (S + 1) (2 * v0 + q)) : Int) -
+           2 * (wordCarry (oddIndices3q q S v0) : Int)) := by
+    rw [Int.mul_sub, haff_u, h2_v, Int.mul_add, Int.mul_sub, Int.mul_add,
+        Int.mul_comm q ((3 : Int) ^ oddCount3q q S v0)]
+    omega
+  have hpow_pos : (0 : Int) < (2 : Int) ^ (S + 1) := by
+    have : 0 < 2 ^ (S + 1) := Nat.pow_pos (by decide)
+    exact_mod_cast this
+  have hneg_int : (3 : Int) ^ oddCount3q q S v0 +
+      (wordCarry (oddIndices3q q (S + 1) (2 * v0 + q)) : Int) -
+      2 * (wordCarry (oddIndices3q q S v0) : Int) < 0 := by
+    have hK : oddCount3q q S v0 = (oddIndices3q q (S + 1) (2 * v0 + q)).length := by
+      unfold oddCount3q at hlen; exact hlen.symm
+    rw [hK]
+    have hcast : ((wordCarry (oddIndices3q q (S + 1) (2 * v0 + q)) +
+        3 ^ (oddIndices3q q (S + 1) (2 * v0 + q)).length : Nat) : Int) <
+        ((2 * wordCarry (oddIndices3q q S v0) : Nat) : Int) :=
+      by exact_mod_cast hineq
+    push_cast at hcast
+    omega
+  constructor
+  · intro hq1; subst hq1
+    have hmul_neg : (2 : Int) ^ (S + 1) * (iter3q 1 (S + 1) (2 * v0 + 1) - iter3q 1 S v0) < 0 := by
+      rw [hdiff]; omega
+    by_cases hlt : iter3q 1 (S + 1) (2 * v0 + 1) < iter3q 1 S v0
+    · exact hlt
+    · have hnn : 0 ≤ iter3q 1 (S + 1) (2 * v0 + 1) - iter3q 1 S v0 := by omega
+      have : 0 ≤ (2 : Int) ^ (S + 1) * (iter3q 1 (S + 1) (2 * v0 + 1) - iter3q 1 S v0) :=
+        Int.mul_nonneg (Int.le_of_lt hpow_pos) hnn
+      omega
+  · intro hqm1; subst hqm1
+    have hmul_pos : 0 < (2 : Int) ^ (S + 1) * (iter3q (-1) (S + 1) (2 * v0 - 1) - iter3q (-1) S v0) := by
+      have heq : 2 * v0 + (-1) = 2 * v0 - 1 := by omega
+      rw [← heq, hdiff]; omega
+    by_cases hlt : iter3q (-1) S v0 < iter3q (-1) (S + 1) (2 * v0 - 1)
+    · exact hlt
+    · have hnp : iter3q (-1) (S + 1) (2 * v0 - 1) - iter3q (-1) S v0 ≤ 0 := by omega
+      have : (2 : Int) ^ (S + 1) * (iter3q (-1) (S + 1) (2 * v0 - 1) - iter3q (-1) S v0) ≤ 0 :=
+        Int.mul_nonpos_of_nonneg_of_nonpos (Int.le_of_lt hpow_pos) hnp
+      omega
+
 end ResidualObstruction

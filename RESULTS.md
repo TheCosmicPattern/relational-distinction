@@ -8,7 +8,7 @@
 
 | Artifact | Direct Link | What You Can Inspect Immediately |
 | :--- | :--- | :--- |
-| **Lean 4 Cross-Repo Map (`16/16` repos)** | [`lean/CROSS_KERNEL_MAP.md`](lean/CROSS_KERNEL_MAP.md) · [`lean/README.md`](lean/README.md) | `190` headline + `46` supporting bare-`Init` theorems (zero Mathlib, zero `sorry`), including `SceneClosureCommon.lean` (`40` shared theorems across all `16` workshop repositories) |
+| **Lean 4 Cross-Repo Map (`16/16` repos)** | [`lean/CROSS_KERNEL_MAP.md`](lean/CROSS_KERNEL_MAP.md) · [`lean/README.md`](lean/README.md) | `190` headline + `48` supporting bare-`Init` theorems (zero Mathlib, zero `sorry`), including `SceneClosureCommon.lean` (`40` shared theorems across all `16` workshop repositories) |
 | **Calculus & Finite Witnesses (`§2, §8.1`)** | [`shipping_pack/obstruction_calculus_and_finite_witnesses.tex`](shipping_pack/obstruction_calculus_and_finite_witnesses.tex) | Theorems 2A–2G, 8A, four-law residual homotopy, sharp joint Hilbert displacement `(2.7d)`, Dalzell $\pi$-dissolution |
 | **Honda Valuations & Fixed Tiles (`§4, §5.1`)** | [`shipping_pack/honda_valuation_and_fixed_tile_exclusion.tex`](shipping_pack/honda_valuation_and_fixed_tile_exclusion.tex) | Exact height-$h$ $p$-adic valuation (`Lemma 2`) and universal finite-order cavitation of every fixed prime tile (`Thms 4, A, A+`) |
 | **Theta-Cell Flux & Euler–Mellin (`§5.2B`)** | [`shipping_pack/theta_cell_flux_and_euler_mellin.tex`](shipping_pack/theta_cell_flux_and_euler_mellin.tex) | Radix-cycle Euler–Mellin recovery, oriented $\Gamma_{\mathbb{R}}(s)$ lift, and all-order $\chi_3^2$ alternant limit $e^{-\pi^2/(4X)}$ |
