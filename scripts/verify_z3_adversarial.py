@@ -13,7 +13,7 @@ and auto-synthesizes minimal counterexamples (`sat`) for failing twins:
   4. Z3-4: Equicorrelation Gram G_4 4-reader blindness (-1/2 < r < -1/3).
   5. Z3-5: Proposition 5A(a) involution duality T_{3,q} + V T_{3,q} V = 2I (q = 1) and
            q != 1 counterexample synthesis + affine conservation gamma + gamma_- = Gamma.
-  6. Z3-6: E-34 fixed-X vacuous converse counterexample synthesis.
+  6. Z3-6: Fixed-X vacuous converse counterexample synthesis.
   7. Z3-7:  Theorem 2A(4) adjoint 3-cell partition completeness & disjointness.
   8. Z3-8:  Theorem E(b) order-2 & order-3 mixture cumulants + equal-weight twin.
   9. Z3-9:  Theorem E(d) exact 3-point reconstruction + dropped-D2 twin.
@@ -175,7 +175,7 @@ def main():
         "Proposition 5A(a) affine conservation gamma + gamma_- = Gamma over all integers",
     )
 
-    # Z3-6: E-34 fixed-X vacuous converse counterexample synthesis over 2-element domain {0, 1}
+    # Z3-6: Fixed-X vacuous converse counterexample synthesis over 2-element domain {0, 1}
     ox0, ox1 = Bool("ox0"), Bool("ox1")
     oy0, oy1 = Bool("oy0"), Bool("oy1")
     f0, f1 = Bool("f0"), Bool("f1")  # false=0, true=1
@@ -184,9 +184,9 @@ def main():
     vacuous_converse = Implies(And(Not(oy_at_f0), Not(oy_at_f1)), And(Not(ox0), Not(ox1)))
     preservation_fails = Or(And(ox0, Not(oy_at_f0)), And(ox1, Not(oy_at_f1)))
     synth_sat(
-        "Z3-6_E34",
+        "Z3-6",
         And(vacuous_converse, preservation_fails),
-        "E-34: synthesized finite model where fixed-X contrapositive holds vacuously while preservation fails",
+        "synthesized finite model where fixed-X contrapositive holds vacuously while preservation fails",
     )
 
     # Z3-7: Theorem 2A(4) adjoint 3-cell partition completeness & disjointness on 3-element X -> Y={0,1}

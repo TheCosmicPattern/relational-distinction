@@ -259,7 +259,7 @@ def group_folds():
         f0, f1, f2, f3 = jets(mp.mpf(t), 2 * mp.mpf(g))
         worst = max(worst, abs(f0 / f2), abs(f1 / f2))
     q.ok("C1", worst < mp.mpf(10) ** -10, f"at each of the {len(pts)} points F and F_x vanish (largest |F/F_xx|, |F_x/F_xx| = {mp.nstr(worst, 3)})")
-    # heat times from an earlier one-two-at-a-time run (interpolated to 1e-5); group rebuild, B2, gives all five to 1e-13
+    # reference heat times tracked pair by pair (interpolated to 1e-5); group rebuild, B2, gives all five to 1e-13
     KNOWN = ["-1.285257", "-1.877901", "-3.954779", "-4.033813"]
     q.ok("C2", all(any(abs(mp.mpf(t) - mp.mpf(k)) < mp.mpf("5e-5") for g, t in pts) for k in KNOWN),
          f"the {len(KNOWN)} meetings followed one two at a time are in the set, heat times within 5e-5")

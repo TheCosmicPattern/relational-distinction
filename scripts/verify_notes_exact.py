@@ -597,7 +597,7 @@ def g6():
     # section 8.1: a single additive reading loses the comparison; the two complements composed both ways
     assert all(sum(h - ((d_ * x_ + h) % m_) for h in range(m_)) == 0 for m_ in range(1, 9) for d_ in range(4) for x_ in range(5))
     assert all((-(9 - 1 - v)) - (9 - 1 - (-v)) == 2 - 2 * 9 for v in range(-5, 6))
-    # section 6A, table row 1: the binary Golay code is perfect (the text wrote this as 4096 = 2325 + C(23,3) until E-181)
+    # section 6A, table row 1: the binary Golay code is perfect
     assert 1 + 23 + 253 + 1771 == 2 ** 11 and 2 ** 12 * 2 ** 11 == 2 ** 23
     # the three classes of the statement, one instance each.  Displaceable: no rescaling X -> lam X, Z -> mu Z by
     # fourth roots of unity removes the sign, because the ratio (XZ)(ZX)^{-1} does not see the rescaling.

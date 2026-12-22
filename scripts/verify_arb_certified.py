@@ -390,8 +390,7 @@ def heat_jets_arb(x, tau, inv_du=300):
 def verify_krawczyk_folds():
     ctx.dps = 120
     # The ten stored folds, each under the label of its two (the index of the lower zero): one file, heat_plane.json,
-    # regenerated from zeta and the theta kernel by `heat_plane.py rebuild`.  (Before the stored heat-plane data was
-    # joined into one file this read two lists, and the fold of zeros 13, 14 was in both.)
+    # regenerated from zeta and the theta kernel by `heat_plane.py rebuild`.
     stored = json.load(open(os.path.join(HERE, "heat_plane.json")))["folds"]
     folds = [(f"z{label}", arb(h_s), arb(t_s)) for label, (h_s, t_s) in sorted(stored.items(), key=lambda kv: int(kv[0]))]
     assert len(folds) == len({(str(h), str(t)) for _, h, t in folds}), "a fold is stored twice"

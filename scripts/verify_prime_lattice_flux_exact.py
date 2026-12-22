@@ -2264,7 +2264,7 @@ def pf20_tessellation_seed_graph_alias_and_tail_eversion() -> None:
 
     ok_p5 = True
     small_rank = {}
-    for m_g in range(2, 21):                                  # every m from the first; it was 10, 15, 20
+    for m_g in range(2, 21):                                  # every m from 2 to 20
         for S in ((2,), (3,), (2, 3), (2, 5), (2, 3, 5)):
             # Represent C_a r_p in the basis {r_2, ..., r_m}: a * C_a r_p = r_{ap} - r_a (r_1 = 0)
             vecs = []
@@ -2575,9 +2575,9 @@ def pf21_hilbert_displacement_period_m3_head_cost_and_schur_gains() -> None:
                 ok_m3 = False
 
     # 2b. The one numerical instance the manuscript states for D3-T(3): at m = 16, K = 2000 the raw minimum is
-    #     h_{16,2000} = 0.017851 and it encloses 0.01785 <= d_16^2 <= 0.01801 (the text said 0.01823 until E-181).  Computed here exactly: h is a lower
+    #     h_{16,2000} = 0.017851 and it encloses 0.01785 <= d_16^2 <= 0.01801.  Computed here exactly: h is a lower
     #     bound for d_16^2 (a truncation of a sum of nonnegative terms), and the upper bound is J at its own minimizer
-    #     plus the entrywise certificate |v|^T E |v|.  From v7.3.68 to v7.3.76 no program computed these three numbers.
+    #     plus the entrywise certificate |v|^T E |v|.
     m_s, K_s = 16, 2000
     phi_s = lambda a, n: 1 if a == 1 else (n % a)
     H_s = [[sum(F(phi_s(a, n) * phi_s(b, n), n * (n + 1)) for n in range(1, K_s + 1)) for b in range(1, m_s + 1)] for a in range(1, m_s + 1)]
