@@ -434,4 +434,546 @@ theorem precipitated_offset_differential_spine
           complement_inversion_commutator μ j hμ hj,
           (two_scene_eversion_armature r_j pow2s u_j w_j r_next u_next q hA hB).1⟩
 
+/-!
+## First-Equal-Slope Sign Law (`q = ±1`, All `k ∈ ℕ`) & Six All-`t` `2`-Adic → `3`-Adic Families
+
+For the compressed map `step3q q` (`2m ↦ m`, `2m+1 ↦ (3(2m+1)+q)/2`) with `q ∈ {+1, -1}`
+and paired starts `v₀ = 2k + 1`, `u₀ = 2v₀ + q`, write `m = ν₂(v₀ + q) ≥ 1` so
+`v₀ = 2^(m+1) c + (2^m - q)` and `u₀ = 2^(m+2) c + (2^(m+1) - q)`.
+
+1. `first_equal_slope_zero_branch`: when `v_{m+1}` is odd (`50%` of all `k`), `u_{m+2}` is even
+   and `u_{m+3} = v_{m+2}` identically.
+2. `first_equal_slope_strict_flip_sign`: on the remaining `50%` (`v_{m+1}` even, `b_m ≥ m+2`),
+   at the first equal-slope crossing `k_u(S+1) = k_v(S) = K` (where `a_i ≤ b_i` for all `i < K`),
+   telescoping yields `2 * wordCarry b > wordCarry a + 3^K` unconditionally, forcing
+   `u_{S+1} < v_S` for `q = +1` and `u_{S+1} > v_S` for `q = -1`.
+3. `first_equal_slope_d1_mod9_mod6`: for `q = +1`, `v_S = (3 v_{S-1} + 1)/2` with `v_{S-1}` odd
+   and `3 ∤ v_{S-1}` forces `v_S % 9 ∈ {2, 8}`, hence `v_S = u_{S+1} + 1` forces
+   `u_{S+1} % 6 ∈ {1, 4}` and `u_{S+1} = 6j + 4 → j % 3 ≠ 0`.
+4. `first_equal_slope_six_flip_families_and_mirror`: all 6 explicit all-`t` `2`-adic → `3`-adic
+   `FLIP` families (`64t+18 → 9t+2`, `128t+78 → 27t+16`, `512t+258 → 27t+13`, `512t+414 → 81t+65`,
+   `1024t+374 → 81t+29`, `1024t+1006 → 81t+79`) plus the exact `q = -1` mirror (`64t+45 → 9t+6`).
+-/
+
+/-- Compressed `T_{3,q}` step on `Int` (used with `q = 1` or `q = -1`). -/
+def step3q (q x : Int) : Int :=
+  if x % 2 = 0 then x / 2 else (3 * x + q) / 2
+
+/-- Iterated compressed `T_{3,q}` trajectory. -/
+def iter3q (q : Int) : Nat → Int → Int
+  | 0, x => x
+  | k + 1, x => step3q q (iter3q q k x)
+
+private theorem iter3q_add (q : Int) (a b : Nat) (x : Int) :
+    iter3q q (a + b) x = iter3q q a (iter3q q b x) := by
+  induction a with
+  | zero => simp [iter3q]
+  | succ a ih =>
+      have : a + 1 + b = (a + b) + 1 := by omega
+      rw [this, iter3q, iter3q, ih]
+
+private theorem iter3q_step_shift (q : Int) (m : Nat) (x : Int) :
+    iter3q q (m + 1) x = iter3q q m (step3q q x) := by
+  simpa [iter3q] using iter3q_add q m 1 x
+
+private theorem pow_int_odd (b : Int) (hb : b % 2 = 1) (m : Nat) : (b ^ m) % 2 = 1 := by
+  induction m with
+  | zero => simp
+  | succ m ih =>
+      rw [Int.pow_succ, Int.mul_emod, ih, hb]
+      decide
+
+private theorem step3q_even_int (q k : Int) : step3q q (2 * k) = k := by
+  unfold step3q; split <;> omega
+
+private theorem step3q_odd_int (q k : Int) (hq : q = 1 ∨ q = -1) :
+    step3q q (2 * k + q) = 3 * k + 2 * q := by
+  unfold step3q
+  rcases hq with rfl | rfl <;> (split <;> omega)
+
+private theorem iter3q_odd_run (q : Int) (hq : q = 1 ∨ q = -1) (m : Nat) (t : Int) :
+    iter3q q m ((2 : Int) ^ m * t - q) = (3 : Int) ^ m * t - q := by
+  induction m generalizing t with
+  | zero => simp [iter3q]
+  | succ m ih =>
+      rw [iter3q_step_shift]
+      have harg : (2 : Int) ^ (m + 1) * t - q = 2 * ((2 : Int) ^ m * t - q) + q := by
+        rw [Int.pow_succ, Int.mul_assoc, Int.mul_comm 2 t, ← Int.mul_assoc]
+        omega
+      have hstep : step3q q ((2 : Int) ^ (m + 1) * t - q) = (2 : Int) ^ m * (3 * t) - q := by
+        rw [harg, step3q_odd_int q _ hq]
+        have hmul : 3 * ((2 : Int) ^ m * t - q) = (2 : Int) ^ m * (3 * t) - 3 * q := by
+          rw [Int.mul_sub, ← Int.mul_assoc, Int.mul_comm 3 ((2 : Int) ^ m), Int.mul_assoc]
+        omega
+      rw [hstep, ih (3 * t), Int.pow_succ, Int.mul_assoc, Int.mul_comm 3 t, ← Int.mul_assoc]
+
+/-- Exact `ZERO` branch of the First-Equal-Slope Sign Law (`q = ±1`, all `m ≥ 1`, all `c : Int`):
+    for `v₀ = 2^(m+1) c + (2^m - q)` and `u₀ = 2 v₀ + q`, `v_{m+1} = 3^m c + (3^m - q)/2`,
+    `u_{m+2} = 3 v_{m+1} + q`, and whenever `v_{m+1}` is odd, `u_{m+2}` is even and
+    `u_{m+3} = v_{m+2}` identically. -/
+theorem first_equal_slope_zero_branch
+    (q : Int) (hq : q = 1 ∨ q = -1) (m : Nat) (c : Int) :
+    let v0 : Int := (2 : Int) ^ (m + 1) * c + ((2 : Int) ^ m - q)
+    let u0 : Int := 2 * v0 + q
+    let vm1 : Int := iter3q q (m + 1) v0
+    let um2 : Int := iter3q q (m + 2) u0
+    (vm1 = (3 : Int) ^ m * c + ((3 : Int) ^ m - q) / 2) ∧
+    (um2 = 3 * vm1 + q) ∧
+    (vm1 % 2 = 1 → um2 % 2 = 0 ∧ iter3q q (m + 3) u0 = iter3q q (m + 2) v0) := by
+  intro v0 u0 vm1 um2
+  have hv0 : v0 = (2 : Int) ^ m * (2 * c + 1) - q := by
+    dsimp [v0]
+    rw [Int.pow_succ, Int.mul_add, Int.mul_one, Int.mul_assoc, Int.mul_comm 2 c, ← Int.mul_assoc]
+    omega
+  have hu0 : u0 = (2 : Int) ^ (m + 1) * (2 * c + 1) - q := by
+    dsimp [u0]
+    rw [hv0, Int.pow_succ]
+    have hmul : (2 : Int) ^ m * 2 * (2 * c + 1) = 2 * ((2 : Int) ^ m * (2 * c + 1)) := by
+      rw [Int.mul_comm ((2 : Int) ^ m) 2, Int.mul_assoc]
+    rw [hmul]; omega
+  have hvm : iter3q q m v0 = 2 * ((3 : Int) ^ m * c + ((3 : Int) ^ m - q) / 2) := by
+    rw [hv0, iter3q_odd_run q hq m (2 * c + 1)]
+    have h3odd : ((3 : Int) ^ m) % 2 = 1 := pow_int_odd 3 (by decide) m
+    rw [Int.mul_add, Int.mul_one]
+    have hmul : (3 : Int) ^ m * (2 * c) = 2 * ((3 : Int) ^ m * c) := by
+      rw [← Int.mul_assoc, Int.mul_comm ((3 : Int) ^ m) 2, Int.mul_assoc]
+    rw [hmul]
+    rcases hq with rfl | rfl <;> omega
+  have hvm1 : vm1 = (3 : Int) ^ m * c + ((3 : Int) ^ m - q) / 2 := by
+    dsimp [vm1]
+    rw [iter3q, hvm, step3q_even_int]
+  have hum1 : iter3q q (m + 1) u0 = 2 * ((3 : Int) ^ (m + 1) * c + ((3 : Int) ^ (m + 1) - q) / 2) := by
+    rw [hu0, iter3q_odd_run q hq (m + 1) (2 * c + 1)]
+    have h3odd : ((3 : Int) ^ (m + 1)) % 2 = 1 := pow_int_odd 3 (by decide) (m + 1)
+    rw [Int.mul_add, Int.mul_one]
+    have hmul : (3 : Int) ^ (m + 1) * (2 * c) = 2 * ((3 : Int) ^ (m + 1) * c) := by
+      rw [← Int.mul_assoc, Int.mul_comm ((3 : Int) ^ (m + 1)) 2, Int.mul_assoc]
+    rw [hmul]
+    rcases hq with rfl | rfl <;> omega
+  have hum2 : um2 = 3 * vm1 + q := by
+    dsimp [um2]
+    rw [iter3q, hum1, step3q_even_int, hvm1]
+    have h3odd : ((3 : Int) ^ m) % 2 = 1 := pow_int_odd 3 (by decide) m
+    rw [Int.pow_succ]
+    have hmul : (3 : Int) ^ m * 3 * c = 3 * ((3 : Int) ^ m * c) := by
+      rw [Int.mul_comm ((3 : Int) ^ m) 3, Int.mul_assoc]
+    rw [hmul]
+    rcases hq with rfl | rfl <;> omega
+  refine ⟨hvm1, hum2, ?_⟩
+  intro hodd
+  have heven : um2 % 2 = 0 := by rw [hum2]; rcases hq with rfl | rfl <;> omega
+  refine ⟨heven, ?_⟩
+  change iter3q q (m + 3) u0 = iter3q q (m + 2) v0
+  rw [iter3q, iter3q]
+  change step3q q um2 = step3q q vm1
+  rw [hum2]
+  unfold step3q
+  rcases hq with rfl | rfl <;> (split <;> try omega) <;> (split <;> omega)
+
+/-- Odd-step carry `C(t) = ∑_{i=0}^{K-1} 2^{t_i} 3^{K-1-i}` for a list of odd-step indices `t`. -/
+def wordCarry : List Nat → Nat
+  | [] => 0
+  | t :: ts => 2 ^ t * 3 ^ ts.length + wordCarry ts
+
+private theorem wordCarry_mono (a b : List Nat) (hlen : a.length = b.length)
+    (hle : ∀ i, (hi : i < a.length) → a[i] ≤ b[i]'(hlen ▸ hi)) :
+    wordCarry a ≤ wordCarry b := by
+  induction a generalizing b with
+  | nil =>
+      cases b with
+      | nil => simp [wordCarry]
+      | cons _ _ => simp at hlen
+  | cons x xs ih =>
+      cases b with
+      | nil => simp at hlen
+      | cons y ys =>
+          have hlen' : xs.length = ys.length := by simpa using hlen
+          have hxy : x ≤ y := hle 0 (Nat.zero_lt_succ _)
+          have htail : wordCarry xs ≤ wordCarry ys :=
+            ih ys hlen' (fun i hi => by
+              have := hle (i + 1) (by simpa using Nat.succ_lt_succ hi)
+              simpa using this)
+          have hpow : 2 ^ x ≤ 2 ^ y := Nat.pow_le_pow_right (by decide) hxy
+          have hhead : 2 ^ x * 3 ^ xs.length ≤ 2 ^ y * 3 ^ ys.length := by
+            rw [hlen']; exact Nat.mul_le_mul_right _ hpow
+          simpa [wordCarry] using Nat.add_le_add hhead htail
+
+private theorem wordCarry_pos_of_nonempty : ∀ {ts : List Nat}, ts ≠ [] → 0 < wordCarry ts
+  | [], h => absurd rfl h
+  | t :: ts, _ => by
+      simp only [wordCarry]
+      have h1 : 0 < 2 ^ t := Nat.pow_pos (by decide)
+      have h2 : 0 < 3 ^ ts.length := Nat.pow_pos (by decide)
+      exact Nat.add_pos_left (Nat.mul_pos h1 h2) _
+
+private theorem wordCarry_append (p q : List Nat) :
+    wordCarry (p ++ q) = wordCarry p * 3 ^ q.length + wordCarry q := by
+  induction p with
+  | nil => simp [wordCarry]
+  | cons x xs ih =>
+      simp only [List.cons_append, wordCarry, List.length_append, Nat.pow_add]
+      rw [ih, Nat.add_mul]
+      have hmul : 2 ^ x * (3 ^ xs.length * 3 ^ q.length) = (2 ^ x * 3 ^ xs.length) * 3 ^ q.length :=
+        (Nat.mul_assoc _ _ _).symm
+      rw [hmul]
+      omega
+
+private theorem geom_sum_2_3 (m : Nat) :
+    wordCarry (List.range m) + 2 ^ m = 3 ^ m := by
+  induction m with
+  | zero => simp [wordCarry]
+  | succ m ih =>
+      have hstep : wordCarry (List.range m ++ [m]) = wordCarry (List.range m) * 3 + 2 ^ m := by
+        simpa [wordCarry] using wordCarry_append (List.range m) [m]
+      rw [List.range_succ, hstep, Nat.pow_succ, Nat.pow_succ]
+      omega
+
+/-- Exact telescoping identity behind Theorem A (`m ≥ 0`, `r ≥ 0`, `K = m + 1 + r`):
+    `2 * wordCarry (List.range m ++ [m + 1]) - wordCarry (List.range (m + 1)) = 3^(m+1)`. -/
+theorem first_equal_slope_telescoping_identity (m r : Nat) :
+    let K := m + 1 + r
+    (wordCarry (List.range m ++ [m + 1]) * 2) * 3 ^ r =
+    wordCarry (List.range (m + 1)) * 3 ^ r + 3 ^ K := by
+  intro K
+  have h1 : wordCarry (List.range m ++ [m + 1]) = wordCarry (List.range m) * 3 + 2 ^ (m + 1) := by
+    simpa [wordCarry] using wordCarry_append (List.range m) [m + 1]
+  have h2 : wordCarry (List.range (m + 1)) = wordCarry (List.range m) * 3 + 2 ^ m := by
+    rw [List.range_succ]
+    simpa [wordCarry] using wordCarry_append (List.range m) [m]
+  have hgeom := geom_sum_2_3 m
+  have hcore : wordCarry (List.range m ++ [m + 1]) * 2 =
+      wordCarry (List.range (m + 1)) + 3 ^ (m + 1) := by
+    rw [h1, h2, Nat.pow_succ, Nat.pow_succ]
+    omega
+  rw [hcore, Nat.add_mul]
+  have hK : 3 ^ (m + 1) * 3 ^ r = 3 ^ K := by
+    dsimp [K]; rw [← Nat.pow_add]
+  rw [hK]
+
+/-- Unconditional strict-sign `FLIP` inequality of Theorem A (`q = ±1`, all `m, bm, aTail, bTail`):
+    at any first equal-slope crossing where `a_i = i` for `i ≤ m`, `b_i = i` for `i < m`,
+    `bm ≥ m + 1`, `aTail` is pointwise `≤ bTail`, and either `bm ≥ m + 2` or the tail is nonempty,
+    we have `wordCarry a + 3^K < 2 * wordCarry b` strictly — forcing `u_{S+1} < v_S` for `q = +1`
+    and `u_{S+1} > v_S` for `q = -1`. -/
+theorem first_equal_slope_strict_flip_sign
+    (m bm : Nat) (aTail bTail : List Nat)
+    (hlen : aTail.length = bTail.length)
+    (hbm : m + 1 ≤ bm)
+    (hstrict : m + 2 ≤ bm ∨ aTail ≠ [])
+    (hle : ∀ i, (hi : i < aTail.length) → aTail[i] ≤ bTail[i]'(hlen ▸ hi)) :
+    let a := List.range (m + 1) ++ aTail
+    let b := List.range m ++ (bm :: bTail)
+    wordCarry a + 3 ^ a.length < 2 * wordCarry b := by
+  intro a b
+  have ha_len : a.length = m + 1 + aTail.length := by
+    dsimp [a]; simp [List.length_append]
+  have htele := first_equal_slope_telescoping_identity m aTail.length
+  have ha_eq : wordCarry a = wordCarry (List.range (m + 1)) * 3 ^ aTail.length + wordCarry aTail :=
+    wordCarry_append (List.range (m + 1)) aTail
+  have hb_split : b = (List.range m ++ [bm]) ++ bTail := by
+    dsimp [b]; simp [List.append_assoc]
+  have hb_eq : wordCarry b = wordCarry (List.range m ++ [bm]) * 3 ^ bTail.length + wordCarry bTail := by
+    rw [hb_split, wordCarry_append]
+  have htail_le : wordCarry aTail ≤ wordCarry bTail := wordCarry_mono aTail bTail hlen hle
+  have hbm_eq : wordCarry (List.range m ++ [bm]) = wordCarry (List.range m) * 3 + 2 ^ bm := by
+    simpa [wordCarry] using wordCarry_append (List.range m) [bm]
+  have hbase_eq : wordCarry (List.range m ++ [m + 1]) = wordCarry (List.range m) * 3 + 2 ^ (m + 1) := by
+    simpa [wordCarry] using wordCarry_append (List.range m) [m + 1]
+  rw [ha_len, ha_eq, hb_eq, ← hlen]
+  have h3pos : 0 < 3 ^ aTail.length := Nat.pow_pos (by decide)
+  have hdist : 2 * (wordCarry (List.range m ++ [bm]) * 3 ^ aTail.length + wordCarry bTail) =
+      (wordCarry (List.range m ++ [bm]) * 2) * 3 ^ aTail.length + 2 * wordCarry bTail := by
+    rw [Nat.mul_add, ← Nat.mul_assoc, Nat.mul_comm 2 _]
+  rw [hdist]
+  rcases hstrict with hgt | hne
+  · have hpow_lt : 2 ^ (m + 1) < 2 ^ bm := Nat.pow_lt_pow_right (by decide) (by omega)
+    have hhead_lt : wordCarry (List.range m ++ [m + 1]) < wordCarry (List.range m ++ [bm]) := by
+      rw [hbase_eq, hbm_eq]; omega
+    have hmul_lt : (wordCarry (List.range m ++ [m + 1]) * 2) * 3 ^ aTail.length <
+        (wordCarry (List.range m ++ [bm]) * 2) * 3 ^ aTail.length :=
+      Nat.mul_lt_mul_of_pos_right (by omega) h3pos
+    omega
+  · have hpow_le : 2 ^ (m + 1) ≤ 2 ^ bm := Nat.pow_le_pow_right (by decide) hbm
+    have hhead_le : wordCarry (List.range m ++ [m + 1]) ≤ wordCarry (List.range m ++ [bm]) := by
+      rw [hbase_eq, hbm_eq]; omega
+    have hmul_le : (wordCarry (List.range m ++ [m + 1]) * 2) * 3 ^ aTail.length ≤
+        (wordCarry (List.range m ++ [bm]) * 2) * 3 ^ aTail.length :=
+      Nat.mul_le_mul_right _ (by omega)
+    have hbt_ne : bTail ≠ [] := by
+      intro h; subst h; simp at hlen; exact hne hlen
+    have hpos : 0 < wordCarry bTail := wordCarry_pos_of_nonempty hbt_ne
+    omega
+
+/-- For `q = +1`, an odd predecessor `v_prev` coprime to `3` maps via `(3*v_prev+1)/2` into
+    `{2, 8} mod 9`; thus every `d = 1` (`v_S = u + 1`) crossing forces `u % 6 ∈ {1, 4}`, and
+    whenever `u = 6*j + 4` we have `j % 3 ≠ 0` unconditionally. -/
+theorem first_equal_slope_d1_mod9_mod6 (vPrev u : Nat)
+    (hodd : vPrev % 2 = 1) (h3 : vPrev % 3 ≠ 0)
+    (hd1 : (3 * vPrev + 1) / 2 = u + 1) :
+    (((3 * vPrev + 1) / 2) % 9 = 2 ∨ ((3 * vPrev + 1) / 2) % 9 = 8) ∧
+    (u % 6 = 1 ∨ u % 6 = 4) ∧
+    (∀ j : Nat, u = 6 * j + 4 → j % 3 ≠ 0) := by
+  have hv6 : vPrev = 6 * (vPrev / 6) + 1 ∨ vPrev = 6 * (vPrev / 6) + 5 := by omega
+  rcases hv6 with hv | hv
+  · have hu : u = 9 * (vPrev / 6) + 1 := by
+      have : (3 * vPrev + 1) / 2 = 9 * (vPrev / 6) + 2 := by rw [hv]; omega
+      omega
+    have hq_par : (vPrev / 6) % 2 = 0 ∨ (vPrev / 6) % 2 = 1 := by omega
+    refine ⟨Or.inl (by rw [hd1, hu]; omega), ?_, fun j hj => by omega⟩
+    rcases hq_par with he | ho
+    · left; omega
+    · right; omega
+  · have hu : u = 9 * (vPrev / 6) + 7 := by
+      have : (3 * vPrev + 1) / 2 = 9 * (vPrev / 6) + 8 := by rw [hv]; omega
+      omega
+    have hq_par : (vPrev / 6) % 2 = 0 ∨ (vPrev / 6) % 2 = 1 := by omega
+    refine ⟨Or.inr (by rw [hd1, hu]; omega), ?_, fun j hj => by omega⟩
+    rcases hq_par with he | ho
+    · left; omega
+    · right; omega
+
+private theorem iterNR_succ_front (F : Nat → Nat) (n x : Nat) :
+    iterNR F (n + 1) x = iterNR F n (F x) := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+      show F (iterNR F (n + 1) x) = F (iterNR F n (F x))
+      rw [ih]
+
+private theorem T31R_step_e (a b : Nat) (h : a = 2 * b) : T31R a = b := by
+  rw [h]; exact T31R_even b
+
+private theorem T31R_step_o (a b : Nat) (h : a = 2 * b + 1) : T31R a = 3 * b + 2 := by
+  rw [h]; exact T31R_odd b
+
+private theorem step3q_m1_e (a b : Int) (h : a = 2 * b) : step3q (-1) a = b := by
+  rw [h]; exact step3q_even_int (-1) b
+
+private theorem step3q_m1_o (a b : Int) (h : a = 2 * b + 1) : step3q (-1) a = 3 * b + 1 := by
+  have : 2 * b + 1 = 2 * (b + 1) + (-1) := by omega
+  rw [h, this, step3q_odd_int (-1) (b + 1) (Or.inr rfl)]
+  omega
+
+/-- All six explicit all-`t` `2`-adic → `3`-adic `FLIP` families (`q = +1`, `d = 1`, `u ≡ 4 mod 6`)
+    forcing `b_{6k+4} = b_{6j+4} = 0` for all `t : Nat` under `∀ m, f (6*m+5) ≤ f (6*m+4)`,
+    paired with the exact `q = -1` mirror family `k = 64*t + 45` (`u_7 = 6*(9t+6)+2, v_6 = 6*(9t+6)+1`). -/
+theorem first_equal_slope_six_flip_families_and_mirror
+    (f : Nat → Int) (hfinv : ∀ x : Nat, 1 ≤ x → f (T31R x) = f x)
+    (hneg : ∀ m : Nat, f (6 * m + 5) ≤ f (6 * m + 4)) (t : Nat) :
+    (f (6 * (64 * t + 18) + 4) = f (6 * (64 * t + 18) + 5) ∧
+     f (6 * (9 * t + 2) + 4) = f (6 * (9 * t + 2) + 5)) ∧
+    (f (6 * (128 * t + 78) + 4) = f (6 * (128 * t + 78) + 5) ∧
+     f (6 * (27 * t + 16) + 4) = f (6 * (27 * t + 16) + 5)) ∧
+    (f (6 * (512 * t + 258) + 4) = f (6 * (512 * t + 258) + 5) ∧
+     f (6 * (27 * t + 13) + 4) = f (6 * (27 * t + 13) + 5)) ∧
+    (f (6 * (512 * t + 414) + 4) = f (6 * (512 * t + 414) + 5) ∧
+     f (6 * (81 * t + 65) + 4) = f (6 * (81 * t + 65) + 5)) ∧
+    (f (6 * (1024 * t + 374) + 4) = f (6 * (1024 * t + 374) + 5) ∧
+     f (6 * (81 * t + 29) + 4) = f (6 * (81 * t + 29) + 5)) ∧
+    (f (6 * (1024 * t + 1006) + 4) = f (6 * (1024 * t + 1006) + 5) ∧
+     f (6 * (81 * t + 79) + 4) = f (6 * (81 * t + 79) + 5)) ∧
+    (iter3q (-1) 7 (4 * (64 * t + 45) + 1 : Int) = 6 * (9 * t + 6) + 2 ∧
+     iter3q (-1) 6 (2 * (64 * t + 45) + 1 : Int) = 6 * (9 * t + 6) + 1) := by
+  have hf_iter : ∀ s x : Nat, 1 ≤ x → f (iterNR T31R s x) = f x := by
+    intro s
+    induction s with
+    | zero => intro _ _; rfl
+    | succ s ih =>
+        intro x hx
+        have hs_pos : ∀ k y, 1 ≤ y → 1 ≤ iterNR T31R k y := by
+          intro k
+          induction k with
+          | zero => intro y hy; exact hy
+          | succ k ihk =>
+              intro y hy
+              have := ihk y hy
+              simp only [iterNR, T31R]
+              split <;> omega
+        simp only [iterNR]
+        rw [hfinv _ (hs_pos s x hx), ih x hx]
+  have pin_family : ∀ k j S : Nat,
+      iterNR T31R (S + 1) (4 * k + 3) = 6 * j + 4 →
+      iterNR T31R S (2 * k + 1) = 6 * j + 5 →
+      f (6 * k + 4) = f (6 * k + 5) ∧ f (6 * j + 4) = f (6 * j + 5) := by
+    intro k j S hu hv
+    have htu : T31R (4 * k + 3) = 6 * k + 5 := by
+      rw [T31R_step_o _ (2 * k + 1) (by omega)]; omega
+    have htv : T31R (2 * k + 1) = 3 * k + 2 := T31R_odd k
+    have ht4 : T31R (6 * k + 4) = 3 * k + 2 := T31R_step_e _ (3 * k + 2) (by omega)
+    have fk5 : f (6 * k + 5) = f (6 * j + 4) := by
+      have h1 := hfinv (4 * k + 3) (by omega)
+      have h2 := hf_iter (S + 1) (4 * k + 3) (by omega)
+      rw [htu] at h1; rw [hu] at h2; rw [h1, ← h2]
+    have fk4 : f (6 * k + 4) = f (6 * j + 5) := by
+      have h1 := hfinv (6 * k + 4) (by omega)
+      have h2 := hfinv (2 * k + 1) (by omega)
+      have h3 := hf_iter S (2 * k + 1) (by omega)
+      rw [ht4] at h1; rw [htv] at h2; rw [hv] at h3; rw [← h1, h2, ← h3]
+    have hk_le := hneg k
+    have hj_le := hneg j
+    omega
+  have f1 : iterNR T31R 7 (4 * (64 * t + 18) + 3) = 6 * (9 * t + 2) + 4 ∧
+            iterNR T31R 6 (2 * (64 * t + 18) + 1) = 6 * (9 * t + 2) + 5 := by
+    constructor
+    · rw [iterNR_succ_front, T31R_step_o _ (128 * t + 37) (by omega),
+          iterNR_succ_front, T31R_step_o _ (192 * t + 56) (by omega),
+          iterNR_succ_front, T31R_step_e _ (288 * t + 85) (by omega),
+          iterNR_succ_front, T31R_step_o _ (144 * t + 42) (by omega),
+          iterNR_succ_front, T31R_step_e _ (216 * t + 64) (by omega),
+          iterNR_succ_front, T31R_step_e _ (108 * t + 32) (by omega),
+          iterNR_succ_front, T31R_step_e _ (54 * t + 16) (by omega), iterNR]
+      omega
+    · rw [iterNR_succ_front, T31R_step_o _ (64 * t + 18) (by omega),
+          iterNR_succ_front, T31R_step_e _ (96 * t + 28) (by omega),
+          iterNR_succ_front, T31R_step_e _ (48 * t + 14) (by omega),
+          iterNR_succ_front, T31R_step_e _ (24 * t + 7) (by omega),
+          iterNR_succ_front, T31R_step_o _ (12 * t + 3) (by omega),
+          iterNR_succ_front, T31R_step_o _ (18 * t + 5) (by omega), iterNR]
+      omega
+  have f2 : iterNR T31R 8 (4 * (128 * t + 78) + 3) = 6 * (27 * t + 16) + 4 ∧
+            iterNR T31R 7 (2 * (128 * t + 78) + 1) = 6 * (27 * t + 16) + 5 := by
+    constructor
+    · rw [iterNR_succ_front, T31R_step_o _ (256 * t + 157) (by omega),
+          iterNR_succ_front, T31R_step_o _ (384 * t + 236) (by omega),
+          iterNR_succ_front, T31R_step_e _ (576 * t + 355) (by omega),
+          iterNR_succ_front, T31R_step_o _ (288 * t + 177) (by omega),
+          iterNR_succ_front, T31R_step_o _ (432 * t + 266) (by omega),
+          iterNR_succ_front, T31R_step_e _ (648 * t + 400) (by omega),
+          iterNR_succ_front, T31R_step_e _ (324 * t + 200) (by omega),
+          iterNR_succ_front, T31R_step_e _ (162 * t + 100) (by omega), iterNR]
+      omega
+    · rw [iterNR_succ_front, T31R_step_o _ (128 * t + 78) (by omega),
+          iterNR_succ_front, T31R_step_e _ (192 * t + 118) (by omega),
+          iterNR_succ_front, T31R_step_e _ (96 * t + 59) (by omega),
+          iterNR_succ_front, T31R_step_o _ (48 * t + 29) (by omega),
+          iterNR_succ_front, T31R_step_o _ (72 * t + 44) (by omega),
+          iterNR_succ_front, T31R_step_e _ (108 * t + 67) (by omega),
+          iterNR_succ_front, T31R_step_o _ (54 * t + 33) (by omega), iterNR]
+      omega
+  have f3 : iterNR T31R 10 (4 * (512 * t + 258) + 3) = 6 * (27 * t + 13) + 4 ∧
+            iterNR T31R 9 (2 * (512 * t + 258) + 1) = 6 * (27 * t + 13) + 5 := by
+    constructor
+    · rw [iterNR_succ_front, T31R_step_o _ (1024 * t + 517) (by omega),
+          iterNR_succ_front, T31R_step_o _ (1536 * t + 776) (by omega),
+          iterNR_succ_front, T31R_step_e _ (2304 * t + 1165) (by omega),
+          iterNR_succ_front, T31R_step_o _ (1152 * t + 582) (by omega),
+          iterNR_succ_front, T31R_step_e _ (1728 * t + 874) (by omega),
+          iterNR_succ_front, T31R_step_e _ (864 * t + 437) (by omega),
+          iterNR_succ_front, T31R_step_o _ (432 * t + 218) (by omega),
+          iterNR_succ_front, T31R_step_e _ (648 * t + 328) (by omega),
+          iterNR_succ_front, T31R_step_e _ (324 * t + 164) (by omega),
+          iterNR_succ_front, T31R_step_e _ (162 * t + 82) (by omega), iterNR]
+      omega
+    · rw [iterNR_succ_front, T31R_step_o _ (512 * t + 258) (by omega),
+          iterNR_succ_front, T31R_step_e _ (768 * t + 388) (by omega),
+          iterNR_succ_front, T31R_step_e _ (384 * t + 194) (by omega),
+          iterNR_succ_front, T31R_step_e _ (192 * t + 97) (by omega),
+          iterNR_succ_front, T31R_step_o _ (96 * t + 48) (by omega),
+          iterNR_succ_front, T31R_step_e _ (144 * t + 73) (by omega),
+          iterNR_succ_front, T31R_step_o _ (72 * t + 36) (by omega),
+          iterNR_succ_front, T31R_step_e _ (108 * t + 55) (by omega),
+          iterNR_succ_front, T31R_step_o _ (54 * t + 27) (by omega), iterNR]
+      omega
+  have f4 : iterNR T31R 10 (4 * (512 * t + 414) + 3) = 6 * (81 * t + 65) + 4 ∧
+            iterNR T31R 9 (2 * (512 * t + 414) + 1) = 6 * (81 * t + 65) + 5 := by
+    constructor
+    · rw [iterNR_succ_front, T31R_step_o _ (1024 * t + 829) (by omega),
+          iterNR_succ_front, T31R_step_o _ (1536 * t + 1244) (by omega),
+          iterNR_succ_front, T31R_step_e _ (2304 * t + 1867) (by omega),
+          iterNR_succ_front, T31R_step_o _ (1152 * t + 933) (by omega),
+          iterNR_succ_front, T31R_step_o _ (1728 * t + 1400) (by omega),
+          iterNR_succ_front, T31R_step_e _ (2592 * t + 2101) (by omega),
+          iterNR_succ_front, T31R_step_o _ (1296 * t + 1050) (by omega),
+          iterNR_succ_front, T31R_step_e _ (1944 * t + 1576) (by omega),
+          iterNR_succ_front, T31R_step_e _ (972 * t + 788) (by omega),
+          iterNR_succ_front, T31R_step_e _ (486 * t + 394) (by omega), iterNR]
+      omega
+    · rw [iterNR_succ_front, T31R_step_o _ (512 * t + 414) (by omega),
+          iterNR_succ_front, T31R_step_e _ (768 * t + 622) (by omega),
+          iterNR_succ_front, T31R_step_e _ (384 * t + 311) (by omega),
+          iterNR_succ_front, T31R_step_o _ (192 * t + 155) (by omega),
+          iterNR_succ_front, T31R_step_o _ (288 * t + 233) (by omega),
+          iterNR_succ_front, T31R_step_o _ (432 * t + 350) (by omega),
+          iterNR_succ_front, T31R_step_e _ (648 * t + 526) (by omega),
+          iterNR_succ_front, T31R_step_e _ (324 * t + 263) (by omega),
+          iterNR_succ_front, T31R_step_o _ (162 * t + 131) (by omega), iterNR]
+      omega
+  have f5 : iterNR T31R 11 (4 * (1024 * t + 374) + 3) = 6 * (81 * t + 29) + 4 ∧
+            iterNR T31R 10 (2 * (1024 * t + 374) + 1) = 6 * (81 * t + 29) + 5 := by
+    constructor
+    · rw [iterNR_succ_front, T31R_step_o _ (2048 * t + 749) (by omega),
+          iterNR_succ_front, T31R_step_o _ (3072 * t + 1124) (by omega),
+          iterNR_succ_front, T31R_step_e _ (4608 * t + 1687) (by omega),
+          iterNR_succ_front, T31R_step_o _ (2304 * t + 843) (by omega),
+          iterNR_succ_front, T31R_step_o _ (3456 * t + 1265) (by omega),
+          iterNR_succ_front, T31R_step_o _ (5184 * t + 1898) (by omega),
+          iterNR_succ_front, T31R_step_e _ (7776 * t + 2848) (by omega),
+          iterNR_succ_front, T31R_step_e _ (3888 * t + 1424) (by omega),
+          iterNR_succ_front, T31R_step_e _ (1944 * t + 712) (by omega),
+          iterNR_succ_front, T31R_step_e _ (972 * t + 356) (by omega),
+          iterNR_succ_front, T31R_step_e _ (486 * t + 178) (by omega), iterNR]
+      omega
+    · rw [iterNR_succ_front, T31R_step_o _ (1024 * t + 374) (by omega),
+          iterNR_succ_front, T31R_step_e _ (1536 * t + 562) (by omega),
+          iterNR_succ_front, T31R_step_e _ (768 * t + 281) (by omega),
+          iterNR_succ_front, T31R_step_o _ (384 * t + 140) (by omega),
+          iterNR_succ_front, T31R_step_e _ (576 * t + 211) (by omega),
+          iterNR_succ_front, T31R_step_o _ (288 * t + 105) (by omega),
+          iterNR_succ_front, T31R_step_o _ (432 * t + 158) (by omega),
+          iterNR_succ_front, T31R_step_e _ (648 * t + 238) (by omega),
+          iterNR_succ_front, T31R_step_e _ (324 * t + 119) (by omega),
+          iterNR_succ_front, T31R_step_o _ (162 * t + 59) (by omega), iterNR]
+      omega
+  have f6 : iterNR T31R 11 (4 * (1024 * t + 1006) + 3) = 6 * (81 * t + 79) + 4 ∧
+            iterNR T31R 10 (2 * (1024 * t + 1006) + 1) = 6 * (81 * t + 79) + 5 := by
+    constructor
+    · rw [iterNR_succ_front, T31R_step_o _ (2048 * t + 2013) (by omega),
+          iterNR_succ_front, T31R_step_o _ (3072 * t + 3020) (by omega),
+          iterNR_succ_front, T31R_step_e _ (4608 * t + 4531) (by omega),
+          iterNR_succ_front, T31R_step_o _ (2304 * t + 2265) (by omega),
+          iterNR_succ_front, T31R_step_o _ (3456 * t + 3398) (by omega),
+          iterNR_succ_front, T31R_step_e _ (5184 * t + 5098) (by omega),
+          iterNR_succ_front, T31R_step_e _ (2592 * t + 2549) (by omega),
+          iterNR_succ_front, T31R_step_o _ (1296 * t + 1274) (by omega),
+          iterNR_succ_front, T31R_step_e _ (1944 * t + 1912) (by omega),
+          iterNR_succ_front, T31R_step_e _ (972 * t + 956) (by omega),
+          iterNR_succ_front, T31R_step_e _ (486 * t + 478) (by omega), iterNR]
+      omega
+    · rw [iterNR_succ_front, T31R_step_o _ (1024 * t + 1006) (by omega),
+          iterNR_succ_front, T31R_step_e _ (1536 * t + 1510) (by omega),
+          iterNR_succ_front, T31R_step_e _ (768 * t + 755) (by omega),
+          iterNR_succ_front, T31R_step_o _ (384 * t + 377) (by omega),
+          iterNR_succ_front, T31R_step_o _ (576 * t + 566) (by omega),
+          iterNR_succ_front, T31R_step_e _ (864 * t + 850) (by omega),
+          iterNR_succ_front, T31R_step_e _ (432 * t + 425) (by omega),
+          iterNR_succ_front, T31R_step_o _ (216 * t + 212) (by omega),
+          iterNR_succ_front, T31R_step_e _ (324 * t + 319) (by omega),
+          iterNR_succ_front, T31R_step_o _ (162 * t + 159) (by omega), iterNR]
+      omega
+  have fm : iter3q (-1) 7 (4 * (64 * t + 45) + 1 : Int) = 6 * (9 * t + 6) + 2 ∧
+            iter3q (-1) 6 (2 * (64 * t + 45) + 1 : Int) = 6 * (9 * t + 6) + 1 := by
+    constructor
+    · rw [iter3q_step_shift, step3q_m1_o _ (128 * (t : Int) + 90) (by omega),
+          iter3q_step_shift, step3q_m1_o _ (192 * (t : Int) + 135) (by omega),
+          iter3q_step_shift, step3q_m1_e _ (288 * (t : Int) + 203) (by omega),
+          iter3q_step_shift, step3q_m1_o _ (144 * (t : Int) + 101) (by omega),
+          iter3q_step_shift, step3q_m1_e _ (216 * (t : Int) + 152) (by omega),
+          iter3q_step_shift, step3q_m1_e _ (108 * (t : Int) + 76) (by omega),
+          iter3q_step_shift, step3q_m1_e _ (54 * (t : Int) + 38) (by omega), iter3q]
+      omega
+    · rw [iter3q_step_shift, step3q_m1_o _ (64 * (t : Int) + 45) (by omega),
+          iter3q_step_shift, step3q_m1_e _ (96 * (t : Int) + 68) (by omega),
+          iter3q_step_shift, step3q_m1_e _ (48 * (t : Int) + 34) (by omega),
+          iter3q_step_shift, step3q_m1_e _ (24 * (t : Int) + 17) (by omega),
+          iter3q_step_shift, step3q_m1_o _ (12 * (t : Int) + 8) (by omega),
+          iter3q_step_shift, step3q_m1_o _ (18 * (t : Int) + 12) (by omega), iter3q]
+      omega
+  exact ⟨pin_family (64 * t + 18) (9 * t + 2) 6 f1.1 f1.2,
+         pin_family (128 * t + 78) (27 * t + 16) 7 f2.1 f2.2,
+         pin_family (512 * t + 258) (27 * t + 13) 9 f3.1 f3.2,
+         pin_family (512 * t + 414) (81 * t + 65) 9 f4.1 f4.2,
+         pin_family (1024 * t + 374) (81 * t + 29) 10 f5.1 f5.2,
+         pin_family (1024 * t + 1006) (81 * t + 79) 10 f6.1 f6.2,
+         fm⟩
+
 end ResidualObstruction

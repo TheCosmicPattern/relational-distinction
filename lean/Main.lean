@@ -269,6 +269,11 @@ group are the lemmas those proofs rest on.
 #print axioms ResidualObstruction.factor3_boundary_sharpening_and_twins
 #print axioms ResidualObstruction.two_scene_eversion_armature
 #print axioms ResidualObstruction.precipitated_offset_differential_spine
+#print axioms ResidualObstruction.first_equal_slope_zero_branch
+#print axioms ResidualObstruction.first_equal_slope_telescoping_identity
+#print axioms ResidualObstruction.first_equal_slope_strict_flip_sign
+#print axioms ResidualObstruction.first_equal_slope_d1_mod9_mod6
+#print axioms ResidualObstruction.first_equal_slope_six_flip_families_and_mirror
 #print axioms ResidualObstruction.hammingFold_xor
 #print axioms ResidualObstruction.hammingFold_zero
 #print axioms ResidualObstruction.hammingFold_single_bit
