@@ -14,7 +14,7 @@ The last command replays the audit even after a cached build. It rejects a theor
 
 This kernel machine-checks the **algebraic, relational, order-theoretic, and finite-witness core** of [`RH_UNIFIED_MANUSCRIPT.md`](../RH_UNIFIED_MANUSCRIPT.md) and [`shipping_pack/`](../shipping_pack/):
 
-- **190 headline theorems** + **48 supporting public theorems** (`238` total axiom-audited declarations in [`Main.lean`](Main.lean)).
+- **190 headline theorems** + **63 supporting public theorems** (`253` total axiom-audited declarations in [`Main.lean`](Main.lean)).
 - **Not formalized in Lean here:** complex-analytic continuation, infinite-order convergence, global prime-side RH fibre evaluation (`§7 item 6`, [Issue #1](https://github.com/TheCosmicPattern/relational-distinction/issues/1)), and universal Collatz variable-word trajectory exhaustion (`§6`, `§7 item 3`, [Issue #2](https://github.com/TheCosmicPattern/relational-distinction/issues/2)). Those analytic proofs live in prose in `RH_UNIFIED_MANUSCRIPT.md`, and the open frontiers remain explicitly isolated in [`RESULTS.md`](../RESULTS.md).
 
 ---
