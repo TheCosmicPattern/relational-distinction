@@ -13,6 +13,18 @@ For $7,8,6$ in decimal, adding the first two and then the third gives carries $(
 
 For magmatic composition keep the actual brackets. Cancellation in the additive account gives no reassociation of the underlying operation. For example $(7-8)-6=-7$ and $7-(8-6)=5$. The corresponding input coefficients differ. The [tests with displaced seams](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/tools/check_relational_returns.py) vary both brackets and representatives. [The metamathematical return](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/RESEARCH.md#which-identifications-survive-further-relating) asks when a substitution preserves all subsequent uses.
 
+## Which norm does the whole determine?
+
+Keep each actual continuation from a time-labelled occurrence $v$, including stopping there. Suppose the transported differences are linear and the terminal readings supply comparable magnitudes $q_w$ that are seminorms. Put
+
+$$
+p_v(h)=\sup_{\gamma:v\to w}q_w(D_\gamma h).
+$$
+
+When a reading is absent, it contributes no term. The empty supremum here is zero. On the subspace where this is finite, it is the **least** family of seminorms dominating the supplied readings and making each available step nonexpansive. Indeed prefixing a step restricts the paths in the supremum, and any competing family dominates every path by iteration. The finite domains are linear and stable by the same argument. Quotient there by the common invisible directions and this becomes a norm. If units are incomparable retain the family of readings separately. No absolute scale follows from paths alone.
+
+For a plane with first-coordinate magnitude, an available swap and the option to stop give $\max(|x|,|y|)$. If only the swap followed by reading is available, the result is $|y|$. Repeated unconstrained doubling on a line with absolute-value reading gives infinity off zero. A time limit changes the answer even though the local operation is identical. [The common kernel and its further uses](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/RESEARCH.md#when-do-the-discrepancies-matter-on-any-route) return the qualitative part of this calculation.
+
 ## Start here: the working words on one example
 Every term of the residual calculus can be pointed at in one sum, $47 + 38 = 85$, read by last digit (`python3 scripts/worked_example.py` prints it).
 
