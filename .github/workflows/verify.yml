@@ -7,10 +7,7 @@ on:
   # Started by hand from the Actions tab or `gh workflow run verify.yml`, so the
   # checks can be repeated on main without a new commit.
   workflow_dispatch:
-  # Mondays 07:40 UTC. A hosted toolchain can change while main does not; the
-  # weekly run reports that before the next contribution meets it.
-  schedule:
-    - cron: '40 7 * * 1'
+  # No timed runs: the checks run when something is added, never while main is idle.
 
 permissions:
   contents: read

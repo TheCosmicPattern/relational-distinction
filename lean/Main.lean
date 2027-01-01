@@ -312,6 +312,7 @@ group are the lemmas those proofs rest on.
 #print axioms ResidualObstruction.first_equal_slope_six_flip_families_and_mirror
 #print axioms ResidualObstruction.oddIndices3q_majorize_of_lead
 #print axioms ResidualObstruction.first_equal_slope_trajectory_flip
+#print axioms ResidualObstruction.first_equal_slope_flip_from_start
 #print axioms ResidualObstruction.hammingFold_xor
 #print axioms ResidualObstruction.hammingFold_zero
 #print axioms ResidualObstruction.hammingFold_single_bit
