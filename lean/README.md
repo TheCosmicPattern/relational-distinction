@@ -6,7 +6,7 @@ Self-contained Lean 4 (`leanprover/lean4:v4.36.0`) formalization built strictly 
 cd lean && lake build && lake env lean Main.lean
 ```
 
-The last command replays the audit even after a cached build. It rejects a theorem in the imported `ResidualObstruction` namespace if its dependencies include an axiom other than `propext`, `Classical.choice` or `Quot.sound`. The printed compiler count includes generated lemmas. The individual `#print axioms` reports below cover the manuscript catalogue. From the repository root, `python3 scripts/audit_consistency.py` checks its counts and public source names.
+The last command replays the audit even after a cached build. It rejects a theorem of the imported `ResidualObstruction` modules if its dependencies include an axiom other than `propext`, `Classical.choice` or `Quot.sound`. Private lemmas are included: Lean compiles them under names beginning with `_private`, so the audit tests the name each was written under and the module that declares it. The printed compiler count includes generated lemmas. The individual `#print axioms` reports below cover the manuscript catalogue. From the repository root, `python3 scripts/audit_consistency.py` checks its counts and public source names.
 
 ---
 

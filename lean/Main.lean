@@ -18,20 +18,32 @@ verified summary count checked by `scripts/audit_consistency.py`.
 
 The named reports below cover the catalogue. A theorem that is not named there
 would escape them, so the compiler also walks every theorem of the imported
-`ResidualObstruction` namespace, generated lemmas included, and stops the build
+`ResidualObstruction` modules, generated lemmas included, and stops the build
 at the first one that depends on anything other than `propext`,
 `Classical.choice` or `Quot.sound`.
+
+A theorem belongs to the walk when its name, or the name it was written under,
+begins with `ResidualObstruction`, or when one of the `ResidualObstruction`
+modules declares it. The second and third tests are needed: a `private theorem`
+is compiled under a name that begins with `_private`, so a test of the compiled
+name alone passes over all of them, and a theorem written before a file's
+`namespace` line carries no prefix at all.
 -/
 
 open Lean in
 elab "compiledTheoremAudit" : term => do
   let env ← getEnv
+  let ours : Name → Bool := fun name =>
+    (`ResidualObstruction).isPrefixOf ((privateToUserName? name).getD name) ||
+    (match env.getModuleIdxFor? name with
+     | some idx => (`ResidualObstruction).isPrefixOf env.header.moduleNames[idx.toNat]!
+     | none => false)
   let mut checked : Nat := 0
   for (name, info) in env.constants do
-    if (`ResidualObstruction).isPrefixOf name && info.isTheorem then
+    if info.isTheorem && ours name then
       for ax in ← collectAxioms name do
         unless [`propext, `Classical.choice, `Quot.sound].contains ax do
-          throwError "unapproved dependency {ax} in {name}"
+          throwError "unapproved dependency {ax} in {(privateToUserName? name).getD name}"
       checked := checked + 1
   if checked == 0 then throwError "no ResidualObstruction theorem declarations imported"
   logInfo m!"Checked axiom dependencies for {checked} compiled ResidualObstruction theorems"
@@ -250,7 +262,8 @@ private def auditedCount : Nat := compiledTheoremAudit
 /-!
 ## SUPPORTING THEOREMS (axiom-audited; not counted among the headline theorems)
 
-Every other public theorem of the seven modules, so that no proof in `lean/` escapes the axiom audit.
+Every other public theorem of the nine modules. The private lemmas have no report of their own here;
+the compiled walk above reaches them.
 The first group are clauses the manuscript states and whose headline form is audited above; the second
 group are the lemmas those proofs rest on.
 -/
