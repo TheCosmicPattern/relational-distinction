@@ -123,6 +123,12 @@ def main():
     print(f"   A displacement of {displacement} crosses {m}-block boundaries a different number of times")
     print(f"   depending on its starting place. From places {list(range(m))}, the signed counts are")
     print(f"   {crossings}. Their sum is {sum(crossings)}, the original displacement.")
+    # Same middle occurrence in both operations, then deliberately split it.
+    for mid in range(-95, 106, 10):
+        here, later = 7+8-mid, mid+6-1
+        assert here+later == 20
+        assert here+(mid+10+6-1) == 30
+    print("   Reusing the same middle occurrence keeps the whole carry at 20.")
     print("\n[PASS] worked example: all six steps computed and asserted")
     return 0
 
