@@ -151,10 +151,18 @@ jobs:
           lake build
           lake exe check
           # A new theorem need not be named in the catalogue to depend on an extra axiom.
-          trial="$RUNNER_TEMP/Trial.lean"
-          awk '/^open Lean in$/ {
-            print "axiom trialAssumption : True"
-            print "theorem ResidualObstruction.trialClaim : True := trialAssumption"
-          } { print }' Main.lean > "$trial"
-          if lake env lean "$trial" > "$RUNNER_TEMP/trial.log" 2>&1; then exit 1; fi
-          grep -F 'unapproved dependency trialAssumption in ResidualObstruction.trialClaim' "$RUNNER_TEMP/trial.log"
+          # The second trial is private: Lean compiles it under a name beginning with
+          # `_private`, which a test of the compiled name alone passes over.
+          for decl in "theorem ResidualObstruction.trialClaim" "private theorem ResidualObstruction.trialHidden"; do
+            name="${decl##* }"
+            trial="$RUNNER_TEMP/Trial.lean"
+            awk -v decl="$decl" '/^open Lean in$/ {
+              print "axiom trialAssumption : True"
+              print decl " : True := trialAssumption"
+            } { print }' Main.lean > "$trial"
+            if lake env lean "$trial" > "$RUNNER_TEMP/trial.log" 2>&1; then
+              echo "::error::the audit accepted $name, which rests on a new axiom"
+              exit 1
+            fi
+            grep -F "unapproved dependency trialAssumption in $name" "$RUNNER_TEMP/trial.log"
+          done

@@ -300,6 +300,7 @@ theorem complement_inversion_commutator (μ j : Nat) (hμ : 3 ≤ μ) (hj : j < 
 
 private def T31R (n : Nat) : Nat := if n % 2 = 0 then n / 2 else (3 * n + 1) / 2
 private def T3m1R (n : Nat) : Nat := if n % 2 = 0 then n / 2 else (3 * n - 1) / 2
+private def T3p7R (n : Nat) : Nat := if n % 2 = 0 then n / 2 else (3 * n + 7) / 2
 
 private def iterNR (F : Nat → Nat) : Nat → Nat → Nat
   | 0, x => x
@@ -311,7 +312,10 @@ private theorem T31R_even (k : Nat) : T31R (2 * k) = k := by
 private theorem T31R_odd (k : Nat) : T31R (2 * k + 1) = 3 * k + 2 := by
   unfold T31R; split <;> omega
 
-/-- Factor-of-3 boundary sharpening `b_{24i+16} = f(18i+13) - f(3i+2)` + `3x+7` & `3x-1` twins. -/
+/-- Factor-of-3 boundary sharpening `b_{24i+16} = f(18i+13) - f(3i+2)` + `3x+7` & `3x-1` twins.
+    Each twin is stated on its own map: `7 → 14 → 7` under `3x + 7` and `5 → 7 → 10 → 5`
+    under `3x - 1` are cycles that never reach `1`, so an `f` invariant under either map
+    can separate them from the unit, which is where the argument for `T_{3,1}` stops applying. -/
 theorem factor3_boundary_sharpening_and_twins
     (f : Nat → Int) (hfinv : ∀ x : Nat, 1 ≤ x → f (T31R x) = f x) :
     (∀ i : Nat,
@@ -320,6 +324,7 @@ theorem factor3_boundary_sharpening_and_twins
       iterNR T31R 3 (8 * i + 5) = 3 * i + 2 ∧
       f (24 * i + 16 + 1) - f (24 * i + 16) = f (18 * i + 13) - f (3 * i + 2)) ∧
     ((7 * 3 : Int) / 16 = 1 ∧ (7 * 1 - 7 * ((7 * 3 : Int) / 16) : Int) = 0) ∧
+    (T3p7R 7 = 14 ∧ T3p7R 14 = 7) ∧
     (T3m1R 5 = 7 ∧ T3m1R 7 = 10 ∧ T3m1R 10 = 5) := by
   have hf_iter : ∀ t x : Nat, 1 ≤ x → f (iterNR T31R t x) = f x := by
     intro t
@@ -338,7 +343,7 @@ theorem factor3_boundary_sharpening_and_twins
               split <;> omega
         simp only [iterNR]
         rw [hfinv _ (hs_pos s x hx), ih x hx]
-  refine ⟨?_, by decide, by decide⟩
+  refine ⟨?_, by decide, by decide, by decide⟩
   intro i
   have h4 : iterNR T31R 4 (16 * i + 11) = 27 * i + 20 := by
     simp only [iterNR]
