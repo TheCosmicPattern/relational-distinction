@@ -7,6 +7,7 @@ import ResidualObstruction.RelationalDifference
 import ResidualObstruction.NonsymmetricPrimeFlux
 import ResidualObstruction.SceneClosureCommon
 import ResidualObstruction.JointReciprocity
+import Lean
 
 /-!
 # ResidualObstruction Kernel Axiom Audit Entry Point
@@ -14,7 +15,29 @@ import ResidualObstruction.JointReciprocity
 `lake build` prints the exact Lean 4 axioms used by every headline theorem below
 (confirming zero `sorryAx` and zero custom axioms); `lake exe check` prints the
 verified summary count checked by `scripts/audit_consistency.py`.
+
+The named reports below cover the catalogue. A theorem that is not named there
+would escape them, so the compiler also walks every theorem of the imported
+`ResidualObstruction` namespace, generated lemmas included, and stops the build
+at the first one that depends on anything other than `propext`,
+`Classical.choice` or `Quot.sound`.
 -/
+
+open Lean in
+elab "compiledTheoremAudit" : term => do
+  let env ← getEnv
+  let mut checked : Nat := 0
+  for (name, info) in env.constants do
+    if (`ResidualObstruction).isPrefixOf name && info.isTheorem then
+      for ax in ← collectAxioms name do
+        unless [`propext, `Classical.choice, `Quot.sound].contains ax do
+          throwError "unapproved dependency {ax} in {name}"
+      checked := checked + 1
+  if checked == 0 then throwError "no ResidualObstruction theorem declarations imported"
+  logInfo m!"Checked axiom dependencies for {checked} compiled ResidualObstruction theorems"
+  return mkNatLit checked
+
+private def auditedCount : Nat := compiledTheoremAudit
 
 -- Theorem 2A(1)–(4), Corollary 2A.1, & Proposition 6A.1
 #print axioms ResidualObstruction.two_step_comparative_transport
@@ -301,5 +324,6 @@ group are the lemmas those proofs rest on.
 #print axioms ResidualObstruction.sumRange_shift_one
 #print axioms ResidualObstruction.sumRange_cyclic_shift
 
-def main : IO Unit :=
+def main : IO Unit := do
   IO.println "Lean 4 ResidualObstruction kernel: all 190 headline theorems verified (zero sorry)."
+  IO.println s!"Dependencies checked at build time for {auditedCount} compiled ResidualObstruction theorems. To replay: lake env lean Main.lean"
