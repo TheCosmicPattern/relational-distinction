@@ -113,7 +113,7 @@ jobs:
   review:
     # The review-level checks take minutes; run them on one target only.
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 120   # verify.py gives twenty to forty minutes for --review on its own
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
