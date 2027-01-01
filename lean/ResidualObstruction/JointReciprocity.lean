@@ -1248,4 +1248,155 @@ theorem first_equal_slope_trajectory_flip
         Int.mul_nonpos_of_nonneg_of_nonpos (Int.le_of_lt hpow_pos) hnp
       omega
 
+/-!
+### The sign law from the start alone
+
+`first_equal_slope_trajectory_flip` takes the shape of the two lists of odd-step
+indices as hypotheses. For a start `v₀ = 2^(m+1) c + (2^m - q)` with `v_{m+1}` even,
+that shape is forced, and so is `S ≥ m + 2`. The theorem below derives both, so
+that what remains to assume is the start, the equality of the odd counts at `S`
+and the lead before `S`.
+-/
+
+private theorem iter3q_odd_run_partial (q : Int) (hq : q = 1 ∨ q = -1) (m j : Nat) (hj : j ≤ m)
+    (t : Int) :
+    iter3q q j ((2 : Int) ^ m * t - q) = (3 : Int) ^ j * ((2 : Int) ^ (m - j) * t) - q := by
+  have hsplit : (2 : Int) ^ m * t = (2 : Int) ^ j * ((2 : Int) ^ (m - j) * t) := by
+    have hm : m = j + (m - j) := by omega
+    conv => lhs; rw [hm, Int.pow_add]
+    rw [Int.mul_assoc]
+  rw [hsplit]
+  exact iter3q_odd_run q hq j _
+
+private theorem oddIndices3q_odd_run (q : Int) (hq : q = 1 ∨ q = -1) (m : Nat) (t : Int) :
+    ∀ j : Nat, j ≤ m → oddIndices3q q j ((2 : Int) ^ m * t - q) = List.range j := by
+  intro j
+  induction j with
+  | zero => intro _; simp [oddIndices3q]
+  | succ j ih =>
+      intro hj
+      have hprev := ih (by omega)
+      have hval := iter3q_odd_run_partial q hq m j (by omega) t
+      have hpow : (2 : Int) ^ (m - j) = 2 * (2 : Int) ^ (m - j - 1) := by
+        have hk : m - j = (m - j - 1) + 1 := by omega
+        conv => lhs; rw [hk, Int.pow_succ]
+        rw [Int.mul_comm]
+      have heven : ((3 : Int) ^ j * ((2 : Int) ^ (m - j) * t)) % 2 = 0 := by
+        have : (3 : Int) ^ j * ((2 : Int) ^ (m - j) * t) =
+            2 * ((3 : Int) ^ j * ((2 : Int) ^ (m - j - 1) * t)) := by
+          rw [hpow, Int.mul_assoc, Int.mul_left_comm]
+        rw [this]; omega
+      have hodd : ¬ (iter3q q j ((2 : Int) ^ m * t - q)) % 2 = 0 := by
+        rw [hval]; rcases hq with rfl | rfl <;> omega
+      simp only [oddIndices3q, hodd, ↓reduceIte, hprev, List.range_succ]
+
+private theorem oddIndices3q_suffix_ge (q : Int) (x : Int) {s1 s2 : Nat} (hle : s1 ≤ s2) :
+    ∃ suf, oddIndices3q q s2 x = oddIndices3q q s1 x ++ suf ∧ ∀ t ∈ suf, s1 ≤ t := by
+  induction s2 with
+  | zero =>
+      have : s1 = 0 := by omega
+      subst this; exact ⟨[], by simp, by simp⟩
+  | succ s2 ih =>
+      by_cases heq : s1 = s2 + 1
+      · subst heq; exact ⟨[], by simp, by simp⟩
+      · rcases ih (by omega) with ⟨suf, hsuf, hge⟩
+        simp only [oddIndices3q]
+        split
+        · exact ⟨suf, hsuf, hge⟩
+        · refine ⟨suf ++ [s2], by rw [hsuf, List.append_assoc], ?_⟩
+          intro t ht
+          rcases List.mem_append.mp ht with h | h
+          · exact hge t h
+          · simp at h; omega
+
+/-- The First-Equal-Slope Sign Law with its shape hypotheses derived. For
+    `v₀ = 2^(m+1) c + (2^m - q)` and `u₀ = 2 v₀ + q` with `v_{m+1}` even, if the odd
+    counts agree at `S` and `u` leads before `S`, then `u_{S+1} < v_S` at `q = +1` and
+    `u_{S+1} > v_S` at `q = -1`. Whether such an `S` exists for every start is not
+    decided here. -/
+theorem first_equal_slope_flip_from_start
+    (q : Int) (hq : q = 1 ∨ q = -1) (m S : Nat) (c : Int)
+    (heven : (iter3q q (m + 1) ((2 : Int) ^ (m + 1) * c + ((2 : Int) ^ m - q))) % 2 = 0)
+    (hlen : oddCount3q q (S + 1) (2 * ((2 : Int) ^ (m + 1) * c + ((2 : Int) ^ m - q)) + q) =
+            oddCount3q q S ((2 : Int) ^ (m + 1) * c + ((2 : Int) ^ m - q)))
+    (hlead : ∀ j : Nat, j < S →
+      oddCount3q q j ((2 : Int) ^ (m + 1) * c + ((2 : Int) ^ m - q)) <
+      oddCount3q q (j + 1) (2 * ((2 : Int) ^ (m + 1) * c + ((2 : Int) ^ m - q)) + q)) :
+    (q = 1 → iter3q 1 (S + 1) (2 * ((2 : Int) ^ (m + 1) * c + ((2 : Int) ^ m - q)) + 1) <
+             iter3q 1 S ((2 : Int) ^ (m + 1) * c + ((2 : Int) ^ m - q))) ∧
+    (q = -1 → iter3q (-1) S ((2 : Int) ^ (m + 1) * c + ((2 : Int) ^ m - q)) <
+              iter3q (-1) (S + 1) (2 * ((2 : Int) ^ (m + 1) * c + ((2 : Int) ^ m - q)) - 1)) := by
+  generalize hv0def : (2 : Int) ^ (m + 1) * c + ((2 : Int) ^ m - q) = v0 at heven hlen hlead ⊢
+  have hv0 : v0 = (2 : Int) ^ m * (2 * c + 1) - q := by
+    rw [← hv0def, Int.pow_succ, Int.mul_add, Int.mul_one, Int.mul_assoc, Int.mul_comm 2 c,
+        ← Int.mul_assoc]
+    omega
+  have hu0 : 2 * v0 + q = (2 : Int) ^ (m + 1) * (2 * c + 1) - q := by
+    rw [hv0, Int.pow_succ]
+    have hmul : (2 : Int) ^ m * 2 * (2 * c + 1) = 2 * ((2 : Int) ^ m * (2 * c + 1)) := by
+      rw [Int.mul_comm ((2 : Int) ^ m) 2, Int.mul_assoc]
+    rw [hmul]; omega
+  -- the first m steps of v and the first m + 1 steps of u are odd
+  have hvrun : ∀ j, j ≤ m → oddIndices3q q j v0 = List.range j := by
+    intro j hj; rw [hv0]; exact oddIndices3q_odd_run q hq m (2 * c + 1) j hj
+  have hurun : ∀ j, j ≤ m + 1 → oddIndices3q q j (2 * v0 + q) = List.range j := by
+    intro j hj; rw [hu0]; exact oddIndices3q_odd_run q hq (m + 1) (2 * c + 1) j hj
+  -- step m of v is even, and step m + 1 is even by hypothesis
+  have hvm_even : (iter3q q m v0) % 2 = 0 := by
+    rw [hv0, iter3q_odd_run q hq m (2 * c + 1)]
+    have h3 : ((3 : Int) ^ m) % 2 = 1 := pow_int_odd 3 (by decide) m
+    have hprod : ((3 : Int) ^ m * (2 * c + 1)) % 2 = 1 := by
+      rw [Int.mul_emod, h3]; omega
+    rcases hq with rfl | rfl <;> omega
+  have hv_m1 : oddIndices3q q (m + 1) v0 = List.range m := by
+    simp only [oddIndices3q, hvm_even, ↓reduceIte]; exact hvrun m (Nat.le_refl m)
+  have hv_m2 : oddIndices3q q (m + 2) v0 = List.range m := by
+    simp only [oddIndices3q, heven, ↓reduceIte]
+    exact hv_m1
+  -- S ≥ m + 2
+  have hS : m + 2 ≤ S := by
+    by_cases hSm : S ≤ m
+    · exfalso
+      have h1 := hvrun S hSm
+      have h2 := hurun (S + 1) (by omega)
+      unfold oddCount3q at hlen
+      rw [h1, h2] at hlen
+      simp at hlen
+    · rcases oddIndices3q_suffix_ge q (2 * v0 + q) (s1 := m + 1) (s2 := S + 1) (by omega) with
+        ⟨suf, hsuf, _⟩
+      by_cases hS1 : S = m + 1
+      · exfalso
+        subst hS1
+        unfold oddCount3q at hlen
+        rw [hsuf, hurun (m + 1) (Nat.le_refl _), hv_m1] at hlen
+        simp at hlen
+        omega
+      · omega
+  rcases oddIndices3q_suffix_ge q (2 * v0 + q) (s1 := m + 1) (s2 := S + 1) (by omega) with
+    ⟨aTail, hua, _⟩
+  rcases oddIndices3q_suffix_ge q v0 (s1 := m + 2) (s2 := S) hS with ⟨vsuf, hvs, hvge⟩
+  rw [hurun (m + 1) (Nat.le_refl _)] at hua
+  rw [hv_m2] at hvs
+  have hcount : vsuf.length = aTail.length + 1 := by
+    unfold oddCount3q at hlen
+    rw [hua, hvs] at hlen
+    simp at hlen
+    omega
+  cases vsuf with
+  | nil => simp at hcount
+  | cons bm bTail =>
+      have hbm : m + 2 ≤ bm := hvge bm (by simp)
+      exact first_equal_slope_trajectory_flip q hq v0 m bm S aTail bTail hua hvs hlen
+        (by omega) (Or.inl hbm) hlead
+
+/-- The hypotheses are attained at both signs, so the theorem above is not empty.
+    At `q = +1`, `v₀ = 37`, `u₀ = 75` (`m = 1`, `c = 9`, `S = 6`): `u₇ = 16 < 17 = v₆`.
+    At `q = -1`, `v₀ = 91`, `u₀ = 181` (`m = 1`, `c = 22`, `S = 6`): `v₆ = 37 < 38 = u₇`. -/
+private theorem first_equal_slope_flip_from_start_attained :
+    iter3q 1 7 75 < iter3q 1 6 37 ∧ iter3q (-1) 6 91 < iter3q (-1) 7 181 :=
+  ⟨(first_equal_slope_flip_from_start 1 (Or.inl rfl) 1 6 9
+      (by decide) (by decide) (by decide)).1 rfl,
+   (first_equal_slope_flip_from_start (-1) (Or.inr rfl) 1 6 22
+      (by decide) (by decide) (by decide)).2 rfl⟩
+
 end ResidualObstruction
